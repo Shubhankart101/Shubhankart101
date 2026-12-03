@@ -255,7 +255,11 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 </p>
 
 <p align="center">
-  <a href="https://shubhankart101.github.io/Shubhankart101/#spotify"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+Interactive+Player&amp;message=Play+%C2%B7+Pause+%C2%B7+Seek&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=for-the-badge" alt="Open interactive Spotify player with play, pause, and seek controls" /></a>
+  <a href="https://shubhankart101.github.io/Shubhankart101/?autoplay=1#spotify"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+Play+%2F+Pause&amp;message=Interactive+Deck&amp;color=1DB954&amp;labelColor=0e1a24&amp;logo=spotify&amp;logoColor=white&amp;style=for-the-badge" alt="Open interactive Spotify player with play, pause, and seek controls" /></a>
+  <a href="https://shubhankart101.github.io/Shubhankart101/?track=1ju7EsSGvRybSNEsRvc7qY&amp;autoplay=1#spotify"><img src="https://img.shields.io/static/v1?label=Next+%E2%8F%AD&amp;message=Simple+Man&amp;color=263744&amp;labelColor=0e1a24&amp;logo=spotify&amp;logoColor=white&amp;style=for-the-badge" alt="Cue next track Simple Man in the interactive player" /></a>
+</p>
+
+<p align="center">
   <a href="https://open.spotify.com/track/1ju7EsSGvRybSNEsRvc7qY"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%231&amp;message=Simple+Man&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Simple Man by Lynyrd Skynyrd on Spotify" /></a>
   <a href="https://open.spotify.com/track/4yw695Bc9OBuAfYChwrTHD"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%232&amp;message=Hukum+Reloaded&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Hukum Reloaded by Anirudh Ravichander, Super Subu on Spotify" /></a>
   <a href="https://open.spotify.com/track/6dNJ3lasVLPd0078T9yqlm"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%233&amp;message=Joker+And+The+Thief&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Joker And The Thief by Wolfmother on Spotify" /></a>

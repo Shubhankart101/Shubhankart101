@@ -235,6 +235,7 @@ export async function fetchSpotifyProfileData(
     configured: true,
     nowPlaying: {
       isPlaying,
+      progressMs: isPlaying ? Number(currentlyPlayingRaw?.progress_ms || 0) : 0,
       track: attachArt(currentTrack),
     },
     lastPlayed: attachArt(recentTracks[0] || null),
@@ -396,11 +397,171 @@ function renderTopTracksRows(data, startY, width, titleX = 24) {
   return { markup: rows.join('\n'), endY: startY + 18 + topTracks.length * 46 + 10 }
 }
 
+function buildSvgQueue(data) {
+  const { nowPlaying, lastPlayed, topTracks = [] } = data
+  const isPlaying = Boolean(nowPlaying?.isPlaying && nowPlaying?.track)
+  const featured = isPlaying ? nowPlaying.track : lastPlayed
+  const queue = []
+  const seen = new Set()
+
+  const pushUnique = (track, rankLabel) => {
+    if (!track) return
+    const key = track.uri || track.id || track.url || `${track.name}::${track.artists}`
+    if (seen.has(key)) return
+    seen.add(key)
+    queue.push({ ...track, rankLabel })
+  }
+
+  if (featured) {
+    pushUnique(featured, isPlaying ? 'NOW' : 'LAST')
+  }
+  topTracks.forEach((track, idx) => {
+    pushUnique(track, `#${idx + 1}`)
+  })
+  return queue.slice(0, 5)
+}
+
+function renderControlPill(x, y, w, label, { primary = false } = {}) {
+  const fill = primary ? '#1DB954' : '#0b151e'
+  const stroke = primary ? '#1DB954' : '#2b3b47'
+  const textFill = primary ? '#05140a' : '#e6edf3'
+  return `<g transform="translate(${x}, ${y})">
+    <rect width="${w}" height="32" rx="3" fill="${fill}" stroke="${stroke}" />
+    <text x="${w / 2}" y="20" text-anchor="middle" fill="${textFill}" class="btn-label">${escapeXml(label)}</text>
+  </g>`
+}
+
+function renderCombinedDeckCard(data) {
+  const width = 980
+  const height = 382
+  const { configured, nowPlaying, lastPlayed, rangeLabel } = data
+  const isPlaying = Boolean(nowPlaying?.isPlaying && nowPlaying.track)
+  const queue = buildSvgQueue(data)
+  const displayTrack = isPlaying ? nowPlaying.track : lastPlayed || queue[0] || null
+
+  const badgeLabel = isPlaying
+    ? 'NOW LISTENING ON SPOTIFY'
+    : configured && displayTrack
+      ? 'LAST PLAYED'
+      : 'SPOTIFY · IDLE'
+  const badgeW = isPlaying ? 184 : configured && displayTrack ? 96 : 104
+  const badgeFill = isPlaying ? '#102c1f' : '#0b151e'
+  const badgeStroke = isPlaying ? '#1DB954' : '#2b3b47'
+  const badgeTextFill = isPlaying ? '#1DB954' : '#a4b2bd'
+
+  const titleText = displayTrack
+    ? escapeXml(truncateText(displayTrack.name, 30))
+    : 'Not listening right now'
+  const subDetails = displayTrack
+    ? [displayTrack.artists, displayTrack.album].filter(Boolean).join(' · ')
+    : 'Connect Spotify credentials to show live playback &amp; top tracks'
+  const subText = displayTrack ? escapeXml(truncateText(subDetails, 48)) : subDetails
+
+  const durationMs = Number(displayTrack?.durationMs || 0)
+  const progressMs = isPlaying ? Number(nowPlaying?.progressMs || 0) : 0
+  const ratio =
+    durationMs > 0 && progressMs > 0 ? Math.min(1, Math.max(0.04, progressMs / durationMs)) : 0
+  const trackBarW = 414
+  const filledW = Math.round(trackBarW * ratio)
+
+  const footerHint = isPlaying
+    ? 'NOW LISTENING ON SPOTIFY · Click player or controls below to play, pause &amp; seek'
+    : lastPlayed
+      ? `Not listening right now · Last played: ${escapeXml(truncateText(`${lastPlayed.name} — ${lastPlayed.artists}`, 52))}`
+      : 'Click player or controls below to launch Play, Pause &amp; Seek controls'
+
+  const leftDeck = `<g>
+    <rect x="14" y="14" width="538" height="354" rx="4" fill="#0e1a24" stroke="#263744" />
+    <g transform="translate(34, 28)">
+      <rect width="${badgeW}" height="22" rx="2" fill="${badgeFill}" stroke="${badgeStroke}" />
+      <text x="${badgeW / 2}" y="14.5" text-anchor="middle" fill="${badgeTextFill}" class="pill">${badgeLabel}</text>
+      <text x="498" y="14.5" text-anchor="end" class="meta">${escapeXml(rangeLabel || 'LAST 4 WEEKS')}</text>
+    </g>
+    ${renderArtwork(displayTrack?.artDataUri, 34, 62, 68, 'deck-art-clip')}
+    <text x="118" y="88" class="deck-title">${titleText}</text>
+    <text x="118" y="109" class="deck-sub">${subText}</text>
+    ${isPlaying ? renderEqualizer(512, 72) : ''}
+    <text x="34" y="147" fill="#1DB954" class="open-link">Open in Spotify &#x2197;</text>
+    ${renderControlPill(34, 159, 72, '⏮ Prev')}
+    ${renderControlPill(114, 159, 54, '-15s')}
+    ${renderControlPill(176, 159, 78, isPlaying ? '⏸ Pause' : '▶ Play', { primary: true })}
+    ${renderControlPill(262, 159, 54, '+15s')}
+    ${renderControlPill(324, 159, 72, 'Next ⏭')}
+    <g transform="translate(34, 206)">
+      <text x="0" y="4" class="duration">${formatDuration(progressMs)}</text>
+      <rect x="38" y="-2" width="${trackBarW}" height="4" rx="2" fill="#3a4956" />
+      ${filledW > 0 ? `<rect x="38" y="-2" width="${filledW}" height="4" rx="2" fill="#1DB954" />` : ''}
+      <circle cx="${38 + filledW}" cy="0" r="6" fill="#1DB954" />
+      <text x="498" y="4" text-anchor="end" class="duration">${formatDuration(durationMs)}</text>
+    </g>
+    <g>
+      <rect x="34" y="224" width="498" height="104" rx="10" fill="#1d2226" stroke="#313a42" />
+      ${renderArtwork(displayTrack?.artDataUri, 48, 238, 76, 'embed-art-clip')}
+      <g transform="translate(500, 236)">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="#ffffff"><path d="${SPOTIFY_ICON_PATH}" /></svg>
+      </g>
+      <text x="140" y="258" fill="#ffffff" class="embed-title">${displayTrack ? escapeXml(truncateText(displayTrack.name, 34)) : 'Spotify Player Ready'}</text>
+      <text x="140" y="276" fill="#b3b3b3" class="embed-sub">${displayTrack ? escapeXml(truncateText(displayTrack.artists, 40)) : 'Log in at open.spotify.com'}</text>
+      <g transform="translate(140, 286)">
+        <circle cx="8" cy="8" r="7.5" fill="none" stroke="#d0d7de" stroke-width="1.2" />
+        <path d="M8 4.5V11.5M4.5 8H11.5" stroke="#d0d7de" stroke-width="1.4" stroke-linecap="round" />
+        <text x="22" y="12" fill="#e6edf3" class="embed-save">Save on Spotify</text>
+      </g>
+      <rect x="140" y="311" width="298" height="3" rx="1.5" fill="#4f565d" />
+      ${filledW > 0 ? `<rect x="140" y="311" width="${Math.round(298 * ratio)}" height="3" rx="1.5" fill="#ffffff" />` : ''}
+      <text x="476" y="315" text-anchor="end" class="duration">${formatDuration(durationMs)}</text>
+      <circle cx="504" cy="306" r="13" fill="#ffffff" />
+      <path d="M500.5 300.5L510 306L500.5 311.5V300.5Z" fill="#1d2226" />
+    </g>
+    <text x="34" y="352" class="deck-hint">${footerHint}</text>
+  </g>`
+
+  const queueRows = []
+  if (!configured || queue.length === 0) {
+    const emptyText = configured
+      ? 'No top tracks returned yet from your Spotify listening history.'
+      : 'Add SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET &amp; SPOTIFY_REFRESH_TOKEN in Secrets or Netlify.'
+    queueRows.push(`<text x="586" y="84" class="track-sub">${emptyText}</text>`)
+  } else {
+    queue.forEach((track, idx) => {
+      const rowY = 54 + idx * 60
+      const active = idx === 0
+      const rowFill = active ? '#11232b' : '#0c1720'
+      const rowStroke = active ? '#1DB954' : '#243441'
+      const rankFill = active ? '#1DB954' : '#8b949e'
+      const title = escapeXml(truncateText(track.name, 25))
+      const artist = escapeXml(truncateText(track.artists, 29))
+      const dur = formatDuration(track.durationMs)
+      queueRows.push(`<g>
+        <rect x="586" y="${rowY}" width="362" height="54" rx="2" fill="${rowFill}" stroke="${rowStroke}" />
+        <text x="606" y="${rowY + 31}" text-anchor="middle" fill="${rankFill}" class="rank">${escapeXml(track.rankLabel)}</text>
+        ${renderArtwork(track.artDataUri, 626, rowY + 8, 38, `queue-art-${idx}`)}
+        <text x="676" y="${rowY + 23}" class="track-title">${title}</text>
+        <text x="676" y="${rowY + 40}" class="track-sub">${artist}</text>
+        <text x="934" y="${rowY + 31}" text-anchor="end" class="duration">${dur}</text>
+      </g>`)
+    })
+  }
+
+  const rightQueue = `<g>
+    <rect x="568" y="14" width="398" height="354" rx="4" fill="#0e1a24" stroke="#263744" />
+    <text x="586" y="39" fill="#9aa9b6" class="section-label">FEATURED ROTATION QUEUE</text>
+    <text x="948" y="39" text-anchor="end" fill="#63b3ed" class="pill">FEATURED TOP TRACKS</text>
+    ${queueRows.join('\n    ')}
+  </g>`
+
+  return {
+    width,
+    height,
+    bodyMarkup: `${leftDeck}\n  ${rightQueue}`,
+  }
+}
+
 export function renderSpotifyCard(data, { mode = 'combined' } = {}) {
   const safeMode = mode === 'now' || mode === 'top' ? mode : 'combined'
-  const width = safeMode === 'combined' ? 540 : 495
-  let bodyMarkup = ''
+  let width = 495
   let height = 132
+  let bodyMarkup = ''
 
   if (safeMode === 'now') {
     bodyMarkup = renderNowSection(data, width)
@@ -413,11 +574,10 @@ export function renderSpotifyCard(data, { mode = 'combined' } = {}) {
     bodyMarkup = `${header}\n${topSection.markup}`
     height = topSection.endY + 6
   } else {
-    const nowPart = renderNowSection(data, width)
-    const divider = `<line x1="24" y1="120" x2="${width - 24}" y2="120" stroke="#21262d" stroke-width="1" />`
-    const topPart = renderTopTracksRows(data, 146, width, 24)
-    bodyMarkup = `${nowPart}\n${divider}\n${topPart.markup}`
-    height = topPart.endY + 6
+    const combined = renderCombinedDeckCard(data)
+    width = combined.width
+    height = combined.height
+    bodyMarkup = combined.bodyMarkup
   }
 
   const desc = data.nowPlaying?.isPlaying
@@ -432,13 +592,21 @@ export function renderSpotifyCard(data, { mode = 'combined' } = {}) {
     .pill { font: 700 10px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; letter-spacing: 0.6px; }
     .now-title { font: 600 15.5px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #f0f6fc; }
     .now-sub { font: 400 12.5px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #9da7b3; }
-    .rank { font: 700 12px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #6e7681; }
+    .deck-title { font: 700 20px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #f0f6fc; }
+    .deck-sub { font: 400 12px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #9da7b3; }
+    .deck-hint { font: 400 10.5px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #8b949e; }
+    .open-link { font: 700 11px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; }
+    .btn-label { font: 700 11.5px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; }
+    .embed-title { font: 700 14px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; }
+    .embed-sub { font: 400 12px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; }
+    .embed-save { font: 600 11px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; }
+    .rank { font: 700 11px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; }
     .track-title { font: 600 13px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #e6edf3; }
     .track-sub { font: 400 11.5px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #8b949e; }
-    .duration { font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8b949e; }
-    .meta { font: 600 10.5px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #8b949e; letter-spacing: 0.6px; }
+    .duration { font: 500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8b949e; }
+    .meta { font: 600 10.5px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #9aa9b6; letter-spacing: 0.6px; }
   </style>
-  <rect x="0.5" y="0.5" rx="10" width="${width - 1}" height="${height - 1}" fill="#0d1117" stroke="#30363d" />
+  <rect x="0.5" y="0.5" rx="8" width="${width - 1}" height="${height - 1}" fill="#09121a" stroke="#20303d" />
   ${bodyMarkup}
 </svg>
 `
@@ -459,18 +627,26 @@ function buildTrackPlayBadge(label, track) {
   return `<a href="${escapeXml(track.url || 'https://open.spotify.com/')}"><img src="${escapeXml(badgeUrl)}" alt="${alt}" /></a>`
 }
 
-function buildPlayerLaunchBadge(playerUrl) {
+function buildPlayerActionBadge(label, message, href, color = '1DB954', alt = '') {
   const params = new URLSearchParams({
-    label: '▶ Interactive Player',
-    message: 'Play · Pause · Seek',
-    color: '1DB954',
-    labelColor: '0d1117',
+    label,
+    message,
+    color,
+    labelColor: '0e1a24',
     logo: 'spotify',
     logoColor: 'white',
     style: 'for-the-badge',
   })
   const badgeUrl = `https://img.shields.io/static/v1?${params.toString()}`
-  return `<a href="${escapeXml(playerUrl)}"><img src="${escapeXml(badgeUrl)}" alt="Open interactive Spotify player with play, pause, and seek controls" /></a>`
+  const safeAlt = escapeXml(alt || `${label} ${message}`)
+  return `<a href="${escapeXml(href)}"><img src="${escapeXml(badgeUrl)}" alt="${safeAlt}" /></a>`
+}
+
+function buildTrackDeepLink(playerUrl, track) {
+  const trackId = extractTrackId(track)
+  if (!trackId) return playerUrl
+  const base = playerUrl.split('#')[0].split('?')[0]
+  return `${base}?track=${encodeURIComponent(trackId)}&autoplay=1#spotify`
 }
 
 export function renderSpotifyReadmeBlock(
@@ -480,16 +656,26 @@ export function renderSpotifyReadmeBlock(
   const isPlaying = Boolean(data?.nowPlaying?.isPlaying && data.nowPlaying.track)
   const activeTrack = isPlaying ? data.nowPlaying.track : data?.lastPlayed
   const topTracks = data?.topTracks || []
+  const queue = buildSvgQueue(data)
+  const nextTrack = queue[1] || null
 
-  const buttons = [
-    `  ${buildPlayerLaunchBadge(playerUrl)}`,
+  const autoplayUrl = `${playerUrl.split('#')[0]}?autoplay=1#spotify`
+  const deckActions = [
+    `  ${buildPlayerActionBadge('▶ Play / Pause', 'Interactive Deck', autoplayUrl, '1DB954', 'Open interactive Spotify player with play, pause, and seek controls')}`,
   ]
+  if (nextTrack) {
+    deckActions.push(
+      `  ${buildPlayerActionBadge('Next ⏭', truncateText(nextTrack.name, 20), buildTrackDeepLink(playerUrl, nextTrack), '263744', `Cue next track ${nextTrack.name} in the interactive player`)}`,
+    )
+  }
+
+  const trackButtons = []
   if (activeTrack?.url && !topTracks.some((track) => track.url === activeTrack.url)) {
     const label = isPlaying ? '▶ Now' : '▶ Last'
-    buttons.push(`  ${buildTrackPlayBadge(label, activeTrack)}`)
+    trackButtons.push(`  ${buildTrackPlayBadge(label, activeTrack)}`)
   }
   topTracks.forEach((track, idx) => {
-    buttons.push(`  ${buildTrackPlayBadge(`▶ #${idx + 1}`, track)}`)
+    trackButtons.push(`  ${buildTrackPlayBadge(`▶ #${idx + 1}`, track)}`)
   })
 
   const lines = [
@@ -500,9 +686,13 @@ export function renderSpotifyReadmeBlock(
     '</p>',
     '',
     '<p align="center">',
-    ...buttons,
+    ...deckActions,
     '</p>',
   ]
+
+  if (trackButtons.length > 0) {
+    lines.push('', '<p align="center">', ...trackButtons, '</p>')
+  }
 
   return lines.join('\n')
 }

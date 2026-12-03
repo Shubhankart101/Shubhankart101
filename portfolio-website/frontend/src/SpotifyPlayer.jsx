@@ -115,6 +115,9 @@ export default function SpotifyPlayer() {
       .then((snapshot) => {
         const items = normalizePlayablePlaylist(snapshot)
         const startIdx = resolveInitialTrackIndex(items)
+        if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('autoplay') === '1') {
+          pendingPlayRef.current = true
+        }
         setPlaylist(items)
         setActiveIndex(startIdx)
         setRangeLabel(snapshot?.rangeLabel || 'LAST 4 WEEKS')

@@ -67,6 +67,7 @@
     .spotify-range{color:var(--muted);font:600 10px var(--display);letter-spacing:.08em;text-transform:uppercase}
     .spotify-current{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:14px;align-items:center}
     .spotify-cover{width:68px;height:68px;object-fit:cover;border:1px solid var(--line);background:#09121a;display:grid;place-items:center;color:var(--muted);font:700 20px var(--display)}
+    .spotify-cover[hidden]{display:none}
     .spotify-track-title{margin:0 0 4px;font:700 20px/1.2 var(--display);overflow-wrap:anywhere}
     .spotify-track-meta{margin:0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
     .spotify-ext{color:#1DB954;font:700 11px var(--display);text-decoration:none;white-space:nowrap}
@@ -543,7 +544,9 @@
           spotifyStatus.textContent = 'Connect Spotify credentials or wait for the scheduled workflow to populate your tracks.';
           return;
         }
-        const requestedTrack = new URLSearchParams(window.location.search).get('track');
+        const searchParams = new URLSearchParams(window.location.search);
+        const requestedTrack = searchParams.get('track');
+        if (searchParams.get('autoplay') === '1') pendingAutoPlay = true;
         const requestedIdx = requestedTrack
           ? spotifyPlaylist.findIndex((t) => t.id === requestedTrack || t.uri === requestedTrack)
           : -1;

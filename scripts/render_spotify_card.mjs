@@ -4,10 +4,23 @@ import { fileURLToPath } from 'node:url'
 import {
   fetchSpotifyProfileData,
   renderSpotifyCard,
+  renderSpotifyReadmeBlock,
+  replaceSpotifyReadmeSection,
 } from '../portfolio-website/frontend/netlify/lib/spotify-card.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUTPUT_PATH = path.join(ROOT, 'assets', 'spotify-card.svg')
+const README_PATH = path.join(ROOT, 'README.md')
+
+function writeIfChanged(filePath, content) {
+  const previous = fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : null
+  if (previous !== content) {
+    fs.mkdirSync(path.dirname(filePath), { recursive: true })
+    fs.writeFileSync(filePath, content, 'utf8')
+    return true
+  }
+  return false
+}
 
 async function main() {
   const skipIfUnconfigured = process.argv.includes('--skip-if-unconfigured')
@@ -29,14 +42,17 @@ async function main() {
   })
 
   const svg = renderSpotifyCard(data, { mode: 'combined' })
-  fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true })
-  const previous = fs.existsSync(OUTPUT_PATH) ? fs.readFileSync(OUTPUT_PATH, 'utf8') : null
-  if (previous !== svg) {
-    fs.writeFileSync(OUTPUT_PATH, svg, 'utf8')
-    console.log(`Updated ${OUTPUT_PATH}`)
-  } else {
-    console.log('assets/spotify-card.svg is already up to date.')
+  const svgUpdated = writeIfChanged(OUTPUT_PATH, svg)
+
+  let readmeUpdated = false
+  if (fs.existsSync(README_PATH)) {
+    const readme = fs.readFileSync(README_PATH, 'utf8')
+    const block = renderSpotifyReadmeBlock(data)
+    const updatedReadme = replaceSpotifyReadmeSection(readme, block)
+    readmeUpdated = writeIfChanged(README_PATH, updatedReadme)
   }
+
+  console.log(`Spotify SVG updated: ${svgUpdated}; README updated: ${readmeUpdated}.`)
 }
 
 main().catch((error) => {

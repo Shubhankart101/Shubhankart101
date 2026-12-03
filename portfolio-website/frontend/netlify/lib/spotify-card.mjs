@@ -236,8 +236,18 @@ function renderEqualizer(x, y) {
   </g>`
 }
 
+export const SPOTIFY_START_MARKER = '<!-- SPOTIFY_CARD_START -->'
+export const SPOTIFY_END_MARKER = '<!-- SPOTIFY_CARD_END -->'
+
+function renderPlayCircle(cx, cy) {
+  return `<g transform="translate(${cx - 16}, ${cy - 16})" aria-hidden="true">
+    <circle cx="16" cy="16" r="16" fill="#1DB954" />
+    <path d="M13 10.5L22.5 16L13 21.5V10.5Z" fill="#0d1117" />
+  </g>`
+}
+
 function renderNowSection(data, width) {
-  const { configured, nowPlaying, lastPlayed } = data
+  const { configured, nowPlaying, lastPlayed, topTracks = [] } = data
   const isPlaying = Boolean(nowPlaying?.isPlaying && nowPlaying.track)
   const activeTrack = isPlaying ? nowPlaying.track : lastPlayed
 
@@ -251,8 +261,8 @@ function renderNowSection(data, width) {
   let title = 'Not listening right now'
   let subtitle = 'Connect Spotify credentials to show live playback &amp; top tracks'
 
-  const maxTitleChars = width < 520 ? 34 : 38
-  const maxSubChars = width < 520 ? 42 : 48
+  const maxTitleChars = width < 520 ? 32 : 36
+  const maxSubChars = width < 520 ? 38 : 44
 
   if (configured) {
     if (isPlaying) {
@@ -262,6 +272,9 @@ function renderNowSection(data, width) {
     } else if (lastPlayed) {
       title = 'Not listening right now'
       subtitle = `Last played: ${escapeXml(truncateText(`${lastPlayed.name} — ${lastPlayed.artists}`, maxSubChars - 4))}`
+    } else if (topTracks.length > 0) {
+      title = 'Not listening right now'
+      subtitle = `Play #1: ${escapeXml(truncateText(topTracks[0].name, maxSubChars - 9))}`
     } else {
       title = 'Not listening right now'
       subtitle = 'No active playback or recent tracks found'
@@ -269,13 +282,17 @@ function renderNowSection(data, width) {
   }
 
   const artMarkup = renderArtwork(
-    isPlaying ? activeTrack?.artDataUri : lastPlayed?.artDataUri,
+    isPlaying ? activeTrack?.artDataUri : lastPlayed?.artDataUri || topTracks[0]?.artDataUri,
     24,
     46,
     56,
     'now-art-clip',
   )
-  const rightGraphic = isPlaying ? renderEqualizer(width - 42, 66) : ''
+  const rightGraphic = isPlaying
+    ? renderEqualizer(width - 42, 66)
+    : configured && (lastPlayed || topTracks.length > 0)
+      ? renderPlayCircle(width - 40, 74)
+      : ''
 
   return `<g>
     <g transform="translate(24, 20)">
@@ -315,8 +332,8 @@ function renderTopTracksRows(data, startY, width, titleX = 24) {
     const rowY = startY + 18 + idx * 46
     const rank = `#${idx + 1}`
     const art = renderArtwork(track.artDataUri, 52, rowY, 32, `top-art-${idx}`)
-    const title = escapeXml(truncateText(track.name, width < 520 ? 37 : 42))
-    const artist = escapeXml(truncateText(track.artists, width < 520 ? 43 : 48))
+    const title = escapeXml(truncateText(track.name, width < 520 ? 33 : 38))
+    const artist = escapeXml(truncateText(track.artists, width < 520 ? 38 : 44))
     const duration = formatDuration(track.durationMs)
     rows.push(
       `<g>
@@ -324,7 +341,9 @@ function renderTopTracksRows(data, startY, width, titleX = 24) {
         ${art}
         <text x="96" y="${rowY + 13}" class="track-title">${title}</text>
         <text x="96" y="${rowY + 29}" class="track-sub">${artist}</text>
-        <text x="${width - 24}" y="${rowY + 20}" text-anchor="end" class="duration">${duration}</text>
+        <text x="${width - 54}" y="${rowY + 20}" text-anchor="end" class="duration">${duration}</text>
+        <circle cx="${width - 33}" cy="${rowY + 16}" r="9" fill="#161b22" stroke="#30363d" />
+        <path d="M${width - 35.5} ${rowY + 12}L${width - 28.5} ${rowY + 16}L${width - 35.5} ${rowY + 20}Z" fill="#1DB954" />
       </g>`,
     )
   })
@@ -378,4 +397,69 @@ export function renderSpotifyCard(data, { mode = 'combined' } = {}) {
   ${bodyMarkup}
 </svg>
 `
+}
+
+function buildTrackPlayBadge(label, track) {
+  const params = new URLSearchParams({
+    label,
+    message: truncateText(track.name, 26),
+    color: '1DB954',
+    labelColor: '0d1117',
+    logo: 'spotify',
+    logoColor: 'white',
+    style: 'flat-square',
+  })
+  const badgeUrl = `https://img.shields.io/static/v1?${params.toString()}`
+  const alt = escapeXml(`Play ${track.name} by ${track.artists} on Spotify`)
+  return `<a href="${escapeXml(track.url || 'https://open.spotify.com/')}"><img src="${escapeXml(badgeUrl)}" alt="${alt}" /></a>`
+}
+
+export function renderSpotifyReadmeBlock(data, { imageSrc = 'assets/spotify-card.svg' } = {}) {
+  const isPlaying = Boolean(data?.nowPlaying?.isPlaying && data.nowPlaying.track)
+  const activeTrack = isPlaying ? data.nowPlaying.track : data?.lastPlayed
+  const topTracks = data?.topTracks || []
+  const primaryTrack = activeTrack || topTracks[0] || null
+  const primaryUrl = primaryTrack?.url || 'https://open.spotify.com/'
+
+  const buttons = []
+  if (activeTrack?.url && !topTracks.some((track) => track.url === activeTrack.url)) {
+    const label = isPlaying ? '▶ Now' : '▶ Last'
+    buttons.push(`  ${buildTrackPlayBadge(label, activeTrack)}`)
+  }
+  topTracks.forEach((track, idx) => {
+    buttons.push(`  ${buildTrackPlayBadge(`▶ #${idx + 1}`, track)}`)
+  })
+
+  const lines = [
+    '<p align="center">',
+    `  <a href="${escapeXml(primaryUrl)}">`,
+    `    <img src="${escapeXml(imageSrc)}" alt="Spotify Now Listening and Featured Top Tracks" />`,
+    '  </a>',
+    '</p>',
+  ]
+
+  if (buttons.length > 0) {
+    lines.push('', '<p align="center">', ...buttons, '</p>')
+  }
+
+  return lines.join('\n')
+}
+
+export function replaceSpotifyReadmeSection(readme, generatedBlock) {
+  if (
+    readme.split(SPOTIFY_START_MARKER).length - 1 !== 1 ||
+    readme.split(SPOTIFY_END_MARKER).length - 1 !== 1
+  ) {
+    raiseMissingMarkers()
+  }
+  const start = readme.indexOf(SPOTIFY_START_MARKER) + SPOTIFY_START_MARKER.length
+  const end = readme.indexOf(SPOTIFY_END_MARKER)
+  if (start >= end) {
+    raiseMissingMarkers()
+  }
+  return `${readme.slice(0, start)}\n${generatedBlock}\n${readme.slice(end)}`
+}
+
+function raiseMissingMarkers() {
+  throw new Error('README must contain exactly one Spotify card marker pair.')
 }

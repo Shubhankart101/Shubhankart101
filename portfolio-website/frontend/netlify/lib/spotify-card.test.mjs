@@ -2,9 +2,13 @@ import assert from 'node:assert/strict'
 import { afterEach, describe, it } from 'node:test'
 import handler from '../functions/spotify.mjs'
 import {
+  SPOTIFY_END_MARKER,
+  SPOTIFY_START_MARKER,
   fetchSpotifyProfileData,
   formatDuration,
   renderSpotifyCard,
+  renderSpotifyReadmeBlock,
+  replaceSpotifyReadmeSection,
   truncateText,
 } from './spotify-card.mjs'
 
@@ -155,5 +159,31 @@ describe('spotify-card helper and Netlify function', () => {
     assert.equal(response.headers.get('content-type'), 'image/svg+xml; charset=utf-8')
     assert.match(text, /<svg /)
     assert.match(text, /Not listening right now/)
+  })
+
+  it('builds playable README track buttons and updates marker section cleanly', () => {
+    const t1 = { name: 'Simple Man', artists: 'Lynyrd Skynyrd', url: 'https://open.spotify.com/track/1' }
+    const t2 = { name: 'Hukum - Thalaivar Alappara', artists: 'Anirudh', url: 'https://open.spotify.com/track/2' }
+    const block = renderSpotifyReadmeBlock({
+      configured: true,
+      nowPlaying: { isPlaying: false, track: null },
+      lastPlayed: null,
+      topTracks: [t1, t2],
+    })
+
+    assert.match(block, /href="https:\/\/open\.spotify\.com\/track\/1"/)
+    assert.match(block, /href="https:\/\/open\.spotify\.com\/track\/2"/)
+    assert.match(block, /img\.shields\.io\/static\/v1/)
+    assert.match(block, /Play Simple Man by Lynyrd Skynyrd on Spotify/)
+
+    const updated = replaceSpotifyReadmeSection(
+      `Before\n${SPOTIFY_START_MARKER}\nold\n${SPOTIFY_END_MARKER}\nAfter`,
+      block,
+    )
+    assert.match(updated, /Before/)
+    assert.match(updated, /After/)
+    assert.doesNotMatch(updated, /\nold\n/)
+
+    assert.throws(() => replaceSpotifyReadmeSection('missing markers', block))
   })
 })

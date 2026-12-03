@@ -247,13 +247,15 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 
 ## 🎧 On Repeat
 
+<!-- SPOTIFY_CARD_START -->
 <p align="center">
   <a href="https://open.spotify.com/">
     <img src="assets/spotify-card.svg" alt="Spotify Now Listening and Featured Top Tracks" />
   </a>
 </p>
+<!-- SPOTIFY_CARD_END -->
 
-<p align="center"><sub>Shows live/last played status and top featured tracks · powered by <code>spotify-card.mjs</code> via GitHub Actions or Netlify <code>/spotify.svg</code>.</sub></p>
+<p align="center"><sub>Click the card or any <strong>▶ Play</strong> track button below it to open and play directly on Spotify · powered by <code>spotify-card.mjs</code>.</sub></p>
 
 ## 🎉 Fun Corner
 

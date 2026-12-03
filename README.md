@@ -69,15 +69,15 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 
 | Language | Repositories | Stars | Forks | Watchers |
 |:--|--:|--:|--:|--:|
-| Python | 27 | 0 | 0 | 0 |
+| Python | 28 | 0 | 0 | 0 |
 | Other | 12 | 0 | 0 | 0 |
 | C# | 3 | 0 | 0 | 0 |
 | HCL | 2 | 0 | 0 | 0 |
-| JavaScript | 2 | 0 | 0 | 0 |
 | Shell | 2 | 0 | 0 | 0 |
 | CSS | 1 | 0 | 0 | 0 |
 | Go Template | 1 | 0 | 0 | 0 |
 | HTML | 1 | 0 | 0 | 0 |
+| JavaScript | 1 | 0 | 0 | 0 |
 | Jupyter Notebook | 1 | 0 | 0 | 0 |
 | PowerShell | 1 | 0 | 0 | 0 |
 | TypeScript | 1 | 0 | 0 | 0 |
@@ -127,7 +127,7 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 | [RetrievalAsAToolLoop](https://github.com/Shubhankart101/RetrievalAsAToolLoop) | Python | 0 | 0 | 0 | 0 | 2026-11-10 | Source |
 | [SharedStateReleaseCrew](https://github.com/Shubhankart101/SharedStateReleaseCrew) | Python | 0 | 0 | 0 | 0 | 2026-11-16 | Source |
 | [ShellScriptingForDevOpsRepoForNotes](https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes) | Shell | 0 | 0 | 0 | 0 | 2026-08-21 | Source |
-| [Shubhankart101](https://github.com/Shubhankart101/Shubhankart101) | JavaScript | 0 | 0 | 0 | 0 | 2026-11-12 | Source |
+| [Shubhankart101](https://github.com/Shubhankart101/Shubhankart101) | Python | 0 | 0 | 0 | 0 | 2026-12-03 | Source |
 | [Shubhankart101.github.io](https://github.com/Shubhankart101/Shubhankart101.github.io) | HTML | 0 | 0 | 0 | 0 | 2019-09-06 | Source |
 | [SmartHotel360-Website](https://github.com/Shubhankart101/SmartHotel360-Website) | Other | 0 | 0 | 0 | 0 | 2021-10-05 | Fork |
 | [SpecialistReviewer](https://github.com/Shubhankart101/SpecialistReviewer) | Python | 0 | 0 | 0 | 0 | 2026-11-16 | Source |

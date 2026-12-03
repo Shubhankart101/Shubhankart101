@@ -249,9 +249,17 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 
 <!-- SPOTIFY_CARD_START -->
 <p align="center">
-  <a href="https://open.spotify.com/">
+  <a href="https://open.spotify.com/track/7pptwdzVuFDNJlqAqVgf1T">
     <img src="assets/spotify-card.svg" alt="Spotify Now Listening and Featured Top Tracks" />
   </a>
+</p>
+
+<p align="center">
+  <a href="https://open.spotify.com/track/7pptwdzVuFDNJlqAqVgf1T"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%231&amp;message=Adhoora.&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Adhoora. by Mayavi Rox, Arjoo Das, Pishach on Spotify" /></a>
+  <a href="https://open.spotify.com/track/1XKxiWemK2bQZuSvT6DU6B"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%232&amp;message=Over+There&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Over There by chris gerolmo &amp; g.o.d. on Spotify" /></a>
+  <a href="https://open.spotify.com/track/0rlLBWFFTQiOWi963SH9bb"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%233&amp;message=Choo+Lo&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Choo Lo by The Local Train on Spotify" /></a>
+  <a href="https://open.spotify.com/track/5sgKNeR32p6mdynX6J3rky"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%234&amp;message=La+Mer+%28En+Directo%29&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play La Mer (En Directo) by Julio Iglesias on Spotify" /></a>
+  <a href="https://open.spotify.com/track/0TL0LFcwIBF5eX7arDIKxY"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%235&amp;message=Husn&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Husn by Anuv Jain on Spotify" /></a>
 </p>
 <!-- SPOTIFY_CARD_END -->
 

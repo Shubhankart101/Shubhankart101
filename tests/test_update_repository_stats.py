@@ -7,6 +7,13 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from scripts.profile_cards import (
+    fetch_github_insights,
+    render_pinned_repo_card,
+    render_stats_card,
+    render_top_languages_card,
+    update_profile_svg_cards,
+)
 from scripts.update_repository_stats import (
     END_MARKER,
     START_MARKER,
@@ -142,6 +149,124 @@ class RepositoryStatsTests(unittest.TestCase):
         self.assertEqual(open_url.call_count, 2)
         self.assertIn("page=2", open_url.call_args_list[1].args[0].full_url)
         self.assertEqual(open_url.call_args_list[0].args[0].get_header("Authorization"), "Bearer test-token")
+
+
+class ProfileCardsTests(unittest.TestCase):
+    def test_render_stats_card_includes_metrics_and_valid_svg(self):
+        svg = render_stats_card(
+            {
+                "sourceRepos": 42,
+                "stars": 12,
+                "commitsThisYear": 417,
+                "contributionsLastYear": 460,
+                "pullRequests": 5,
+            },
+            public_repos_count=54,
+            year=2026,
+        )
+
+        self.assertTrue(svg.startswith("<svg "))
+        self.assertIn("54 (42 original)", svg)
+        self.assertIn("Total Commits (2026):", svg)
+        self.assertIn("417", svg)
+        self.assertIn("460", svg)
+        self.assertIn("12", svg)
+
+    def test_render_top_languages_card_calculates_percentages(self):
+        svg = render_top_languages_card(
+            [
+                {"name": "Python", "bytes": 750, "color": "#3572A5"},
+                {"name": "C#", "bytes": 250, "color": "#7355dd"},
+            ]
+        )
+
+        self.assertIn("Most Used Languages", svg)
+        self.assertIn("Python 75.00%", svg)
+        self.assertIn("C# 25.00%", svg)
+
+    def test_render_pinned_repo_card_wraps_and_truncates_long_description(self):
+        long_desc = " ".join(["word"] * 40)
+        svg = render_pinned_repo_card(
+            repo_name="DemoRepo",
+            description=long_desc,
+            language="Python",
+            language_color="#3572A5",
+            stars=3,
+            forks=1,
+            license_name="MIT",
+        )
+
+        self.assertIn("DemoRepo", svg)
+        self.assertIn("...", svg)
+        self.assertIn("MIT", svg)
+        self.assertIn("Python", svg)
+
+    def test_fetch_github_insights_excludes_noisy_repos_and_aggregates_languages(self):
+        graphql_response = {
+            "data": {
+                "user": {
+                    "repositories": {
+                        "totalCount": 2,
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                        "nodes": [
+                            {
+                                "name": "Python_DSA",
+                                "description": None,
+                                "stargazerCount": 0,
+                                "forkCount": 0,
+                                "licenseInfo": None,
+                                "primaryLanguage": {"name": "Python", "color": "#3572A5"},
+                                "languages": {
+                                    "edges": [
+                                        {"size": 999999, "node": {"name": "C", "color": "#555555"}}
+                                    ]
+                                },
+                            },
+                            {
+                                "name": "DevTrack",
+                                "description": "Issue tracker",
+                                "stargazerCount": 4,
+                                "forkCount": 1,
+                                "licenseInfo": {"spdxId": "MIT"},
+                                "primaryLanguage": {"name": "Python", "color": "#3572A5"},
+                                "languages": {
+                                    "edges": [
+                                        {"size": 800, "node": {"name": "Python", "color": "#3572A5"}},
+                                        {"size": 200, "node": {"name": "HCL", "color": "#844FBA"}},
+                                    ]
+                                },
+                            },
+                        ],
+                    },
+                    "pullRequests": {"totalCount": 2},
+                    "issues": {"totalCount": 1},
+                    "contributionsCollection": {
+                        "totalCommitContributions": 150,
+                        "restrictedContributionsCount": 10,
+                        "contributionCalendar": {"totalContributions": 180},
+                    },
+                }
+            }
+        }
+        payload = io.BytesIO(json.dumps(graphql_response).encode("utf-8"))
+        with patch("urllib.request.urlopen", return_value=payload):
+            insights = fetch_github_insights("Shubhankart101", "test-token")
+
+        self.assertEqual(insights["commitsThisYear"], 160)
+        self.assertEqual(insights["contributionsLastYear"], 180)
+        self.assertEqual(insights["stars"], 4)
+        self.assertEqual([lang["name"] for lang in insights["languages"]], ["Python", "HCL"])
+
+    def test_update_profile_svg_cards_skips_when_token_is_missing(self):
+        written = {}
+
+        def fake_write(path, content):
+            written[path] = content
+            return True
+
+        count = update_profile_svg_cards([], "Shubhankart101", None, "assets", "projects.json", fake_write)
+        self.assertEqual(count, 0)
+        self.assertEqual(written, {})
 
 
 if __name__ == "__main__":

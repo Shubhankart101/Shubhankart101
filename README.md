@@ -1,94 +1,63 @@
-<h1 align="center">Complex cloud work.<br><strong>Made dependable.</strong></h1>
+<p align="center">
+  <a href="https://shubhankart101.github.io/Shubhankart101/">
+    <img width="100%" src="assets/gh-readme-header.svg" alt="Shubhankar Thapliyal — Azure DevOps Engineer, Technical Lead &amp; Agentic AI" />
+  </a>
+</p>
 
-<p align="center"><strong>AZURE DEVOPS ENGINEER · TECHNICAL LEAD · CUSTOMER-FOCUSED CLOUD DELIVERY</strong></p>
+# Hi, I'm Shubhankar 👋🏾 👨🏽‍💻
 
-<p align="center"><strong>I build reliable cloud platforms, automation, and delivery systems close to the people who depend on them.</strong></p>
+I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, with **8+ years** of experience turning complex cloud delivery and operations problems into dependable production systems. Across **Azure** and **AWS**, I design repeatable **Terraform** and **Ansible** automation, build **CI/CD** pipelines, lead **Level 3** incident resolution, and engineer **Agentic AI / RAG** platforms. I also spent **5 years as a Microsoft Certified Trainer** helping engineers bridge cloud theory and production delivery — and I'm building toward **Microsoft Forward Deployment Engineering**.
 
 <p>
-	<a href="https://www.linkedin.com/in/shubhankarthapliyal"><img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="Connect on LinkedIn"></a>
-	<a href="https://github.com/Shubhankart101"><img src="https://img.shields.io/badge/GitHub-Follow-181717?style=for-the-badge&logo=github&logoColor=white" alt="Follow on GitHub"></a>
-	<a href="https://x.com/Shubhankar71721"><img src="https://img.shields.io/badge/X-Follow-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow on X"></a>
-	<a href="mailto:shubhankar.thapliyal@gmail.com"><img src="https://img.shields.io/badge/Email-Contact%20me-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email Shubhankar"></a>
-	<a href="tel:+919760624933"><img src="https://img.shields.io/badge/Phone-%2B91%209760624933-2ea44f?style=for-the-badge&logo=phone&logoColor=white" alt="Call Shubhankar"></a>
-	<a href="RESUME.md"><img src="https://img.shields.io/badge/Read%20ATS%20resume-2ea44f?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Read ATS resume"></a>
-	<a href="https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf"><img src="https://img.shields.io/badge/Download%20ATS%20resume%20PDF-1f6feb?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Download ATS resume PDF"></a>
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&duration=3000&pause=900&color=63B3ED&vCenter=true&width=720&height=30&lines=Cloud+delivery+that+works+in+the+real+world.;Infrastructure+as+Code+%7C+CI%2FCD+%7C+Agentic+AI+%26+MCP.;Building+toward+Microsoft+Forward+Deployment+Engineering." alt="Typing animation" />
 </p>
 
-<details>
-<summary><strong>Static GitHub portfolio backup</strong></summary>
+**About me**
 
-This profile README remains the no-build backup for career details, projects, and resume links if the interactive website is unavailable.
+- 💼 Technical Lead & Azure DevOps Engineer at **Wipro** *(previously **AAPC** and **Mindtree / Microsoft VSO Engineering Operations**)*
+- 📈 Improved infrastructure deployment speed by **35%**, reduced complex incident resolution time by **25%**, and cut manual scripting effort by **60%** via GenAI-powered Ansible tooling
+- 🤖 Building production **RAG**, **LangGraph**, **MCP**, **Django**, and **.NET** cloud-native systems with **Terraform** and **CI/CD** eval gates
+- 🎓 **Microsoft Certified Trainer (5 yrs)** · DevOps Engineer Expert · Azure Solutions Architect Expert · HashiCorp Terraform Associate (003)
+- 💬 Ask me about **Azure, Terraform, Ansible, Kubernetes, CI/CD, or Agentic AI** — or read my [**ATS Resume**](RESUME.md) ([**PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf))
 
-- [Featured repositories](#-featured-repositories)
-- [Static GitHub Pages portfolio backup](https://shubhankart101.github.io/Shubhankart101/)
-- [ATS resume](RESUME.md)
-- [Contact by email](mailto:shubhankar.thapliyal@gmail.com)
-- [Portfolio website setup and source](portfolio-website/README.md)
+<code><img height="22" alt="Microsoft Azure" title="Microsoft Azure" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/azure/azure.png"></code>
+<code><img height="22" alt="AWS" title="AWS" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/aws/aws.png"></code>
+<code><img height="22" alt="Terraform" title="Terraform" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/terraform/terraform.png"></code>
+<code><img height="22" alt="Ansible" title="Ansible" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/ansible/ansible.png"></code>
+<code><img height="22" alt="Docker" title="Docker" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/docker/docker.png"></code>
+<code><img height="22" alt="Kubernetes" title="Kubernetes" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/kubernetes/kubernetes.png"></code>
+<code><img height="22" alt="Python" title="Python" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/python/python.png"></code>
+<code><img height="22" alt="Django" title="Django" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/django/django.png"></code>
+<code><img height="22" alt="FastAPI" title="FastAPI" src="https://raw.githubusercontent.com/github/explore/main/topics/fastapi/fastapi.png"></code>
+<code><img height="22" alt=".NET" title=".NET" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/dotnet/dotnet.png"></code>
+<code><img height="22" alt="C#" title="C#" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/csharp/csharp.png"></code>
+<code><img height="22" alt="PowerShell" title="PowerShell" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/powershell/powershell.png"></code>
+<code><img height="22" alt="Bash" title="Bash" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/bash/bash.png"></code>
+<code><img height="22" alt="GitLab CI/CD" title="GitLab CI/CD" src="https://raw.githubusercontent.com/github/explore/main/topics/gitlab/gitlab.png"></code>
+<code><img height="22" alt="LangChain" title="LangChain / LangGraph" src="https://raw.githubusercontent.com/github/explore/main/topics/langchain/langchain.png"></code>
+<code><img height="22" alt="Git" title="Git" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/git/git.png"></code>
+<code><img height="22" alt="Linux" title="Linux" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/linux/linux.png"></code>
 
-<sub>GitHub Pages needs to be enabled once in this repository's Settings → Pages → Source: GitHub Actions. Until then, this profile README is the live fallback.</sub>
+## Find me around the web 🌎 <a href="https://shubhankart101.github.io/Shubhankart101/"><img align="right" width="165" src="assets/shubhankar-avatar.png" alt="Shubhankar Thapliyal developer avatar" /></a>
 
-</details>
+- 🌐 Exploring interactive work on my [**Portfolio Website**](https://shubhankart101.github.io/Shubhankart101/) *([React + Django source](portfolio-website/README.md))*
+- 💼 Connecting on [**LinkedIn**](https://www.linkedin.com/in/shubhankarthapliyal) & [**X**](https://x.com/Shubhankar71721)
+- 📄 Reading my [**ATS Resume**](RESUME.md) or downloading the [**PDF version**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf)
+- 📬 Reaching out via [**Email**](mailto:shubhankar.thapliyal@gmail.com) or [**Phone (+91 9760624933)**](tel:+919760624933)
+- 🏍️ Outside work: technical blogging, horology, motorcycle restoration, adventure touring & exploring cuisines
 
-## Shubhankar Thapliyal
+<br clear="both" />
 
-### Azure DevOps Engineer | Technical Lead | Aspiring Microsoft Forward Deployment Engineer
+---
 
-I build reliable Azure and AWS delivery platforms through CI/CD, Terraform, Ansible, cloud automation, and production-focused engineering.
+## 📊 GitHub Snapshot
 
-**8+ years · Azure · AWS · Azure DevOps · GitHub Actions · GitLab CI/CD · Django · .NET · Terraform · Ansible · Docker · Kubernetes**
+| <a href="https://github.com/Shubhankart101"><img align="center" src="assets/github-stats.svg" alt="Shubhankar Thapliyal's GitHub Stats" /></a> | <a href="https://github.com/Shubhankart101"><img align="center" src="assets/top-langs.svg" alt="Most Used Languages" /></a> |
+| :---: | :---: |
 
 <p align="center">
-	<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&duration=3000&pause=900&color=63B3ED&center=true&vCenter=true&width=760&lines=Cloud+delivery+that+works+in+the+real+world;Infrastructure+as+code+%7C+CI%2FCD+%7C+automation;Building+toward+Microsoft+Forward+Deployment+Engineering" alt="Typing animation">
+  <img src="https://streak-stats.demolab.com?user=Shubhankart101&background=0D1117&border=30363D&stroke=30363D&ring=63B3ED&fire=F6C344&currStreakNum=F0F6FC&sideNums=F0F6FC&currStreakLabel=63B3ED&sideLabels=9DA7B3&dates=9DA7B3&border_radius=10" alt="Shubhankar Thapliyal's GitHub Contribution Streak" />
 </p>
-
-<p align="center">
-	<a href="https://github.com/Shubhankart101?tab=repositories"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Fusers%2FShubhankart101&query=%24.public_repos&label=Public%20repositories&color=1f6feb&style=for-the-badge&logo=github" alt="Public repositories"></a>
-	<a href="https://github.com/Shubhankart101?tab=followers"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Fusers%2FShubhankart101&query=%24.followers&label=Followers&color=2ea44f&style=for-the-badge&logo=github" alt="GitHub followers"></a>
-	<a href="https://github.com/Shubhankart101?tab=overview"><img src="https://img.shields.io/badge/All%20project%20activity-View-6f42c1?style=for-the-badge&logo=github" alt="View all project activity"></a>
-</p>
-
-<p align="center">
-	<a href="https://github.com/Shubhankart101/DevTrack/actions"><img src="https://img.shields.io/badge/Open%20pipeline%20runs-DevTrack-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="Open DevTrack pipeline runs"></a>
-	<a href="https://github.com/Shubhankart101?tab=repositories"><img src="https://img.shields.io/badge/Browse%20all%20repositories-Open-6f42c1?style=for-the-badge&logo=github&logoColor=white" alt="Browse all repositories"></a>
-</p>
-
-<details>
-<summary><strong>More about me</strong></summary>
-
-I am a Technical Lead and DevOps Engineer based in New Delhi, India, with 8+ years of experience turning complex delivery and operations problems into reliable engineering systems.
-
-- **What I build:** cloud-agnostic platforms across Azure and AWS, with Terraform, Ansible, Docker, Kubernetes, Azure DevOps, GitHub Actions, and GitLab CI/CD.
-- **How I work:** make delivery repeatable, keep infrastructure reviewable, design for failure, and leave teams with clear runbooks and ownership.
-- **Where I add value:** platform modernization, shared automation, CI/CD enablement, production troubleshooting, governance, security, and operational readiness.
-- **Recent impact:** improved deployment speed by 35%, reduced production resolution time by 25%, and helped reduce manual automation effort by 60% through reusable tooling.
-- **Current direction:** Microsoft Forward Deployment Engineering, combining technical depth with customer-facing implementation and practical problem solving.
-- **Outside work:** technical blogging, non-fiction, horology, motorcycle restoration, adventure touring, and exploring cuisines.
-- **Languages:** English and Hindi.
-- **Open to:** conversations about Azure delivery, DevOps automation, platform engineering, and thoughtful technical leadership.
-
-</details>
-
-## 📊 GitHub Activity
-
-<details>
-<summary><strong>Open detailed GitHub graphs</strong></summary>
-
-<p align="center">
-	<img src="https://github-readme-activity-graph.vercel.app/graph?username=Shubhankart101&custom_title=Monthly%20GitHub%20Activity&area=true&hide_border=true&radius=8&point=63B3ED&line=2ea44f&color=9da7b3&bg_color=0d1117" alt="Monthly GitHub activity graph">
-</p>
-
-<p align="center">
-	<img src="https://github-readme-stats.vercel.app/api?username=Shubhankart101&show_icons=true&hide_border=true&include_all_commits=true&count_private=true&theme=transparent&title_color=63B3ED&icon_color=2ea44f&text_color=9da7b3" alt="GitHub contribution statistics">
-	<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=Shubhankart101&layout=compact&hide_border=true&theme=transparent&title_color=63B3ED&text_color=9da7b3" alt="Most used programming languages">
-</p>
-
-<p align="center">
-	<img src="https://streak-stats.demolab.com?user=Shubhankart101&hide_border=true&theme=transparent&ring=63B3ED&fire=F6C344&currStreakLabel=63B3ED&sideLabels=9da7b3&dates=9da7b3" alt="GitHub contribution streak">
-</p>
-
-</details>
-
-<p align="center"><sub>Activity graph refreshes monthly through the profile maintenance workflow.</sub></p>
 
 <!-- GITHUB_REPO_STATS_START -->
 <details>
@@ -177,100 +146,21 @@ I am a Technical Lead and DevOps Engineer based in New Delhi, India, with 8+ yea
 </details>
 <!-- GITHUB_REPO_STATS_END -->
 
-## DevOps Delivery Cycle
+---
 
-<p align="center">
-	<img src="devops-methodology-loop.gif" width="760" alt="Animated DevOps methodology loop: plan, code, build, test, release, deploy, operate, improve">
-</p>
+## 📌 Top Repositories
 
-<p align="center">
-	<a href="https://github.com/Shubhankart101/DevTrack"><img src="https://raw.githubusercontent.com/Shubhankart101/DevTrack/main/docs/assets/office.gif" width="180" alt="Plan and collaborate"></a>
-	<a href="https://github.com/Shubhankart101/DevTrack/actions"><img src="https://raw.githubusercontent.com/Shubhankart101/DevTrack/main/docs/assets/bounce-dwight.gif" width="180" alt="Build and test"></a>
-	<a href="https://github.com/Shubhankart101/DevTrack/actions"><img src="https://raw.githubusercontent.com/Shubhankart101/DevTrack/main/docs/assets/great-job.gif" width="180" alt="Deploy successfully"></a>
-	<a href="https://github.com/Shubhankart101/DevTrack/issues"><img src="https://raw.githubusercontent.com/Shubhankart101/DevTrack/main/docs/assets/eyebrow-raise-dwight.gif" width="180" alt="Monitor and review"></a>
-	<a href="https://github.com/Shubhankart101/DevTrack/actions"><img src="https://raw.githubusercontent.com/Shubhankart101/DevTrack/main/docs/assets/tired-office.gif" width="180" alt="Improve and repeat"></a>
-</p>
+| <a href="https://github.com/Shubhankart101/production-rag-qa"><img align="center" src="assets/pins/pin-production-rag-qa.svg" alt="production-rag-qa" /></a> | <a href="https://github.com/Shubhankart101/DevTrack"><img align="center" src="assets/pins/pin-devtrack.svg" alt="DevTrack" /></a> |
+| :---: | :---: |
+| <a href="https://github.com/Shubhankart101/LLM-PoweredFileSystemAssistant"><img align="center" src="assets/pins/pin-llm-filesystem-assistant.svg" alt="LLM-PoweredFileSystemAssistant" /></a> | <a href="https://github.com/Shubhankart101/DiscoverAndUseLocalMCP"><img align="center" src="assets/pins/pin-discover-local-mcp.svg" alt="DiscoverAndUseLocalMCP" /></a> |
+| <a href="https://github.com/Shubhankart101/India-s-Journey"><img align="center" src="assets/pins/pin-indias-journey.svg" alt="India-s-Journey" /></a> | <a href="https://github.com/Shubhankart101/WEB_API_L1"><img align="center" src="assets/pins/pin-web-api-l1.svg" alt="WEB_API_L1" /></a> |
 
-<p align="center"><sub>Plan -> Build -> Test -> Deploy -> Monitor -> Improve</sub></p>
+### 🚀 Featured Repositories
 
 <details>
-<summary><strong>🧭 Quick navigation</strong></summary>
+<summary><strong>Browse all 29 featured projects across Cloud, Agentic AI, MCP, Python &amp; .NET</strong></summary>
 
-- [🚀 Featured Repositories](#-featured-repositories)
-- [🎓 Interview Readiness Tutorials](#-interview-readiness-tutorials)
-- [🎯 Current Direction](#-current-direction)
-- [📈 Highlights](#-highlights)
-- [🧰 Technology Stack](#-technology-stack)
-- [🎉 Fun Corner](#-fun-corner)
-- [🤝 Connect](#-connect)
-- [📄 ATS Resume](RESUME.md)
-
-</details>
-
-## 🎓 Interview Readiness Tutorials
-
-<details>
-<summary><strong>Open the cloud, automation, and platform interview tracks</strong></summary>
-
-### Ansible for DevOps
-
-<a href="https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Repository-Open-181717?style=for-the-badge&logo=github&logoColor=white" alt="Open Ansible repository"></a>
-<a href="https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes/blob/main/interview.md"><img src="https://img.shields.io/badge/150--question%20bank-Read-2ea44f?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Read Ansible interview bank"></a>
-<a href="https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes/tree/main/interview-prep/beginner"><img src="https://img.shields.io/badge/Beginner-Code-63B3ED?style=for-the-badge" alt="Open Ansible beginner code"></a>
-<a href="https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes/tree/main/interview-prep/intermediate"><img src="https://img.shields.io/badge/Intermediate-Code-F6C344?style=for-the-badge" alt="Open Ansible intermediate code"></a>
-<a href="https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes/tree/main/interview-prep/advanced"><img src="https://img.shields.io/badge/Advanced-Code-F56C6C?style=for-the-badge" alt="Open Ansible advanced code"></a>
-
-### Kubernetes and Docker for DevOps
-
-<a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Repository-Open-181717?style=for-the-badge&logo=github&logoColor=white" alt="Open Kubernetes and Docker repository"></a>
-<a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes/blob/main/interview.md"><img src="https://img.shields.io/badge/150--question%20bank-Read-2ea44f?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Read Kubernetes and Docker interview bank"></a>
-<a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes/tree/main/interview-prep/beginner"><img src="https://img.shields.io/badge/Beginner-Code-63B3ED?style=for-the-badge" alt="Open Kubernetes beginner code"></a>
-<a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes/tree/main/interview-prep/intermediate"><img src="https://img.shields.io/badge/Intermediate-Code-F6C344?style=for-the-badge" alt="Open Kubernetes intermediate code"></a>
-<a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes/tree/main/interview-prep/advanced"><img src="https://img.shields.io/badge/Advanced-Code-F56C6C?style=for-the-badge" alt="Open Kubernetes advanced code"></a>
-
-### GitLab for DevOps
-
-<a href="https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Repository-Open-181717?style=for-the-badge&logo=github&logoColor=white" alt="Open GitLab repository"></a>
-<a href="https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes/blob/main/interview.md"><img src="https://img.shields.io/badge/150--question%20bank-Read-2ea44f?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Read GitLab interview bank"></a>
-<a href="https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes/tree/main/interview-prep/beginner"><img src="https://img.shields.io/badge/Beginner-Code-63B3ED?style=for-the-badge" alt="Open GitLab beginner code"></a>
-<a href="https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes/tree/main/interview-prep/intermediate"><img src="https://img.shields.io/badge/Intermediate-Code-F6C344?style=for-the-badge" alt="Open GitLab intermediate code"></a>
-<a href="https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes/tree/main/interview-prep/advanced"><img src="https://img.shields.io/badge/Advanced-Code-F56C6C?style=for-the-badge" alt="Open GitLab advanced code"></a>
-
-### Python for DevOps
-
-<a href="https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Repository-Open-181717?style=for-the-badge&logo=github&logoColor=white" alt="Open Python repository"></a>
-<a href="https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes/blob/main/interview.md"><img src="https://img.shields.io/badge/150--question%20bank-Read-2ea44f?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Read Python interview bank"></a>
-<a href="https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes/tree/main/beginner"><img src="https://img.shields.io/badge/Beginner-Code-63B3ED?style=for-the-badge" alt="Open Python beginner code"></a>
-<a href="https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes/tree/main/intermediate"><img src="https://img.shields.io/badge/Intermediate-Code-F6C344?style=for-the-badge" alt="Open Python intermediate code"></a>
-<a href="https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes/tree/main/advanced"><img src="https://img.shields.io/badge/Advanced-Code-F56C6C?style=for-the-badge" alt="Open Python advanced code"></a>
-
-### PowerShell for DevOps
-
-<a href="https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Repository-Open-181717?style=for-the-badge&logo=github&logoColor=white" alt="Open PowerShell repository"></a>
-<a href="https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes/blob/main/interview.md"><img src="https://img.shields.io/badge/150--question%20bank-Read-2ea44f?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Read PowerShell interview bank"></a>
-<a href="https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes/tree/main/beginner"><img src="https://img.shields.io/badge/Beginner-Code-63B3ED?style=for-the-badge" alt="Open PowerShell beginner code"></a>
-<a href="https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes/tree/main/intermediate"><img src="https://img.shields.io/badge/Intermediate-Code-F6C344?style=for-the-badge" alt="Open PowerShell intermediate code"></a>
-<a href="https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes/tree/main/advanced"><img src="https://img.shields.io/badge/Advanced-Code-F56C6C?style=for-the-badge" alt="Open PowerShell advanced code"></a>
-
-### Terraform for DevOps
-
-<a href="https://github.com/Shubhankart101/TerraformRepoForNotes"><img src="https://img.shields.io/badge/Repository-Open-181717?style=for-the-badge&logo=github&logoColor=white" alt="Open Terraform repository"></a>
-<a href="https://github.com/Shubhankart101/TerraformRepoForNotes/blob/main/interview.md"><img src="https://img.shields.io/badge/150--question%20bank-Read-2ea44f?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Read Terraform interview bank"></a>
-<a href="https://github.com/Shubhankart101/TerraformRepoForNotes/tree/main/beginner"><img src="https://img.shields.io/badge/Beginner-Code-63B3ED?style=for-the-badge" alt="Open Terraform beginner code"></a>
-<a href="https://github.com/Shubhankart101/TerraformRepoForNotes/tree/main/intermediate"><img src="https://img.shields.io/badge/Intermediate-Code-F6C344?style=for-the-badge" alt="Open Terraform intermediate code"></a>
-<a href="https://github.com/Shubhankart101/TerraformRepoForNotes/tree/main/advanced"><img src="https://img.shields.io/badge/Advanced-Code-F56C6C?style=for-the-badge" alt="Open Terraform advanced code"></a>
-
-### Shell for DevOps
-
-<a href="https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Repository-Open-181717?style=for-the-badge&logo=github&logoColor=white" alt="Open Shell repository"></a>
-<a href="https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes/blob/main/interview.md"><img src="https://img.shields.io/badge/150--question%20bank-Read-2ea44f?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Read Shell interview bank"></a>
-<a href="https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes/tree/main/beginner"><img src="https://img.shields.io/badge/Beginner-Code-63B3ED?style=for-the-badge" alt="Open Shell beginner code"></a>
-<a href="https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes/tree/main/intermediate"><img src="https://img.shields.io/badge/Intermediate-Code-F6C344?style=for-the-badge" alt="Open Shell intermediate code"></a>
-<a href="https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes/tree/main/advanced"><img src="https://img.shields.io/badge/Advanced-Code-F56C6C?style=for-the-badge" alt="Open Shell advanced code"></a>
-
-</details>
-
-## 🚀 Featured Repositories
+<br />
 
 <p align="center">
 	<a href="https://github.com/Shubhankart101/AccountCare"><img src="https://img.shields.io/badge/Open%20AccountCare-F59E0B?style=for-the-badge&logo=github&logoColor=white" alt="Open AccountCare"></a>
@@ -304,68 +194,54 @@ I am a Technical Lead and DevOps Engineer based in New Delhi, India, with 8+ yea
 	<a href="https://github.com/Shubhankart101/WEB_API_L3"><img src="https://img.shields.io/badge/Open%20WEB_API_L3-512bd4?style=for-the-badge&logo=dotnet&logoColor=white" alt="Open WEB_API_L3"></a>
 </p>
 
-## 🎯 Current Direction
-
-Moving toward Microsoft Forward Deployment Engineering by combining Azure delivery expertise with customer-focused implementation, production troubleshooting, operational readiness, and practical technical problem solving.
-
-<details>
-<summary><strong>What I bring to a deployment team</strong></summary>
-
-- Cloud platform implementation across Azure and AWS
-- CI/CD pipeline design, release automation, and continuous testing
-- Terraform and Ansible infrastructure automation
-- Production incident troubleshooting and Level 3 escalation
-- Monitoring, security, governance, and operational readiness
-- Clear communication across engineering, QA, cloud, and customer teams
-
 </details>
 
-## 📈 Highlights
+---
 
-- Improved infrastructure deployment speed by **35%** through Terraform and automation.
-- Reduced complex production issue resolution time by **25%** through Level 3 escalation and troubleshooting.
-- Built enterprise Ansible automation and CI/CD delivery platforms across Azure and AWS.
-- Hold Microsoft DevOps Engineer Expert, Azure Solutions Architect Expert, Azure Administrator Associate, and HashiCorp Terraform Associate certifications.
+## 🎓 Certifications, Tutorials & Delivery Loop
 
 <details>
-<summary><strong>Certification details</strong></summary>
+<summary><strong>🏅 8 Cloud, DevOps, Terraform &amp; Agentic AI Certifications</strong></summary>
 
-- Microsoft Certified: DevOps Engineer Expert
-- Microsoft Certified: Azure Solutions Architect Expert
-- Microsoft Certified: Azure Administrator Associate
+- Microsoft Certified: DevOps Engineer Expert *(valid through 2027)*
+- Microsoft Certified: Azure Solutions Architect Expert *(valid through 2027)*
+- Microsoft Certified: Azure Administrator Associate *(valid through 2027)*
 - Microsoft Certified: Azure Fundamentals
-- Microsoft Certified: Machine Learning Operations Engineer Associate
-- HashiCorp Certified: Terraform Associate (003)
-- Microsoft Certified: Agentic AI Business Solutions Architect
+- Microsoft Certified: Machine Learning Operations Engineer Associate *(valid through 2027)*
+- HashiCorp Certified: Terraform Associate (003) *(valid through 2028)*
+- Microsoft Certified: Agentic AI Business Solutions Architect *(valid through 2027)*
 - Microsoft Certified: Azure AI Apps and Agents Developer Associate
 
 </details>
 
-## 🧰 Technology Stack
+<details>
+<summary><strong>📚 7 Interview Readiness Tracks (150-question banks + hands-on labs)</strong></summary>
 
-<p>
-	<a href="https://azure.microsoft.com/"><img src="https://img.shields.io/badge/Microsoft%20Azure-0078D4?style=flat-square&logo=microsoftazure&logoColor=white" alt="Microsoft Azure"></a>
-	<a href="https://aws.amazon.com/"><img src="https://img.shields.io/badge/AWS-232F3E?style=flat-square&logo=amazonaws&logoColor=white" alt="AWS"></a>
-	<a href="https://www.terraform.io/"><img src="https://img.shields.io/badge/Terraform-844FBA?style=flat-square&logo=terraform&logoColor=white" alt="Terraform"></a>
-	<a href="https://www.ansible.com/"><img src="https://img.shields.io/badge/Ansible-EE0000?style=flat-square&logo=ansible&logoColor=white" alt="Ansible"></a>
-	<a href="https://github.com/features/actions"><img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions"></a>
-	<a href="https://about.gitlab.com/"><img src="https://img.shields.io/badge/GitLab%20CI%2FCD-FC6D26?style=flat-square&logo=gitlab&logoColor=white" alt="GitLab CI/CD"></a>
-	<a href="https://www.djangoproject.com/"><img src="https://img.shields.io/badge/Django-092E20?style=flat-square&logo=django&logoColor=white" alt="Django"></a>
-	<a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET"></a>
-	<a href="https://azure.microsoft.com/products/devops"><img src="https://img.shields.io/badge/Azure%20DevOps-0078D7?style=flat-square&logo=azuredevops&logoColor=white" alt="Azure DevOps"></a>
-	<a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker"></a>
-	<a href="https://kubernetes.io/"><img src="https://img.shields.io/badge/Kubernetes-326CE5?style=flat-square&logo=kubernetes&logoColor=white" alt="Kubernetes"></a>
-	<a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a>
-	<a href="https://learn.microsoft.com/powershell/"><img src="https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell"></a>
-	<a href="https://grafana.com/"><img src="https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white" alt="Grafana"></a>
-	<a href="https://www.datadoghq.com/"><img src="https://img.shields.io/badge/Datadog-632CA6?style=flat-square&logo=datadog&logoColor=white" alt="Datadog"></a>
-</p>
+| Track | Repository | Question Bank | Code Levels |
+|:--|:--|:--|:--|
+| **Ansible for DevOps** | [Repository](https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes) | [150 Questions](https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes/blob/main/interview.md) | [Beginner](https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes/tree/main/interview-prep/beginner) · [Intermediate](https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes/tree/main/interview-prep/intermediate) · [Advanced](https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes/tree/main/interview-prep/advanced) |
+| **Kubernetes & Docker** | [Repository](https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes) | [150 Questions](https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes/blob/main/interview.md) | [Beginner](https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes/tree/main/interview-prep/beginner) · [Intermediate](https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes/tree/main/interview-prep/intermediate) · [Advanced](https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes/tree/main/interview-prep/advanced) |
+| **GitLab for DevOps** | [Repository](https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes) | [150 Questions](https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes/blob/main/interview.md) | [Beginner](https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes/tree/main/interview-prep/beginner) · [Intermediate](https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes/tree/main/interview-prep/intermediate) · [Advanced](https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes/tree/main/interview-prep/advanced) |
+| **Python for DevOps** | [Repository](https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes) | [150 Questions](https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes/blob/main/interview.md) | [Beginner](https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes/tree/main/beginner) · [Intermediate](https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes/tree/main/intermediate) · [Advanced](https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes/tree/main/advanced) |
+| **PowerShell for DevOps** | [Repository](https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes) | [150 Questions](https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes/blob/main/interview.md) | [Beginner](https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes/tree/main/beginner) · [Intermediate](https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes/tree/main/intermediate) · [Advanced](https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes/tree/main/advanced) |
+| **Terraform for DevOps** | [Repository](https://github.com/Shubhankart101/TerraformRepoForNotes) | [150 Questions](https://github.com/Shubhankart101/TerraformRepoForNotes/blob/main/interview.md) | [Beginner](https://github.com/Shubhankart101/TerraformRepoForNotes/tree/main/beginner) · [Intermediate](https://github.com/Shubhankart101/TerraformRepoForNotes/tree/main/intermediate) · [Advanced](https://github.com/Shubhankart101/TerraformRepoForNotes/tree/main/advanced) |
+| **Shell for DevOps** | [Repository](https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes) | [150 Questions](https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes/blob/main/interview.md) | [Beginner](https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes/tree/main/beginner) · [Intermediate](https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes/tree/main/intermediate) · [Advanced](https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes/tree/main/advanced) |
+
+</details>
+
+<details>
+<summary><strong>🎯 Current Direction, Industry Focus &amp; DevOps Delivery Cycle</strong></summary>
+
+- **Direction:** Moving toward **Microsoft Forward Deployment Engineering** by combining Azure delivery expertise with customer-facing implementation, Level 3 troubleshooting, operational readiness, and practical technical problem solving.
+- **Industries:** BFSI (Banking, Financial Services & Insurance), Healthcare, and Technology.
 
 <p align="center">
-	<a href="https://www.microsoft.com/industry/financial-services"><img src="https://img.shields.io/badge/Industry-BFSI-0A66C2?style=for-the-badge&logo=microsoft&logoColor=white" alt="BFSI"></a>
-	<a href="https://www.microsoft.com/industry/health"><img src="https://img.shields.io/badge/Industry-Healthcare-2ea44f?style=for-the-badge&logo=microsoft&logoColor=white" alt="Healthcare"></a>
-	<a href="https://www.microsoft.com/industry/technology"><img src="https://img.shields.io/badge/Industry-Technology-6f42c1?style=for-the-badge&logo=microsoft&logoColor=white" alt="Technology"></a>
+  <img src="devops-methodology-loop.gif" width="680" alt="Animated DevOps methodology loop: plan, code, build, test, release, deploy, operate, improve" />
 </p>
+
+<p align="center"><sub>Plan → Code → Build → Test → Release → Deploy → Operate → Improve</sub></p>
+
+</details>
 
 ## 🎉 Fun Corner
 
@@ -384,11 +260,13 @@ Moving toward Microsoft Forward Deployment Engineering by combining Azure delive
 
 </details>
 
-## 🤝 Connect
+---
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/shubhankarthapliyal)
-[![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Shubhankart101)
-[![X](https://img.shields.io/badge/X-Follow-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Shubhankar71721)
-[![ATS Resume](https://img.shields.io/badge/Read%20ATS%20resume-2ea44f?style=for-the-badge&logo=readthedocs&logoColor=white)](RESUME.md)
-[![Download ATS resume PDF](https://img.shields.io/badge/Download%20ATS%20resume%20PDF-1f6feb?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf)
-
+<p align="left">
+  <a href="https://www.linkedin.com/in/shubhankarthapliyal"><img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="Connect on LinkedIn" /></a>
+  <a href="https://github.com/Shubhankart101"><img src="https://img.shields.io/badge/GitHub-Follow-181717?style=flat-square&logo=github&logoColor=white" alt="Follow on GitHub" /></a>
+  <a href="https://x.com/Shubhankar71721"><img src="https://img.shields.io/badge/X-Follow-000000?style=flat-square&logo=x&logoColor=white" alt="Follow on X" /></a>
+  <a href="https://shubhankart101.github.io/Shubhankart101/"><img src="https://img.shields.io/badge/Portfolio-Open-2ea44f?style=flat-square&logo=githubpages&logoColor=white" alt="Open Static Portfolio" /></a>
+  <a href="RESUME.md"><img src="https://img.shields.io/badge/Resume-ATS%20Markdown-1f6feb?style=flat-square&logo=readthedocs&logoColor=white" alt="Read ATS Resume" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6f42c1?style=flat-square" alt="MIT License" /></a>
+</p>

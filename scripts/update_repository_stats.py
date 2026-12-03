@@ -14,11 +14,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 README_PATH = ROOT / "README.md"
 STATIC_JSON_PATH = ROOT / "portfolio-website" / "frontend" / "public" / "repos.json"
+ASSETS_DIR = ROOT / "assets"
+PROJECTS_JSON_PATH = ROOT / "portfolio-website" / "frontend" / "public" / "projects.json"
 USERNAME = "Shubhankart101"
 START_MARKER = "<!-- GITHUB_REPO_STATS_START -->"
 END_MARKER = "<!-- GITHUB_REPO_STATS_END -->"
 API_URL = f"https://api.github.com/users/{USERNAME}/repos"
 PER_PAGE = 100
+
+try:
+    from scripts.profile_cards import update_profile_svg_cards
+except ImportError:
+    from profile_cards import update_profile_svg_cards
 
 
 def normalize_repository(repository):
@@ -163,20 +170,39 @@ def write_if_changed(path, content):
     previous = path.read_text(encoding="utf-8") if path.exists() else None
     if previous != content:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8")
+        path.write_text(content, encoding="utf-8", newline="\n")
         return True
     return False
 
 
 def main():
-    repositories = fetch_repositories(os.getenv("GITHUB_TOKEN"))
+    token = os.getenv("GITHUB_TOKEN")
+    repositories = fetch_repositories(token)
     readme = README_PATH.read_text(encoding="utf-8")
     updated_readme = replace_marked_section(readme, render_readme_section(repositories))
     json_snapshot = json.dumps(repositories, indent=2, ensure_ascii=False) + "\n"
     readme_changed = write_if_changed(README_PATH, updated_readme)
     snapshot_changed = write_if_changed(STATIC_JSON_PATH, json_snapshot)
+
+    cards_updated = 0
+    if token:
+        try:
+            cards_updated = update_profile_svg_cards(
+                repositories=repositories,
+                username=USERNAME,
+                token=token,
+                assets_dir=ASSETS_DIR,
+                projects_json_path=PROJECTS_JSON_PATH,
+                write_fn=write_if_changed,
+            )
+        except (OSError, RuntimeError, ValueError) as error:
+            print(f"Warning: skipped SVG profile card refresh: {error}", file=sys.stderr)
+
     print(f"Fetched {len(repositories)} public repositories.")
-    print(f"README updated: {readme_changed}; static snapshot updated: {snapshot_changed}.")
+    print(
+        f"README updated: {readme_changed}; static snapshot updated: {snapshot_changed}; "
+        f"SVG cards updated: {cards_updated}."
+    )
 
 
 if __name__ == "__main__":

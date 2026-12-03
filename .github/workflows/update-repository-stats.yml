@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/update_repository_stats.py'
+      - 'scripts/profile_cards.py'
       - 'tests/test_update_repository_stats.py'
       - '.github/workflows/update-repository-stats.yml'
       - 'README.md'
@@ -34,7 +35,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md portfolio-website/frontend/public/repos.json
+          git add README.md portfolio-website/frontend/public/repos.json assets/
           git diff --cached --quiet && exit 0
           git commit -m "Update GitHub repository statistics"
           git push

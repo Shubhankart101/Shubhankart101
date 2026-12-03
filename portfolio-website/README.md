@@ -36,6 +36,19 @@ Netlify hosts the static frontend only. Without a separate Django deployment, th
 
 On the Django backend, set `DJANGO_CORS_ALLOWED_ORIGINS` to the exact Netlify site origin and any custom domain, comma-separated, for example `https://your-site.netlify.app,https://portfolio.example.com`. Configure `DJANGO_ALLOWED_HOSTS` for the Django backend's own hostname.
 
+### Spotify README Card (`/spotify.svg`)
+
+The Netlify Function at `portfolio-website/frontend/netlify/functions/spotify.mjs` serves a live SVG card at `https://your-site.netlify.app/spotify.svg` displaying your current playback (or **"Not listening right now"** + last played track when idle) alongside your featured top tracks.
+
+1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) (Web API, redirect URI `http://127.0.0.1:8888/callback`).
+2. Generate a refresh token locally from the repository root:
+   ```powershell
+   python scripts/spotify_auth.py --client-id YOUR_CLIENT_ID --client-secret YOUR_CLIENT_SECRET
+   ```
+3. Add `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` in **Netlify → Site configuration → Environment variables** and redeploy.
+
+Query options: `?mode=combined|now|top`, `?range=short_term|medium_term|long_term`, and `?limit=1..5`.
+
 ### React website
 
 In a second terminal:

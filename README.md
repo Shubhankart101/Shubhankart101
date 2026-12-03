@@ -49,6 +49,7 @@ I build reliable Azure and AWS delivery platforms through CI/CD, Terraform, Ansi
 
 <p align="center">
 	<a href="https://github.com/Shubhankart101/DevTrack/actions"><img src="https://img.shields.io/badge/Open%20pipeline%20runs-DevTrack-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="Open DevTrack pipeline runs"></a>
+	<a href="https://github.com/Shubhankart101/production-rag-qa"><img src="https://img.shields.io/badge/Production%20RAG%20Q%26A-Azure%20%2B%20Terraform-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white" alt="Production RAG Q&A with Azure Terraform"></a>
 	<a href="https://github.com/Shubhankart101?tab=repositories"><img src="https://img.shields.io/badge/Browse%20all%20repositories-Open-6f42c1?style=for-the-badge&logo=github&logoColor=white" alt="Browse all repositories"></a>
 </p>
 

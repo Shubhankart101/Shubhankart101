@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import Portfolio from './Portfolio.jsx'
 import RecoveryPage from './RecoveryPage.jsx'
-import { createContact, getGithubRepos, getProfile, getProject, getProjects } from './api.js'
+import { createContact, getGithubRepos, getProfile, getProject, getProjects, getSpotifyData } from './api.js'
 
 vi.mock('./api.js', () => ({
   apiBaseUrl: '/api',
@@ -13,6 +13,7 @@ vi.mock('./api.js', () => ({
   getProfile: vi.fn(),
   getProject: vi.fn(),
   getProjects: vi.fn(),
+  getSpotifyData: vi.fn(),
 }))
 
 const projects = [
@@ -52,6 +53,13 @@ describe('portfolio website', () => {
       deployment_improvement: 35, incident_resolution_improvement: 25,
     })
     getGithubRepos.mockResolvedValue(githubRepositories)
+    getSpotifyData.mockResolvedValue({
+      configured: false,
+      rangeLabel: 'LAST 4 WEEKS',
+      nowPlaying: { isPlaying: false, track: null },
+      lastPlayed: null,
+      topTracks: [],
+    })
     getProjects.mockImplementation(async (params) => filterProjects(params))
     getProject.mockImplementation(async (slug) => projects.find((project) => project.slug === slug))
     createContact.mockResolvedValue({ id: 1 })
@@ -235,5 +243,84 @@ describe('portfolio website', () => {
     expect(screen.getByLabelText('Name')).toBeRequired()
     expect(screen.getByLabelText('Email')).toHaveAttribute('type', 'email')
     expect(screen.getByLabelText('What are you working on?')).toHaveAttribute('minLength', '20')
+  })
+
+  it('controls Spotify playback, seeking, and track switching interactively', async () => {
+    const listeners = {}
+    const controller = {
+      togglePlay: vi.fn(),
+      play: vi.fn(),
+      pause: vi.fn(),
+      seek: vi.fn(),
+      loadUri: vi.fn(),
+      destroy: vi.fn(),
+      addListener: vi.fn((event, handler) => {
+        listeners[event] = handler
+      }),
+    }
+    window.SpotifyIframeApi = {
+      createController: vi.fn((_host, _opts, cb) => cb(controller)),
+    }
+    getSpotifyData.mockResolvedValueOnce({
+      configured: true,
+      rangeLabel: 'LAST 4 WEEKS',
+      nowPlaying: {
+        isPlaying: true,
+        track: {
+          id: 'trk1',
+          uri: 'spotify:track:trk1',
+          name: 'Adhoora.',
+          artists: 'The Yellow Diary',
+          album: 'Izaafa',
+          durationMs: 240000,
+          imageUrl: '',
+          url: 'https://open.spotify.com/track/trk1',
+        },
+      },
+      lastPlayed: null,
+      topTracks: [
+        {
+          id: 'trk2',
+          uri: 'spotify:track:trk2',
+          name: 'Choo Lo',
+          artists: 'The Local Train',
+          album: 'Aalas Ka Pedh',
+          durationMs: 233000,
+          imageUrl: '',
+          url: 'https://open.spotify.com/track/trk2',
+        },
+      ],
+    })
+
+    const user = userEvent.setup()
+    render(<Portfolio />)
+
+    expect(await screen.findByRole('heading', { name: 'Adhoora.' })).toBeInTheDocument()
+    await waitFor(() => expect(window.SpotifyIframeApi.createController).toHaveBeenCalledOnce())
+
+    const playButton = screen.getByRole('button', { name: 'Play track' })
+    await user.click(playButton)
+    expect(controller.togglePlay).toHaveBeenCalledOnce()
+
+    listeners.playback_update({
+      data: { isPaused: false, position: 30000, duration: 240000, playingURI: 'spotify:track:trk1' },
+    })
+    expect(await screen.findByRole('button', { name: 'Pause track' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Forward 15 seconds' }))
+    expect(controller.seek).toHaveBeenCalledWith(45)
+
+    await user.click(screen.getByRole('button', { name: 'Rewind 15 seconds' }))
+    expect(controller.seek).toHaveBeenCalledWith(30)
+
+    fireEvent.change(screen.getByRole('slider', { name: 'Seek track position' }), { target: { value: '95' } })
+    expect(controller.seek).toHaveBeenCalledWith(95)
+
+    await user.click(screen.getByRole('button', { name: 'Next track' }))
+    expect(controller.loadUri).toHaveBeenCalledWith('spotify:track:trk2')
+    expect(controller.play).toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: 'Choo Lo' })).toBeInTheDocument()
+
+    delete window.SpotifyIframeApi
   })
 })

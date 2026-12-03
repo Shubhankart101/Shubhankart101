@@ -133,3 +133,29 @@ export async function getGithubRepos({ signal } = {}) {
 
   return repos
 }
+
+export async function getSpotifyData({ signal } = {}) {
+  try {
+    const liveResponse = await fetch('/spotify.svg?format=json', { signal })
+    if (liveResponse.ok) {
+      const payload = await liveResponse.json().catch(() => null)
+      if (
+        payload &&
+        typeof payload === 'object' &&
+        !Array.isArray(payload) &&
+        (payload.configured || (Array.isArray(payload.topTracks) && payload.topTracks.length > 0))
+      ) {
+        return payload
+      }
+    }
+  } catch (error) {
+    if (error?.name === 'AbortError') throw error
+  }
+
+  const staticResponse = await fetch(`${import.meta.env.BASE_URL}spotify.json`, { signal })
+  if (!staticResponse.ok) {
+    throw new Error('Spotify listening activity is temporarily unavailable.')
+  }
+  const snapshot = await staticResponse.json().catch(() => null)
+  return requireObject(snapshot, 'Spotify')
+}

@@ -263,7 +263,7 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 </p>
 <!-- SPOTIFY_CARD_END -->
 
-<p align="center"><sub>Click the card or any <strong>▶ Play</strong> track button below it to open and play directly on Spotify · powered by <code>spotify-card.mjs</code>.</sub></p>
+<p align="center"><sub>Click the card or <strong>▶ Interactive Player</strong> for inline Play, Pause &amp; Seek controls, or pick any <strong>▶ #1–#5</strong> button to open directly on Spotify · powered by <code>spotify-card.mjs</code>.</sub></p>
 
 ## 🎉 Fun Corner
 

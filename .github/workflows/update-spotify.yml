@@ -32,7 +32,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/spotify-card.svg README.md
+          git add assets/spotify-card.svg portfolio-website/frontend/public/spotify.json README.md
           git diff --cached --quiet && exit 0
           git commit -m "Update Spotify activity and featured tracks card"
           git push

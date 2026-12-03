@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiBaseUrl, createContact, getGithubRepos, getProfile, getProject, getProjects } from './api.js'
+import { apiBaseUrl, createContact, getGithubRepos, getProfile, getProject, getProjects, getSpotifyData } from './api.js'
 import { filterRepositories, summarizeRepositories } from './repositoryStats.js'
 
 function jsonResponse(data, status = 200, headers = {}) {
@@ -194,5 +194,31 @@ describe('portfolio API client', () => {
     expect(filterRepositories(repositories, { query: 'build', language: 'Python', kind: 'fork' }).map((repo) => repo.name)).toEqual(['PipelineLab'])
     expect(filterRepositories(repositories, { kind: 'archived' }).map((repo) => repo.name)).toEqual(['SiteNotes'])
     expect(filterRepositories(repositories, { sort: 'stars' }).map((repo) => repo.name)).toEqual(['CloudKit', 'PipelineLab', 'SiteNotes'])
+  })
+
+  it('prefers live Spotify JSON endpoint when configured and falls back to static snapshot', async () => {
+    const livePayload = {
+      configured: true,
+      rangeLabel: 'LAST 4 WEEKS',
+      nowPlaying: { isPlaying: true, track: { id: 't1', uri: 'spotify:track:t1', name: 'Live Track', artists: 'Artist A', durationMs: 180000 } },
+      lastPlayed: null,
+      topTracks: [],
+    }
+    fetch.mockResolvedValueOnce(jsonResponse(livePayload))
+    await expect(getSpotifyData()).resolves.toEqual(livePayload)
+    expect(fetch).toHaveBeenCalledWith('/spotify.svg?format=json', { signal: undefined })
+
+    fetch.mockReset()
+    const staticPayload = {
+      configured: true,
+      rangeLabel: 'LAST 4 WEEKS',
+      nowPlaying: { isPlaying: false, track: null },
+      lastPlayed: null,
+      topTracks: [{ id: 't2', uri: 'spotify:track:t2', name: 'Static Track', artists: 'Artist B', durationMs: 200000 }],
+    }
+    fetch.mockResolvedValueOnce(jsonResponse({ configured: false, topTracks: [] }))
+      .mockResolvedValueOnce(jsonResponse(staticPayload))
+    await expect(getSpotifyData()).resolves.toEqual(staticPayload)
+    expect(fetch).toHaveBeenNthCalledWith(2, '/spotify.json', { signal: undefined })
   })
 })

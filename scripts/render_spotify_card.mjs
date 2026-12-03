@@ -6,10 +6,18 @@ import {
   renderSpotifyCard,
   renderSpotifyReadmeBlock,
   replaceSpotifyReadmeSection,
+  serializeSpotifySnapshot,
 } from '../portfolio-website/frontend/netlify/lib/spotify-card.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUTPUT_PATH = path.join(ROOT, 'assets', 'spotify-card.svg')
+const JSON_OUTPUT_PATH = path.join(
+  ROOT,
+  'portfolio-website',
+  'frontend',
+  'public',
+  'spotify.json',
+)
 const README_PATH = path.join(ROOT, 'README.md')
 
 function writeIfChanged(filePath, content) {
@@ -44,6 +52,9 @@ async function main() {
   const svg = renderSpotifyCard(data, { mode: 'combined' })
   const svgUpdated = writeIfChanged(OUTPUT_PATH, svg)
 
+  const snapshot = serializeSpotifySnapshot(data)
+  const jsonUpdated = writeIfChanged(JSON_OUTPUT_PATH, `${JSON.stringify(snapshot, null, 2)}\n`)
+
   let readmeUpdated = false
   if (fs.existsSync(README_PATH)) {
     const readme = fs.readFileSync(README_PATH, 'utf8')
@@ -52,7 +63,9 @@ async function main() {
     readmeUpdated = writeIfChanged(README_PATH, updatedReadme)
   }
 
-  console.log(`Spotify SVG updated: ${svgUpdated}; README updated: ${readmeUpdated}.`)
+  console.log(
+    `Spotify SVG updated: ${svgUpdated}; JSON updated: ${jsonUpdated}; README updated: ${readmeUpdated}.`,
+  )
 }
 
 main().catch((error) => {

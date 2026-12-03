@@ -2,6 +2,7 @@ const TOKEN_URL = 'https://accounts.spotify.com/api/token'
 const API_BASE = 'https://api.spotify.com/v1'
 const DEFAULT_LIMIT = 5
 const MAX_LIMIT = 5
+const DEFAULT_PLAYER_URL = 'https://shubhankart101.github.io/Shubhankart101/#spotify'
 const VALID_RANGES = new Set(['short_term', 'medium_term', 'long_term'])
 const RANGE_LABELS = {
   short_term: 'LAST 4 WEEKS',
@@ -42,19 +43,63 @@ function pickAlbumImage(track) {
   return (preferred || images[images.length - 1]).url || ''
 }
 
+function extractTrackId(track) {
+  if (track?.id) return String(track.id)
+  if (typeof track?.uri === 'string' && track.uri.startsWith('spotify:track:')) {
+    return track.uri.slice('spotify:track:'.length)
+  }
+  const urlMatch = String(track?.external_urls?.spotify || track?.url || '').match(
+    /\/track\/([A-Za-z0-9]+)/,
+  )
+  return urlMatch ? urlMatch[1] : ''
+}
+
 function normalizeTrack(track) {
   if (!track) return null
   const artists = (track.artists || [])
     .map((artist) => artist?.name)
     .filter(Boolean)
     .join(', ')
+  const id = extractTrackId(track)
+  const uri = track.uri || (id ? `spotify:track:${id}` : '')
   return {
+    id,
+    uri,
     name: track.name || 'Unknown Track',
     artists: artists || 'Unknown Artist',
     album: track.album?.name || '',
     durationMs: Number(track.duration_ms || 0),
     imageUrl: pickAlbumImage(track),
     url: track.external_urls?.spotify || 'https://open.spotify.com',
+  }
+}
+
+function sanitizeSnapshotTrack(track) {
+  if (!track) return null
+  const id = extractTrackId(track)
+  const uri = track.uri || (id ? `spotify:track:${id}` : '')
+  return {
+    id,
+    uri,
+    name: track.name || 'Unknown Track',
+    artists: track.artists || 'Unknown Artist',
+    album: track.album || '',
+    durationMs: Number(track.durationMs || 0),
+    imageUrl: track.imageUrl || '',
+    url: track.url || 'https://open.spotify.com',
+  }
+}
+
+export function serializeSpotifySnapshot(data = {}) {
+  return {
+    configured: Boolean(data.configured),
+    rangeLabel: data.rangeLabel || 'LAST 4 WEEKS',
+    nowPlaying: {
+      isPlaying: Boolean(data.nowPlaying?.isPlaying && data.nowPlaying?.track),
+      track: sanitizeSnapshotTrack(data.nowPlaying?.track),
+    },
+    lastPlayed: sanitizeSnapshotTrack(data.lastPlayed),
+    topTracks: (data.topTracks || []).map(sanitizeSnapshotTrack).filter(Boolean),
   }
 }
 
@@ -414,14 +459,31 @@ function buildTrackPlayBadge(label, track) {
   return `<a href="${escapeXml(track.url || 'https://open.spotify.com/')}"><img src="${escapeXml(badgeUrl)}" alt="${alt}" /></a>`
 }
 
-export function renderSpotifyReadmeBlock(data, { imageSrc = 'assets/spotify-card.svg' } = {}) {
+function buildPlayerLaunchBadge(playerUrl) {
+  const params = new URLSearchParams({
+    label: '▶ Interactive Player',
+    message: 'Play · Pause · Seek',
+    color: '1DB954',
+    labelColor: '0d1117',
+    logo: 'spotify',
+    logoColor: 'white',
+    style: 'for-the-badge',
+  })
+  const badgeUrl = `https://img.shields.io/static/v1?${params.toString()}`
+  return `<a href="${escapeXml(playerUrl)}"><img src="${escapeXml(badgeUrl)}" alt="Open interactive Spotify player with play, pause, and seek controls" /></a>`
+}
+
+export function renderSpotifyReadmeBlock(
+  data,
+  { imageSrc = 'assets/spotify-card.svg', playerUrl = DEFAULT_PLAYER_URL } = {},
+) {
   const isPlaying = Boolean(data?.nowPlaying?.isPlaying && data.nowPlaying.track)
   const activeTrack = isPlaying ? data.nowPlaying.track : data?.lastPlayed
   const topTracks = data?.topTracks || []
-  const primaryTrack = activeTrack || topTracks[0] || null
-  const primaryUrl = primaryTrack?.url || 'https://open.spotify.com/'
 
-  const buttons = []
+  const buttons = [
+    `  ${buildPlayerLaunchBadge(playerUrl)}`,
+  ]
   if (activeTrack?.url && !topTracks.some((track) => track.url === activeTrack.url)) {
     const label = isPlaying ? '▶ Now' : '▶ Last'
     buttons.push(`  ${buildTrackPlayBadge(label, activeTrack)}`)
@@ -432,15 +494,15 @@ export function renderSpotifyReadmeBlock(data, { imageSrc = 'assets/spotify-card
 
   const lines = [
     '<p align="center">',
-    `  <a href="${escapeXml(primaryUrl)}">`,
+    `  <a href="${escapeXml(playerUrl)}">`,
     `    <img src="${escapeXml(imageSrc)}" alt="Spotify Now Listening and Featured Top Tracks" />`,
     '  </a>',
     '</p>',
+    '',
+    '<p align="center">',
+    ...buttons,
+    '</p>',
   ]
-
-  if (buttons.length > 0) {
-    lines.push('', '<p align="center">', ...buttons, '</p>')
-  }
 
   return lines.join('\n')
 }

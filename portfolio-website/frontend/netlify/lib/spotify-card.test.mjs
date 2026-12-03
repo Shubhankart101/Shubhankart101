@@ -9,6 +9,7 @@ import {
   renderSpotifyCard,
   renderSpotifyReadmeBlock,
   replaceSpotifyReadmeSection,
+  serializeSpotifySnapshot,
   truncateText,
 } from './spotify-card.mjs'
 
@@ -99,11 +100,19 @@ describe('spotify-card helper and Netlify function', () => {
 
     assert.equal(data.nowPlaying.isPlaying, true)
     assert.equal(data.topTracks.length, 2)
+    assert.equal(data.nowPlaying.track.id, 'now1')
+    assert.equal(data.nowPlaying.track.uri, 'spotify:track:now1')
     assert.match(svg, /NOW LISTENING ON SPOTIFY/)
     assert.match(svg, /Midnight Deployment/)
     assert.match(svg, /Pipeline Dreams/)
     assert.match(svg, /3:03/)
     assert.match(svg, /data:image\/jpeg;base64,/)
+
+    const snapshot = serializeSpotifySnapshot(data)
+    assert.equal(snapshot.configured, true)
+    assert.equal(snapshot.nowPlaying.track.uri, 'spotify:track:now1')
+    assert.equal('artDataUri' in snapshot.nowPlaying.track, false)
+    assert.equal(snapshot.topTracks[0].id, 't1')
   })
 
   it('renders Not listening right now with last played subtitle when Spotify returns 204', async () => {
@@ -159,6 +168,14 @@ describe('spotify-card helper and Netlify function', () => {
     assert.equal(response.headers.get('content-type'), 'image/svg+xml; charset=utf-8')
     assert.match(text, /<svg /)
     assert.match(text, /Not listening right now/)
+
+    const jsonResponse = await handler(
+      new Request('https://example.netlify.app/spotify.svg?format=json'),
+    )
+    const jsonPayload = await jsonResponse.json()
+    assert.equal(jsonResponse.status, 200)
+    assert.equal(jsonPayload.configured, false)
+    assert.deepEqual(jsonPayload.topTracks, [])
   })
 
   it('builds playable README track buttons and updates marker section cleanly', () => {
@@ -171,6 +188,7 @@ describe('spotify-card helper and Netlify function', () => {
       topTracks: [t1, t2],
     })
 
+    assert.match(block, /href="https:\/\/shubhankart101\.github\.io\/Shubhankart101\/#spotify"/)
     assert.match(block, /href="https:\/\/open\.spotify\.com\/track\/1"/)
     assert.match(block, /href="https:\/\/open\.spotify\.com\/track\/2"/)
     assert.match(block, /img\.shields\.io\/static\/v1/)

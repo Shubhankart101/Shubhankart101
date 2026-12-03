@@ -59,13 +59,47 @@
     @media(max-width:900px){.hero h1{font-size:58px}}
     @media(max-width:760px){nav a:nth-child(2){display:none}.hero{min-height:calc(100svh - 68px);padding:58px 18px 48px}.hero .eyebrow{flex-wrap:wrap;gap:6px;font-size:10px}.hero h1{font-size:42px}.hero .intro{margin:20px auto 24px;font-size:17px}.hero .actions{gap:14px}.hero .button{font-size:13px}.portrait{display:none}.facts{margin-top:40px;padding-block:18px}.facts div{padding-inline:5px}.facts b{font-size:27px}.facts span{max-width:110px;font-size:9px;line-height:1.4}.section-top h2,.journey h2{font-size:42px}.project h3{font-size:22px}}
     .delivery-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:26px 0 0;padding:0;list-style:none;counter-reset:stage}.delivery-stages li{min-height:132px;display:grid;align-content:start;gap:10px;padding:17px;border:1px solid var(--line);background:var(--panel);counter-increment:stage}.delivery-stages li:before{content:counter(stage,decimal-leading-zero);color:var(--teal);font:700 11px var(--display)}.delivery-stages strong{font:600 16px/1.2 var(--display)}.delivery-stages span{color:var(--muted);font-size:11px;line-height:1.55}.delivery-content .section-top h2{max-width:560px}@media(max-width:760px){.delivery-stages{grid-template-columns:1fr 1fr}.delivery-stages li{min-height:150px;padding:13px}.delivery-stages strong{font-size:14px}.delivery-stages span{font-size:10px}}
+    .spotify-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:18px;margin-top:26px;align-items:start}
+    .spotify-deck,.spotify-queue{padding:20px;border:1px solid var(--line);background:var(--panel)}
+    .spotify-meta-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+    .spotify-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid rgba(29,185,84,.45);color:#1DB954;background:rgba(29,185,84,.12);font:700 10px var(--display);letter-spacing:.08em;text-transform:uppercase}
+    .spotify-badge.is-idle{border-color:var(--line);color:var(--muted);background:transparent}
+    .spotify-range{color:var(--muted);font:600 10px var(--display);letter-spacing:.08em;text-transform:uppercase}
+    .spotify-current{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:14px;align-items:center}
+    .spotify-cover{width:68px;height:68px;object-fit:cover;border:1px solid var(--line);background:#09121a;display:grid;place-items:center;color:var(--muted);font:700 20px var(--display)}
+    .spotify-track-title{margin:0 0 4px;font:700 20px/1.2 var(--display);overflow-wrap:anywhere}
+    .spotify-track-meta{margin:0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+    .spotify-ext{color:#1DB954;font:700 11px var(--display);text-decoration:none;white-space:nowrap}
+    .spotify-ext:hover{color:var(--lime)}
+    .spotify-transport{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 12px}
+    .spotify-btn{min-height:38px;padding:0 12px;border:1px solid var(--line);background:#0c1720;color:var(--text);font:600 12px var(--display);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+    .spotify-btn:hover:not(:disabled){border-color:#1DB954;color:#1DB954}
+    .spotify-btn.is-primary{border-color:#1DB954;background:#1DB954;color:#05100a;font-weight:700;padding-inline:16px}
+    .spotify-btn.is-primary:hover:not(:disabled){background:#27d466;color:#05100a}
+    .spotify-btn:disabled{opacity:.45;cursor:not-allowed}
+    .spotify-scrubber{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:10px;align-items:center;margin-bottom:14px;font:600 11px var(--display);font-variant-numeric:tabular-nums;color:var(--muted)}
+    .spotify-scrubber input[type="range"]{width:100%;accent-color:#1DB954;cursor:pointer}
+    .spotify-embed-frame{border:1px solid var(--line);background:#09121a;border-radius:10px;overflow:hidden;min-height:152px}
+    .spotify-hint{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+    .spotify-queue-title{margin:0 0 12px;color:var(--muted);font:700 11px var(--display);letter-spacing:.08em;text-transform:uppercase}
+    .spotify-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+    .spotify-item-btn{width:100%;display:grid;grid-template-columns:28px 42px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);background:#0d1821;color:var(--text);text-align:left;cursor:pointer}
+    .spotify-item-btn:hover,.spotify-item-btn.is-active{border-color:#1DB954;background:#11232b}
+    .spotify-item-rank{color:var(--muted);font:700 11px var(--display);text-align:center}
+    .spotify-item-btn.is-active .spotify-item-rank{color:#1DB954}
+    .spotify-item-thumb{width:42px;height:42px;object-fit:cover;border:1px solid var(--line);background:#09121a}
+    .spotify-item-text strong{display:block;font:600 13px/1.25 var(--display);overflow-wrap:anywhere}
+    .spotify-item-text span{display:block;color:var(--muted);font-size:11px;margin-top:2px;overflow-wrap:anywhere}
+    .spotify-item-dur{color:var(--muted);font:600 11px var(--display);font-variant-numeric:tabular-nums}
+    @media(max-width:900px){.spotify-grid{grid-template-columns:1fr}}
+    @media(max-width:600px){.spotify-current{grid-template-columns:56px minmax(0,1fr)}.spotify-cover{width:56px;height:56px}.spotify-ext{grid-column:1/-1}}
   </style>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header>
     <a class="brand" href="#top" aria-label="Shubhankar Thapliyal home"><span class="mark">ST</span><span>SHUBHANKAR<br>THAPLIYAL</span></a>
-    <nav aria-label="Portfolio navigation"><a href="#projects">Work</a><a href="#approach">Approach</a><a href="#journey">Experience</a><a href="#github">GitHub</a><a href="#contact">Contact</a></nav>
+    <nav aria-label="Portfolio navigation"><a href="#projects">Work</a><a href="#approach">Approach</a><a href="#journey">Experience</a><a href="#github">GitHub</a><a href="#spotify">Spotify</a><a href="#contact">Contact</a></nav>
     <a class="header-link" href="https://github.com/Shubhankart101/Shubhankart101#readme">README</a>
   </header>
   <main id="main">
@@ -122,6 +156,48 @@
         <details open><summary><strong>Technical Lead / Wipro</strong><span>2025 - NOW</span></summary><p>Enterprise automation and hybrid cloud.</p></details>
         <details><summary><strong>DevOps Engineer / AAPC</strong><span>2021 - 2025</span></summary><p>Azure, AWS and software delivery.</p></details>
         <details><summary><strong>Engineer, Networking / Mindtree</strong><span>2018 - 2021</span></summary><p>Cloud operations and platform support.</p></details>
+      </div>
+    </section>
+
+    <section class="content wrap" id="spotify" aria-labelledby="spotify-title">
+      <div class="section-top"><div><p class="eyebrow">ON REPEAT / SPOTIFY INTERACTIVE PLAYER</p><h2 id="spotify-title">Soundtrack in the loop.</h2></div><p>Play, pause, seek across any track, or switch songs from your featured Spotify rotation right here.</p></div>
+      <div id="spotify-status" role="status" class="repo-status">Loading Spotify rotation...</div>
+      <div class="spotify-grid" id="spotify-player-shell" hidden>
+        <div class="spotify-deck">
+          <div class="spotify-meta-row">
+            <span id="spotify-live-badge" class="spotify-badge is-idle">SPOTIFY PLAYER</span>
+            <span id="spotify-range-label" class="spotify-range">LAST 4 WEEKS</span>
+          </div>
+          <div class="spotify-current">
+            <img id="spotify-cover" class="spotify-cover" alt="" hidden>
+            <div id="spotify-cover-fallback" class="spotify-cover" aria-hidden="true">♪</div>
+            <div>
+              <h3 id="spotify-track-title" class="spotify-track-title">Select a track</h3>
+              <p id="spotify-track-meta" class="spotify-track-meta">Spotify account rotation</p>
+            </div>
+            <a id="spotify-open-link" class="spotify-ext" href="https://open.spotify.com" target="_blank" rel="noreferrer">Open in Spotify ↗</a>
+          </div>
+          <div class="spotify-transport" role="group" aria-label="Playback controls">
+            <button id="spotify-prev-btn" class="spotify-btn" type="button" aria-label="Previous track">⏮ Prev</button>
+            <button id="spotify-rew-btn" class="spotify-btn" type="button" aria-label="Rewind 15 seconds">-15s</button>
+            <button id="spotify-play-btn" class="spotify-btn is-primary" type="button" aria-label="Play or pause">▶ Play</button>
+            <button id="spotify-fwd-btn" class="spotify-btn" type="button" aria-label="Forward 15 seconds">+15s</button>
+            <button id="spotify-next-btn" class="spotify-btn" type="button" aria-label="Next track">Next ⏭</button>
+          </div>
+          <div class="spotify-scrubber">
+            <span id="spotify-pos-time">0:00</span>
+            <input id="spotify-seek-slider" type="range" min="0" max="100" value="0" step="1" aria-label="Seek track position">
+            <span id="spotify-dur-time">0:00</span>
+          </div>
+          <div class="spotify-embed-frame">
+            <div id="spotify-iframe-host"></div>
+          </div>
+          <p id="spotify-player-note" class="spotify-hint">Sign in to Spotify in this browser for full-length playback, or use preview controls directly above.</p>
+        </div>
+        <div class="spotify-queue">
+          <h3 class="spotify-queue-title">Featured Rotation Queue</h3>
+          <ul id="spotify-track-list" class="spotify-list" aria-label="Spotify tracks"></ul>
+        </div>
       </div>
     </section>
 
@@ -256,6 +332,272 @@
     repositoryKind.addEventListener('change', renderRepositoryRows);
     repositorySort.addEventListener('change', renderRepositoryRows);
     loadRepositorySnapshot();
+
+    const spotifyStatus = document.querySelector('#spotify-status');
+    const spotifyShell = document.querySelector('#spotify-player-shell');
+    const spotifyBadge = document.querySelector('#spotify-live-badge');
+    const spotifyRangeLabel = document.querySelector('#spotify-range-label');
+    const spotifyCover = document.querySelector('#spotify-cover');
+    const spotifyCoverFallback = document.querySelector('#spotify-cover-fallback');
+    const spotifyTitle = document.querySelector('#spotify-track-title');
+    const spotifyMeta = document.querySelector('#spotify-track-meta');
+    const spotifyOpenLink = document.querySelector('#spotify-open-link');
+    const spotifyPrevBtn = document.querySelector('#spotify-prev-btn');
+    const spotifyRewBtn = document.querySelector('#spotify-rew-btn');
+    const spotifyPlayBtn = document.querySelector('#spotify-play-btn');
+    const spotifyFwdBtn = document.querySelector('#spotify-fwd-btn');
+    const spotifyNextBtn = document.querySelector('#spotify-next-btn');
+    const spotifySeekSlider = document.querySelector('#spotify-seek-slider');
+    const spotifyPosTime = document.querySelector('#spotify-pos-time');
+    const spotifyDurTime = document.querySelector('#spotify-dur-time');
+    const spotifyTrackList = document.querySelector('#spotify-track-list');
+    const spotifyPlayerNote = document.querySelector('#spotify-player-note');
+
+    let spotifyPlaylist = [];
+    let activeSpotifyIdx = 0;
+    let spotifyController = null;
+    let spotifyPlaybackState = { isPaused: true, positionMs: 0, durationMs: 0, seeking: false };
+    let pendingAutoPlay = false;
+    let expectedTrackUri = '';
+
+    function formatMs(ms) {
+      const total = Math.max(0, Math.floor(Number(ms || 0) / 1000));
+      const m = Math.floor(total / 60);
+      const s = String(total % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updatePlaybackReadout() {
+      const durationMs = spotifyPlaybackState.durationMs || (spotifyPlaylist[activeSpotifyIdx]?.durationMs || 0);
+      const maxSec = Math.max(1, Math.floor(durationMs / 1000));
+      const currentSec = Math.min(maxSec, Math.max(0, Math.floor(spotifyPlaybackState.positionMs / 1000)));
+      spotifySeekSlider.max = String(maxSec);
+      if (!spotifyPlaybackState.seeking) {
+        spotifySeekSlider.value = String(currentSec);
+      }
+      spotifyPosTime.textContent = formatMs(spotifyPlaybackState.positionMs);
+      spotifyDurTime.textContent = formatMs(durationMs);
+      spotifyPlayBtn.textContent = spotifyPlaybackState.isPaused ? '▶ Play' : '⏸ Pause';
+      spotifyPlayBtn.disabled = !spotifyController;
+      spotifyRewBtn.disabled = !spotifyController;
+      spotifyFwdBtn.disabled = !spotifyController;
+      spotifySeekSlider.disabled = !spotifyController;
+      spotifyPrevBtn.disabled = spotifyPlaylist.length < 2;
+      spotifyNextBtn.disabled = spotifyPlaylist.length < 2;
+    }
+
+    function renderActiveTrackDetails() {
+      const track = spotifyPlaylist[activeSpotifyIdx];
+      if (!track) return;
+      spotifyTitle.textContent = track.name || 'Unknown Track';
+      spotifyMeta.textContent = [track.artists, track.album].filter(Boolean).join(' · ') || 'Spotify';
+      spotifyOpenLink.href = track.url || 'https://open.spotify.com';
+      if (track.imageUrl) {
+        spotifyCover.src = track.imageUrl;
+        spotifyCover.alt = `${track.name} album art`;
+        spotifyCover.hidden = false;
+        spotifyCoverFallback.hidden = true;
+      } else {
+        spotifyCover.hidden = true;
+        spotifyCoverFallback.hidden = false;
+      }
+      spotifyBadge.textContent = track.badgeText || 'SPOTIFY PLAYER';
+      spotifyBadge.classList.toggle('is-idle', track.badgeText !== 'NOW LISTENING');
+      Array.from(spotifyTrackList.querySelectorAll('.spotify-item-btn')).forEach((btn, idx) => {
+        btn.classList.toggle('is-active', idx === activeSpotifyIdx);
+      });
+      updatePlaybackReadout();
+    }
+
+    function selectSpotifyTrack(index, shouldPlay = false) {
+      if (!spotifyPlaylist.length) return;
+      activeSpotifyIdx = ((index % spotifyPlaylist.length) + spotifyPlaylist.length) % spotifyPlaylist.length;
+      const track = spotifyPlaylist[activeSpotifyIdx];
+      expectedTrackUri = track.uri || '';
+      spotifyPlaybackState.positionMs = 0;
+      spotifyPlaybackState.durationMs = track.durationMs || 0;
+      spotifyPlaybackState.isPaused = !shouldPlay;
+      renderActiveTrackDetails();
+      if (spotifyController && track.uri) {
+        spotifyController.loadUri(track.uri);
+        if (shouldPlay) spotifyController.play();
+      } else {
+        pendingAutoPlay = shouldPlay;
+      }
+    }
+
+    function renderSpotifyQueue() {
+      spotifyTrackList.innerHTML = spotifyPlaylist.map((track, idx) => `
+        <li>
+          <button class="spotify-item-btn ${idx === activeSpotifyIdx ? 'is-active' : ''}" type="button" data-spotify-index="${idx}">
+            <span class="spotify-item-rank">${escapeHtml(track.tag)}</span>
+            ${track.imageUrl ? `<img class="spotify-item-thumb" src="${escapeHtml(track.imageUrl)}" alt="">` : '<span class="spotify-item-thumb" aria-hidden="true"></span>'}
+            <span class="spotify-item-text">
+              <strong>${escapeHtml(track.name)}</strong>
+              <span>${escapeHtml(track.artists)}</span>
+            </span>
+            <span class="spotify-item-dur">${escapeHtml(formatMs(track.durationMs))}</span>
+          </button>
+        </li>
+      `).join('');
+    }
+
+    function initSpotifyIframeApi() {
+      const initialTrack = spotifyPlaylist[activeSpotifyIdx];
+      if (!initialTrack || !initialTrack.uri) return;
+      window.onSpotifyIframeApiReady = (IFrameAPI) => {
+        const host = document.querySelector('#spotify-iframe-host');
+        if (!host || spotifyController) return;
+        IFrameAPI.createController(
+          host,
+          { uri: initialTrack.uri, width: '100%', height: 152, theme: 'dark' },
+          (EmbedController) => {
+            spotifyController = EmbedController;
+            spotifyPlaybackState.durationMs = initialTrack.durationMs || 0;
+            updatePlaybackReadout();
+            if (pendingAutoPlay) {
+              pendingAutoPlay = false;
+              EmbedController.play();
+            }
+            EmbedController.addListener('playback_update', (event) => {
+              const data = event?.data || {};
+              spotifyPlaybackState.isPaused = Boolean(data.isPaused);
+              if (typeof data.position === 'number') spotifyPlaybackState.positionMs = data.position;
+              if (typeof data.duration === 'number' && data.duration > 0) spotifyPlaybackState.durationMs = data.duration;
+              if (data.playingURI) {
+                if (expectedTrackUri && data.playingURI !== expectedTrackUri) {
+                  return;
+                }
+                if (data.playingURI === expectedTrackUri) {
+                  expectedTrackUri = '';
+                }
+                const matchedIdx = spotifyPlaylist.findIndex((t) => t.uri === data.playingURI);
+                if (matchedIdx !== -1 && matchedIdx !== activeSpotifyIdx) {
+                  activeSpotifyIdx = matchedIdx;
+                  renderActiveTrackDetails();
+                  return;
+                }
+              }
+              updatePlaybackReadout();
+            });
+          }
+        );
+      };
+      if (!document.querySelector('script[data-spotify-iframe-api]')) {
+        const apiScript = document.createElement('script');
+        apiScript.src = 'https://open.spotify.com/embed/iframe-api/v1';
+        apiScript.async = true;
+        apiScript.dataset.spotifyIframeApi = '1';
+        apiScript.onerror = () => {
+          spotifyPlayerNote.textContent = 'Embedded player script could not load here; use Open in Spotify links on each track.';
+        };
+        document.body.appendChild(apiScript);
+      }
+    }
+
+    function buildSpotifyPlaylist(snapshot) {
+      const list = [];
+      const seen = new Set();
+      const isLive = Boolean(snapshot?.nowPlaying?.isPlaying && snapshot?.nowPlaying?.track);
+      const featured = isLive ? snapshot.nowPlaying.track : snapshot?.lastPlayed;
+      if (featured && (featured.uri || featured.id)) {
+        const uri = featured.uri || `spotify:track:${featured.id}`;
+        seen.add(uri);
+        list.push({
+          ...featured,
+          uri,
+          tag: isLive ? 'NOW' : 'LAST',
+          badgeText: isLive ? 'NOW LISTENING' : 'LAST PLAYED',
+        });
+      }
+      (snapshot?.topTracks || []).forEach((track, idx) => {
+        const uri = track?.uri || (track?.id ? `spotify:track:${track.id}` : '');
+        if (!track || !uri || seen.has(uri)) return;
+        seen.add(uri);
+        list.push({
+          ...track,
+          uri,
+          tag: `#${idx + 1}`,
+          badgeText: 'TOP TRACK',
+        });
+      });
+      return list;
+    }
+
+    async function loadSpotifyPlayer() {
+      try {
+        let snapshot = null;
+        if (!window.location.hostname.endsWith('.github.io')) {
+          const liveRes = await fetch('/spotify.svg?format=json').catch(() => null);
+          if (liveRes && liveRes.ok) {
+            const candidate = await liveRes.json();
+            if (candidate && (candidate.configured || (candidate.topTracks || []).length)) snapshot = candidate;
+          }
+        }
+        if (!snapshot) {
+          const staticRes = await fetch('spotify.json');
+          if (staticRes.ok) snapshot = await staticRes.json();
+        }
+        spotifyPlaylist = buildSpotifyPlaylist(snapshot);
+        if (!spotifyPlaylist.length) {
+          spotifyStatus.textContent = 'Connect Spotify credentials or wait for the scheduled workflow to populate your tracks.';
+          return;
+        }
+        const requestedTrack = new URLSearchParams(window.location.search).get('track');
+        const requestedIdx = requestedTrack
+          ? spotifyPlaylist.findIndex((t) => t.id === requestedTrack || t.uri === requestedTrack)
+          : -1;
+        activeSpotifyIdx = requestedIdx >= 0 ? requestedIdx : 0;
+        spotifyRangeLabel.textContent = snapshot?.rangeLabel || 'LAST 4 WEEKS';
+        spotifyStatus.textContent = '';
+        spotifyShell.hidden = false;
+        renderSpotifyQueue();
+        renderActiveTrackDetails();
+        initSpotifyIframeApi();
+      } catch {
+        spotifyStatus.textContent = 'Spotify track rotation is temporarily unavailable.';
+      }
+    }
+
+    spotifyPlayBtn.addEventListener('click', () => {
+      if (!spotifyController) return;
+      spotifyController.togglePlay();
+    });
+    spotifyPrevBtn.addEventListener('click', () => selectSpotifyTrack(activeSpotifyIdx - 1, true));
+    spotifyNextBtn.addEventListener('click', () => selectSpotifyTrack(activeSpotifyIdx + 1, true));
+    spotifyRewBtn.addEventListener('click', () => {
+      if (!spotifyController) return;
+      const nextSec = Math.max(0, Math.floor(spotifyPlaybackState.positionMs / 1000) - 15);
+      spotifyPlaybackState.positionMs = nextSec * 1000;
+      spotifyController.seek(nextSec);
+      updatePlaybackReadout();
+    });
+    spotifyFwdBtn.addEventListener('click', () => {
+      if (!spotifyController) return;
+      const maxSec = Math.max(0, Math.floor((spotifyPlaybackState.durationMs || spotifyPlaylist[activeSpotifyIdx]?.durationMs || 0) / 1000));
+      const nextSec = Math.min(maxSec, Math.floor(spotifyPlaybackState.positionMs / 1000) + 15);
+      spotifyPlaybackState.positionMs = nextSec * 1000;
+      spotifyController.seek(nextSec);
+      updatePlaybackReadout();
+    });
+    spotifySeekSlider.addEventListener('input', () => {
+      spotifyPlaybackState.seeking = true;
+      spotifyPosTime.textContent = formatMs(Number(spotifySeekSlider.value) * 1000);
+    });
+    spotifySeekSlider.addEventListener('change', () => {
+      spotifyPlaybackState.seeking = false;
+      const sec = Math.max(0, Number(spotifySeekSlider.value) || 0);
+      spotifyPlaybackState.positionMs = sec * 1000;
+      if (spotifyController) spotifyController.seek(sec);
+      updatePlaybackReadout();
+    });
+    spotifyTrackList.addEventListener('click', (event) => {
+      const btn = event.target.closest('.spotify-item-btn');
+      if (!btn) return;
+      const idx = Number(btn.dataset.spotifyIndex);
+      if (Number.isInteger(idx)) selectSpotifyTrack(idx, true);
+    });
+    loadSpotifyPlayer();
   </script>
 </body>
 </html>

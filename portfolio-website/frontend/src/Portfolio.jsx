@@ -15,6 +15,7 @@ import {
 import { apiBaseUrl, createContact, getProfile, getProject, getProjects, hasConfiguredApi } from './api.js'
 import DeliveryStory from './DeliveryStory.jsx'
 import RepositoryStats from './RepositoryStats.jsx'
+import SpotifyPlayer from './SpotifyPlayer.jsx'
 import './Portfolio.css'
 
 const categories = ['All', 'API', 'Automation', 'Data', 'DevOps', 'Platform', 'Product']
@@ -23,6 +24,7 @@ const navigation = [
   { label: 'Approach', id: 'approach' },
   { label: 'Experience', id: 'experience' },
   { label: 'GitHub', id: 'github' },
+  { label: 'Music', id: 'spotify' },
   { label: 'Contact', id: 'contact' },
 ]
 const profileReadmeUrl = 'https://github.com/Shubhankart101/Shubhankart101#readme'
@@ -251,6 +253,8 @@ export default function Portfolio() {
             </ol>
           </div>
         </section>
+
+        <SpotifyPlayer />
 
         <section className="contact-section section-wrap" id="contact" aria-labelledby="contact-title">
           <div className="contact-copy"><p className="eyebrow">HAVE A GOOD PROBLEM?</p><h2 id="contact-title">Let's make it<br /><span>work better.</span></h2>

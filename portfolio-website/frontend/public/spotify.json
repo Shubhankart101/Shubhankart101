@@ -1,0 +1,10 @@
+{
+  "configured": false,
+  "rangeLabel": "LAST 4 WEEKS",
+  "nowPlaying": {
+    "isPlaying": false,
+    "track": null
+  },
+  "lastPlayed": null,
+  "topTracks": []
+}

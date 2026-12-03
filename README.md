@@ -48,8 +48,7 @@ I build reliable Azure and AWS delivery platforms through CI/CD, Terraform, Ansi
 </p>
 
 <p align="center">
-	<a href="https://github.com/Shubhankart101/DevTrack/actions"><img src="https://img.shields.io/badge/Open%20pipeline%20runs-DevTrack-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="Open DevTrack pipeline runs"></a>
-	<a href="https://github.com/Shubhankart101/production-rag-qa"><img src="https://img.shields.io/badge/Production%20RAG%20Q%26A-Azure%20%2B%20Terraform-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white" alt="Production RAG Q&A with Azure Terraform"></a>
+	<a href="https://github.com/Shubhankart101/DevTrack/actions"><img src="https://img.shields.io/badge/Open%20pipeline%20runs-DevTrack-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="Open DevTrack pipeline runs"></a>
 	<a href="https://github.com/Shubhankart101?tab=repositories"><img src="https://img.shields.io/badge/Browse%20all%20repositories-Open-6f42c1?style=for-the-badge&logo=github&logoColor=white" alt="Browse all repositories"></a>
 </p>
 
@@ -293,7 +292,7 @@ I am a Technical Lead and DevOps Engineer based in New Delhi, India, with 8+ yea
 	<a href="https://github.com/Shubhankart101/LocalTop-KRetriever"><img src="https://img.shields.io/badge/Open%20LocalTop--KRetriever-0284C7?style=for-the-badge&logo=github&logoColor=white" alt="Open LocalTop-KRetriever"></a>
 	<a href="https://github.com/Shubhankart101/MeetGuard"><img src="https://img.shields.io/badge/Open%20MeetGuard-008C95?style=for-the-badge&logo=github&logoColor=white" alt="Open MeetGuard"></a>
 	<a href="https://github.com/Shubhankart101/NovaNotebook"><img src="https://img.shields.io/badge/Open%20NovaNotebook-7C3AED?style=for-the-badge&logo=github&logoColor=white" alt="Open NovaNotebook"></a>
-	<a href="https://github.com/Shubhankart101/RetrievalAsAToolLoop"><img src="https://img.shields.io/badge/Open%20RetrievalAsAToolLoop-D97706?style=for-the-badge&logo=github&logoColor=white" alt="Open RetrievalAsAToolLoop"></a>
+		<a href="https://github.com/Shubhankart101/production-rag-qa"><img src="https://img.shields.io/badge/Open%20production--rag--qa-0078D4?style=for-the-badge&logo=github&logoColor=white" alt="Open production-rag-qa"></a>	<a href="https://github.com/Shubhankart101/RetrievalAsAToolLoop"><img src="https://img.shields.io/badge/Open%20RetrievalAsAToolLoop-D97706?style=for-the-badge&logo=github&logoColor=white" alt="Open RetrievalAsAToolLoop"></a>
 	<a href="https://github.com/Shubhankart101/SafeLocalToolDispatcher"><img src="https://img.shields.io/badge/Open%20SafeLocalToolDispatcher-008272?style=for-the-badge&logo=github&logoColor=white" alt="Open SafeLocalToolDispatcher"></a>
 	<a href="https://github.com/Shubhankart101/SharedStateReleaseCrew"><img src="https://img.shields.io/badge/Open%20SharedStateReleaseCrew-10B981?style=for-the-badge&logo=github&logoColor=white" alt="Open SharedStateReleaseCrew"></a>
 	<a href="https://github.com/Shubhankart101/SpecialistReviewer"><img src="https://img.shields.io/badge/Open%20SpecialistReviewer-4F46E5?style=for-the-badge&logo=github&logoColor=white" alt="Open SpecialistReviewer"></a>

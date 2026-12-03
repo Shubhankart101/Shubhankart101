@@ -1,10 +1,70 @@
 {
-  "configured": false,
+  "configured": true,
   "rangeLabel": "LAST 4 WEEKS",
   "nowPlaying": {
     "isPlaying": false,
     "track": null
   },
-  "lastPlayed": null,
-  "topTracks": []
+  "lastPlayed": {
+    "id": "1ju7EsSGvRybSNEsRvc7qY",
+    "uri": "spotify:track:1ju7EsSGvRybSNEsRvc7qY",
+    "name": "Simple Man",
+    "artists": "Lynyrd Skynyrd",
+    "album": "Pronounced' Leh-'Nerd 'Skin-'Nerd",
+    "durationMs": 356626,
+    "imageUrl": "https://i.scdn.co/image/ab67616d00004851128450651c9f0442780d8eb8",
+    "url": "https://open.spotify.com/track/1ju7EsSGvRybSNEsRvc7qY"
+  },
+  "topTracks": [
+    {
+      "id": "1ju7EsSGvRybSNEsRvc7qY",
+      "uri": "spotify:track:1ju7EsSGvRybSNEsRvc7qY",
+      "name": "Simple Man",
+      "artists": "Lynyrd Skynyrd",
+      "album": "Pronounced' Leh-'Nerd 'Skin-'Nerd",
+      "durationMs": 356626,
+      "imageUrl": "https://i.scdn.co/image/ab67616d00004851128450651c9f0442780d8eb8",
+      "url": "https://open.spotify.com/track/1ju7EsSGvRybSNEsRvc7qY"
+    },
+    {
+      "id": "4yw695Bc9OBuAfYChwrTHD",
+      "uri": "spotify:track:4yw695Bc9OBuAfYChwrTHD",
+      "name": "Hukum Reloaded",
+      "artists": "Anirudh Ravichander, Super Subu",
+      "album": "Jailer 2 (Original Motion Picture Soundtrack)",
+      "durationMs": 94117,
+      "imageUrl": "https://i.scdn.co/image/ab67616d000048516a07d4231adb84ee13a34afc",
+      "url": "https://open.spotify.com/track/4yw695Bc9OBuAfYChwrTHD"
+    },
+    {
+      "id": "6dNJ3lasVLPd0078T9yqlm",
+      "uri": "spotify:track:6dNJ3lasVLPd0078T9yqlm",
+      "name": "Joker And The Thief",
+      "artists": "Wolfmother",
+      "album": "Wolfmother",
+      "durationMs": 279666,
+      "imageUrl": "https://i.scdn.co/image/ab67616d00004851335534788cbc39cfd23ee993",
+      "url": "https://open.spotify.com/track/6dNJ3lasVLPd0078T9yqlm"
+    },
+    {
+      "id": "6otiaV2fagE3s8IvP6WkwG",
+      "uri": "spotify:track:6otiaV2fagE3s8IvP6WkwG",
+      "name": "I'm Just a Kid",
+      "artists": "Simple Plan",
+      "album": "No Pads, No Helmets...Just Balls (15th Anniversary Tour Edition)",
+      "durationMs": 198333,
+      "imageUrl": "https://i.scdn.co/image/ab67616d00004851fbee462a3aa4e7ea05e07aa5",
+      "url": "https://open.spotify.com/track/6otiaV2fagE3s8IvP6WkwG"
+    },
+    {
+      "id": "5DgY6Ab0vpyUMKnY9ubFOF",
+      "uri": "spotify:track:5DgY6Ab0vpyUMKnY9ubFOF",
+      "name": "Hukum - Thalaivar Alappara",
+      "artists": "Anirudh Ravichander, Super Subu",
+      "album": "Jailer (Original Motion Picture Soundtrack)",
+      "durationMs": 207647,
+      "imageUrl": "https://i.scdn.co/image/ab67616d000048516d7009c6abdb966deac1fa86",
+      "url": "https://open.spotify.com/track/5DgY6Ab0vpyUMKnY9ubFOF"
+    }
+  ]
 }

@@ -306,7 +306,7 @@ function renderTopTracksRows(data, startY, width, titleX = 24) {
   if (!configured || topTracks.length === 0) {
     const emptyText = configured
       ? 'No top tracks returned yet from your Spotify listening history.'
-      : 'Set SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET &amp; SPOTIFY_REFRESH_TOKEN on Netlify.'
+      : 'Add SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET &amp; SPOTIFY_REFRESH_TOKEN in Secrets or Netlify.'
     rows.push(`<text x="24" y="${startY + 30}" class="track-sub">${emptyText}</text>`)
     return { markup: rows.join('\n'), endY: startY + 50 }
   }

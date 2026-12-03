@@ -243,6 +243,18 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 
 </details>
 
+---
+
+## 🎧 On Repeat
+
+<p align="center">
+  <a href="https://open.spotify.com/">
+    <img src="assets/spotify-card.svg" alt="Spotify Now Listening and Featured Top Tracks" />
+  </a>
+</p>
+
+<p align="center"><sub>Shows live/last played status and top featured tracks · powered by <code>spotify-card.mjs</code> via GitHub Actions or Netlify <code>/spotify.svg</code>.</sub></p>
+
 ## 🎉 Fun Corner
 
 <details open>

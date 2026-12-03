@@ -455,6 +455,19 @@
     "isArchived": false
   },
   {
+    "name": "production-rag-qa",
+    "url": "https://github.com/Shubhankart101/production-rag-qa",
+    "description": "Permission-aware production RAG Q&A over company documents with Azure Terraform infra, CI/CD and eval gate",
+    "language": "Python",
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "openIssues": 0,
+    "updatedAt": "2026-12-03T10:30:04Z",
+    "isFork": false,
+    "isArchived": false
+  },
+  {
     "name": "Python_DSA",
     "url": "https://github.com/Shubhankart101/Python_DSA",
     "description": "No repository description provided.",

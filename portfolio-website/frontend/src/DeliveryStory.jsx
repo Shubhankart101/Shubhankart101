@@ -10,7 +10,7 @@ import {
   RotateCcw,
 } from 'lucide-react'
 
-const stages = [
+export const stages = [
   {
     label: 'Plan',
     title: 'Start with the outcome.',
@@ -79,14 +79,14 @@ export default function DeliveryStory() {
       <div className="delivery-shell">
         <div className="delivery-heading">
           <div>
-            <p className="eyebrow">A DELIVERY LOOP, BUILT FOR THE FIELD</p>
+            <p className="eyebrow">02 · Approach</p>
             <h2 id="delivery-title">Software only counts<br /><span>when it lands.</span></h2>
           </div>
           <p>Good platform work meets the people who depend on it. Select a stage to see how I connect engineering decisions to customer outcomes.</p>
         </div>
 
         <div className="delivery-panel">
-          <div className="delivery-readout" role="tabpanel" id="delivery-panel" aria-labelledby={`delivery-tab-${activeStage}`}>
+          <div className="delivery-readout mac-window" data-title="stage.txt" role="tabpanel" id="delivery-panel" aria-labelledby={`delivery-tab-${activeStage}`}>
             <p className="delivery-index">FIELD DELIVERY / {String(activeStage + 1).padStart(2, '0')} OF 08</p>
             <h3>{selected.title}</h3>
             <p className="delivery-detail">{selected.detail}</p>

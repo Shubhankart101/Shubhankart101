@@ -249,7 +249,7 @@ export default function SpotifyPlayer() {
     <section className="spotify-section section-wrap" id="spotify" aria-labelledby="spotify-title">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">ON REPEAT / SPOTIFY PLAYER</p>
+          <p className="eyebrow">06 · Music</p>
           <h2 id="spotify-title">Soundtrack in the loop.</h2>
         </div>
         <p className="section-aside">
@@ -272,7 +272,7 @@ export default function SpotifyPlayer() {
 
       {!loading && playlist.length > 0 && activeTrack && (
         <div className="spotify-grid">
-          <div className="spotify-deck">
+          <div className="spotify-deck mac-window" data-title="now-playing.app">
             <div className="spotify-meta-row">
               <span className={`spotify-badge${activeTrack.badgeText === 'NOW LISTENING' ? '' : ' is-idle'}`}>
                 <Disc3 size={14} /> {activeTrack.badgeText}
@@ -394,7 +394,7 @@ export default function SpotifyPlayer() {
             </p>
           </div>
 
-          <aside className="spotify-queue" aria-label="Featured Spotify tracks">
+          <aside className="spotify-queue mac-window" data-title="on-repeat.list" aria-label="Featured Spotify tracks">
             <h3 className="spotify-queue-title">Featured Rotation Queue</h3>
             <ul className="spotify-list">
               {playlist.map((track, idx) => (

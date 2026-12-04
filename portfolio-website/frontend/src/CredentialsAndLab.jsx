@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, Copy, ShieldCheck, Terminal, Wrench } from 'lucide-react'
 
-const certifications = [
+export const certifications = [
   { tier: 'Expert / Architect', name: 'Microsoft Certified: DevOps Engineer Expert', valid: 'Valid through 2028', cat: 'expert' },
   { tier: 'Expert / Architect', name: 'Microsoft Certified: Azure Solutions Architect Expert', valid: 'Valid through 2028', cat: 'expert' },
   { tier: 'Expert / Architect', name: 'Microsoft Certified: Agentic AI Business Solutions Architect', valid: 'Valid through 2028', cat: 'expert' },
@@ -14,13 +14,13 @@ const certifications = [
   { tier: 'Foundational', name: 'Python For Everybody · GSM & Telecommunications / Communications (3)', valid: 'Core Foundations', cat: 'fund' },
 ]
 
-const skillChips = [
+export const skillChips = [
   'Azure', 'AWS', 'Terraform', 'Ansible', 'Docker', 'Kubernetes',
   'Python', 'LangGraph', 'MCP', 'Django', 'FastAPI', '.NET',
   'Bash', 'PowerShell', 'GitLab CI/CD',
 ]
 
-const runbooks = [
+export const runbooks = [
   {
     id: 'drift',
     label: 'Terraform Drift Recovery',
@@ -80,7 +80,7 @@ export default function CredentialsAndLab({ onSelectSkill, onNotify }) {
     <section className="credentials-section section-wrap" id="credentials" aria-labelledby="credentials-title">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">RESUME SYNCED · INTERACTIVE WORKBENCH</p>
+          <p className="eyebrow">05 · Credentials</p>
           <h2 id="credentials-title">Verified stack &amp; ops lab<span className="accent-period">.</span></h2>
         </div>
         <p className="section-aside">
@@ -180,7 +180,7 @@ export default function CredentialsAndLab({ onSelectSkill, onNotify }) {
               </button>
             ))}
           </div>
-          <article className="runbook-panel">
+          <article className="runbook-panel mac-window" data-title="runbook.txt">
             <h3>{selectedRunbook.label}</h3>
             <ol className="runbook-steps">
               {selectedRunbook.steps.map((step) => (

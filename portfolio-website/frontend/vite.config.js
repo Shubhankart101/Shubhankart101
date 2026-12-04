@@ -5,6 +5,10 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
   plugins: [react()],
+  build: {
+    // The lazily loaded three.js Explore-mode chunk is ~1 MB before gzip; the main bundle stays small.
+    chunkSizeWarningLimit: 1100,
+  },
   server: {
     proxy: {
       '/api': 'http://127.0.0.1:8000',

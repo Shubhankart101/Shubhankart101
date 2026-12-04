@@ -84,7 +84,7 @@ describe('portfolio website', () => {
 
   it('loads the profile and project list from the API', async () => {
     render(<Portfolio />)
-    expect(await screen.findByRole('heading', { name: /complex cloud work/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Shubhankar Thapliyal' })).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'View details for CollabDocs' })).toBeInTheDocument()
     expect(getProfile).toHaveBeenCalledOnce()
     expect(getProjects).toHaveBeenCalledWith(expect.objectContaining({ category: 'All' }))
@@ -96,7 +96,7 @@ describe('portfolio website', () => {
     getProjects.mockRejectedValueOnce(apiError)
     render(<Portfolio />)
 
-    expect(await screen.findByRole('heading', { name: /complex cloud work/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Shubhankar Thapliyal' })).toBeInTheDocument()
     expect(await screen.findByRole('alert')).toHaveTextContent('Check VITE_API_BASE_URL')
   })
 
@@ -322,6 +322,23 @@ describe('portfolio website', () => {
     expect(screen.getByRole('heading', { name: 'Choo Lo' })).toBeInTheDocument()
 
     delete window.SpotifyIframeApi
+  })
+
+  it('opens project disks from the desk and runs MacTerminal commands', async () => {
+    const user = userEvent.setup()
+    render(<Portfolio />)
+
+    await user.click(await screen.findByRole('button', { name: 'Insert DevTrack disk' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Close project details' }))
+
+    await user.click(screen.getByRole('button', { name: 'Terminal' }))
+    const terminal = screen.getByRole('textbox', { name: 'Terminal command' })
+    await user.type(terminal, 'sudo rm -rf /{Enter}')
+    expect(screen.getByText('Just kidding. Everything is still here.')).toBeInTheDocument()
+
+    await user.type(terminal, 'exit{Enter}')
+    expect(screen.queryByRole('textbox', { name: 'Terminal command' })).not.toBeInTheDocument()
   })
 
   it('filters credentials, cross-filters projects by skill, and jumps via command palette', async () => {

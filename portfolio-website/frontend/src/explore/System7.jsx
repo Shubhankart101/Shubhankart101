@@ -1,0 +1,235 @@
+import { useEffect, useRef, useState } from 'react'
+import { ApproachApp, CredentialsApp, GitHubApp, MailApp, MusicApp, ProjectsApp } from './apps.jsx'
+import { about, career } from './content.js'
+import MacTerminal from './MacTerminal.jsx'
+import { IconButton } from './s7kit.jsx'
+import { sound } from './sound.js'
+
+export const SCREEN_W = 640
+export const SCREEN_H = 480
+
+const desktopIcons = [
+  { id: 'about', label: 'About Me', icon: 'doc' },
+  { id: 'projects', label: 'Projects', icon: 'folder' },
+  { id: 'approach', label: 'Approach', icon: 'loop' },
+  { id: 'github', label: 'GitHub', icon: 'chart' },
+  { id: 'career', label: 'Career', icon: 'folder' },
+  { id: 'credentials', label: 'Credentials', icon: 'cert' },
+  { id: 'music', label: 'Music', icon: 'music' },
+  { id: 'mail', label: 'Mail', icon: 'mail' },
+  { id: 'resume', label: 'Resume', icon: 'doc' },
+  { id: 'terminal', label: 'MacTerminal', icon: 'terminal' },
+]
+
+const windowDefaults = {
+  about: { title: 'About Me', w: 380, h: 260 },
+  career: { title: 'Career', w: 330, h: 170 },
+  projects: { title: 'Projects', w: 500, h: 340 },
+  approach: { title: 'Approach', w: 470, h: 300 },
+  github: { title: 'GitHub', w: 520, h: 360 },
+  music: { title: 'Music', w: 430, h: 330 },
+  mail: { title: 'Mail', w: 400, h: 330 },
+  resume: { title: 'Resume', w: 340, h: 230 },
+  credentials: { title: 'Credentials', w: 480, h: 330 },
+  terminal: { title: 'MacTerminal', w: 470, h: 290 },
+  trash: { title: 'Trash', w: 260, h: 140 },
+  aboutmac: { title: 'About This Macintosh', w: 330, h: 150 },
+  browser: { title: 'Project', w: 560, h: 380 },
+}
+
+function useClock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 20000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+}
+
+export default function System7({ projects = [], profile = {}, resumeUrl, browserSlug, request, onOpenProject, onEject, onShutDown }) {
+  const rootRef = useRef(null)
+  const [windows, setWindows] = useState([])
+  const [selected, setSelected] = useState(null)
+  const [menu, setMenu] = useState(null)
+  const zRef = useRef(10)
+  const clock = useClock()
+
+  function openWindow(id, extra = {}) {
+    sound.click()
+    setMenu(null)
+    zRef.current += 1
+    setWindows((current) => {
+      const existing = current.find((item) => item.id === id)
+      if (existing) return current.map((item) => (item.id === id ? { ...item, ...extra, z: zRef.current, rolled: false } : item))
+      const defaults = windowDefaults[id.split(':')[0]] ?? { title: id, w: 320, h: 200 }
+      const offset = (current.length % 5) * 18
+      const size = { ...defaults, ...extra }
+      const x = Math.max(6, Math.min(172 + offset, SCREEN_W - size.w - 6))
+      const y = Math.min(28 + offset, SCREEN_H - size.h - 6)
+      return [...current, { id, x, y, zoomed: false, rolled: false, z: zRef.current, ...defaults, ...extra }]
+    })
+  }
+
+  function closeWindow(id) {
+    sound.back()
+    setWindows((current) => current.filter((item) => item.id !== id))
+    if (id === 'browser') onEject?.()
+  }
+
+  function update(id, patch) {
+    setWindows((current) => current.map((item) => (item.id === id ? { ...item, ...patch } : item)))
+  }
+
+  function raise(id) {
+    zRef.current += 1
+    update(id, { z: zRef.current })
+  }
+
+  useEffect(() => {
+    if (!browserSlug) return
+    const project = projects.find((item) => item.slug === browserSlug)
+    if (project) openWindow('browser', { title: `Project: ${project.title}`, slug: browserSlug })
+  }, [browserSlug, projects]) // openWindow only touches state setters, so it is safe to omit.
+
+  // Props around the desk (posters, headphones, shelf) ask the Mac to open one of its apps.
+  useEffect(() => {
+    if (request?.id && windowDefaults[request.id]) openWindow(request.id)
+  }, [request]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function startDrag(event, win) {
+    if (event.button !== 0 || win.zoomed) return
+    raise(win.id)
+    const root = rootRef.current
+    const scale = root ? root.getBoundingClientRect().width / root.offsetWidth || 1 : 1
+    const start = { x: event.clientX, y: event.clientY, wx: win.x, wy: win.y }
+    const move = (moveEvent) => update(win.id, {
+      x: Math.min(SCREEN_W - 40, Math.max(-win.w + 60, start.wx + (moveEvent.clientX - start.x) / scale)),
+      y: Math.min(SCREEN_H - 30, Math.max(20, start.wy + (moveEvent.clientY - start.y) / scale)),
+    })
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+  }
+
+  function handleTerminalAction(action) {
+    if (action.type === 'exit') closeWindow('terminal')
+    if (action.type === 'openProject') onOpenProject?.(action.slug)
+    if (action.type === 'openResume') openWindow('resume')
+    if (action.type === 'openWindow' && windowDefaults[action.id]) openWindow(action.id)
+  }
+
+  function renderContent(win) {
+    const kind = win.id.split(':')[0]
+    if (win.id.startsWith('career:')) {
+      const item = career.find((entry) => entry.year === win.id.split(':')[1])
+      return <div className="s7-doc"><strong>{item.role}</strong><p className="s7-muted">{item.org} · {item.year}</p><p>{item.detail}</p></div>
+    }
+    if (kind === 'about') {
+      return (
+        <div className="s7-about">
+          <img src={`${import.meta.env.BASE_URL}profile-image.jpg`} alt="" />
+          <div>
+            <strong>{about.name}</strong>
+            <p className="s7-muted">{about.role}</p>
+            <p>{about.bio}</p>
+            <p><a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a> · <a href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a></p>
+          </div>
+        </div>
+      )
+    }
+    if (kind === 'career') {
+      return (
+        <div className="s7-grid">
+          {career.map((item) => (
+            <IconButton key={item.year} id={`career:${item.year}`} label={`${item.year} ${item.org}`} kind="folder" selected={selected === `career:${item.year}`} onSelect={setSelected} onOpen={(id) => openWindow(id, { title: `${item.year} · ${item.org}`, w: 300, h: 150 })} />
+          ))}
+        </div>
+      )
+    }
+    if (kind === 'projects') return <ProjectsApp projects={projects} selected={selected} onSelect={setSelected} onOpenProject={onOpenProject} />
+    if (kind === 'approach') return <ApproachApp />
+    if (kind === 'github') return <GitHubApp />
+    if (kind === 'music') return <MusicApp />
+    if (kind === 'mail') return <MailApp profile={profile} />
+    if (kind === 'resume') {
+      return (
+        <div className="s7-doc">
+          <strong>{about.name} — Resume</strong>
+          <p className="s7-muted">{about.role} · {about.location}</p>
+          <ul>{career.slice(0, 3).map((item) => <li key={item.year}>{item.year}: {item.role}, {item.org}</li>)}</ul>
+          <a className="s7-button" href={resumeUrl} download>Download RESUME.pdf</a>
+        </div>
+      )
+    }
+    if (kind === 'credentials') return <CredentialsApp />
+    if (kind === 'terminal') return <MacTerminal projects={projects} profile={profile} onAction={handleTerminalAction} />
+    if (kind === 'trash') return <div className="s7-doc"><p>The Trash is empty.</p><p className="s7-muted">Every bug from 2018 was emptied here.</p></div>
+    if (kind === 'aboutmac') return <div className="s7-doc"><strong>System 7.5.3 · DevOps edition</strong><p className="s7-muted">Built-in memory: 8 years</p><p>Largest unused block: coffee.</p></div>
+    if (kind === 'browser') {
+      const project = projects.find((item) => item.slug === win.slug)
+      if (!project) return null
+      return (
+        <div className="s7-browser">
+          <div className="s7-location"><span>LOCATION:</span><input readOnly value={project.repo_url} aria-label="Location" /></div>
+          <article className="s7-page">
+            <h3>{project.title}</h3>
+            <p>{project.summary}</p>
+            <p className="s7-chips"><span>{project.category}</span>{project.stack.slice(0, 4).map((item) => <span key={item}>{item}</span>)}</p>
+            <p className="s7-muted">{project.description}</p>
+            <p className="s7-actions">
+              <a className="s7-button" href={project.repo_url} target="_blank" rel="noreferrer">Open repository ↗</a>
+              <button className="s7-button" type="button" onClick={() => closeWindow('browser')}>Eject disk</button>
+            </p>
+          </article>
+        </div>
+      )
+    }
+    return null
+  }
+
+  return (
+    <div className="s7" ref={rootRef} style={{ width: SCREEN_W, height: SCREEN_H }} onPointerDown={(event) => event.target === event.currentTarget && (setSelected(null), setMenu(null))}>
+      <div className="s7-menubar">
+        <div className="s7-menu">
+          <button type="button" className={menu === 'apple' ? 'is-open' : ''} onClick={() => setMenu(menu === 'apple' ? null : 'apple')} aria-label="Apple menu">◆</button>
+          {menu === 'apple' && <div className="s7-dropdown"><button type="button" onClick={() => openWindow('aboutmac')}>About This Macintosh…</button></div>}
+        </div>
+        <span>File</span><span>Edit</span><span>View</span>
+        <div className="s7-menu">
+          <button type="button" className={menu === 'special' ? 'is-open' : ''} onClick={() => setMenu(menu === 'special' ? null : 'special')}>Special</button>
+          {menu === 'special' && (
+            <div className="s7-dropdown">
+              <button type="button" onClick={() => openWindow('trash')}>Empty Trash…</button>
+              <button type="button" onClick={() => { setWindows([]); setMenu(null); onEject?.() }}>Restart</button>
+              <button type="button" onClick={() => { setMenu(null); onShutDown?.() }}>Shut Down</button>
+            </div>
+          )}
+        </div>
+        <span>Help</span>
+        <span className="s7-clock">{clock}</span>
+      </div>
+
+      <nav className="s7-desktop-icons" aria-label="Desktop">
+        {desktopIcons.map((item) => <IconButton key={item.id} id={item.id} label={item.label} kind={item.icon} selected={selected === item.id} onSelect={setSelected} onOpen={openWindow} />)}
+      </nav>
+      <div className="s7-trash"><IconButton id="trash" label="Trash" kind="trash" selected={selected === 'trash'} onSelect={setSelected} onOpen={openWindow} /></div>
+
+      {windows.map((win) => (
+        <section
+          key={win.id}
+          className={`s7-window${win.rolled ? ' is-rolled' : ''}${win.id === 'terminal' ? ' is-terminal' : ''}`}
+          style={win.zoomed ? { left: 4, top: 24, width: SCREEN_W - 8, height: SCREEN_H - 28, zIndex: win.z } : { left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z }}
+          onPointerDown={() => raise(win.id)}
+          aria-label={win.title}
+        >
+          <header className="s7-titlebar" onPointerDown={(event) => startDrag(event, win)} onDoubleClick={() => update(win.id, { rolled: !win.rolled })}>
+            <button type="button" className="s7-close" onPointerDown={(event) => event.stopPropagation()} onClick={() => closeWindow(win.id)} aria-label={`Close ${win.title}`} />
+            <span className="s7-title">{win.title}</span>
+            <button type="button" className="s7-zoom" onPointerDown={(event) => event.stopPropagation()} onClick={() => update(win.id, { zoomed: !win.zoomed })} aria-label={`Zoom ${win.title}`} />
+          </header>
+          {!win.rolled && <div className="s7-body">{renderContent(win)}</div>}
+        </section>
+      ))}
+    </div>
+  )
+}

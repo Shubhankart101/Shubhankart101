@@ -53,7 +53,7 @@ export default function RepositoryStats() {
   return (
     <section className="repository-section section-wrap" id="github" aria-labelledby="repository-title">
       <div className="section-heading">
-        <div><p className="eyebrow">LIVE FROM GITHUB / PUBLIC REPOSITORIES</p><h2 id="repository-title">The wider footprint<span className="accent-period">.</span></h2></div>
+        <div><p className="eyebrow">03 · GitHub</p><h2 id="repository-title">The wider footprint<span className="accent-period">.</span></h2></div>
         <p className="section-aside">A repo-by-repo view with grouped totals by primary language, updated from GitHub.</p>
       </div>
 

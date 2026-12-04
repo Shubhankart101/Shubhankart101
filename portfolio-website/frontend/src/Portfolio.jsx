@@ -1,6 +1,6 @@
-import { useDeferredValue, useEffect, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import {
-  ArrowDownRight,
+  ArrowDown,
   ArrowUpRight,
   BriefcaseBusiness,
   Check,
@@ -9,7 +9,6 @@ import {
   Copy,
   Download,
   Mail,
-  MapPin,
   Search,
   X,
 } from 'lucide-react'
@@ -17,17 +16,49 @@ import { apiBaseUrl, createContact, getProfile, getProject, getProjects, hasConf
 import CommandPalette from './CommandPalette.jsx'
 import CredentialsAndLab from './CredentialsAndLab.jsx'
 import DeliveryStory from './DeliveryStory.jsx'
+import DeskScene from './DeskScene.jsx'
 import RepositoryStats from './RepositoryStats.jsx'
 import SpotifyPlayer from './SpotifyPlayer.jsx'
 import './Portfolio.css'
+import './retro.css'
+
+// Explore mode (three.js) is only downloaded when a WebGL-capable browser shows the desk.
+const DeskStage = lazy(() => import('./explore/DeskStage.jsx'))
+
+function supportsWebGL() {
+  if (typeof window === 'undefined' || /jsdom/i.test(window.navigator.userAgent)) return false
+  try {
+    const canvas = document.createElement('canvas')
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() => typeof window !== 'undefined' && Boolean(window.matchMedia?.(query).matches))
+  useEffect(() => {
+    const media = window.matchMedia?.(query)
+    if (!media) return undefined
+    const update = () => setMatches(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [query])
+  return matches
+}
+
+function DeskLoader() {
+  return <div className="desk-loader" role="status"><span>LOADING DESK</span><span className="desk-loader-bar"><span /></span></div>
+}
 
 const categories = ['All', 'API', 'Automation', 'Data', 'DevOps', 'Platform', 'Product']
 const navigation = [
   { label: 'Work', id: 'work' },
   { label: 'Approach', id: 'approach' },
+  { label: 'GitHub', id: 'github' },
   { label: 'Experience', id: 'experience' },
   { label: 'Credentials', id: 'credentials' },
-  { label: 'GitHub', id: 'github' },
   { label: 'Music', id: 'spotify' },
   { label: 'Contact', id: 'contact' },
 ]
@@ -42,6 +73,11 @@ const fallbackProfile = {
   incident_resolution_improvement: 25,
 }
 const resumeUrl = hasConfiguredApi ? `${apiBaseUrl}/resume/` : `${import.meta.env.BASE_URL}RESUME.pdf`
+
+// Long repository names (e.g. BoundedGraphRunner) get line-break opportunities at camelCase boundaries.
+function breakableTitle(title) {
+  return title.split(/(?<=[a-z0-9])(?=[A-Z])/).flatMap((part, index) => (index ? [<wbr key={index} />, part] : [part]))
+}
 
 function ProjectDialog({ slug, onClose, onCopyClone }) {
   const [project, setProject] = useState(null)
@@ -68,7 +104,7 @@ function ProjectDialog({ slug, onClose, onCopyClone }) {
 
   return (
     <div className="dialog-scrim" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section className="project-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <section className="project-dialog mac-window" data-title={`${slug.toLowerCase()}.info`} role="dialog" aria-modal="true" aria-labelledby="dialog-title">
         <button className="icon-button dialog-close" type="button" onClick={onClose} aria-label="Close project details"><X size={20} /></button>
         {project ? <>
           <p className="eyebrow">{project.category} / SELECTED WORK</p>
@@ -109,6 +145,12 @@ export default function Portfolio() {
   const [contactError, setContactError] = useState('')
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [toastMessage, setToastMessage] = useState('')
+  const [terminalOpen, setTerminalOpen] = useState(false)
+  const [deskProjects, setDeskProjects] = useState([])
+  const [exploring, setExploring] = useState(false)
+  const webgl = useMemo(supportsWebGL, [])
+  const deskOnly = webgl && !new URLSearchParams(window.location.search).has('classic')
+  const wideDesk = useMediaQuery('(min-width: 1101px)')
   const deferredQuery = useDeferredValue(query)
 
   function showToast(message) {
@@ -181,7 +223,10 @@ export default function Portfolio() {
   useEffect(() => {
     const controller = new AbortController()
     getProjects({ q: deferredQuery, category, signal: controller.signal })
-      .then(setProjects)
+      .then((items) => {
+        setProjects(items)
+        if (!deferredQuery && category === 'All') setDeskProjects(items)
+      })
       .catch((error) => {
         if (error.name !== 'AbortError') setProjectsError(error.message)
       })
@@ -207,6 +252,18 @@ export default function Portfolio() {
     }
   }
 
+  if (deskOnly) {
+    // The desk is the whole site: every section lives on a prop or a Mac app.
+    return (
+      <main className="desk-3d is-exploring" id="main" aria-label="Shubhankar Thapliyal's interactive desk">
+        <h1 className="sr-only">Shubhankar Thapliyal — Azure DevOps engineer and technical lead</h1>
+        <Suspense fallback={<DeskLoader />}>
+          <DeskStage mode="explore" beat="home" projects={deskProjects} profile={profile} resumeUrl={resumeUrl} />
+        </Suspense>
+      </main>
+    )
+  }
+
   return (
     <div className="site-shell" id="top">
       <div className="scroll-progress" aria-hidden="true" />
@@ -221,6 +278,7 @@ export default function Portfolio() {
           ))}
         </nav>
         <div className="header-tools">
+          {webgl && <button className="cmd-trigger explore-trigger" type="button" onClick={() => setExploring(true)}>Explore desk →</button>}
           <button className="cmd-trigger" type="button" onClick={() => setPaletteOpen(true)} aria-label="Open quick jump palette">
             Quick Jump <span className="cmd-kbd">Ctrl+K</span>
           </button>
@@ -228,39 +286,31 @@ export default function Portfolio() {
         </div>
       </header>
 
-      <main id="main">
+      <main id="main" className="desk-layout">
+        <div className="desk-content">
         <section className="hero-band" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="eyebrow"><MapPin size={14} /> NEW DELHI, INDIA <span className="eyebrow-dot" /> OPEN TO THE RIGHT CHALLENGE</p>
-            <h1 id="hero-title"><span className="hero-headline-line">Complex cloud work.</span><span className="hero-headline-line hero-headline-accent">Made dependable.</span></h1>
-            <p className="hero-summary">I build reliable cloud platforms, automation, and delivery systems, staying close to the people who depend on them.</p>
+            <p className="hero-status"><span className="status-square" aria-hidden="true" />Open to platform, DevOps and cloud roles · New Delhi, India</p>
+            <h1 id="hero-title">Shubhankar Thapliyal</h1>
+            <p className="hero-summary">Azure DevOps engineer and technical lead. Complex cloud work, made dependable.</p>
             <div className="hero-actions">
-              <a className="button button-dark" href="#work">Explore selected work <ArrowDownRight size={17} /></a>
-              <a className="text-link" href={`mailto:${profile.email}`}>Let's talk <ArrowUpRight size={16} /></a>
+              {webgl && <button className="button button-dark" type="button" onClick={() => setExploring(true)}>Take the desk for a spin →</button>}
+              <a className={webgl ? 'button button-secondary' : 'button button-dark'} href="#work">See my work</a>
+              {!webgl && <a className="button button-secondary" href={`mailto:${profile.email}`}>Let's talk</a>}
             </div>
-            <div className="hero-stats" aria-label="Career highlights">
-              <div><strong>{profile.years_experience}+</strong><span>years engineering</span></div>
-              <div><strong>{profile.deployment_improvement}%</strong><span>faster deployments</span></div>
-              <div><strong>{profile.incident_resolution_improvement}%</strong><span>faster resolution</span></div>
-            </div>
-          </div>
-          <div className="hero-visual">
-            <div className="photo-frame"><img src={`${import.meta.env.BASE_URL}profile-image.jpg`} alt="Portrait of Shubhankar Thapliyal" /><span className="photo-caption">PLATFORM ENGINEERING / 01</span></div>
-            <div className="visual-note"><span className="note-mark">↗</span><span>Reliable by design.<br />Practical by default.</span></div>
-            <span className="visual-index">28 DEG N / 77 DEG E</span>
+            <dl className="hero-stats" aria-label="Career highlights">
+              <div><dt>Experience</dt><dd>{profile.years_experience}+ yrs</dd></div>
+              <div><dt>Deployments</dt><dd>{profile.deployment_improvement}% faster</dd></div>
+              <div><dt>Incidents</dt><dd>{profile.incident_resolution_improvement}% faster</dd></div>
+            </dl>
+            <a className="scroll-cue" href="#work"><ArrowDown size={16} aria-hidden="true" /> Scroll to see the work</a>
           </div>
         </section>
-
-        <section className="intro-strip" id="about" aria-label="Professional focus">
-          <p>PLATFORM ENGINEERING</p><span aria-hidden="true">*</span><p>INFRASTRUCTURE AS CODE</p><span aria-hidden="true">*</span><p>CUSTOMER-SIDE DELIVERY</p>
-        </section>
-
-        <DeliveryStory />
 
         <section className="work-section section-wrap" id="work" aria-labelledby="work-title">
           <div className="section-heading">
-            <div><p className="eyebrow">A FEW THINGS I'VE BUILT</p><h2 id="work-title">Built for the real world<span className="accent-period">.</span></h2></div>
-            <p className="section-aside">Search the project list or narrow it by discipline. Every repository link works without the interactive app.</p>
+            <div><p className="eyebrow">01 · Work</p><h2 id="work-title">Selected work</h2></div>
+            <p className="section-aside">Platforms, automation and delivery tooling. Search the list or narrow it by discipline; every repository link works without the interactive app.</p>
           </div>
           <div className="project-controls">
             <label className="search-control"><Search size={18} aria-hidden="true" /><span className="sr-only">Search projects</span>
@@ -285,10 +335,10 @@ export default function Portfolio() {
             {!projectsLoading && projectsError && <div className="project-message project-error" role="alert"><div><p>{projectsError}</p><a className="text-link" href={staticPortfolioUrl} target="_blank" rel="noreferrer">Static GitHub Pages backup <ArrowUpRight size={15} /></a><a className="text-link" href={profileReadmeUrl} target="_blank" rel="noreferrer">GitHub README backup <ArrowUpRight size={15} /></a></div><button className="text-link" type="button" onClick={() => { setProjectsLoading(true); setReloadKey((key) => key + 1) }}>Try again <ArrowUpRight size={15} /></button></div>}
             {!projectsLoading && !projectsError && projects.length === 0 && <p className="project-message">No projects match that search. Try another term or category.</p>}
             {!projectsLoading && !projectsError && projects.map((project, index) => (
-              <article className={`project-item project-tone-${index % 4}`} key={project.slug}>
+              <article className={`project-item mac-window project-tone-${index % 4}`} data-title={`${project.slug.toLowerCase()}.repo`} key={project.slug}>
                 <button className="project-card" type="button" aria-label={`View details for ${project.title}`} onClick={() => setActiveProject(project.slug)}>
                   <span className="project-topline"><span>{project.category}</span><span className="project-number">{String(index + 1).padStart(2, '0')}</span></span>
-                  <span className="project-title">{project.title}<ChevronRight size={18} /></span>
+                  <span className="project-title"><span>{breakableTitle(project.title)}</span><ChevronRight size={18} /></span>
                   <span className="project-summary">{project.summary}</span><span className="project-stack">{project.stack.slice(0, 3).join(' / ')}</span>
                 </button>
                 <a className="project-repo" href={project.repo_url} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} repository`}><CodeXml size={16} /> Repository <ArrowUpRight size={14} /></a>
@@ -297,15 +347,20 @@ export default function Portfolio() {
           </div>
         </section>
 
+        <DeliveryStory />
+
         <RepositoryStats />
 
         <section className="experience-band" id="experience" aria-labelledby="experience-title">
           <div className="section-wrap experience-inner">
-            <div className="experience-intro"><p className="eyebrow">ENGINEERING IN THE FIELD</p><h2 id="experience-title">Built close to<br />the work.</h2>
+            <div className="experience-intro"><p className="eyebrow">04 · Experience</p><h2 id="experience-title">Built close to<br />the work.</h2>
+              <figure className="mac-window about-photo" data-title="shubhankar.pict">
+                <img src={`${import.meta.env.BASE_URL}profile-image.jpg`} alt="Portrait of Shubhankar Thapliyal" />
+              </figure>
               <p>Eight years across engineering, cloud operations, and delivery teams. I stay close to the people using the platform, from first deployment through production readiness.</p>
               <a className="text-link" href={profile.linkedin} target="_blank" rel="noreferrer">Connect on LinkedIn <ArrowUpRight size={16} /></a>
             </div>
-            <ol className="career-list">
+            <ol className="career-list mac-window" data-title="experience.log" aria-label="Experience, newest first">
               <li><span className="career-date">2025 - NOW</span><div><h3>Technical Lead</h3><p>Wipro / Enterprise Ansible roles, Terraform (35% faster), GitLab CI/CD &amp; GenAI generator</p></div><span className="career-arrow">01</span></li>
               <li><span className="career-date">2021 - 2025</span><div><h3>DevOps Engineer</h3><p>AAPC / Azure DevOps, GitHub Actions, Terraform, Kubernetes &amp; cloud automation</p></div><span className="career-arrow">02</span></li>
               <li><span className="career-date">2018 - 2021</span><div><h3>Engineer</h3><p>Mindtree / ITIL cloud ops, ASI Data Bridge &amp; Data Lab, Python/Shell &amp; SQL/MongoDB</p></div><span className="career-arrow">03</span></li>
@@ -329,7 +384,7 @@ export default function Portfolio() {
         <SpotifyPlayer />
 
         <section className="contact-section section-wrap" id="contact" aria-labelledby="contact-title">
-          <div className="contact-copy"><p className="eyebrow">HAVE A GOOD PROBLEM?</p><h2 id="contact-title">Let's make it<br /><span>work better.</span></h2>
+          <div className="contact-copy"><p className="eyebrow">07 · Contact</p><h2 id="contact-title">Let's make it<br /><span>work better.</span></h2>
             <p>For platform engineering, cloud delivery, automation, or a conversation about the work.</p>
             <div className="contact-copy-row">
               <a className="contact-email" href={`mailto:${profile.email}`}><Mail size={18} /> {profile.email}</a>
@@ -339,15 +394,68 @@ export default function Portfolio() {
             </div>
             <div className="social-links"><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><CodeXml size={19} /></a><a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><BriefcaseBusiness size={19} /></a></div>
           </div>
-          {hasConfiguredApi ? <form className="contact-form" onSubmit={handleContactSubmit}>
+          {hasConfiguredApi ? <form className="contact-form mac-window" data-title="message.txt" onSubmit={handleContactSubmit}>
             <div className="form-row"><label>Name<input name="name" autoComplete="name" maxLength="100" required /></label><label>Email<input name="email" type="email" autoComplete="email" maxLength="254" required /></label></div>
             <label>Subject <span className="optional-label">OPTIONAL</span><input name="subject" maxLength="150" /></label>
             <label>What are you working on?<textarea name="message" rows="4" minLength="20" maxLength="5000" required /></label>
             {contactError && <div className="contact-error"><p className="form-error" role="alert">{contactError}</p><a className="text-link" href={staticPortfolioUrl} target="_blank" rel="noreferrer">Open static GitHub Pages backup <ArrowUpRight size={15} /></a><a className="text-link" href={profileReadmeUrl} target="_blank" rel="noreferrer">Open profile README backup <ArrowUpRight size={15} /></a></div>}
             {contactStatus === 'sent' && <p className="form-success" role="status"><Check size={17} /> Message received. I'll be in touch.</p>}
             <button className="button button-dark form-submit" type="submit" disabled={contactStatus === 'submitting'}>{contactStatus === 'submitting' ? 'Sending...' : 'Send message'} <ArrowUpRight size={17} /></button>
-          </form> : <div className="contact-form contact-static"><p>The contact form is available when the Django API is configured. Email and LinkedIn remain direct.</p><a className="button button-dark form-submit" href={`mailto:${profile.email}`}>Email me <ArrowUpRight size={17} /></a></div>}
+          </form> : <div className="contact-form contact-static mac-window" data-title="message.txt"><p>The contact form is available when the Django API is configured. Email and LinkedIn remain direct.</p><a className="button button-dark form-submit" href={`mailto:${profile.email}`}>Email me <ArrowUpRight size={17} /></a></div>}
         </section>
+
+        <section className="closer-section section-wrap" aria-labelledby="closer-title">
+          <h2 id="closer-title">Every prop on this desk works.</h2>
+          <p>{webgl ? 'Fly to the Mac, pick a floppy, put a cartridge in and play. Try the Terminal too, with something you would never run in production.' : <>Go on, open the Terminal on the Mac. Try <code>help</code>, or something you would never run in production.</>}</p>
+          <button
+            className="button button-dark"
+            type="button"
+            onClick={() => {
+              if (webgl) { setExploring(true); return }
+              setTerminalOpen(true)
+              if (window.matchMedia?.('(max-width: 1100px)').matches) document.getElementById('desk')?.scrollIntoView?.({ behavior: 'smooth' })
+            }}
+          >
+            {webgl ? 'Take the desk for a spin' : 'Open MacTerminal'} <ArrowUpRight size={17} />
+          </button>
+          <ul className="built-with" aria-label="Built with">
+            {['React 19', 'Vite', 'three.js', 'React Three Fiber', 'Django REST', 'Netlify Functions', 'GitHub API', 'Spotify Web API', 'Vitest', 'IBM Plex Mono', 'Pixelify Sans'].map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        </section>
+        </div>
+
+        {webgl && wideDesk ? (
+          <aside className={`desk-3d${exploring ? ' is-exploring' : ''}`} id="desk" aria-label="Interactive desk">
+            <Suspense fallback={<DeskLoader />}>
+              <DeskStage
+                mode={exploring ? 'explore' : 'site'}
+                beat={activeSection}
+                projects={deskProjects}
+                profile={profile}
+                resumeUrl={resumeUrl}
+                onEnterExplore={() => setExploring(true)}
+                onExitExplore={() => setExploring(false)}
+              />
+            </Suspense>
+          </aside>
+        ) : (
+          <DeskScene
+            active={activeSection}
+            projects={projects}
+            profile={profile}
+            resumeUrl={resumeUrl}
+            onOpenProject={(slug) => setActiveProject(slug)}
+            terminalOpen={terminalOpen}
+            onTerminalChange={setTerminalOpen}
+          />
+        )}
+        {webgl && !wideDesk && exploring && (
+          <div className="desk-3d is-exploring" aria-label="Interactive desk">
+            <Suspense fallback={<DeskLoader />}>
+              <DeskStage mode="explore" beat="home" projects={deskProjects} profile={profile} resumeUrl={resumeUrl} onExitExplore={() => setExploring(false)} />
+            </Suspense>
+          </div>
+        )}
       </main>
 
       <footer className="site-footer">

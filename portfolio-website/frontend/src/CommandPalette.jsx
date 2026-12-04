@@ -49,7 +49,7 @@ export default function CommandPalette({
 
   return (
     <div className="dialog-scrim" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section className="project-dialog" role="dialog" aria-modal="true" aria-labelledby="cmd-palette-title">
+      <section className="project-dialog mac-window" data-title="quick-jump.app" role="dialog" aria-modal="true" aria-labelledby="cmd-palette-title">
         <button className="icon-button dialog-close" type="button" onClick={onClose} aria-label="Close quick jump"><X size={20} /></button>
         <p className="eyebrow">QUICK JUMP · CTRL+K</p>
         <h2 id="cmd-palette-title">Jump to any section, project, or action</h2>

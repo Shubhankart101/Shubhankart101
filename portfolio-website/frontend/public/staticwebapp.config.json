@@ -1,0 +1,12 @@
+{
+  "routes": [
+    { "route": "/spotify.svg", "rewrite": "/api/spotify" },
+    { "route": "/assets/*", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
+    { "route": "/audio/*", "headers": { "cache-control": "public, max-age=604800" } }
+  ],
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/assets/*", "/audio/*", "/*.{json,pdf,svg,gif,jpg,png,ico,mp3,txt}"]
+  },
+  "platform": { "apiRuntime": "node:20" }
+}

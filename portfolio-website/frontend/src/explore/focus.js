@@ -1,12 +1,13 @@
 // Camera spots for the desk. Navigation is a focus stack: each spot knows its parent,
 // so Back/Esc always steps up exactly one level (CRT → Console → Desk → Page).
 export const SPOTS = {
-  desk: { label: 'The desk', parent: null, position: [0, 1.16, 2.02], target: [0.05, 0.5, -0.15] },
+  desk: { label: 'The desk', parent: null, position: [0, 1.52, 2.55], target: [0.05, 0.7, -0.3] },
   mac: { label: 'My Macintosh', parent: 'desk', position: [0, 0.435, 0.59], target: [0, 0.385, 0.085] },
-  rack: { label: 'Project disks', parent: 'desk', position: [0.4, 0.4, 0.4], target: [0.62, 0.12, -0.16] },
+  rack: { label: 'Project disks', parent: 'desk', position: [0.42, 0.5, 0.52], target: [0.6, 0.12, -0.16] },
   games: { label: 'Games', parent: 'desk', position: [-0.6, 0.62, 0.95], target: [-0.98, 0.14, -0.05] },
   crt: { label: 'The CRT', parent: 'games', position: [-0.98, 0.235, 0.13], target: [-0.98, 0.21, -0.22] },
   rolodex: { label: 'Rolodex', parent: 'desk', position: [0.79, 0.31, 0.6], target: [0.98, 0.15, 0.16] },
+  radio: { label: 'Radio', parent: 'desk', position: [-0.98, 0.5, 0.04], target: [-0.98, 0.455, -0.39] },
   shelf: { label: 'The shelf', parent: 'desk', position: [1.0, 0.9, 0.72], target: [1.4, 0.72, -0.44] },
 }
 

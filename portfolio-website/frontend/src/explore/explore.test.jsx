@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import XpLogin from '../XpLogin.jsx'
 import { getGithubRepos } from '../api.js'
 import { GitHubApp } from './apps.jsx'
 import { focusReducer } from './focus.js'
@@ -14,12 +15,42 @@ const projects = [
 ]
 const profile = { email: 'me@example.com', linkedin: 'https://linkedin.com/in/me', github: 'https://github.com/me' }
 
+const tracks = vi.hoisted(() => ({ end: {} }))
+vi.mock('./sound.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  playKalinka: (onEnd) => { tracks.end.kalinka = onEnd; return () => {} },
+  playAnthem: (onEnd) => { tracks.end.anthem = onEnd; return () => {} },
+}))
+
 vi.mock('../api.js', () => ({
   hasConfiguredApi: false,
   createContact: vi.fn(),
   getSpotifyData: vi.fn(() => new Promise(() => {})),
   getGithubRepos: vi.fn(),
 }))
+
+describe('Soviet Windows log-on screen', () => {
+  it('waits for Kalinka to finish before the log-on screen, and for the anthem before the desk', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const onLogin = vi.fn()
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    render(<XpLogin onLogin={onLogin} />)
+
+    await user.click(screen.getByRole('button', { name: /power on/i }))
+    expect(screen.getByRole('status', { name: 'Starting up' })).toHaveTextContent('Soviet Windows')
+    await vi.advanceTimersByTimeAsync(60000)
+    expect(screen.queryByRole('button', { name: /guest/i })).not.toBeInTheDocument()
+    act(() => tracks.end.kalinka())
+    await user.click(await screen.findByRole('button', { name: /guest/i }))
+    expect(await screen.findByText('добро пожаловать')).toBeInTheDocument()
+    await vi.advanceTimersByTimeAsync(60000)
+    expect(onLogin).not.toHaveBeenCalled()
+    act(() => tracks.end.anthem())
+    await vi.advanceTimersByTimeAsync(800)
+    await vi.waitFor(() => expect(onLogin).toHaveBeenCalledOnce())
+    vi.useRealTimers()
+  })
+})
 
 describe('GitHub app', () => {
   it('lists only the featured repositories from the README', async () => {

@@ -8,30 +8,6 @@ import { sound } from './sound.js'
 const WOOD = '#a8763f'
 const now = () => performance.now() / 1000
 
-function drawMat(ctx, w, h) {
-  ctx.fillStyle = '#1d7a62'
-  ctx.fillRect(0, 0, w, h)
-  for (let x = 0; x <= w; x += 16) {
-    ctx.strokeStyle = x % 80 === 0 ? 'rgba(255,255,255,.34)' : 'rgba(255,255,255,.12)'
-    ctx.lineWidth = x % 80 === 0 ? 2 : 1
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke()
-  }
-  for (let y = 0; y <= h; y += 16) {
-    ctx.strokeStyle = y % 80 === 0 ? 'rgba(255,255,255,.34)' : 'rgba(255,255,255,.12)'
-    ctx.lineWidth = y % 80 === 0 ? 2 : 1
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke()
-  }
-  ctx.strokeStyle = 'rgba(255,255,255,.22)'
-  ctx.lineWidth = 1.5
-  for (const [x0, y0, x1, y1] of [[0, 0, h, h], [w, 0, w - h, h], [w / 2 - h / 2, 0, w / 2 + h / 2, h]]) {
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke()
-  }
-  ctx.fillStyle = 'rgba(255,255,255,.7)'
-  ctx.font = `600 13px ${MONO_FONT}`
-  for (let x = 80, n = 1; x < w; x += 80, n += 1) ctx.fillText(String(n), x + 3, 14)
-  for (let y = 80, n = 1; y < h; y += 80, n += 1) ctx.fillText(String(n), 4, y - 3)
-}
-
 function drawLoopPoster(ctx, w, h) {
   ctx.fillStyle = '#13212b'; ctx.fillRect(0, 0, w, h)
   ctx.fillStyle = '#5fb8b8'; ctx.font = `700 52px ${PIXEL_FONT}`; ctx.textAlign = 'center'
@@ -70,65 +46,330 @@ function drawShipPoster(ctx, w, h) {
   ctx.font = `600 18px ${MONO_FONT}`; ctx.fillText('v8.0 · prod · green build', w / 2, h - 40)
 }
 
+// Seeded random so the skyline and fabric look the same on every visit.
+function seeded(seed) {
+  let state = seed
+  return () => {
+    state = (state * 16807) % 2147483647
+    return (state - 1) / 2147483646
+  }
+}
+
+function drawFabric(ctx, w, h) {
+  const rand = seeded(7)
+  ctx.fillStyle = '#7c8593'
+  ctx.fillRect(0, 0, w, h)
+  for (let i = 0; i < 26000; i += 1) {
+    const shade = rand()
+    ctx.fillStyle = shade > 0.5 ? `rgba(255,255,255,${0.05 + shade * 0.06})` : `rgba(20,24,34,${0.06 + shade * 0.1})`
+    ctx.fillRect(rand() * w, rand() * h, 2, 2)
+  }
+  ctx.fillStyle = 'rgba(0,0,0,.05)'
+  for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1)
+}
+
+function drawCarpet(ctx, w, h) {
+  const rand = seeded(3)
+  ctx.fillStyle = '#4b5361'
+  ctx.fillRect(0, 0, w, h)
+  for (let i = 0; i < 30000; i += 1) {
+    const shade = rand()
+    ctx.fillStyle = shade > 0.7 ? 'rgba(160,120,90,.35)' : shade > 0.35 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.18)'
+    ctx.fillRect(rand() * w, rand() * h, 2, 2)
+  }
+}
+
+function drawCeiling(ctx, w, h) {
+  ctx.fillStyle = '#d8d4c8'
+  ctx.fillRect(0, 0, w, h)
+  const rand = seeded(11)
+  for (let i = 0; i < 9000; i += 1) {
+    ctx.fillStyle = `rgba(90,80,60,${rand() * 0.12})`
+    ctx.fillRect(rand() * w, rand() * h, 1.5, 1.5)
+  }
+  ctx.fillStyle = '#b9b4a6'
+  for (let x = 0; x <= w; x += w / 8) ctx.fillRect(x - 2, 0, 4, h)
+  for (let y = 0; y <= h; y += h / 4) ctx.fillRect(0, y - 2, w, 4)
+}
+
+function drawSkyline(ctx, w, h) {
+  const sky = ctx.createLinearGradient(0, 0, 0, h)
+  sky.addColorStop(0, '#1c2a55')
+  sky.addColorStop(0.5, '#5a4f86')
+  sky.addColorStop(0.78, '#e0846a')
+  sky.addColorStop(1, '#f6c27a')
+  ctx.fillStyle = sky
+  ctx.fillRect(0, 0, w, h)
+  const rand = seeded(1989)
+  const layer = (base, color, minH, maxH, lit) => {
+    let x = -20
+    while (x < w) {
+      const bw = 30 + rand() * 70
+      const bh = minH + rand() * (maxH - minH)
+      ctx.fillStyle = color
+      ctx.fillRect(x, h - bh - base, bw, bh + base)
+      if (rand() > 0.6) ctx.fillRect(x + bw * 0.3, h - bh - base - 14, bw * 0.4, 14)
+      if (lit) {
+        for (let wy = h - bh - base + 8; wy < h - 6; wy += 9) {
+          for (let wx = x + 5; wx < x + bw - 5; wx += 7) {
+            if (rand() > 0.62) { ctx.fillStyle = rand() > 0.3 ? 'rgba(255,214,130,.85)' : 'rgba(190,220,255,.7)'; ctx.fillRect(wx, wy, 3, 4) }
+          }
+        }
+      }
+      x += bw + rand() * 6
+    }
+  }
+  layer(0, '#3b3a5a', 120, 300, false)
+  // A slim Art Deco spire tower, the skyline's landmark.
+  const sx = w * 0.34
+  ctx.fillStyle = '#26253d'
+  ctx.fillRect(sx - 40, h - 330, 80, 330)
+  ctx.fillRect(sx - 28, h - 380, 56, 50)
+  ctx.fillRect(sx - 16, h - 420, 32, 40)
+  ctx.fillRect(sx - 6, h - 470, 12, 50)
+  ctx.fillRect(sx - 1.5, h - 520, 3, 50)
+  layer(0, '#1d1c30', 90, 320, true)
+}
+
+function drawBlotter(ctx, w, h) {
+  ctx.fillStyle = '#244a35'
+  ctx.fillRect(0, 0, w, h)
+  ctx.fillStyle = '#e8e0cb'
+  ctx.fillRect(120, 18, w - 240, h - 36)
+  ctx.fillStyle = '#1b1b1b'
+  ctx.textAlign = 'center'
+  ctx.font = `700 40px ${PIXEL_FONT}`
+  ctx.fillText('DECEMBER 1989', w / 2, 70)
+  const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+  const gx = 140
+  const gw = (w - 280) / 7
+  const gy = 92
+  const gh = (h - gy - 34) / 6
+  ctx.font = `600 16px ${MONO_FONT}`
+  days.forEach((day, index) => ctx.fillText(day, gx + gw * index + gw / 2, gy + 4))
+  ctx.strokeStyle = 'rgba(30,30,30,.35)'
+  ctx.lineWidth = 1.5
+  for (let row = 0; row < 6; row += 1) {
+    for (let col = 0; col < 7; col += 1) {
+      const day = row * 7 + col - 4
+      ctx.strokeRect(gx + gw * col, gy + 12 + gh * row, gw, gh)
+      if (day >= 1 && day <= 31) {
+        ctx.textAlign = 'left'
+        ctx.fillStyle = col === 0 ? '#b3261e' : '#1b1b1b'
+        ctx.font = `600 15px ${MONO_FONT}`
+        ctx.fillText(String(day), gx + gw * col + 6, gy + 30 + gh * row)
+      }
+    }
+  }
+  // Handwritten-style notes in ballpoint blue and red.
+  ctx.textAlign = 'left'
+  ctx.font = `italic 600 17px ${MONO_FONT}`
+  ctx.fillStyle = '#1f3f9a'
+  ctx.fillText('deploy v1 →', gx + gw * 5 + 6, gy + 52 + gh * 1)
+  ctx.fillText('backups!', gx + gw * 2 + 6, gy + 52 + gh * 3)
+  ctx.fillStyle = '#b3261e'
+  ctx.fillText('ON CALL', gx + gw * 1 + 6, gy + 52 + gh * 2)
+  ctx.lineWidth = 3
+  ctx.strokeStyle = '#b3261e'
+  ctx.beginPath()
+  ctx.ellipse(gx + gw * 3.5, gy + 12 + gh * 4.5, gw * 0.45, gh * 0.4, 0, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.fillStyle = 'rgba(0,0,0,.25)'
+  ctx.fillRect(116, 18, 4, h - 36)
+  ctx.fillRect(w - 120, 18, 4, h - 36)
+}
+
+function drawNameplate(ctx, w, h) {
+  const brass = ctx.createLinearGradient(0, 0, 0, h)
+  brass.addColorStop(0, '#f2d27a')
+  brass.addColorStop(0.5, '#b8872f')
+  brass.addColorStop(1, '#e3bc5c')
+  ctx.fillStyle = brass
+  ctx.fillRect(0, 0, w, h)
+  ctx.strokeStyle = '#6e4f14'
+  ctx.lineWidth = 4
+  ctx.strokeRect(6, 6, w - 12, h - 12)
+  ctx.fillStyle = '#2b1e06'
+  ctx.textAlign = 'center'
+  ctx.font = `700 38px ${PIXEL_FONT}`
+  ctx.fillText('S. THAPLIYAL', w / 2, 58)
+  ctx.font = `600 20px ${MONO_FONT}`
+  ctx.fillText('SYSTEMS · DEVOPS · RM 4207', w / 2, 92)
+}
+
+function drawStickyNote(text, color) {
+  return (ctx, w, h) => {
+    ctx.fillStyle = color
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = 'rgba(0,0,0,.08)'
+    ctx.fillRect(0, 0, w, 18)
+    ctx.fillStyle = '#1f3f9a'
+    ctx.font = `italic 600 22px ${MONO_FONT}`
+    text.split('\n').forEach((line, index) => ctx.fillText(line, 12, 52 + index * 28))
+  }
+}
+
+function useWrapped(texture, x, y) {
+  useMemo(() => {
+    texture.wrapS = THREE.RepeatWrapping
+    texture.wrapT = THREE.RepeatWrapping
+    texture.repeat.set(x, y)
+    texture.needsUpdate = true
+  }, [texture, x, y])
+  return texture
+}
+
+function Pin({ position, color = '#c8402f' }) {
+  return (
+    <mesh position={position} castShadow>
+      <sphereGeometry args={[0.009, 12, 12]} />
+      <meshStandardMaterial color={color} roughness={0.3} />
+    </mesh>
+  )
+}
+
 function Poster({ id, name, x, draw, app, tilt = 0 }) {
   const desk = useDesk()
   const texture = useCanvasTexture(380, 520, draw)
   return (
-    <Prop id={id} name={name} position={[x, 1.12, -0.805]} rotation-z={tilt} hit={[0.44, 0.58, 0.04]} bubbleAt={[0, 0.36, 0.05]} onSelect={() => desk.openApp(app)}>
-      <Part geometry={<boxGeometry args={[0.44, 0.58, 0.025]} />} color="#161210" roughness={0.5} />
-      <mesh position={[0, 0, 0.014]}>
-        <planeGeometry args={[0.38, 0.52]} />
-        <meshStandardMaterial map={texture} roughness={0.85} />
+    <Prop id={id} name={name} position={[x, 1.02, -0.812]} rotation-z={tilt} hit={[0.38, 0.5, 0.04]} bubbleAt={[0, 0.32, 0.05]} onSelect={() => desk.openApp(app)}>
+      <Part geometry={<boxGeometry args={[0.36, 0.49, 0.003]} />} material={<meshStandardMaterial map={texture} roughness={0.9} />} />
+      <Pin position={[-0.15, 0.22, 0.004]} />
+      <Pin position={[0.15, 0.22, 0.004]} color="#3a6ea5" />
+    </Prop>
+  )
+}
+
+const PANEL_TOP = 1.42
+const TRIM = '#b8b6ae'
+
+// A fabric cubicle partition with an aluminium top cap, running along x (or z if `side`).
+function Partition({ length, position, rotationY = 0, fabric }) {
+  const height = PANEL_TOP + 0.95
+  return (
+    <group position={position} rotation-y={rotationY}>
+      <mesh position={[0, height / 2 - 0.95, 0]} receiveShadow castShadow>
+        <boxGeometry args={[length, height, 0.06]} />
+        <meshStandardMaterial map={fabric} roughness={1} />
       </mesh>
+      <mesh position={[0, PANEL_TOP + 0.012, 0]} castShadow>
+        <boxGeometry args={[length + 0.02, 0.024, 0.075]} />
+        <meshStandardMaterial color={TRIM} metalness={0.55} roughness={0.35} />
+      </mesh>
+      {[-length / 2, length / 2].map((x) => (
+        <mesh key={x} position={[x, height / 2 - 0.95, 0]}>
+          <boxGeometry args={[0.03, height, 0.075]} />
+          <meshStandardMaterial color={TRIM} metalness={0.55} roughness={0.35} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+function StickyNote({ position, text, color, rotation = 0 }) {
+  const texture = useCanvasTexture(160, 160, drawStickyNote(text, color), [text, color])
+  return (
+    <mesh position={position} rotation-z={rotation}>
+      <planeGeometry args={[0.09, 0.09]} />
+      <meshStandardMaterial map={texture} roughness={0.95} />
+    </mesh>
+  )
+}
+
+function Nameplate() {
+  const desk = useDesk()
+  const texture = useCanvasTexture(512, 128, drawNameplate)
+  return (
+    <Prop id="nameplate" name="Nameplate · about me" position={[-1.32, 1.26, -0.812]} hit={[0.34, 0.09, 0.03]} bubbleAt={[0, 0.1, 0.03]} onSelect={() => desk.openApp('about')}>
+      <Part geometry={<boxGeometry args={[0.32, 0.08, 0.006]} />} material={<meshStandardMaterial map={texture} metalness={0.6} roughness={0.35} />} />
     </Prop>
   )
 }
 
 export function Room() {
-  const mat = useCanvasTexture(1024, 538, drawMat)
+  const fabric = useWrapped(useCanvasTexture(512, 512, drawFabric), 4, 3)
+  const sideFabric = useWrapped(useCanvasTexture(512, 512, drawFabric), 2, 3)
+  const carpet = useWrapped(useCanvasTexture(512, 512, drawCarpet), 8, 6)
+  const ceiling = useWrapped(useCanvasTexture(1024, 512, drawCeiling), 2, 3)
+  const skyline = useCanvasTexture(2048, 640, drawSkyline)
+  const blotter = useCanvasTexture(1024, 560, drawBlotter)
   return (
     <group>
-      <mesh position={[0.05, -0.045, -0.02]} receiveShadow castShadow>
-        <boxGeometry args={[3.5, 0.09, 1.62]} />
-        <meshStandardMaterial color="#5e3b22" roughness={0.72} />
+      {/* Laminate work surface with a dark T-moulding edge. */}
+      <mesh position={[-0.1, -0.03, -0.02]} receiveShadow castShadow>
+        <boxGeometry args={[3.9, 0.06, 1.62]} />
+        <meshStandardMaterial color="#cbbfa7" roughness={0.62} />
       </mesh>
-      <mesh position={[0, 1, -0.82]} receiveShadow>
-        <planeGeometry args={[7, 4]} />
-        <meshStandardMaterial color="#b58b69" roughness={0.95} />
+      <mesh position={[-0.1, -0.03, 0.795]}>
+        <boxGeometry args={[3.9, 0.062, 0.012]} />
+        <meshStandardMaterial color="#5b4a3a" roughness={0.5} />
       </mesh>
-      <mesh position={[1.86, 1, 0.6]} rotation-y={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[3.4, 4]} />
-        <meshStandardMaterial color="#9c7354" roughness={0.95} />
+      <mesh position={[0.02, 0.001, 0.2]} rotation-x={-Math.PI / 2} receiveShadow>
+        <planeGeometry args={[1.72, 0.94]} />
+        <meshStandardMaterial map={blotter} roughness={0.85} />
       </mesh>
-      <mesh position={[-2.05, 1, 0.6]} rotation-y={Math.PI / 2} receiveShadow>
-        <planeGeometry args={[3.4, 4]} />
-        <meshStandardMaterial color="#9c7354" roughness={0.95} />
+
+      <Partition length={3.9} position={[-0.1, 0, -0.85]} fabric={fabric} />
+      <Partition length={1.75} position={[1.86, 0, 0.0]} rotationY={Math.PI / 2} fabric={sideFabric} />
+      <Partition length={1.75} position={[-2.06, 0, 0.0]} rotationY={Math.PI / 2} fabric={sideFabric} />
+      <Partition length={3.4} position={[-1.2, 0, -2.4]} fabric={fabric} />
+      <Partition length={2.6} position={[2.4, 0, -2.0]} fabric={fabric} />
+
+      <mesh position={[0, -0.95, 0]} rotation-x={-Math.PI / 2} receiveShadow>
+        <planeGeometry args={[12, 10]} />
+        <meshStandardMaterial map={carpet} roughness={1} />
       </mesh>
-      <mesh position={[0, -0.95, 0.6]} rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[8, 6]} />
-        <meshStandardMaterial color="#1b110b" />
+
+      {/* Drop ceiling with buzzing fluorescent troffers. */}
+      <mesh position={[0, 2.7, -0.8]} rotation-x={Math.PI / 2}>
+        <planeGeometry args={[12, 8]} />
+        <meshStandardMaterial map={ceiling} roughness={1} />
       </mesh>
-      <mesh position={[0.02, 0.002, 0.2]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[2.0, 1.05]} />
-        <meshStandardMaterial map={mat} roughness={0.9} />
+      {[[-1.4, -0.6], [1.2, -0.6], [-1.4, -2.4], [1.2, -2.4], [0, 1.1]].map(([x, z]) => (
+        <mesh key={`${x}${z}`} position={[x, 2.69, z]} rotation-x={Math.PI / 2}>
+          <planeGeometry args={[1.2, 0.6]} />
+          <meshBasicMaterial color="#f4f8ff" toneMapped={false} />
+        </mesh>
+      ))}
+
+      {/* Floor-to-ceiling office windows onto Manhattan at dusk. */}
+      <mesh position={[0, 1.9, -3.6]}>
+        <planeGeometry args={[9, 2.6]} />
+        <meshBasicMaterial map={skyline} toneMapped={false} />
       </mesh>
-      <Poster id="poster-loop" name="The DevOps loop · my approach" x={-0.68} draw={drawLoopPoster} app="approach" tilt={0.01} />
-      <Poster id="poster-beck" name="First, make it work. · about me" x={0.02} draw={drawBeckPoster} app="about" />
-      <Poster id="poster-ship" name="Ship it. · everything I've shipped" x={0.72} draw={drawShipPoster} app="projects" tilt={-0.012} />
+      {[-4, -2.4, -0.8, 0.8, 2.4, 4].map((x) => (
+        <mesh key={x} position={[x, 1.9, -3.58]}>
+          <boxGeometry args={[0.07, 2.6, 0.05]} />
+          <meshStandardMaterial color="#2e2e33" metalness={0.5} roughness={0.4} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.62, -3.58]}>
+        <boxGeometry args={[9, 0.08, 0.1]} />
+        <meshStandardMaterial color="#2e2e33" metalness={0.5} roughness={0.4} />
+      </mesh>
+
+      <Poster id="poster-loop" name="The DevOps loop · my approach" x={-0.68} draw={drawLoopPoster} app="approach" tilt={0.015} />
+      <Poster id="poster-beck" name="First, make it work. · about me" x={0.02} draw={drawBeckPoster} app="about" tilt={-0.01} />
+      <Poster id="poster-ship" name="Ship it. · everything I've shipped" x={0.72} draw={drawShipPoster} app="projects" tilt={0.02} />
+      <Nameplate />
+      <StickyNote position={[-0.36, 0.72, -0.814]} text={'call ops\nre: pager'} color="#f7e463" rotation={0.06} />
+      <StickyNote position={[0.33, 0.66, -0.814]} text={'rollback\nplan!!'} color="#ff9fc0" rotation={-0.05} />
+      <StickyNote position={[1.06, 0.74, -0.814]} text={'ext. 4207'} color="#a8e6a1" rotation={0.03} />
     </group>
   )
 }
 
 export function Lights() {
   const { lampOn } = useDesk()
+  // Office fluorescents are always on; the desk lamp switches between "working late" and "after hours".
   return (
     <>
-      <ambientLight intensity={lampOn ? 0.32 : 0.07} color={lampOn ? '#ffe2c4' : '#7d8fb8'} />
-      <hemisphereLight args={['#ffd9b0', '#2a1a10', lampOn ? 0.45 : 0.06]} />
+      <ambientLight intensity={lampOn ? 0.42 : 0.16} color="#eef2ff" />
+      <hemisphereLight args={['#e8eeff', '#3a3530', lampOn ? 0.5 : 0.16]} />
       <directionalLight
-        position={[2.4, 2.4, 1.6]}
-        intensity={lampOn ? 0.75 : 0.55}
-        color={lampOn ? '#ffd8b0' : '#8fb2ff'}
+        position={[0.4, 2.6, 0.9]}
+        intensity={lampOn ? 0.85 : 0.35}
+        color="#f2f6ff"
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0006}
@@ -137,7 +378,7 @@ export function Lights() {
         shadow-camera-top={2}
         shadow-camera-bottom={-1}
       />
-      <pointLight position={[0, 0.38, 0.15]} intensity={0.35} distance={1.4} color="#5fd0d0" />
+      <pointLight position={[0, 0.38, 0.15]} intensity={0.3} distance={1.4} color="#5fd0d0" />
     </>
   )
 }
@@ -178,7 +419,7 @@ export function Lamp() {
   )
 }
 
-function Rocket(props) {
+function Rocket({ active, ...props }) {
   const ref = useRef()
   const start = useRef(-10)
   useFrame(() => {
@@ -189,7 +430,7 @@ function Rocket(props) {
   })
   return (
     <group {...props}>
-      <Prop id="rocket" name="Rocket · it wiggles" hit={[0.12, 0.34, 0.12]} hitAt={[0, 0.16, 0]} bubbleAt={[0, 0.38, 0]} onSelect={() => { start.current = now(); sound.blip(520) }}>
+      <Prop id="rocket" child enabled={active} name="Rocket · it wiggles" hit={[0.12, 0.34, 0.12]} hitAt={[0, 0.16, 0]} bubbleAt={[0, 0.38, 0]} onSelect={() => { start.current = now(); sound.blip(520) }}>
         <group ref={ref}>
           <Part position={[0, 0.13, 0]} geometry={<cylinderGeometry args={[0.04, 0.045, 0.2, 24]} />} color="#ece6da" roughness={0.4} />
           <Part position={[0, 0.275, 0]} geometry={<coneGeometry args={[0.04, 0.09, 24]} />} color="#c8402f" roughness={0.4} />
@@ -206,7 +447,7 @@ function Rocket(props) {
   )
 }
 
-function Planet(props) {
+function Planet({ active, ...props }) {
   const ref = useRef()
   const start = useRef(-10)
   useFrame((_, delta) => {
@@ -217,7 +458,7 @@ function Planet(props) {
   })
   return (
     <group {...props}>
-      <Prop id="planet" name="Planet · it jumps" hit={[0.17, 0.17, 0.17]} bubbleAt={[0, 0.16, 0]} onSelect={() => { start.current = now(); sound.blip(330) }}>
+      <Prop id="planet" child enabled={active} name="Planet · it jumps" hit={[0.17, 0.17, 0.17]} bubbleAt={[0, 0.16, 0]} onSelect={() => { start.current = now(); sound.blip(330) }}>
         <group ref={ref}>
           <Part geometry={<icosahedronGeometry args={[0.078, 1]} />} material={<meshStandardMaterial color="#b8352a" flatShading roughness={0.8} />} />
           {[[0.05, 0.04, 0.045], [-0.04, -0.02, 0.06], [0.02, -0.05, -0.055]].map((position, index) => (
@@ -236,7 +477,7 @@ function drawRobotFace(ctx, w, h) {
   ;[[4, 3], [11, 3], [4, 4], [11, 4], [3, 8], [12, 8], [4, 9], [5, 9], [6, 9], [7, 9], [8, 9], [9, 9], [10, 9], [11, 9]].forEach(([x, y]) => ctx.fillRect(x * px, y * px, px - 1, px - 1))
 }
 
-function Robot(props) {
+function Robot({ active, ...props }) {
   const head = useRef()
   const start = useRef(-10)
   const face = useCanvasTexture(160, 120, drawRobotFace)
@@ -250,6 +491,8 @@ function Robot(props) {
     <group {...props}>
       <Prop
         id="robot"
+        child
+        enabled={active}
         name="Robot · doorway to my previous portfolio ↗"
         hit={[0.2, 0.28, 0.2]}
         hitAt={[0, 0.13, 0.03]}
@@ -287,10 +530,10 @@ export function Shelf() {
         {[0.44, 0.9, 1.31].map((y) => <Part key={y} position={[0, y, 0]} geometry={<boxGeometry args={[0.6, 0.025, 0.32]} />} color={WOOD} />)}
         {[0.85, -0.85].map((angle) => <Part key={angle} position={[0, 0.67, -0.15]} rotation-z={angle} geometry={<boxGeometry args={[0.02, 0.74, 0.015]} />} color="#8d6234" />)}
       </Prop>
-      <Rocket position={[-0.13, 0.912, 0]} />
-      <Planet position={[0.13, 0.993, 0]} />
-      <Robot position={[0.15, 0.452, 0.02]} rotation-y={-0.25} />
-      <Binders position={[-0.12, 0.452, 0.0]} />
+      <Rocket active={desk.top === 'shelf'} position={[-0.13, 0.912, 0]} />
+      <Planet active={desk.top === 'shelf'} position={[0.13, 0.993, 0]} />
+      <Robot active={desk.top === 'shelf'} position={[0.15, 0.452, 0.02]} rotation-y={-0.25} />
+      <Binders active={desk.top === 'shelf'} position={[-0.12, 0.452, 0.0]} />
     </group>
   )
 }
@@ -304,12 +547,12 @@ function drawBinderLabel(ctx, w, h) {
 }
 
 // One binder per certification, filed on the top shelf.
-function Binders(props) {
+function Binders({ active, ...props }) {
   const desk = useDesk()
   const label = useCanvasTexture(128, 40, drawBinderLabel)
   return (
     <group {...props}>
-      <Prop id="binders" name={`Certifications · ${BINDER_COLORS.length} on file`} onSelect={() => desk.openApp('credentials')} hit={[0.3, 0.2, 0.22]} hitAt={[0, 0.1, 0]} bubbleAt={[0, 0.25, 0]}>
+      <Prop id="binders" child enabled={active} name={`Certifications · ${BINDER_COLORS.length} on file`} onSelect={() => desk.openApp('credentials')} hit={[0.3, 0.2, 0.22]} hitAt={[0, 0.1, 0]} bubbleAt={[0, 0.25, 0]}>
         {BINDER_COLORS.map((color, index) => (
           <Part key={index} position={[-0.135 + index * 0.03, 0.09, 0]} rotation-z={index === 9 ? -0.2 : 0} geometry={<boxGeometry args={[0.026, 0.18, 0.2]} />} color={color} roughness={0.6} />
         ))}
@@ -319,10 +562,27 @@ function Binders(props) {
   )
 }
 
+function drawMugLabel(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h)
+  ctx.fillStyle = '#111'
+  ctx.textAlign = 'center'
+  ctx.font = `900 58px Georgia, serif`
+  ctx.fillText('I', w * 0.22, 74)
+  ctx.fillText('NY', w * 0.72, 74)
+  ctx.fillStyle = '#d0142c'
+  ctx.font = `900 64px Georgia, serif`
+  ctx.fillText('♥', w * 0.42, 76)
+}
+
 export function Mug() {
+  const label = useCanvasTexture(256, 96, drawMugLabel)
   return (
-    <Prop id="mug" name="/dev/coffee · still in use" position={[-0.52, 0, 0.32]} hit={[0.12, 0.12, 0.1]} hitAt={[0.01, 0.05, 0]} bubbleAt={[0, 0.16, 0]} onSelect={() => sound.blip(260)}>
+    <Prop id="mug" name="/dev/coffee · still in use" position={[-0.38, 0, 0.44]} hit={[0.12, 0.12, 0.1]} hitAt={[0.01, 0.05, 0]} bubbleAt={[0, 0.16, 0]} onSelect={() => sound.blip(260)}>
       <Part position={[0, 0.05, 0]} geometry={<cylinderGeometry args={[0.042, 0.038, 0.1, 28]} />} color="#efe8d8" roughness={0.35} />
+      <mesh position={[0, 0.052, 0]}>
+        <cylinderGeometry args={[0.0425, 0.0395, 0.05, 28, 1, true, -0.75, 1.5]} />
+        <meshStandardMaterial map={label} transparent roughness={0.35} />
+      </mesh>
       <Part position={[0.046, 0.052, 0]} geometry={<torusGeometry args={[0.025, 0.007, 10, 20]} />} color="#efe8d8" roughness={0.35} />
       <mesh position={[0, 0.094, 0]} rotation-x={-Math.PI / 2}><circleGeometry args={[0.037, 24]} /><meshStandardMaterial color="#3b2416" roughness={0.2} /></mesh>
     </Prop>
@@ -372,10 +632,62 @@ export function Cube() {
   )
 }
 
-export function Headphones() {
-  const { muted, openApp } = useDesk()
+// A beige multi-line office phone. Picking up the handset opens Mail on the Mac.
+export function Phone() {
+  const desk = useDesk()
+  const handset = useRef()
+  const liftedAt = useRef(-10)
+  const lamp = useRef()
+  useFrame(({ clock }) => {
+    const t = now() - liftedAt.current
+    if (handset.current) {
+      const lift = t < 1.2 ? Math.sin(Math.min(1, t / 0.25) * Math.PI / 2) * (t > 0.9 ? (1.2 - t) / 0.3 : 1) : 0
+      handset.current.position.y = 0.082 + lift * 0.06
+      handset.current.rotation.z = lift * 0.25
+    }
+    if (lamp.current) lamp.current.emissiveIntensity = Math.floor(clock.elapsedTime * 1.5) % 2 ? 2.5 : 0.2
+  })
+  const beige = '#d8ccb2'
   return (
-    <Prop id="headphones" name="Headphones · what I'm listening to" position={[0.64, 0, 0.5]} rotation-y={0.5} onSelect={() => openApp('music')} hit={[0.24, 0.07, 0.16]} hitAt={[0, 0.03, 0.03]} bubbleAt={[0, 0.12, 0]}>
+    <Prop
+      id="phone"
+      name="Desk phone · leave me a message"
+      position={[-0.66, 0, 0.5]}
+      rotation-y={0.35}
+      hit={[0.22, 0.12, 0.2]}
+      hitAt={[0, 0.05, 0]}
+      bubbleAt={[0, 0.18, 0]}
+      onSelect={() => { liftedAt.current = now(); sound.ring(); window.setTimeout(() => desk.openApp('mail'), 700) }}
+    >
+      <Part position={[0, 0.03, 0]} rotation-x={-0.18} geometry={<boxGeometry args={[0.2, 0.05, 0.18]} />} color={beige} roughness={0.5} />
+      {Array.from({ length: 12 }, (_, key) => (
+        <mesh key={key} position={[-0.03 + (key % 3) * 0.022, 0.062, 0.045 - Math.floor(key / 3) * 0.02 + 0.03]} rotation-x={-0.18}>
+          <boxGeometry args={[0.016, 0.006, 0.014]} />
+          <meshStandardMaterial color="#f4efe1" roughness={0.4} />
+        </mesh>
+      ))}
+      {[0, 1, 2, 3].map((line) => (
+        <mesh key={line} position={[0.06, 0.06, 0.07 - line * 0.022]} rotation-x={-0.18}>
+          <boxGeometry args={[0.028, 0.006, 0.014]} />
+          <meshStandardMaterial ref={line === 0 ? lamp : undefined} color={line === 0 ? '#e03b2c' : '#3a3a3a'} emissive={line === 0 ? '#ff2a14' : '#000'} emissiveIntensity={0} roughness={0.4} />
+        </mesh>
+      ))}
+      <group ref={handset} position={[0, 0.082, -0.045]}>
+        <Part geometry={<boxGeometry args={[0.2, 0.026, 0.05]} />} color={beige} roughness={0.5} />
+        {[-0.085, 0.085].map((x) => <Part key={x} position={[x, -0.012, 0]} geometry={<cylinderGeometry args={[0.022, 0.022, 0.02, 18]} />} color={beige} roughness={0.5} />)}
+      </group>
+      <mesh position={[-0.12, 0.02, -0.04]} rotation-z={Math.PI / 2}>
+        <torusKnotGeometry args={[0.012, 0.003, 48, 6, 2, 9]} />
+        <meshStandardMaterial color="#d8ccb2" roughness={0.6} />
+      </mesh>
+    </Prop>
+  )
+}
+
+export function Headphones() {
+  const { muted, focus } = useDesk()
+  return (
+    <Prop id="headphones" name="Headphones · tune in on the radio" position={[0.64, 0, 0.5]} rotation-y={0.5} onSelect={() => focus('radio')} hit={[0.24, 0.07, 0.16]} hitAt={[0, 0.03, 0.03]} bubbleAt={[0, 0.12, 0]}>
       <Part position={[0, 0.012, 0]} rotation-x={-Math.PI / 2} geometry={<torusGeometry args={[0.085, 0.011, 10, 32, Math.PI]} />} color="#2b2b2b" roughness={0.4} />
       {[-0.085, 0.085].map((x) => (
         <group key={x} position={[x, 0.02, 0]}>

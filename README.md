@@ -52,6 +52,7 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 ## Find me around the web 🌎 <a href="https://shubhankart101.github.io/Shubhankart101/"><img align="right" width="165" src="assets/shubhankar-avatar.png" alt="Shubhankar Thapliyal developer avatar" /></a>
 
 - 🌐 Exploring interactive work on my [**Portfolio Website**](https://shubhankart101.github.io/Shubhankart101/) *([React + Django source](portfolio-website/README.md))*
+- 🖥️ Stepping into my [**Interactive Retro Desk**](https://mango-grass-0add8fa00.8.azurestaticapps.net): a 3D late-80s office cubicle with a "Soviet Windows" log-on, hosted on Azure Static Web Apps via Terraform
 - 💼 Connecting on [**LinkedIn**](https://www.linkedin.com/in/shubhankarthapliyal) & [**X**](https://x.com/Shubhankar71721)
 - 📄 Reading my [**ATS Resume**](RESUME.md) or downloading the [**PDF version**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf)
 - 📬 Reaching out via [**Email**](mailto:shubhankar.thapliyal@gmail.com) or [**Phone (+91 9760624933)**](tel:+919760624933)

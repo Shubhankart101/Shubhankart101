@@ -14,7 +14,7 @@ import { getSpotifyData } from './api.js'
 const SPOTIFY_IFRAME_SCRIPT = 'https://open.spotify.com/embed/iframe-api/v1'
 let iframeApiPromise = null
 
-function loadSpotifyIframeApi() {
+export function loadSpotifyIframeApi() {
   if (typeof window === 'undefined') return Promise.reject(new Error('No browser window'))
   if (window.SpotifyIframeApi) return Promise.resolve(window.SpotifyIframeApi)
   if (iframeApiPromise) return iframeApiPromise
@@ -47,12 +47,12 @@ function loadSpotifyIframeApi() {
   return iframeApiPromise
 }
 
-function formatClock(ms) {
+export function formatClock(ms) {
   const total = Math.max(0, Math.floor(Number(ms || 0) / 1000))
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
-function normalizePlayablePlaylist(snapshot) {
+export function normalizePlayablePlaylist(snapshot) {
   const tracks = []
   const seen = new Set()
   const isLive = Boolean(snapshot?.nowPlaying?.isPlaying && snapshot?.nowPlaying?.track)

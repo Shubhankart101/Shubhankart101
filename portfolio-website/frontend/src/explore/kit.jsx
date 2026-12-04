@@ -10,11 +10,14 @@ const HoverContext = createContext(false)
 
 const GLOW = '#ffe66b'
 
-// One hover language for every prop: outline glow, pixel particles, a retro speech bubble
-// with its name, and an invisible, oversized hit box so props are easy to grab.
-export function Prop({ id, name, enabled = true, onSelect, hit, hitAt = [0, 0, 0], bubbleAt, children, ...groupProps }) {
+// Spots whose own items (disks, cartridges, toys, radio keys) take over interaction while zoomed in.
+const CONTAINER_SPOTS = ['rack', 'games', 'crt', 'shelf', 'radio']
+
+// One hover language for every prop: outline glow, a retro speech bubble with its name, and an
+// invisible, oversized hit box so props are easy to grab. `child` marks items inside a container spot.
+export function Prop({ id, name, enabled = true, child = false, onSelect, hit, hitAt = [0, 0, 0], bubbleAt, children, ...groupProps }) {
   const desk = useDesk()
-  const active = desk.mode === 'explore' && enabled
+  const active = desk.mode === 'explore' && enabled && (child || !CONTAINER_SPOTS.includes(desk.top))
   const hovered = active && desk.hovered?.id === id
 
   return (

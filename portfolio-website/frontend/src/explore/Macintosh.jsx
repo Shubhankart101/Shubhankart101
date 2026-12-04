@@ -7,8 +7,9 @@ import System7, { SCREEN_W } from './System7.jsx'
 
 export const MAC_POSITION = new THREE.Vector3(0, 0, -0.18)
 export const SLOT_OFFSET = new THREE.Vector3(0.08, 0.14, 0.242)
-export const RACK_POSITION = new THREE.Vector3(0.62, 0, -0.16)
-export const RACK_SIZE = 7
+export const RACK_POSITION = new THREE.Vector3(0.6, 0, -0.16)
+export const RACK_SIZE = 40
+const DISK_GAP = 0.019
 const SCREEN_WIDTH = 0.33
 const BEIGE = '#d9cfb6'
 const now = () => performance.now() / 1000
@@ -121,7 +122,7 @@ function wrapLines(ctx, text, width) {
   return lines.slice(0, 3)
 }
 
-function Floppy({ project, index }) {
+function Floppy({ project, index, count }) {
   const desk = useDesk()
   const ref = useRef()
   const color = DISK_COLORS[index % DISK_COLORS.length]
@@ -142,7 +143,7 @@ function Floppy({ project, index }) {
     return [face, face, body, body, body, body]
   }, [label])
 
-  const home = useMemo(() => new THREE.Vector3(-0.078 + index * 0.026, 0.112, 0), [index])
+  const home = useMemo(() => new THREE.Vector3((index - (count - 1) / 2) * DISK_GAP, 0.112, 0), [index, count])
   const slot = useMemo(() => MAC_POSITION.clone().add(SLOT_OFFSET).sub(RACK_POSITION), [])
   const front = useMemo(() => slot.clone().add(new THREE.Vector3(0, 0, 0.16)), [slot])
   const inside = useMemo(() => slot.clone().add(new THREE.Vector3(0, 0, -0.12)), [slot])
@@ -172,7 +173,7 @@ function Floppy({ project, index }) {
     const hovered = desk.hovered?.id === id
     group.position.x = THREE.MathUtils.damp(group.position.x, home.x, 10, delta)
     group.position.z = THREE.MathUtils.damp(group.position.z, home.z, 10, delta)
-    group.position.y = THREE.MathUtils.damp(group.position.y, home.y + (hovered ? 0.075 : 0), 12, delta)
+    group.position.y = THREE.MathUtils.damp(group.position.y, home.y + (hovered ? 0.12 : 0), 12, delta)
     group.rotation.x = 0
     group.rotation.z = THREE.MathUtils.damp(group.rotation.z, 0, 12, delta)
     group.rotation.y = THREE.MathUtils.damp(group.rotation.y, hovered ? 0.65 : 0, 12, delta)
@@ -180,7 +181,7 @@ function Floppy({ project, index }) {
 
   return (
     <group ref={ref} position={home.toArray()}>
-      <Prop id={id} name={`${project.title} · insert disk`} enabled={desk.top === 'rack' && !desk.flying} onSelect={() => desk.insertDisk(project.slug)} hit={[0.018, 0.17, 0.17]} bubbleAt={[0, 0.13, 0]}>
+      <Prop id={id} name={`${project.title} · insert disk`} child enabled={desk.top === 'rack' && !desk.flying} onSelect={() => desk.insertDisk(project.slug)} hit={[0.018, 0.17, 0.17]} bubbleAt={[0, 0.13, 0]}>
         <mesh material={materials} castShadow>
           <boxGeometry args={[0.008, 0.17, 0.17]} />
         </mesh>
@@ -193,14 +194,16 @@ export function FloppyRack() {
   const desk = useDesk()
   const disks = desk.projects.slice(0, RACK_SIZE)
   const orange = '#e07a2a'
+  // The rack grows with the featured list so every project gets its own disk.
+  const width = Math.max(0.21, disks.length * DISK_GAP + 0.03)
   return (
     <group position={RACK_POSITION.toArray()}>
-      <Prop id="rack" name="Project disks" enabled={desk.top !== 'rack'} onSelect={() => desk.focus('rack')} hit={[0.22, 0.24, 0.2]} hitAt={[0, 0.1, 0]} bubbleAt={[0, 0.27, 0]}>
-        <Part position={[0, 0.0125, 0]} geometry={<boxGeometry args={[0.21, 0.025, 0.19]} />} color={orange} roughness={0.5} />
-        {[-0.1, 0.1].map((x) => <Part key={x} position={[x, 0.05, 0]} geometry={<boxGeometry args={[0.012, 0.075, 0.19]} />} color={orange} roughness={0.5} />)}
-        <Part position={[0, 0.035, 0.09]} geometry={<boxGeometry args={[0.21, 0.045, 0.012]} />} color={orange} roughness={0.5} />
+      <Prop id="rack" name={`Project disks · ${disks.length} featured`} enabled={desk.top !== 'rack'} onSelect={() => desk.focus('rack')} hit={[width + 0.01, 0.24, 0.2]} hitAt={[0, 0.1, 0]} bubbleAt={[0, 0.27, 0]}>
+        <Part position={[0, 0.0125, 0]} geometry={<boxGeometry args={[width, 0.025, 0.19]} />} color={orange} roughness={0.5} />
+        {[-width / 2, width / 2].map((x) => <Part key={x} position={[x, 0.05, 0]} geometry={<boxGeometry args={[0.012, 0.075, 0.19]} />} color={orange} roughness={0.5} />)}
+        <Part position={[0, 0.035, 0.09]} geometry={<boxGeometry args={[width, 0.045, 0.012]} />} color={orange} roughness={0.5} />
       </Prop>
-      {disks.map((project, index) => <Floppy key={project.slug} project={project} index={index} />)}
+      {disks.map((project, index) => <Floppy key={project.slug} project={project} index={index} count={disks.length} />)}
     </group>
   )
 }

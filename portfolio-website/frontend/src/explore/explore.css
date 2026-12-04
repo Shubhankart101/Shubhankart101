@@ -28,6 +28,9 @@
 .hud-intro { position: absolute; top: 72px; left: 50%; margin: 0; padding: 10px 16px; border: 1px solid #000; color: var(--win-ink); background: var(--win-paper); box-shadow: 4px 4px 0 #000; font: 700 15px var(--display); white-space: nowrap; transform: translateX(-50%); animation: hud-intro 4.2s ease forwards; }
 @keyframes hud-intro { 0% { opacity: 0; transform: translate(-50%, -8px); } 8%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
 
+.hud-spotify { position: absolute; bottom: 50px; left: 50%; color: #fff; border-color: #000; background: #1db954; transform: translateX(-50%); white-space: nowrap; }
+.hud-spotify:hover:not(:disabled) { background: #127a37; }
+
 .hud-index { position: absolute; top: 54px; left: 16px; width: 270px; border: 1px solid #000; color: var(--win-ink); background: var(--win-paper); box-shadow: 4px 4px 0 #000; pointer-events: auto; }
 .hud-index-head { position: relative; width: 100%; display: grid; gap: 2px; padding: 10px 34px 10px 12px; border: 0; border-bottom: 1px solid transparent; color: inherit; background: none; text-align: left; cursor: var(--hand); }
 .hud-index.is-open .hud-index-head { border-bottom-color: #000; }
@@ -134,6 +137,9 @@
 .s7 .terminal-input { display: flex; gap: 6px; padding: 4px 10px 8px; }
 .s7 .terminal-prompt { color: #5fb8b8; white-space: nowrap; }
 .s7 .terminal-input input { flex: 1; min-width: 0; border: 0; outline: 0; color: #fff; background: transparent; caret-color: #f2a089; font: inherit; }
+
+/* Spotify's player stays inside the viewport (its embed refuses to play off-screen) but invisible behind the desk. */
+.radio-player-host { position: fixed; z-index: -1; right: 0; bottom: 0; width: 300px; height: 80px; overflow: hidden; opacity: 0; pointer-events: none; }
 
 /* ---------- Rolodex card ---------- */
 .rolo { width: 360px; height: 228px; color: #111; font: 12px var(--mono); text-align: left; }

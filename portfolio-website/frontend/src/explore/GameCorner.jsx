@@ -192,7 +192,7 @@ function CRT() {
 
   return (
     <group position={CRT_POSITION}>
-      <Prop id="crt" name="CRT TV" enabled={!focused} onSelect={() => desk.focus('crt')} hit={[0.44, 0.38, 0.38]} hitAt={[0, 0.19, 0]} bubbleAt={[0, 0.44, 0]}>
+      <Prop id="crt" name="CRT TV" child enabled={!focused && !['rack', 'shelf', 'radio'].includes(desk.top)} onSelect={() => desk.focus('crt')} hit={[0.44, 0.38, 0.38]} hitAt={[0, 0.19, 0]} bubbleAt={[0, 0.44, 0]}>
         <RoundPart args={[0.42, 0.36, 0.36]} radius={0.03} position={[0, 0.19, 0]} color="#2a2420" roughness={0.5} />
         <Part position={[0, 0.21, 0.181]} geometry={<boxGeometry args={[0.35, 0.27, 0.01]} />} color="#171310" roughness={0.4} />
         <mesh position={[0, 0.21, 0.187]}>
@@ -243,7 +243,7 @@ function Cart({ cart, index }) {
 
   return (
     <group ref={ref} position={home.toArray()} rotation-y={HOLDER_ROTATION}>
-      <Prop id={id} name={inserted ? `${cart.title} · playing` : `${cart.title} · put it in`} enabled={['games', 'crt'].includes(desk.top) && !inserted} onSelect={() => desk.insertCart(cart.id)} hit={[0.03, 0.12, 0.13]} bubbleAt={[0, 0.1, 0]}>
+      <Prop id={id} child name={inserted ? `${cart.title} · playing` : `${cart.title} · put it in`} enabled={['games', 'crt'].includes(desk.top) && !inserted} onSelect={() => desk.insertCart(cart.id)} hit={[0.03, 0.12, 0.13]} bubbleAt={[0, 0.1, 0]}>
         <mesh material={materials} castShadow>
           <boxGeometry args={[0.022, 0.12, 0.13]} />
         </mesh>

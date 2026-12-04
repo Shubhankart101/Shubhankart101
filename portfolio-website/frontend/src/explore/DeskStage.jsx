@@ -6,7 +6,9 @@ import { GameCorner } from './GameCorner.jsx'
 import { DeskContext } from './kit.jsx'
 import { FloppyRack, Keyboard, Macintosh, Mouse, RACK_SIZE } from './Macintosh.jsx'
 import { Rolodex } from './Rolodex.jsx'
-import { Cube, Headphones, Lamp, Lights, Mug, Room, Shelf } from './Room.jsx'
+import { Radio } from './Radio.jsx'
+import { useSpotifyRadio } from './useSpotifyRadio.js'
+import { Cube, Headphones, Lamp, Lights, Mug, Phone, Room, Shelf } from './Room.jsx'
 import { sound } from './sound.js'
 import { about } from './content.js'
 import { isFeatured } from './featured.js'
@@ -14,16 +16,16 @@ import './explore.css'
 
 // Everything on the old page has a home on the desk; the index makes each one discoverable.
 const INDEX = [
-  { label: 'About me', hint: 'Mac', app: 'about' },
+  { label: 'About me', hint: 'Nameplate', app: 'about' },
   { label: 'Projects', hint: 'Floppy rack', spot: 'rack' },
   { label: 'All projects', hint: 'Mac', app: 'projects' },
   { label: 'Approach', hint: 'DevOps poster', app: 'approach' },
   { label: 'GitHub stats', hint: 'Mac', app: 'github' },
   { label: 'Career', hint: 'Mac', app: 'career' },
   { label: 'Credentials', hint: 'Shelf binders', app: 'credentials' },
-  { label: 'Music', hint: 'Headphones', app: 'music' },
+  { label: 'Music', hint: 'Radio on the TV', spot: 'radio' },
   { label: 'Contact', hint: 'Rolodex', spot: 'rolodex' },
-  { label: 'Write to me', hint: 'Mac', app: 'mail' },
+  { label: 'Write to me', hint: 'Desk phone', app: 'mail' },
   { label: 'Games', hint: 'Console', spot: 'games' },
   { label: 'Terminal', hint: 'Mac', app: 'terminal' },
 ]
@@ -36,6 +38,7 @@ const CAPTIONS = {
   crt: 'Playing on the CRT',
   rolodex: 'Flip through the Rolodex',
   shelf: 'Desk toys: poke them',
+  radio: 'Tuned in to my Spotify rotation',
 }
 
 const HINTS = {
@@ -46,6 +49,7 @@ const HINTS = {
   crt: 'Arrows / WASD to move · Space to start · Esc pauses, Esc again leaves',
   rolodex: 'Click the tabs to flip cards',
   shelf: 'The rocket wiggles, the planet jumps, the robot is a doorway',
+  radio: 'Press ▶ on the radio to listen · ◀◀ ▶▶ change station · it keeps playing while you explore',
 }
 
 function CameraRig({ spotId, mode }) {
@@ -91,6 +95,7 @@ function Scene({ spotId, mode }) {
       <Lamp />
       <Shelf />
       <Mug />
+      <Phone />
       <Cube />
       <Headphones />
       <Macintosh />
@@ -99,11 +104,12 @@ function Scene({ spotId, mode }) {
       <FloppyRack />
       <GameCorner />
       <Rolodex />
+      <Radio />
     </>
   )
 }
 
-export default function DeskStage({ mode, beat, projects: allProjects, profile, resumeUrl, onEnterExplore, onExitExplore }) {
+export default function DeskStage({ mode, beat, projects: allProjects, profile, resumeUrl, onEnterExplore, onExitExplore, onLogOff }) {
   const projects = useMemo(() => allProjects.filter((project) => isFeatured(project.slug)), [allProjects])
   const [stack, dispatch] = useReducer(focusReducer, ['desk'])
   const [hovered, setHoveredState] = useState(null)
@@ -114,6 +120,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const [cart, setCart] = useState(null)
   const [macRequest, setMacRequest] = useState(null)
   const [indexOpen, setIndexOpen] = useState(() => typeof window === 'undefined' || window.innerWidth > 760)
+  const radio = useSpotifyRadio()
   const [intro, setIntro] = useState(false)
   const hoveredRef = useRef(null)
   const clearToken = useRef(0)
@@ -231,6 +238,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     insertCart,
     macRequest,
     openApp,
+    radio,
     escapeRef,
   }
 
@@ -258,6 +266,8 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
 
       {mode === 'site' && <p className="stage-site-hint"><span aria-hidden="true" />The desk · click to take it for a spin</p>}
 
+      <div className="radio-player-host" aria-hidden="true"><div ref={radio.hostRef} /></div>
+
       {mode === 'explore' && (
         <div className="hud">
           <div className="hud-top">
@@ -269,6 +279,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
               <button type="button" className="hud-btn" onClick={back} disabled={stack.length < 2}>Back · Esc</button>
               <button type="button" className="hud-btn" aria-pressed={!muted} onClick={desk.toggleMute}>{muted ? 'Sound off' : 'Sound on'}</button>
               <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={desk.toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
+              {onLogOff && <button type="button" className="hud-btn" onClick={() => { sound.back(); onLogOff() }}>Log off</button>}
             </div>
           </div>
           <nav className={`hud-index${indexOpen ? ' is-open' : ''}`} aria-label="Desk index">
@@ -292,6 +303,9 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
             )}
           </nav>
           {intro && <p className="hud-intro">Hover anything, click to fly in, Esc to step back.</p>}
+          {top === 'radio' && radio.preview && (
+            <button type="button" className="hud-btn hud-spotify" onClick={radio.signIn}>Playing 30-second previews · Log in to Spotify for full songs ↗</button>
+          )}
           <p className="hud-caption"><span aria-hidden="true" />{hovered ? `Hover: ${hovered.name}` : CAPTIONS[top]}</p>
           <p className="hud-hint">{HINTS[top]}</p>
         </div>

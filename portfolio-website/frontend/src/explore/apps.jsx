@@ -9,7 +9,7 @@ import { sound } from './sound.js'
 
 const githubFallback = 'https://github.com/Shubhankart101?tab=repositories'
 
-function useLoad(load) {
+export function useLoad(load) {
   const [state, setState] = useState({ status: 'loading', data: null, error: '' })
   useEffect(() => {
     const controller = new AbortController()

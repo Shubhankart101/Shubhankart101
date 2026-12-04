@@ -19,6 +19,7 @@ import DeliveryStory from './DeliveryStory.jsx'
 import DeskScene from './DeskScene.jsx'
 import RepositoryStats from './RepositoryStats.jsx'
 import SpotifyPlayer from './SpotifyPlayer.jsx'
+import XpLogin from './XpLogin.jsx'
 import './Portfolio.css'
 import './retro.css'
 
@@ -148,6 +149,7 @@ export default function Portfolio() {
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [deskProjects, setDeskProjects] = useState([])
   const [exploring, setExploring] = useState(false)
+  const [loggedIn, setLoggedIn] = useState(false)
   const webgl = useMemo(supportsWebGL, [])
   const deskOnly = webgl && !new URLSearchParams(window.location.search).has('classic')
   const wideDesk = useMediaQuery('(min-width: 1101px)')
@@ -253,12 +255,13 @@ export default function Portfolio() {
   }
 
   if (deskOnly) {
+    if (!loggedIn) return <XpLogin onLogin={() => setLoggedIn(true)} onPrefetch={() => import('./explore/DeskStage.jsx')} />
     // The desk is the whole site: every section lives on a prop or a Mac app.
     return (
       <main className="desk-3d is-exploring" id="main" aria-label="Shubhankar Thapliyal's interactive desk">
         <h1 className="sr-only">Shubhankar Thapliyal — Azure DevOps engineer and technical lead</h1>
         <Suspense fallback={<DeskLoader />}>
-          <DeskStage mode="explore" beat="home" projects={deskProjects} profile={profile} resumeUrl={resumeUrl} />
+          <DeskStage mode="explore" beat="home" projects={deskProjects} profile={profile} resumeUrl={resumeUrl} onLogOff={() => setLoggedIn(false)} />
         </Suspense>
       </main>
     )

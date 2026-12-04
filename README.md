@@ -256,7 +256,7 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 
 <p align="center">
   <a href="https://shubhankart101.github.io/Shubhankart101/?autoplay=1#spotify"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+Play+%2F+Pause&amp;message=Interactive+Deck&amp;color=1DB954&amp;labelColor=0e1a24&amp;logo=spotify&amp;logoColor=white&amp;style=for-the-badge" alt="Open interactive Spotify player with play, pause, and seek controls" /></a>
-  <a href="https://shubhankart101.github.io/Shubhankart101/?track=1ju7EsSGvRybSNEsRvc7qY&amp;autoplay=1#spotify"><img src="https://img.shields.io/static/v1?label=Next+%E2%8F%AD&amp;message=Simple+Man&amp;color=263744&amp;labelColor=0e1a24&amp;logo=spotify&amp;logoColor=white&amp;style=for-the-badge" alt="Cue next track Simple Man in the interactive player" /></a>
+  <a href="https://shubhankart101.github.io/Shubhankart101/?track=4yw695Bc9OBuAfYChwrTHD&amp;autoplay=1#spotify"><img src="https://img.shields.io/static/v1?label=Next+%E2%8F%AD&amp;message=Hukum+Reloaded&amp;color=263744&amp;labelColor=0e1a24&amp;logo=spotify&amp;logoColor=white&amp;style=for-the-badge" alt="Cue next track Hukum Reloaded in the interactive player" /></a>
 </p>
 
 <p align="center">

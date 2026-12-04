@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react'
+import { ArrowUpRight, Search, X } from 'lucide-react'
+
+export default function CommandPalette({
+  open,
+  onClose,
+  projects,
+  onOpenProject,
+  onCopyEmail,
+  resumeUrl,
+}) {
+  const [query, setQuery] = useState('')
+
+  useEffect(() => {
+    if (!open) return undefined
+    function onKeyDown(event) {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [open, onClose])
+
+  if (!open) return null
+
+  const jumpToSection = (sectionId) => {
+    onClose()
+    document.getElementById(sectionId)?.scrollIntoView?.({ behavior: 'smooth' })
+  }
+
+  const normalized = query.trim().toLowerCase()
+  const items = [
+    { id: 'sec-work', type: 'Section', title: 'Selected Work & Projects', action: () => jumpToSection('work') },
+    { id: 'sec-approach', type: 'Section', title: 'Field Delivery Loop (Interactive Stages)', action: () => jumpToSection('approach') },
+    { id: 'sec-creds', type: 'Section', title: 'Verified Certifications, Skills & Runbooks', action: () => jumpToSection('credentials') },
+    { id: 'sec-github', type: 'Section', title: 'GitHub Public Repository Stats', action: () => jumpToSection('github') },
+    { id: 'sec-spotify', type: 'Section', title: 'Interactive Spotify Player Deck', action: () => jumpToSection('spotify') },
+    { id: 'act-email', type: 'Action', title: 'Copy Email (shubhankar.thapliyal@gmail.com)', action: () => { onCopyEmail?.(); onClose() } },
+    { id: 'act-resume', type: 'Action', title: 'Download Updated Resume PDF', action: () => { window.open(resumeUrl, '_blank', 'noreferrer'); onClose() } },
+    ...projects.map((project) => ({
+      id: `proj-${project.slug}`,
+      type: `Project · ${project.category}`,
+      title: `Inspect ${project.title}`,
+      action: () => {
+        onClose()
+        onOpenProject?.(project.slug)
+      },
+    })),
+  ].filter((entry) => `${entry.type} ${entry.title}`.toLowerCase().includes(normalized))
+
+  return (
+    <div className="dialog-scrim" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <section className="project-dialog" role="dialog" aria-modal="true" aria-labelledby="cmd-palette-title">
+        <button className="icon-button dialog-close" type="button" onClick={onClose} aria-label="Close quick jump"><X size={20} /></button>
+        <p className="eyebrow">QUICK JUMP · CTRL+K</p>
+        <h2 id="cmd-palette-title">Jump to any section, project, or action</h2>
+        <label className="search-control cmd-search-box">
+          <Search size={17} aria-hidden="true" />
+          <span className="sr-only">Filter quick jump commands</span>
+          <input
+            type="search"
+            autoFocus
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Filter sections, projects, skills, or actions..."
+            aria-label="Filter quick jump commands"
+          />
+        </label>
+        <ul className="cmd-results">
+          {items.length > 0 ? items.map((entry) => (
+            <li key={entry.id}>
+              <button type="button" className="cmd-result-btn" onClick={entry.action}>
+                <span>{entry.title}</span>
+                <span className="cmd-result-type">{entry.type} <ArrowUpRight size={13} /></span>
+              </button>
+            </li>
+          )) : <li className="project-message">No matching items found.</li>}
+        </ul>
+      </section>
+    </div>
+  )
+}

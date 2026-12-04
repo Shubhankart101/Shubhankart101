@@ -68,6 +68,65 @@
     .spotify-current{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:14px;align-items:center}
     .spotify-cover{width:68px;height:68px;object-fit:cover;border:1px solid var(--line);background:#09121a;display:grid;place-items:center;color:var(--muted);font:700 20px var(--display)}
     .spotify-cover[hidden]{display:none}
+    .scroll-progress{position:fixed;top:0;left:0;z-index:20;width:var(--scroll-pct,0%);height:3px;background:var(--lime);pointer-events:none;transition:width 80ms linear}
+    .header-tools{display:flex;align-items:center;gap:10px}
+    .cmd-trigger{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
+    .cmd-trigger:hover{border-color:var(--lime);color:var(--lime)}
+    .cmd-kbd{padding:2px 6px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:10px}
+    nav a[aria-current="location"]{color:var(--lime)}
+    .delivery-readout{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:24px 0 14px;padding:20px;border:1px solid var(--line);border-left:3px solid var(--lime);background:var(--panel)}
+    .delivery-readout-index{margin:0 0 6px;color:var(--teal);font:700 10px var(--display);letter-spacing:.1em}
+    .delivery-readout h3{margin:0 0 6px;font:700 24px/1.2 var(--display)}
+    .delivery-readout p{margin:0;color:var(--muted);font-size:14px;line-height:1.55;max-width:660px}
+    .delivery-actions{display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}
+    .delivery-btn{min-height:36px;padding:0 12px;border:1px solid var(--line);background:#0b151e;color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
+    .delivery-btn:hover,.delivery-btn.is-active{border-color:var(--lime);color:var(--lime)}
+    .delivery-stages li{padding:0}
+    .delivery-stage-btn{width:100%;height:100%;min-height:132px;display:grid;align-content:start;gap:10px;padding:17px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+    .delivery-stages li.is-active{border-color:var(--lime);background:#152522}
+    .delivery-stages li.is-active strong{color:var(--lime)}
+    .pill-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
+    .pill-btn{min-height:34px;padding:0 12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:11px;font-weight:700;cursor:pointer}
+    .pill-btn:hover,.pill-btn.is-active{border-color:var(--lime);color:var(--lime);background:#122227}
+    .pill-meta{margin-left:auto;color:var(--muted);font-size:11px}
+    .project-actions{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .project-detail-btn{padding:6px 10px;border:1px solid var(--line);background:#0b151e;color:var(--text);font-size:10px;font-weight:700;cursor:pointer}
+    .project-detail-btn:hover{border-color:var(--lime);color:var(--lime)}
+    .workbench-tabs,.case-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 18px}
+    .cert-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .cert-card{padding:14px;border:1px solid var(--line);background:var(--panel);display:grid;gap:6px}
+    .cert-tier{color:var(--teal);font:700 9px var(--display);letter-spacing:.08em;text-transform:uppercase}
+    .cert-card strong{font:700 14px/1.3 var(--display)}
+    .cert-card span:last-child{color:var(--lime);font-size:11px;font-weight:600}
+    .skill-wrap{display:flex;flex-wrap:wrap;gap:8px}
+    .skill-chip{padding:9px 13px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:12px;font-weight:600;cursor:pointer}
+    .skill-chip:hover{border-color:var(--lime);color:var(--lime)}
+    .runbook-card{padding:20px;border:1px solid var(--line);background:var(--panel);display:grid;gap:12px}
+    .runbook-steps{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.6}
+    .runbook-cmd-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid var(--line);background:#09121a;font-family:ui-monospace,Consolas,monospace;font-size:12px;overflow-x:auto}
+    .case-panel{margin-top:16px;padding:18px;border:1px solid var(--line);background:var(--panel)}
+    .case-panel h3{margin:0 0 8px;font:700 18px var(--display);color:var(--lime)}
+    .case-panel p{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.6}
+    .case-metrics{display:flex;flex-wrap:wrap;gap:8px}
+    .case-metric{padding:4px 9px;border:1px solid rgba(215,245,106,.35);background:rgba(215,245,106,.08);color:var(--lime);font-size:11px;font-weight:700}
+    .contact-builder{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:10px}
+    .contact-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .toast-bar{position:fixed;right:20px;bottom:20px;z-index:60;padding:10px 16px;border:1px solid var(--lime);background:#0d1c19;color:var(--lime);font-size:12px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+    .dialog-scrim{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:20px;background:rgba(5,11,16,.78);backdrop-filter:blur(6px)}
+    .dialog-scrim[hidden],.toast-bar[hidden]{display:none}
+    .dialog-card{position:relative;width:min(580px,100%);max-height:85vh;overflow:auto;padding:26px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+    .dialog-card h2{margin:6px 0 10px;font:700 28px/1.15 var(--display)}
+    .dialog-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border:1px solid var(--line);background:#09121a;color:var(--text);font-size:16px;cursor:pointer}
+    .dialog-close:hover{border-color:var(--lime);color:var(--lime)}
+    .stack-pills{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+    .stack-pills span{padding:5px 9px;border:1px solid var(--line);background:#09121a;font-size:11px}
+    .cmd-input{width:100%;min-height:42px;padding:0 12px;margin:12px 0;border:1px solid var(--line);background:#09121a;color:var(--text);font-size:13px}
+    .cmd-list{display:grid;gap:6px;list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
+    .cmd-item{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);background:#0b151e;color:var(--text);text-align:left;cursor:pointer}
+    .cmd-item:hover{border-color:var(--lime)}
+    .cmd-item small{color:var(--teal);font-size:10px;font-weight:700;text-transform:uppercase}
+    @media(max-width:860px){.cert-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.delivery-readout{display:grid}}
+    @media(max-width:600px){.cert-grid{grid-template-columns:1fr}.cmd-kbd{display:none}}
     .spotify-track-title{margin:0 0 4px;font:700 20px/1.2 var(--display);overflow-wrap:anywhere}
     .spotify-track-meta{margin:0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
     .spotify-ext{color:#1DB954;font:700 11px var(--display);text-decoration:none;white-space:nowrap}
@@ -97,11 +156,15 @@
   </style>
 </head>
 <body>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to content</a>
   <header>
     <a class="brand" href="#top" aria-label="Shubhankar Thapliyal home"><span class="mark">ST</span><span>SHUBHANKAR<br>THAPLIYAL</span></a>
-    <nav aria-label="Portfolio navigation"><a href="#projects">Work</a><a href="#approach">Approach</a><a href="#journey">Experience</a><a href="#github">GitHub</a><a href="#spotify">Spotify</a><a href="#contact">Contact</a></nav>
-    <a class="header-link" href="https://github.com/Shubhankart101/Shubhankart101#readme">README</a>
+    <nav aria-label="Portfolio navigation"><a href="#projects">Work</a><a href="#approach">Approach</a><a href="#journey">Experience</a><a href="#credentials">Credentials</a><a href="#github">GitHub</a><a href="#spotify">Spotify</a><a href="#contact">Contact</a></nav>
+    <div class="header-tools">
+      <button class="cmd-trigger" id="open-cmd-btn" type="button" aria-label="Open quick jump command palette">Quick Jump <span class="cmd-kbd">Ctrl+K</span></button>
+      <a class="header-link" href="https://github.com/Shubhankart101/Shubhankart101#readme">README</a>
+    </div>
   </header>
   <main id="main">
     <div class="hero" id="top">
@@ -118,22 +181,44 @@
       <div class="ticker" aria-label="Engineering focus"><span>PLATFORM ENGINEERING</span><span aria-hidden="true">/</span><span>INFRASTRUCTURE AS CODE</span><span aria-hidden="true">/</span><span>CUSTOMER-SIDE DELIVERY</span></div>
 
     <section class="content wrap delivery-content" id="approach" aria-labelledby="delivery-title">
-      <div class="section-top"><div><p class="eyebrow">A DELIVERY LOOP, BUILT FOR THE FIELD</p><h2 id="delivery-title">Software only counts when it lands.</h2></div><p>Good platform work meets the people who depend on it. Each stage connects engineering decisions to customer outcomes.</p></div>
-      <ol class="delivery-stages">
-        <li><strong>Start with the outcome.</strong><span>Translate the customer problem into a small, measurable change before choosing the tooling.</span></li>
-        <li><strong>Make the change legible.</strong><span>Keep application and infrastructure changes reviewable, versioned, and easy to hand over.</span></li>
-        <li><strong>Repeat the reliable path.</strong><span>Turn successful local steps into consistent, automated builds that teams can trust.</span></li>
-        <li><strong>Find the edge before launch.</strong><span>Validate behavior, security, and failure handling before a release reaches a customer environment.</span></li>
-        <li><strong>Ship a known artifact.</strong><span>Promote a verified version with traceable approvals, clear ownership, and a recovery plan.</span></li>
-        <li><strong>Bring it into the field.</strong><span>Work with customer and operations teams to fit the rollout to real constraints and production needs.</span></li>
-        <li><strong>Stay close after launch.</strong><span>Use live signals, runbooks, and direct feedback to keep the service understandable and dependable.</span></li>
-        <li><strong>Close the loop.</strong><span>Feed lessons from production back into the platform, the pipeline, and the next customer outcome.</span></li>
+      <div class="section-top"><div><p class="eyebrow">A DELIVERY LOOP, BUILT FOR THE FIELD</p><h2 id="delivery-title">Software only counts when it lands.</h2></div><p>Good platform work meets the people who depend on it. Click any stage below or cycle through the delivery loop.</p></div>
+      <div class="delivery-readout" id="delivery-readout" role="region" aria-live="polite">
+        <div>
+          <p class="delivery-readout-index" id="delivery-readout-index">FIELD DELIVERY / 01 OF 08 · PLAN</p>
+          <h3 id="delivery-readout-title">Start with the outcome.</h3>
+          <p id="delivery-readout-detail">Translate the customer problem into a small, measurable change before choosing the tooling.</p>
+        </div>
+        <div class="delivery-actions">
+          <button class="delivery-btn" id="delivery-prev-btn" type="button" aria-label="Previous delivery stage">← Prev</button>
+          <button class="delivery-btn" id="delivery-next-btn" type="button" aria-label="Next delivery stage">Next →</button>
+          <button class="delivery-btn" id="delivery-auto-btn" type="button" aria-pressed="false">▶ Auto-cycle</button>
+        </div>
+      </div>
+      <ol class="delivery-stages" id="delivery-stages-list" role="tablist" aria-label="Delivery stages">
+        <li class="is-active"><button class="delivery-stage-btn" type="button" role="tab" aria-selected="true" data-stage="0"><strong>Start with the outcome.</strong><span>Translate the customer problem into a small, measurable change before choosing the tooling.</span></button></li>
+        <li><button class="delivery-stage-btn" type="button" role="tab" aria-selected="false" data-stage="1"><strong>Make the change legible.</strong><span>Keep application and infrastructure changes reviewable, versioned, and easy to hand over.</span></button></li>
+        <li><button class="delivery-stage-btn" type="button" role="tab" aria-selected="false" data-stage="2"><strong>Repeat the reliable path.</strong><span>Turn successful local steps into consistent, automated builds that teams can trust.</span></button></li>
+        <li><button class="delivery-stage-btn" type="button" role="tab" aria-selected="false" data-stage="3"><strong>Find the edge before launch.</strong><span>Validate behavior, security, and failure handling before a release reaches a customer environment.</span></button></li>
+        <li><button class="delivery-stage-btn" type="button" role="tab" aria-selected="false" data-stage="4"><strong>Ship a known artifact.</strong><span>Promote a verified version with traceable approvals, clear ownership, and a recovery plan.</span></button></li>
+        <li><button class="delivery-stage-btn" type="button" role="tab" aria-selected="false" data-stage="5"><strong>Bring it into the field.</strong><span>Work with customer and operations teams to fit the rollout to real constraints and production needs.</span></button></li>
+        <li><button class="delivery-stage-btn" type="button" role="tab" aria-selected="false" data-stage="6"><strong>Stay close after launch.</strong><span>Use live signals, runbooks, and direct feedback to keep the service understandable and dependable.</span></button></li>
+        <li><button class="delivery-stage-btn" type="button" role="tab" aria-selected="false" data-stage="7"><strong>Close the loop.</strong><span>Feed lessons from production back into the platform, the pipeline, and the next customer outcome.</span></button></li>
       </ol>
     </section>
 
     <section class="content wrap" id="projects" aria-labelledby="projects-title">
-      <div class="section-top"><div><p class="eyebrow">A FEW THINGS I'VE BUILT</p><h2 id="projects-title">Built for the real world.</h2></div><p>Search the project list or narrow it by discipline. Every repository link works without the interactive app.</p></div>
-      <div class="controls"><input id="project-search" type="search" aria-label="Search projects" placeholder="Search projects or technologies"><select id="project-category" aria-label="Filter projects by category"><option value="all">All categories</option><option>API</option><option>Automation</option><option>Data</option><option>DevOps</option><option>Platform</option><option>Product</option></select></div>
+      <div class="section-top"><div><p class="eyebrow">A FEW THINGS I'VE BUILT</p><h2 id="projects-title">Built for the real world.</h2></div><p>Search projects, filter by category, click any project card to inspect details and clone commands, or open its repository directly.</p></div>
+      <div class="controls"><input id="project-search" type="search" aria-label="Search projects" placeholder="Search projects, stack, or keywords"><select id="project-category" aria-label="Filter projects by category"><option value="all">All categories</option><option>API</option><option>Automation</option><option>Data</option><option>DevOps</option><option>Platform</option><option>Product</option></select></div>
+      <div class="pill-row" id="project-pills" role="group" aria-label="Quick project category filters">
+        <button class="pill-btn is-active" type="button" data-category="all">All</button>
+        <button class="pill-btn" type="button" data-category="API">API</button>
+        <button class="pill-btn" type="button" data-category="Automation">Automation</button>
+        <button class="pill-btn" type="button" data-category="Data">Data</button>
+        <button class="pill-btn" type="button" data-category="DevOps">DevOps</button>
+        <button class="pill-btn" type="button" data-category="Platform">Platform</button>
+        <button class="pill-btn" type="button" data-category="Product">Product</button>
+        <span class="pill-meta" id="project-match-count" aria-live="polite"></span>
+      </div>
       <div class="projects" id="project-list" aria-live="polite"></div>
     </section>
 
@@ -152,12 +237,39 @@
     </section>
 
     <section class="content wrap journey" id="journey" aria-labelledby="journey-title">
-      <div><p class="eyebrow">ENGINEERING IN THE FIELD</p><h2 id="journey-title">Built close to the work.</h2><p>Eight years across engineering, cloud operations, and delivery teams. I stay close to the people using the platform, from first deployment through production readiness.</p></div>
-      <div class="history">
-        <details open><summary><strong>Technical Lead / Wipro</strong><span>2025 - NOW</span></summary><p>Enterprise automation and hybrid cloud.</p></details>
-        <details><summary><strong>DevOps Engineer / AAPC</strong><span>2021 - 2025</span></summary><p>Azure, AWS and software delivery.</p></details>
-        <details><summary><strong>Engineer, Networking / Mindtree</strong><span>2018 - 2021</span></summary><p>Cloud operations and platform support.</p></details>
+      <div>
+        <p class="eyebrow">ENGINEERING IN THE FIELD</p>
+        <h2 id="journey-title">Built close to the work.</h2>
+        <p>Eight years across engineering, cloud operations, and delivery teams — plus 5 years as a Microsoft Certified Trainer and formal M.A. &amp; B.Tech foundations.</p>
+        <div class="case-tabs" id="case-tabs" role="tablist" aria-label="Enterprise case studies">
+          <button class="pill-btn is-active" type="button" role="tab" aria-selected="true" data-case="usbank-gen">U.S. Bank GenAI (18m)</button>
+          <button class="pill-btn" type="button" role="tab" aria-selected="false" data-case="usbank-team">U.S. Bank Ansible (20m)</button>
+          <button class="pill-btn" type="button" role="tab" aria-selected="false" data-case="asi">Aberdeen (23m)</button>
+          <button class="pill-btn" type="button" role="tab" aria-selected="false" data-case="msvso">Microsoft VSO (10m)</button>
+        </div>
+        <div class="case-panel" id="case-panel" role="tabpanel" aria-live="polite">
+          <h3 id="case-title">Ansible Playbook Generator | U.S. Bank</h3>
+          <p id="case-desc">Led an AI-powered Ansible Playbook Generator using Python, LangGraph, Node.js, and GitLab CI/CD to validate roles and automate enterprise infrastructure compliance.</p>
+          <div class="case-metrics" id="case-metrics"><span class="case-metric">-60% Manual Scripting</span><span class="case-metric">+45% Deployment Accuracy</span><span class="case-metric">+35% Delivery Speed</span></div>
+        </div>
       </div>
+      <div class="history">
+        <details open><summary><strong>Technical Lead / Wipro</strong><span>AUG 2025 - NOW</span></summary><p>Enterprise Ansible shared roles across AWS &amp; Azure, Terraform IaC lifecycle (35% faster deploys), GitLab CI/CD automation, GenAI Ansible Generator, and L3 incident escalation (25% faster resolution).</p></details>
+        <details><summary><strong>DevOps Engineer / AAPC</strong><span>MAY 2021 - AUG 2025</span></summary><p>Azure DevOps &amp; GitHub CI/CD, Terraform &amp; Ansible provisioning, Docker &amp; Kubernetes clusters, Bash &amp; PowerShell scripts, Linux/database admin, monitoring &amp; SDLC automation.</p></details>
+        <details><summary><strong>Engineer / Mindtree Limited</strong><span>APR 2018 - MAY 2021</span></summary><p>ITIL incident/change ops across Azure &amp; AWS, Azure DevOps Engineering Ops supporting ASI Data Bridge, Data Lab &amp; FMC, Python/Shell scripting, SQL &amp; MongoDB.</p></details>
+        <details><summary><strong>GSM &amp; Communication Intern / Airtel</strong><span>3 MONTHS</span></summary><p>3G UMTS FDD KPI monitoring (Throughput, BBH, NBH, Ec/Io, RSCP, RSSI), IDS data-mining classifier evaluation, and Airtel MSC field operations.</p></details>
+        <details><summary><strong>M.A. Political Science (IGNOU) &amp; B.Tech Electronics (UPES)</strong><span>2025 · 2017</span></summary><p>M.A. Political Science (IGNOU Delhi, 2025 · 61%) · B.Tech/B.E. Electronics (UPES Dehradun, 2017) · CBSE Class XII &amp; X (82%).</p></details>
+      </div>
+    </section>
+
+    <section class="content wrap" id="credentials" aria-labelledby="credentials-title">
+      <div class="section-top"><div><p class="eyebrow">RESUME SYNCED · INTERACTIVE WORKBENCH</p><h2 id="credentials-title">Credentials, Skills &amp; Ops Playbooks.</h2></div><p>Browse verified Microsoft &amp; HashiCorp credentials through 2028, cross-filter projects by stack, or step through live incident runbooks.</p></div>
+      <div class="workbench-tabs" id="workbench-tabs" role="tablist" aria-label="Interactive workbench tabs">
+        <button class="pill-btn is-active" type="button" role="tab" aria-selected="true" data-wb="certs">Verified Certifications (16)</button>
+        <button class="pill-btn" type="button" role="tab" aria-selected="false" data-wb="skills">Interactive Tech Stack (Click to Filter Work)</button>
+        <button class="pill-btn" type="button" role="tab" aria-selected="false" data-wb="runbooks">Cloud &amp; AI Runbook Simulator</button>
+      </div>
+      <div id="workbench-content" role="tabpanel" aria-live="polite"></div>
     </section>
 
     <section class="content wrap" id="spotify" aria-labelledby="spotify-title">
@@ -203,7 +315,32 @@
     </section>
 
     <section class="content wrap" id="contact" aria-labelledby="contact-title">
-      <div class="contact"><div><p class="eyebrow">HAVE A GOOD PROBLEM?</p><h2 id="contact-title">Let's make it work better.</h2><p>For platform engineering, cloud delivery, automation, or a conversation about the work.</p></div><div class="contact-links"><a href="mailto:shubhankar.thapliyal@gmail.com">shubhankar.thapliyal@gmail.com</a><a href="https://www.linkedin.com/in/shubhankarthapliyal">Connect on LinkedIn</a><a href="https://github.com/Shubhankart101">GitHub profile</a></div></div>
+      <div class="contact">
+        <div>
+          <p class="eyebrow">HAVE A GOOD PROBLEM?</p>
+          <h2 id="contact-title">Let's make it work better.</h2>
+          <p>For platform engineering, cloud delivery, Agentic AI automation, or Microsoft certified training.</p>
+          <div class="contact-builder">
+            <span class="eyebrow" style="margin:0">PICK A TOPIC TO PRE-FILL EMAIL</span>
+            <div class="pill-row" id="contact-topics" style="margin:0">
+              <button class="pill-btn is-active" type="button" data-topic="Cloud & Azure Architecture">Cloud &amp; Azure</button>
+              <button class="pill-btn" type="button" data-topic="Terraform & Ansible Automation">IaC &amp; Automation</button>
+              <button class="pill-btn" type="button" data-topic="Agentic AI, RAG & MCP Systems">Agentic AI / MCP</button>
+              <button class="pill-btn" type="button" data-topic="Technical Training & Enablement">Training</button>
+            </div>
+            <div class="contact-row">
+              <a class="button" id="contact-mailto-btn" href="mailto:shubhankar.thapliyal@gmail.com?subject=Cloud%20%26%20Azure%20Architecture">Open Pre-Filled Email ↗</a>
+              <button class="button secondary" id="copy-email-btn" type="button">Copy Email Address</button>
+            </div>
+          </div>
+        </div>
+        <div class="contact-links">
+          <a href="mailto:shubhankar.thapliyal@gmail.com">shubhankar.thapliyal@gmail.com</a>
+          <a href="https://www.linkedin.com/in/shubhankarthapliyal" target="_blank" rel="noreferrer">Connect on LinkedIn ↗</a>
+          <a href="https://github.com/Shubhankart101" target="_blank" rel="noreferrer">GitHub profile (54 public repos) ↗</a>
+          <a href="RESUME.pdf" target="_blank" rel="noreferrer">Download Updated Resume PDF ↗</a>
+        </div>
+      </div>
     </section>
   </main>
   <footer class="wrap"><span>STATIC PORTFOLIO / ALWAYS AVAILABLE</span><a href="https://github.com/Shubhankart101/Shubhankart101#readme">Open interactive GitHub README</a></footer>
@@ -215,13 +352,17 @@
     function renderProjects() {
       const query = search.value.trim().toLowerCase();
       const selectedCategory = category.value.toLowerCase();
+      document.querySelectorAll('#project-pills .pill-btn').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.category.toLowerCase() === selectedCategory);
+      });
       const filtered = projects.filter((project) =>
         (selectedCategory === 'all' || project.category.toLowerCase() === selectedCategory) &&
-        `${project.title} ${project.category} ${project.summary} ${project.stack.join(' ')}`.toLowerCase().includes(query)
+        `${project.title} ${project.category} ${project.summary} ${project.description || ''} ${project.stack.join(' ')}`.toLowerCase().includes(query)
       );
+      document.querySelector('#project-match-count').textContent = `${filtered.length} of ${projects.length} projects`;
       projectList.innerHTML = filtered.length ? filtered.map((project) => `
-        <article class="project"><div class="project-top"><span>${project.category}</span><span>PROJECT</span></div><h3>${project.title}</h3><p>${project.summary}<br>${project.stack.join(' / ')}</p><a href="${project.repo_url}" target="_blank" rel="noreferrer">Open repository <span aria-hidden="true">↗</span></a></article>
-      `).join('') : '<p class="empty">No projects match that search. Try another term or category.</p>';
+        <article class="project"><div class="project-top"><span>${escapeHtml(project.category)}</span><span>PROJECT</span></div><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.summary)}<br>${escapeHtml(project.stack.join(' / '))}</p><div class="project-actions"><button class="project-detail-btn" type="button" data-project-slug="${escapeHtml(project.slug)}">Inspect details &amp; clone</button><a href="${escapeHtml(project.repo_url)}" target="_blank" rel="noreferrer">Open repository <span aria-hidden="true">↗</span></a></div></article>
+      `).join('') : '<p class="empty">No projects match that search. <button class="project-detail-btn" type="button" id="reset-projects-btn">Reset filters</button></p>';
     }
     search.addEventListener('input', renderProjects);
     category.addEventListener('change', renderProjects);
@@ -601,6 +742,346 @@
       if (Number.isInteger(idx)) selectSpotifyTrack(idx, true);
     });
     loadSpotifyPlayer();
+
+    const toastBar = document.createElement('div');
+    toastBar.className = 'toast-bar';
+    toastBar.hidden = true;
+    toastBar.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toastBar);
+    let toastTimer = null;
+    function showToast(message) {
+      toastBar.textContent = message;
+      toastBar.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastBar.hidden = true; }, 2200);
+    }
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`${label} copied to clipboard`);
+      } catch {
+        showToast(text);
+      }
+    }
+
+    const scrollProgressEl = document.querySelector('#scroll-progress');
+    const navLinks = Array.from(document.querySelectorAll('header nav a'));
+    function updateScrollChrome() {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0;
+      scrollProgressEl.style.setProperty('--scroll-pct', `${pct}%`);
+      const marker = window.innerHeight * 0.3;
+      let activeId = '';
+      navLinks.forEach((link) => {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target && target.getBoundingClientRect().top <= marker) activeId = link.getAttribute('href').slice(1);
+      });
+      navLinks.forEach((link) => {
+        if (link.getAttribute('href') === `#${activeId}`) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    window.addEventListener('scroll', updateScrollChrome, { passive: true });
+    window.addEventListener('resize', updateScrollChrome);
+    updateScrollChrome();
+
+    const deliveryStages = [
+      { label: 'PLAN', title: 'Start with the outcome.', detail: 'Translate the customer problem into a small, measurable change before choosing the tooling.' },
+      { label: 'CODE', title: 'Make the change legible.', detail: 'Keep application and infrastructure changes reviewable, versioned, and easy to hand over.' },
+      { label: 'BUILD', title: 'Repeat the reliable path.', detail: 'Turn successful local steps into consistent, automated builds that teams can trust.' },
+      { label: 'TEST', title: 'Find the edge before launch.', detail: 'Validate behavior, security, and failure handling before a release reaches a customer environment.' },
+      { label: 'RELEASE', title: 'Ship a known artifact.', detail: 'Promote a verified version with traceable approvals, clear ownership, and a recovery plan.' },
+      { label: 'DEPLOY', title: 'Bring it into the field.', detail: 'Work with customer and operations teams to fit the rollout to real constraints and production needs.' },
+      { label: 'OPERATE', title: 'Stay close after launch.', detail: 'Use live signals, runbooks, and direct feedback to keep the service understandable and dependable.' },
+      { label: 'IMPROVE', title: 'Close the loop.', detail: 'Feed lessons from production back into the platform, the pipeline, and the next customer outcome.' }
+    ];
+    let activeStageIdx = 0;
+    let deliveryInterval = null;
+    const stageButtons = Array.from(document.querySelectorAll('#delivery-stages-list .delivery-stage-btn'));
+    function setDeliveryStage(idx) {
+      activeStageIdx = ((idx % deliveryStages.length) + deliveryStages.length) % deliveryStages.length;
+      const stage = deliveryStages[activeStageIdx];
+      document.querySelector('#delivery-readout-index').textContent = `FIELD DELIVERY / ${String(activeStageIdx + 1).padStart(2, '0')} OF 08 · ${stage.label}`;
+      document.querySelector('#delivery-readout-title').textContent = stage.title;
+      document.querySelector('#delivery-readout-detail').textContent = stage.detail;
+      stageButtons.forEach((btn, i) => {
+        const active = i === activeStageIdx;
+        btn.setAttribute('aria-selected', String(active));
+        btn.closest('li').classList.toggle('is-active', active);
+      });
+    }
+    stageButtons.forEach((btn) => btn.addEventListener('click', () => setDeliveryStage(Number(btn.dataset.stage))));
+    document.querySelector('#delivery-prev-btn').addEventListener('click', () => setDeliveryStage(activeStageIdx - 1));
+    document.querySelector('#delivery-next-btn').addEventListener('click', () => setDeliveryStage(activeStageIdx + 1));
+    const autoDeliveryBtn = document.querySelector('#delivery-auto-btn');
+    autoDeliveryBtn.addEventListener('click', () => {
+      if (deliveryInterval) {
+        clearInterval(deliveryInterval);
+        deliveryInterval = null;
+        autoDeliveryBtn.textContent = '▶ Auto-cycle';
+        autoDeliveryBtn.setAttribute('aria-pressed', 'false');
+        autoDeliveryBtn.classList.remove('is-active');
+      } else {
+        autoDeliveryBtn.textContent = '⏸ Pause Loop';
+        autoDeliveryBtn.setAttribute('aria-pressed', 'true');
+        autoDeliveryBtn.classList.add('is-active');
+        deliveryInterval = setInterval(() => setDeliveryStage(activeStageIdx + 1), 2400);
+      }
+    });
+
+    const projectModalHtml = `
+      <div class="dialog-scrim" id="project-modal" hidden>
+        <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <button class="dialog-close" id="modal-close-btn" type="button" aria-label="Close project dialog">✕</button>
+          <p class="eyebrow" id="modal-category"></p>
+          <h2 id="modal-title"></h2>
+          <p id="modal-summary" style="color:var(--teal);font-weight:600"></p>
+          <p id="modal-description" style="color:var(--muted);font-size:13px;line-height:1.65"></p>
+          <div class="stack-pills" id="modal-stack"></div>
+          <div class="contact-row">
+            <a class="button" id="modal-repo-link" href="https://github.com/Shubhankart101" target="_blank" rel="noreferrer">Open repository ↗</a>
+            <button class="button secondary" id="modal-copy-clone" type="button">Copy git clone command</button>
+          </div>
+        </section>
+      </div>
+      <div class="dialog-scrim" id="cmd-modal" hidden>
+        <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="cmd-title">
+          <button class="dialog-close" id="cmd-close-btn" type="button" aria-label="Close command palette">✕</button>
+          <p class="eyebrow">QUICK JUMP · KEYBOARD PALETTE</p>
+          <h2 id="cmd-title">Jump to any section, project, or action.</h2>
+          <input class="cmd-input" id="cmd-search" type="search" placeholder="Type section, project name, skill, or action..." aria-label="Search commands and projects">
+          <ul class="cmd-list" id="cmd-results"></ul>
+        </section>
+      </div>`;
+    document.body.insertAdjacentHTML('beforeend', projectModalHtml);
+
+    const projectModal = document.querySelector('#project-modal');
+    let modalCloneCmd = '';
+    function openProjectModal(slug) {
+      const p = projects.find((item) => item.slug === slug);
+      if (!p) return;
+      document.querySelector('#modal-category').textContent = `${p.category} / SELECTED WORK`;
+      document.querySelector('#modal-title').textContent = p.title;
+      document.querySelector('#modal-summary').textContent = p.summary;
+      document.querySelector('#modal-description').textContent = p.description || p.summary;
+      document.querySelector('#modal-stack').innerHTML = (p.stack || []).map((t) => `<span>${escapeHtml(t)}</span>`).join('');
+      document.querySelector('#modal-repo-link').href = p.repo_url;
+      modalCloneCmd = `git clone ${p.repo_url}.git`;
+      projectModal.hidden = false;
+      document.querySelector('#modal-close-btn').focus();
+    }
+    projectList.addEventListener('click', (event) => {
+      const detailBtn = event.target.closest('.project-detail-btn');
+      if (detailBtn?.dataset.projectSlug) openProjectModal(detailBtn.dataset.projectSlug);
+      if (event.target.closest('#reset-projects-btn')) {
+        search.value = '';
+        category.value = 'all';
+        renderProjects();
+      }
+    });
+    document.querySelector('#project-pills').addEventListener('click', (event) => {
+      const btn = event.target.closest('.pill-btn');
+      if (!btn) return;
+      category.value = btn.dataset.category;
+      renderProjects();
+    });
+    document.querySelector('#modal-close-btn').addEventListener('click', () => { projectModal.hidden = true; });
+    projectModal.addEventListener('mousedown', (e) => { if (e.target === projectModal) projectModal.hidden = true; });
+    document.querySelector('#modal-copy-clone').addEventListener('click', () => copyText(modalCloneCmd, 'Clone command'));
+
+    const caseStudies = {
+      'usbank-gen': {
+        title: 'Ansible Playbook Generator | U.S. Bank (18 Months)',
+        desc: 'Led an AI-powered Ansible Playbook Generator using Python, LangGraph, Node.js, and GitLab CI/CD to translate requirements into validated playbooks with enterprise compliance governance.',
+        metrics: ['-60% Manual Scripting', '+45% Deployment Accuracy', '+35% Delivery Cycles']
+      },
+      'usbank-team': {
+        title: 'Ansible Automation Team | U.S. Bank (20 Months)',
+        desc: 'Designed a centralized Ansible shared-role repository with modular provisioning, patching, and deployment roles integrated into GitLab CI/CD pipelines.',
+        metrics: ['-40% Manual Effort', '+35% Deployment Speed', 'Enterprise Shared Roles']
+      },
+      'asi': {
+        title: 'ASI-CSP / Data Bridge / Data Lab | Aberdeen Standard (23 Months)',
+        desc: 'Managed Azure cloud operations, Microsoft SQL Server platforms, and Azure DevOps delivery across Central Services data pipelines.',
+        metrics: ['24+ App Health Audits', 'SQL Server + Azure', 'Proactive Risk Reduction']
+      },
+      'msvso': {
+        title: 'MS VSO Engineering Operations | Microsoft (10 Months)',
+        desc: 'Delivered 24x7 Azure DevOps Services (VSTS/VSO) production operations, leading critical incident bridges, root cause analysis, and post-incident reviews.',
+        metrics: ['24x7 SLA Operations', 'Critical Incident Bridges', 'RCA & Problem Mgmt']
+      }
+    };
+    document.querySelector('#case-tabs').addEventListener('click', (event) => {
+      const btn = event.target.closest('.pill-btn');
+      if (!btn) return;
+      const cs = caseStudies[btn.dataset.case];
+      if (!cs) return;
+      document.querySelectorAll('#case-tabs .pill-btn').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      document.querySelector('#case-title').textContent = cs.title;
+      document.querySelector('#case-desc').textContent = cs.desc;
+      document.querySelector('#case-metrics').innerHTML = cs.metrics.map((m) => `<span class="case-metric">${escapeHtml(m)}</span>`).join('');
+    });
+
+    const certList = [
+      { tier: 'Expert / Architect', name: 'Microsoft Certified: DevOps Engineer Expert', valid: 'Valid through 2028', cat: 'expert' },
+      { tier: 'Expert / Architect', name: 'Microsoft Certified: Azure Solutions Architect Expert', valid: 'Valid through 2028', cat: 'expert' },
+      { tier: 'Expert / Architect', name: 'Microsoft Certified: Agentic AI Business Solutions Architect', valid: 'Valid through 2028', cat: 'expert' },
+      { tier: 'Associate', name: 'Microsoft Certified: Azure Administrator Associate', valid: 'Valid through 2028', cat: 'expert' },
+      { tier: 'Associate', name: 'Microsoft Certified: Azure AI Apps & Agents Developer', valid: 'Valid through 2028', cat: 'expert' },
+      { tier: 'Associate', name: 'Microsoft Certified: MLOps Engineer Associate', valid: 'Valid through 2028', cat: 'expert' },
+      { tier: 'Copilot & IaC', name: 'GitHub Copilot Certification', valid: 'Valid Aug 2028', cat: 'copilot' },
+      { tier: 'Copilot & IaC', name: 'HashiCorp Certified: Terraform Associate (003)', valid: 'Valid through 2028', cat: 'copilot' },
+      { tier: 'Fundamentals', name: 'Microsoft Certified: Azure, Data, AI, Power Platform & SCI (5)', valid: 'Verified Credentials', cat: 'fund' },
+      { tier: 'Foundational', name: 'Python For Everybody · GSM & Telecommunications / Communications (3)', valid: 'Core Foundations', cat: 'fund' }
+    ];
+    const skillChips = ['Azure', 'AWS', 'Terraform', 'Ansible', 'Docker', 'Kubernetes', 'Python', 'LangGraph', 'MCP', 'Django', 'FastAPI', '.NET', 'Bash', 'PowerShell', 'GitLab CI/CD'];
+    const runbooks = [
+      {
+        id: 'drift',
+        title: '1. Terraform Remote State Drift Recovery',
+        steps: ['Run refresh-only inspection before modifying live Azure resources.', 'Reconcile via import blocks or terraform state mv without tearing down production.', 'Enforce automated drift detection in scheduled CI workflows.'],
+        cmd: 'terraform plan -refresh-only -out=drift.tfplan'
+      },
+      {
+        id: 'oom',
+        title: '2. AKS Exit Code 137 (OOMKill) Under Burst Load',
+        steps: ['Check kubectl describe pod for Last State: OOMKilled rather than CPU throttling.', 'Separate startup/readiness probes from liveness probes so warmups never restart.', 'Right-size memory limits and configure HPA scaling triggers.'],
+        cmd: 'kubectl get events --sort-by=.lastTimestamp -A | findstr OOMKilling'
+      },
+      {
+        id: 'rag',
+        title: '3. Agentic RAG / MCP Tool Loop & Stale Memory',
+        steps: ['Set explicit max recursion depth and tool timeouts on LangGraph nodes.', 'Isolate durable thread memory from per-query Top-K retrieval evidence.', 'Gate prompt changes with deterministic CI evaluation assertions.'],
+        cmd: 'gh repo clone Shubhankart101/production-rag-qa'
+      }
+    ];
+    let activeWbTab = 'certs';
+    let activeCertFilter = 'all';
+    let activeRunbookId = 'drift';
+    const wbHost = document.querySelector('#workbench-content');
+    function renderWorkbench() {
+      if (activeWbTab === 'certs') {
+        const filtered = activeCertFilter === 'all' ? certList : certList.filter((c) => c.cat === activeCertFilter);
+        wbHost.innerHTML = `
+          <div class="pill-row">
+            <button class="pill-btn ${activeCertFilter === 'all' ? 'is-active' : ''}" type="button" data-cert-cat="all">All Credentials (16)</button>
+            <button class="pill-btn ${activeCertFilter === 'expert' ? 'is-active' : ''}" type="button" data-cert-cat="expert">Microsoft Expert &amp; Associate</button>
+            <button class="pill-btn ${activeCertFilter === 'copilot' ? 'is-active' : ''}" type="button" data-cert-cat="copilot">GitHub Copilot &amp; Terraform</button>
+            <button class="pill-btn ${activeCertFilter === 'fund' ? 'is-active' : ''}" type="button" data-cert-cat="fund">Fundamentals &amp; Core</button>
+          </div>
+          <div class="cert-grid">${filtered.map((c) => `<article class="cert-card"><span class="cert-tier">${escapeHtml(c.tier)}</span><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(c.valid)}</span></article>`).join('')}</div>`;
+      } else if (activeWbTab === 'skills') {
+        wbHost.innerHTML = `
+          <p class="repo-status" style="margin-bottom:14px">Click any skill chip to filter matching repositories in Work and copy the stack term:</p>
+          <div class="skill-wrap">${skillChips.map((s) => `<button class="skill-chip" type="button" data-skill="${escapeHtml(s)}">${escapeHtml(s)} ↗</button>`).join('')}</div>`;
+      } else {
+        const rb = runbooks.find((r) => r.id === activeRunbookId) || runbooks[0];
+        wbHost.innerHTML = `
+          <div class="pill-row">${runbooks.map((r) => `<button class="pill-btn ${r.id === rb.id ? 'is-active' : ''}" type="button" data-rb="${r.id}">${escapeHtml(r.title)}</button>`).join('')}</div>
+          <div class="runbook-card">
+            <strong style="font:700 18px var(--display)">${escapeHtml(rb.title)}</strong>
+            <ol class="runbook-steps">${rb.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+            <div class="runbook-cmd-row"><code>${escapeHtml(rb.cmd)}</code><button class="project-detail-btn" type="button" data-copy-cmd="${escapeHtml(rb.cmd)}">Copy command</button></div>
+          </div>`;
+      }
+    }
+    document.querySelector('#workbench-tabs').addEventListener('click', (event) => {
+      const btn = event.target.closest('.pill-btn');
+      if (!btn) return;
+      activeWbTab = btn.dataset.wb;
+      document.querySelectorAll('#workbench-tabs .pill-btn').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      renderWorkbench();
+    });
+    wbHost.addEventListener('click', (event) => {
+      const certBtn = event.target.closest('[data-cert-cat]');
+      if (certBtn) { activeCertFilter = certBtn.dataset.certCat; renderWorkbench(); return; }
+      const skillBtn = event.target.closest('[data-skill]');
+      if (skillBtn) {
+        const term = skillBtn.dataset.skill;
+        search.value = term;
+        category.value = 'all';
+        renderProjects();
+        document.querySelector('#projects').scrollIntoView({ behavior: 'smooth' });
+        showToast(`Filtered projects by ${term}`);
+        return;
+      }
+      const rbBtn = event.target.closest('[data-rb]');
+      if (rbBtn) { activeRunbookId = rbBtn.dataset.rb; renderWorkbench(); return; }
+      const copyBtn = event.target.closest('[data-copy-cmd]');
+      if (copyBtn) { copyText(copyBtn.dataset.copyCmd, 'Command'); }
+    });
+    renderWorkbench();
+
+    document.querySelector('#contact-topics').addEventListener('click', (event) => {
+      const btn = event.target.closest('.pill-btn');
+      if (!btn) return;
+      document.querySelectorAll('#contact-topics .pill-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      const topic = btn.dataset.topic;
+      const body = encodeURIComponent(`Hi Shubhankar,\n\nI'm reaching out from your portfolio regarding ${topic}.\n`);
+      document.querySelector('#contact-mailto-btn').href = `mailto:shubhankar.thapliyal@gmail.com?subject=${encodeURIComponent(topic)}&body=${body}`;
+    });
+    document.querySelector('#copy-email-btn').addEventListener('click', () => copyText('shubhankar.thapliyal@gmail.com', 'Email address'));
+
+    const cmdModal = document.querySelector('#cmd-modal');
+    const cmdSearch = document.querySelector('#cmd-search');
+    const cmdResults = document.querySelector('#cmd-results');
+    function getCommandItems() {
+      const base = [
+        { type: 'Section', title: 'Explore Selected Work', run: () => document.querySelector('#projects').scrollIntoView() },
+        { type: 'Section', title: 'Delivery Loop & Stage Switcher', run: () => document.querySelector('#approach').scrollIntoView() },
+        { type: 'Section', title: 'Experience & Enterprise Case Studies', run: () => document.querySelector('#journey').scrollIntoView() },
+        { type: 'Section', title: 'Verified Credentials, Skills & Runbooks', run: () => document.querySelector('#credentials').scrollIntoView() },
+        { type: 'Section', title: 'Live GitHub Repository Stats', run: () => document.querySelector('#github').scrollIntoView() },
+        { type: 'Section', title: 'Interactive Spotify Deck', run: () => document.querySelector('#spotify').scrollIntoView() },
+        { type: 'Action', title: 'Copy Email (shubhankar.thapliyal@gmail.com)', run: () => copyText('shubhankar.thapliyal@gmail.com', 'Email') },
+        { type: 'Action', title: 'Download Updated Resume PDF', run: () => window.open('RESUME.pdf', '_blank') },
+        { type: 'Action', title: 'Open Standalone GitHub-Themed Spotify Player', run: () => window.open('player.html', '_blank') },
+      ];
+      projects.forEach((p) => {
+        base.push({ type: `Project · ${p.category}`, title: `Inspect ${p.title}`, run: () => openProjectModal(p.slug) });
+      });
+      return base;
+    }
+    let currentCommands = [];
+    function renderCommandPalette() {
+      const q = cmdSearch.value.trim().toLowerCase();
+      currentCommands = getCommandItems().filter((item) => `${item.type} ${item.title}`.toLowerCase().includes(q));
+      cmdResults.innerHTML = currentCommands.map((item, idx) => `<li><button class="cmd-item" type="button" data-cmd-idx="${idx}"><span>${escapeHtml(item.title)}</span><small>${escapeHtml(item.type)}</small></button></li>`).join('') || '<li class="empty">No matching actions or projects.</li>';
+    }
+    function openCommandPalette() {
+      cmdSearch.value = '';
+      renderCommandPalette();
+      cmdModal.hidden = false;
+      cmdSearch.focus();
+    }
+    document.querySelector('#open-cmd-btn').addEventListener('click', openCommandPalette);
+    document.querySelector('#cmd-close-btn').addEventListener('click', () => { cmdModal.hidden = true; });
+    cmdModal.addEventListener('mousedown', (e) => { if (e.target === cmdModal) cmdModal.hidden = true; });
+    cmdSearch.addEventListener('input', renderCommandPalette);
+    cmdResults.addEventListener('click', (event) => {
+      const btn = event.target.closest('.cmd-item');
+      if (!btn) return;
+      const cmd = currentCommands[Number(btn.dataset.cmdIdx)];
+      cmdModal.hidden = true;
+      cmd?.run();
+    });
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (cmdModal.hidden) openCommandPalette(); else cmdModal.hidden = true;
+      } else if (event.key === 'Escape') {
+        projectModal.hidden = true;
+        cmdModal.hidden = true;
+      }
+    });
   </script>
 </body>
 </html>

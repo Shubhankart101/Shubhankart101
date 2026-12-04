@@ -6,6 +6,7 @@ import {
   Check,
   ChevronRight,
   CodeXml,
+  Copy,
   Download,
   Mail,
   MapPin,
@@ -13,6 +14,8 @@ import {
   X,
 } from 'lucide-react'
 import { apiBaseUrl, createContact, getProfile, getProject, getProjects, hasConfiguredApi } from './api.js'
+import CommandPalette from './CommandPalette.jsx'
+import CredentialsAndLab from './CredentialsAndLab.jsx'
 import DeliveryStory from './DeliveryStory.jsx'
 import RepositoryStats from './RepositoryStats.jsx'
 import SpotifyPlayer from './SpotifyPlayer.jsx'
@@ -23,6 +26,7 @@ const navigation = [
   { label: 'Work', id: 'work' },
   { label: 'Approach', id: 'approach' },
   { label: 'Experience', id: 'experience' },
+  { label: 'Credentials', id: 'credentials' },
   { label: 'GitHub', id: 'github' },
   { label: 'Music', id: 'spotify' },
   { label: 'Contact', id: 'contact' },
@@ -39,9 +43,10 @@ const fallbackProfile = {
 }
 const resumeUrl = hasConfiguredApi ? `${apiBaseUrl}/resume/` : `${import.meta.env.BASE_URL}RESUME.pdf`
 
-function ProjectDialog({ slug, onClose }) {
+function ProjectDialog({ slug, onClose, onCopyClone }) {
   const [project, setProject] = useState(null)
   const [error, setError] = useState('')
+  const [copiedClone, setCopiedClone] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -71,7 +76,19 @@ function ProjectDialog({ slug, onClose }) {
           <p className="dialog-summary">{project.summary}</p>
           <p className="dialog-description">{project.description}</p>
           <ul className="stack-list" aria-label="Technologies">{project.stack.map((item) => <li key={item}>{item}</li>)}</ul>
-          <a className="button button-dark" href={project.repo_url} target="_blank" rel="noreferrer">View repository <ArrowUpRight size={17} /></a>
+          <div className="dialog-actions">
+            <a className="button button-dark" href={project.repo_url} target="_blank" rel="noreferrer">View repository <ArrowUpRight size={17} /></a>
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={() => {
+                onCopyClone?.(`git clone ${project.repo_url}.git`)
+                setCopiedClone(true)
+              }}
+            >
+              <Copy size={15} /> {copiedClone ? 'Clone command copied' : 'Copy git clone'}
+            </button>
+          </div>
         </> : error ? <div className="dialog-error"><p role="alert" className="form-error">{error}</p><a className="text-link" href={staticPortfolioUrl} target="_blank" rel="noreferrer">Open static GitHub Pages backup <ArrowUpRight size={15} /></a><a className="text-link" href={profileReadmeUrl} target="_blank" rel="noreferrer">Open profile README backup <ArrowUpRight size={15} /></a></div> : <p className="dialog-loading" aria-live="polite">Loading project details...</p>}
       </section>
     </div>
@@ -90,7 +107,34 @@ export default function Portfolio() {
   const [activeProject, setActiveProject] = useState(null)
   const [contactStatus, setContactStatus] = useState('idle')
   const [contactError, setContactError] = useState('')
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [toastMessage, setToastMessage] = useState('')
   const deferredQuery = useDeferredValue(query)
+
+  function showToast(message) {
+    setToastMessage(message)
+    window.setTimeout(() => setToastMessage((current) => (current === message ? '' : current)), 2200)
+  }
+
+  async function copyToClipboard(text, label) {
+    try {
+      await navigator.clipboard?.writeText(text)
+    } catch {
+      // Ignore if clipboard is unavailable in test/restricted context
+    }
+    showToast(`${label} copied`)
+  }
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen((prev) => !prev)
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -176,7 +220,12 @@ export default function Portfolio() {
             <a key={id} href={`#${id}`} aria-current={activeSection === id ? 'location' : undefined}>{label}</a>
           ))}
         </nav>
-        <a className="resume-link" href={resumeUrl} download>Resume <Download size={15} /></a>
+        <div className="header-tools">
+          <button className="cmd-trigger" type="button" onClick={() => setPaletteOpen(true)} aria-label="Open quick jump palette">
+            Quick Jump <span className="cmd-kbd">Ctrl+K</span>
+          </button>
+          <a className="resume-link" href={resumeUrl} download>Resume <Download size={15} /></a>
+        </div>
       </header>
 
       <main id="main">
@@ -247,19 +296,37 @@ export default function Portfolio() {
               <a className="text-link" href={profile.linkedin} target="_blank" rel="noreferrer">Connect on LinkedIn <ArrowUpRight size={16} /></a>
             </div>
             <ol className="career-list">
-              <li><span className="career-date">2025 - NOW</span><div><h3>Technical Lead</h3><p>Wipro / Enterprise automation and hybrid cloud</p></div><span className="career-arrow">01</span></li>
-              <li><span className="career-date">2021 - 2025</span><div><h3>DevOps Engineer</h3><p>AAPC / Azure, AWS and software delivery</p></div><span className="career-arrow">02</span></li>
-              <li><span className="career-date">2018 - 2021</span><div><h3>Engineer, Networking</h3><p>Mindtree / Cloud operations and platform support</p></div><span className="career-arrow">03</span></li>
+              <li><span className="career-date">2025 - NOW</span><div><h3>Technical Lead</h3><p>Wipro / Enterprise Ansible roles, Terraform (35% faster), GitLab CI/CD &amp; GenAI generator</p></div><span className="career-arrow">01</span></li>
+              <li><span className="career-date">2021 - 2025</span><div><h3>DevOps Engineer</h3><p>AAPC / Azure DevOps, GitHub Actions, Terraform, Kubernetes &amp; cloud automation</p></div><span className="career-arrow">02</span></li>
+              <li><span className="career-date">2018 - 2021</span><div><h3>Engineer</h3><p>Mindtree / ITIL cloud ops, ASI Data Bridge &amp; Data Lab, Python/Shell &amp; SQL/MongoDB</p></div><span className="career-arrow">03</span></li>
+              <li><span className="career-date">EDUCATION &amp; INTERN</span><div><h3>M.A. (IGNOU 2025) · B.Tech (UPES 2017)</h3><p>Political Science &amp; Electronics foundations · Airtel 3G UMTS &amp; IDS internship</p></div><span className="career-arrow">04</span></li>
             </ol>
           </div>
         </section>
+
+        <CredentialsAndLab
+          onNotify={showToast}
+          onSelectSkill={(skill) => {
+            setProjectsLoading(true)
+            setProjectsError('')
+            setCategory('All')
+            setQuery(skill)
+            showToast(`Filtered selected work by ${skill}`)
+            document.getElementById('work')?.scrollIntoView?.({ behavior: 'smooth' })
+          }}
+        />
 
         <SpotifyPlayer />
 
         <section className="contact-section section-wrap" id="contact" aria-labelledby="contact-title">
           <div className="contact-copy"><p className="eyebrow">HAVE A GOOD PROBLEM?</p><h2 id="contact-title">Let's make it<br /><span>work better.</span></h2>
             <p>For platform engineering, cloud delivery, automation, or a conversation about the work.</p>
-            <a className="contact-email" href={`mailto:${profile.email}`}><Mail size={18} /> {profile.email}</a>
+            <div className="contact-copy-row">
+              <a className="contact-email" href={`mailto:${profile.email}`}><Mail size={18} /> {profile.email}</a>
+              <button className="workbench-pill" type="button" onClick={() => copyToClipboard(profile.email, 'Email')}>
+                <Copy size={13} /> Copy email
+              </button>
+            </div>
             <div className="social-links"><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><CodeXml size={19} /></a><a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><BriefcaseBusiness size={19} /></a></div>
           </div>
           {hasConfiguredApi ? <form className="contact-form" onSubmit={handleContactSubmit}>
@@ -277,7 +344,22 @@ export default function Portfolio() {
         <a className="brand" href="#top"><span className="brand-mark">ST</span><span className="brand-name">SHUBHANKAR<br />THAPLIYAL</span></a>
         <p>Cloud platforms, built to hold up.</p><div className="footer-links"><a className="back-top" href={staticPortfolioUrl} target="_blank" rel="noreferrer">Static site backup <ArrowUpRight size={15} /></a><a className="back-top" href={profileReadmeUrl} target="_blank" rel="noreferrer">README backup <ArrowUpRight size={15} /></a><a className="back-top" href="#top">Back to top <ArrowUpRight size={15} /></a></div>
       </footer>
-      {activeProject && <ProjectDialog slug={activeProject} onClose={() => setActiveProject(null)} />}
+      {activeProject && (
+        <ProjectDialog
+          slug={activeProject}
+          onClose={() => setActiveProject(null)}
+          onCopyClone={(cmd) => copyToClipboard(cmd, 'Clone command')}
+        />
+      )}
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        projects={projects}
+        onOpenProject={(slug) => setActiveProject(slug)}
+        onCopyEmail={() => copyToClipboard(profile.email, 'Email')}
+        resumeUrl={resumeUrl}
+      />
+      {toastMessage && <div className="copy-toast" aria-live="polite">{toastMessage}</div>}
     </div>
   )
 }

@@ -323,4 +323,30 @@ describe('portfolio website', () => {
 
     delete window.SpotifyIframeApi
   })
+
+  it('filters credentials, cross-filters projects by skill, and jumps via command palette', async () => {
+    const user = userEvent.setup()
+    render(<Portfolio />)
+
+    await user.click(screen.getByRole('button', { name: 'Next →' }))
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Make the change legible.')
+
+    await user.click(screen.getByRole('button', { name: /github copilot & terraform/i }))
+    expect(screen.getByText('GitHub Copilot Certification')).toBeInTheDocument()
+    expect(screen.queryByText('Microsoft Certified: DevOps Engineer Expert')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /cloud & ai runbooks/i }))
+    await user.click(screen.getByRole('button', { name: /aks exit code 137/i }))
+    expect(screen.getByText(/termination reason \(OOMKilled\)/i)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /interactive skill filter/i }))
+    await user.click(screen.getByRole('button', { name: /terraform/i }))
+    await waitFor(() => expect(getProjects).toHaveBeenLastCalledWith(expect.objectContaining({ q: 'Terraform' })))
+
+    await user.click(screen.getByRole('button', { name: /open quick jump palette/i }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    await user.type(screen.getByRole('searchbox', { name: 'Filter quick jump commands' }), 'DevTrack')
+    await user.click(await screen.findByRole('button', { name: /inspect devtrack/i }))
+    expect(await screen.findByRole('heading', { name: 'DevTrack' })).toBeInTheDocument()
+  })
 })

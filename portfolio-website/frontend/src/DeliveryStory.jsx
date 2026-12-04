@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Activity,
   Braces,
@@ -63,7 +63,16 @@ const stages = [
 
 export default function DeliveryStory() {
   const [activeStage, setActiveStage] = useState(0)
+  const [autoPlay, setAutoPlay] = useState(false)
   const selected = stages[activeStage]
+
+  useEffect(() => {
+    if (!autoPlay) return undefined
+    const timer = window.setInterval(() => {
+      setActiveStage((current) => (current + 1) % stages.length)
+    }, 2600)
+    return () => window.clearInterval(timer)
+  }, [autoPlay])
 
   return (
     <section className="delivery-story" id="approach" aria-labelledby="delivery-title">
@@ -82,6 +91,13 @@ export default function DeliveryStory() {
             <h3>{selected.title}</h3>
             <p className="delivery-detail">{selected.detail}</p>
             <span className="delivery-context">ENGINEERING + CUSTOMER + OPERATIONS</span>
+            <div className="delivery-step-actions">
+              <button type="button" className="delivery-step-btn" onClick={() => setActiveStage((current) => (current - 1 + stages.length) % stages.length)}>← Prev</button>
+              <button type="button" className="delivery-step-btn" onClick={() => setActiveStage((current) => (current + 1) % stages.length)}>Next →</button>
+              <button type="button" className={`delivery-step-btn${autoPlay ? ' is-active' : ''}`} aria-pressed={autoPlay} onClick={() => setAutoPlay((prev) => !prev)}>
+                {autoPlay ? '⏸ Pause Loop' : '▶ Auto-cycle'}
+              </button>
+            </div>
           </div>
 
           <div className="delivery-art-label">

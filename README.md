@@ -4,6 +4,15 @@
   </a>
 </p>
 
+<p align="center">
+  <a href="#-github-snapshot"><img src="https://img.shields.io/badge/📊_Snapshot-0d1117?style=flat-square" alt="Jump to GitHub Snapshot" /></a>
+  <a href="#-top-repositories"><img src="https://img.shields.io/badge/📌_Projects-0d1117?style=flat-square" alt="Jump to Top Repositories" /></a>
+  <a href="#-interactive-architecture--ecosystem-map"><img src="https://img.shields.io/badge/🗺️_Architecture-0d1117?style=flat-square" alt="Jump to Architecture Map" /></a>
+  <a href="#-cloud--ai-quick-quiz"><img src="https://img.shields.io/badge/⚡_Ops_Quiz-0d1117?style=flat-square" alt="Jump to Quick Quiz" /></a>
+  <a href="#-on-repeat"><img src="https://img.shields.io/badge/🎧_Spotify_Deck-1DB954?style=flat-square&logo=spotify&logoColor=white" alt="Jump to Spotify Deck" /></a>
+  <a href="#-guestbook--connect"><img src="https://img.shields.io/badge/💬_Guestbook-1f6feb?style=flat-square" alt="Jump to Guestbook" /></a>
+</p>
+
 # Hi, I'm Shubhankar 👋🏾 👨🏽‍💻
 
 I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, with **8+ years** of experience turning complex cloud delivery and operations problems into dependable production systems. Across **Azure** and **AWS**, I design repeatable **Terraform** and **Ansible** automation, build **CI/CD** pipelines, lead **Level 3** incident resolution, and engineer **Agentic AI / RAG** platforms. I also spent **5 years as a Microsoft Certified Trainer** helping engineers bridge cloud theory and production delivery — and I'm building toward **Microsoft Forward Deployment Engineering**.
@@ -20,23 +29,25 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 - 🎓 **Microsoft Certified Trainer (5 yrs)** · DevOps Engineer Expert · Azure Solutions Architect Expert · HashiCorp Terraform Associate (003)
 - 💬 Ask me about **Azure, Terraform, Ansible, Kubernetes, CI/CD, or Agentic AI** — or read my [**ATS Resume**](RESUME.md) ([**PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf))
 
-<code><img height="22" alt="Microsoft Azure" title="Microsoft Azure" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/azure/azure.png"></code>
-<code><img height="22" alt="AWS" title="AWS" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/aws/aws.png"></code>
-<code><img height="22" alt="Terraform" title="Terraform" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/terraform/terraform.png"></code>
-<code><img height="22" alt="Ansible" title="Ansible" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/ansible/ansible.png"></code>
-<code><img height="22" alt="Docker" title="Docker" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/docker/docker.png"></code>
-<code><img height="22" alt="Kubernetes" title="Kubernetes" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/kubernetes/kubernetes.png"></code>
-<code><img height="22" alt="Python" title="Python" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/python/python.png"></code>
-<code><img height="22" alt="Django" title="Django" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/django/django.png"></code>
-<code><img height="22" alt="FastAPI" title="FastAPI" src="https://raw.githubusercontent.com/github/explore/main/topics/fastapi/fastapi.png"></code>
-<code><img height="22" alt=".NET" title=".NET" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/dotnet/dotnet.png"></code>
-<code><img height="22" alt="C#" title="C#" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/csharp/csharp.png"></code>
-<code><img height="22" alt="PowerShell" title="PowerShell" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/powershell/powershell.png"></code>
-<code><img height="22" alt="Bash" title="Bash" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/bash/bash.png"></code>
-<code><img height="22" alt="GitLab CI/CD" title="GitLab CI/CD" src="https://raw.githubusercontent.com/github/explore/main/topics/gitlab/gitlab.png"></code>
-<code><img height="22" alt="LangChain" title="LangChain / LangGraph" src="https://raw.githubusercontent.com/github/explore/main/topics/langchain/langchain.png"></code>
-<code><img height="22" alt="Git" title="Git" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/git/git.png"></code>
-<code><img height="22" alt="Linux" title="Linux" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/linux/linux.png"></code>
+<a href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab"><code><img height="22" alt="Microsoft Azure" title="Microsoft Azure — Open Healthcare Lab" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/azure/azure.png"></code></a>
+<a href="https://github.com/Shubhankart101/DevTrack"><code><img height="22" alt="AWS" title="AWS — Open DevTrack" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/aws/aws.png"></code></a>
+<a href="https://github.com/Shubhankart101/TerraformRepoForNotes"><code><img height="22" alt="Terraform" title="Terraform — Open Terraform Notes & Labs" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/terraform/terraform.png"></code></a>
+<a href="https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes"><code><img height="22" alt="Ansible" title="Ansible — Open Ansible Notes & Labs" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/ansible/ansible.png"></code></a>
+<a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><code><img height="22" alt="Docker" title="Docker — Open Container Notes & Labs" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/docker/docker.png"></code></a>
+<a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><code><img height="22" alt="Kubernetes" title="Kubernetes — Open K8s Notes & Labs" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/kubernetes/kubernetes.png"></code></a>
+<a href="https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes"><code><img height="22" alt="Python" title="Python — Open Python Automation Repo" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/python/python.png"></code></a>
+<a href="https://github.com/Shubhankart101/TeamBoard"><code><img height="22" alt="Django" title="Django — Open TeamBoard" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/django/django.png"></code></a>
+<a href="https://github.com/Shubhankart101/SubLedger"><code><img height="22" alt="FastAPI" title="FastAPI — Open SubLedger" src="https://raw.githubusercontent.com/github/explore/main/topics/fastapi/fastapi.png"></code></a>
+<a href="https://github.com/Shubhankart101/WEB_API_L3"><code><img height="22" alt=".NET" title=".NET — Open WEB_API_L3" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/dotnet/dotnet.png"></code></a>
+<a href="https://github.com/Shubhankart101/WEB_API_L1"><code><img height="22" alt="C#" title="C# — Open WEB_API_L1" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/csharp/csharp.png"></code></a>
+<a href="https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes"><code><img height="22" alt="PowerShell" title="PowerShell — Open Automation Repo" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/powershell/powershell.png"></code></a>
+<a href="https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes"><code><img height="22" alt="Bash" title="Bash — Open Shell Scripting Repo" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/bash/bash.png"></code></a>
+<a href="https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes"><code><img height="22" alt="GitLab CI/CD" title="GitLab CI/CD — Open Pipeline Notes" src="https://raw.githubusercontent.com/github/explore/main/topics/gitlab/gitlab.png"></code></a>
+<a href="https://github.com/Shubhankart101/production-rag-qa"><code><img height="22" alt="LangChain" title="LangChain / LangGraph — Open production-rag-qa" src="https://raw.githubusercontent.com/github/explore/main/topics/langchain/langchain.png"></code></a>
+<a href="https://github.com/Shubhankart101/git-assignment"><code><img height="22" alt="Git" title="Git — Open Git Repo" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/git/git.png"></code></a>
+<a href="https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes"><code><img height="22" alt="Linux" title="Linux — Open Shell & Ops Labs" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/linux/linux.png"></code></a>
+
+<sub>💡 Tip: Click any technology icon above to open live code, labs, or notes in that stack.</sub>
 
 ## Find me around the web 🌎 <a href="https://shubhankart101.github.io/Shubhankart101/"><img align="right" width="165" src="assets/shubhankar-avatar.png" alt="Shubhankar Thapliyal developer avatar" /></a>
 
@@ -196,6 +207,165 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 
 </details>
 
+<details>
+<summary><strong>☁️ Filter by Stack: Cloud, DevOps &amp; IaC Labs (9 repos + quick clone)</strong></summary>
+
+<p align="center">
+  <a href="https://github.com/Shubhankart101/TerraformRepoForNotes"><img src="https://img.shields.io/badge/TerraformRepoForNotes-7B42BC?style=flat-square&logo=terraform&logoColor=white" alt="TerraformRepoForNotes" /></a>
+  <a href="https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/AnsibleForDevOpsRepoForNotes-EE0000?style=flat-square&logo=ansible&logoColor=white" alt="AnsibleForDevOpsRepoForNotes" /></a>
+  <a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Kubernetes--DockerNotes-326CE5?style=flat-square&logo=kubernetes&logoColor=white" alt="Kubernetes-DockerForDevOpsRepoForNotes" /></a>
+  <a href="https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/GitlabForDevOpsNotes-FC6D26?style=flat-square&logo=gitlab&logoColor=white" alt="GitlabForDevOpsRepoForNotes" /></a>
+  <a href="https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/PowerShellScripting-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowershellScriptingForDevOpsRepoForNotes" /></a>
+  <a href="https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/ShellScripting-121011?style=flat-square&logo=gnubash&logoColor=white" alt="ShellScriptingForDevOpsRepoForNotes" /></a>
+  <a href="https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/PythonForDevOps-3776AB?style=flat-square&logo=python&logoColor=white" alt="PythonScriptingForDevOpsRepoForNotes" /></a>
+  <a href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab"><img src="https://img.shields.io/badge/msfde--uc004--healthcare--lab-0078D4?style=flat-square&logo=microsoftazure&logoColor=white" alt="msfde-uc004-healthcare-lab" /></a>
+  <a href="https://github.com/Shubhankart101/msfde-uc007-fs-lab"><img src="https://img.shields.io/badge/msfde--uc007--fs--lab-0078D4?style=flat-square&logo=microsoftazure&logoColor=white" alt="msfde-uc007-fs-lab" /></a>
+</p>
+
+```bash
+gh repo clone Shubhankart101/TerraformRepoForNotes
+```
+
+</details>
+
+<details>
+<summary><strong>🤖 Filter by Stack: Agentic AI, RAG &amp; MCP Systems (16 repos + quick clone)</strong></summary>
+
+<p align="center">
+  <a href="https://github.com/Shubhankart101/production-rag-qa"><img src="https://img.shields.io/badge/production--rag--qa-0078D4?style=flat-square&logo=github&logoColor=white" alt="production-rag-qa" /></a>
+  <a href="https://github.com/Shubhankart101/DiscoverAndUseLocalMCP"><img src="https://img.shields.io/badge/DiscoverAndUseLocalMCP-0969DA?style=flat-square&logo=github&logoColor=white" alt="DiscoverAndUseLocalMCP" /></a>
+  <a href="https://github.com/Shubhankart101/ExposeThreeMCPPrimitives"><img src="https://img.shields.io/badge/ExposeThreeMCPPrimitives-0969DA?style=flat-square&logo=github&logoColor=white" alt="ExposeThreeMCPPrimitives" /></a>
+  <a href="https://github.com/Shubhankart101/LLM-PoweredFileSystemAssistant"><img src="https://img.shields.io/badge/LLM--FileSystemAssistant-0969DA?style=flat-square&logo=github&logoColor=white" alt="LLM-PoweredFileSystemAssistant" /></a>
+  <a href="https://github.com/Shubhankart101/DynamicClaimsTriageSupervisor"><img src="https://img.shields.io/badge/DynamicClaimsTriageSupervisor-1f6feb?style=flat-square&logo=github&logoColor=white" alt="DynamicClaimsTriageSupervisor" /></a>
+  <a href="https://github.com/Shubhankart101/BoundedParallelReviewRunner"><img src="https://img.shields.io/badge/BoundedParallelReviewRunner-1f6feb?style=flat-square&logo=github&logoColor=white" alt="BoundedParallelReviewRunner" /></a>
+  <a href="https://github.com/Shubhankart101/BoundedGraphRunner-TraceExtractor"><img src="https://img.shields.io/badge/BoundedGraphRunner-1f6feb?style=flat-square&logo=github&logoColor=white" alt="BoundedGraphRunner-TraceExtractor" /></a>
+  <a href="https://github.com/Shubhankart101/ConditionalResearchGraph"><img src="https://img.shields.io/badge/ConditionalResearchGraph-8A2BE2?style=flat-square&logo=github&logoColor=white" alt="ConditionalResearchGraph" /></a>
+  <a href="https://github.com/Shubhankart101/CompactLongConversationState"><img src="https://img.shields.io/badge/CompactConversationState-2563EB?style=flat-square&logo=github&logoColor=white" alt="CompactLongConversationState" /></a>
+  <a href="https://github.com/Shubhankart101/IsolatedThreadMemory"><img src="https://img.shields.io/badge/IsolatedThreadMemory-1f6feb?style=flat-square&logo=github&logoColor=white" alt="IsolatedThreadMemory" /></a>
+  <a href="https://github.com/Shubhankart101/LocalTop-KRetriever"><img src="https://img.shields.io/badge/LocalTop--KRetriever-0284C7?style=flat-square&logo=github&logoColor=white" alt="LocalTop-KRetriever" /></a>
+  <a href="https://github.com/Shubhankart101/RetrievalAsAToolLoop"><img src="https://img.shields.io/badge/RetrievalAsAToolLoop-D97706?style=flat-square&logo=github&logoColor=white" alt="RetrievalAsAToolLoop" /></a>
+  <a href="https://github.com/Shubhankart101/SharedStateReleaseCrew"><img src="https://img.shields.io/badge/SharedStateReleaseCrew-10B981?style=flat-square&logo=github&logoColor=white" alt="SharedStateReleaseCrew" /></a>
+  <a href="https://github.com/Shubhankart101/SpecialistReviewer"><img src="https://img.shields.io/badge/SpecialistReviewer-4F46E5?style=flat-square&logo=github&logoColor=white" alt="SpecialistReviewer" /></a>
+  <a href="https://github.com/Shubhankart101/DatadagLogTraceAgent"><img src="https://img.shields.io/badge/DatadagLogTraceAgent-632CA6?style=flat-square&logo=datadog&logoColor=white" alt="DatadagLogTraceAgent" /></a>
+  <a href="https://github.com/Shubhankart101/NovaNotebook"><img src="https://img.shields.io/badge/NovaNotebook-7C3AED?style=flat-square&logo=github&logoColor=white" alt="NovaNotebook" /></a>
+</p>
+
+```bash
+gh repo clone Shubhankart101/production-rag-qa
+```
+
+</details>
+
+<details>
+<summary><strong>🐍 Filter by Stack: Python, Django &amp; FastAPI Platforms (9 repos + quick clone)</strong></summary>
+
+<p align="center">
+  <a href="https://github.com/Shubhankart101/DevTrack"><img src="https://img.shields.io/badge/DevTrack-1f6feb?style=flat-square&logo=django&logoColor=white" alt="DevTrack" /></a>
+  <a href="https://github.com/Shubhankart101/SubLedger"><img src="https://img.shields.io/badge/SubLedger-009688?style=flat-square&logo=fastapi&logoColor=white" alt="SubLedger" /></a>
+  <a href="https://github.com/Shubhankart101/TeamBoard"><img src="https://img.shields.io/badge/TeamBoard-092E20?style=flat-square&logo=django&logoColor=white" alt="TeamBoard" /></a>
+  <a href="https://github.com/Shubhankart101/CollabDocs"><img src="https://img.shields.io/badge/CollabDocs-6f42c1?style=flat-square&logo=python&logoColor=white" alt="CollabDocs" /></a>
+  <a href="https://github.com/Shubhankart101/AccountCare"><img src="https://img.shields.io/badge/AccountCare-F59E0B?style=flat-square&logo=python&logoColor=white" alt="AccountCare" /></a>
+  <a href="https://github.com/Shubhankart101/EventHub"><img src="https://img.shields.io/badge/EventHub-fc6d26?style=flat-square&logo=python&logoColor=white" alt="EventHub" /></a>
+  <a href="https://github.com/Shubhankart101/FlightPriceMonitorAlertSystem"><img src="https://img.shields.io/badge/FlightPriceMonitor-2ea44f?style=flat-square&logo=python&logoColor=white" alt="FlightPriceMonitorAlertSystem" /></a>
+  <a href="https://github.com/Shubhankart101/MeetGuard"><img src="https://img.shields.io/badge/MeetGuard-008C95?style=flat-square&logo=python&logoColor=white" alt="MeetGuard" /></a>
+  <a href="https://github.com/Shubhankart101/India-s-Journey"><img src="https://img.shields.io/badge/India%27s_Journey-0f766e?style=flat-square&logo=chartdotjs&logoColor=white" alt="India-s-Journey" /></a>
+</p>
+
+```bash
+gh repo clone Shubhankart101/DevTrack
+```
+
+</details>
+
+<details>
+<summary><strong>🔷 Filter by Stack: C# / .NET Web API Track (3 repos + quick clone)</strong></summary>
+
+<p align="center">
+  <a href="https://github.com/Shubhankart101/WEB_API_L1"><img src="https://img.shields.io/badge/WEB__API__L1-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt="WEB_API_L1" /></a>
+  <a href="https://github.com/Shubhankart101/WEB_API_L2"><img src="https://img.shields.io/badge/WEB__API__L2-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt="WEB_API_L2" /></a>
+  <a href="https://github.com/Shubhankart101/WEB_API_L3"><img src="https://img.shields.io/badge/WEB__API__L3-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt="WEB_API_L3" /></a>
+</p>
+
+```bash
+gh repo clone Shubhankart101/WEB_API_L3
+```
+
+</details>
+
+---
+
+## 🗺️ Interactive Architecture & Ecosystem Map
+
+<details open>
+<summary><strong>Explore how my Cloud, Agentic AI &amp; Portfolio systems fit together (pan, zoom, or click any node)</strong></summary>
+
+```mermaid
+flowchart LR
+  Core["Shubhankar Engineering Focus"]
+  IaC["Cloud & IaC (Terraform / Ansible / AKS)"]
+  AI["Agentic AI (LangGraph / RAG / MCP)"]
+  App["Platforms (Django / FastAPI / .NET)"]
+  Auto["Profile Automation (Actions / SVG / Pages)"]
+
+  Core --> IaC
+  Core --> AI
+  Core --> App
+  Core --> Auto
+
+  IaC --> TF["TerraformRepoForNotes"]
+  IaC --> AN["AnsibleForDevOpsRepoForNotes"]
+  AI --> RAG["production-rag-qa"]
+  AI --> MCP["DiscoverAndUseLocalMCP"]
+  App --> DT["DevTrack"]
+  App --> API["WEB_API_L3"]
+  Auto --> SITE["Portfolio Backup (GitHub Pages)"]
+  Auto --> DECK["Interactive Spotify Deck"]
+
+  click IaC "https://github.com/Shubhankart101/TerraformRepoForNotes" "Open Terraform Notes"
+  click TF "https://github.com/Shubhankart101/TerraformRepoForNotes" "Open TerraformRepoForNotes"
+  click AN "https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes" "Open AnsibleForDevOpsRepoForNotes"
+  click AI "https://github.com/Shubhankart101/production-rag-qa" "Open production-rag-qa"
+  click RAG "https://github.com/Shubhankart101/production-rag-qa" "Open production-rag-qa"
+  click MCP "https://github.com/Shubhankart101/DiscoverAndUseLocalMCP" "Open DiscoverAndUseLocalMCP"
+  click DT "https://github.com/Shubhankart101/DevTrack" "Open DevTrack"
+  click API "https://github.com/Shubhankart101/WEB_API_L3" "Open WEB_API_L3"
+  click SITE "https://shubhankart101.github.io/Shubhankart101/" "Open Portfolio Site"
+  click DECK "https://shubhankart101.github.io/Shubhankart101/player.html" "Open Spotify Player"
+```
+
+</details>
+
+## ⚡ Cloud & AI Quick Quiz
+
+*Test your production instincts right here — expand each card to compare with my field playbook:*
+
+<details>
+<summary><strong>1. Terraform State Drift: A resource was hotfixed manually in Azure Portal — how do you reconcile without recreating prod?</strong></summary>
+
+1. Inspect actual delta first with `terraform plan -refresh-only` so you don't blindly overwrite live rules.
+2. Re-sync configuration (or import newly added child resources via `import {}` blocks / `terraform state mv`).
+3. Lock drift prevention into CI with scheduled plan checks and RBAC guardrails. *(See [TerraformRepoForNotes](https://github.com/Shubhankart101/TerraformRepoForNotes))*
+
+</details>
+
+<details>
+<summary><strong>2. AKS CrashLoopBackOff (Exit Code 137): Pod restarts under peak load even when CPU utilization stays under 40%. Why?</strong></summary>
+
+1. Exit code `137` (`SIGKILL`) means container memory hit `resources.limits.memory` (OOMKilled), not CPU throttling.
+2. Check `kubectl describe pod` -> `Last State: Terminated (Reason: OOMKilled)` and heap/worker concurrency settings.
+3. Tune runtime memory bounds, add HPA on memory/custom metrics, and separate readiness from liveness probes so slow warmups aren't killed mid-boot. *(See [Kubernetes-DockerForDevOpsRepoForNotes](https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes))*
+
+</details>
+
+<details>
+<summary><strong>3. Agentic RAG &amp; MCP: Your agent loops calling tools repeatedly and returns stale context on multi-turn queries. Fix?</strong></summary>
+
+1. Enforce bounded recursion/step budgets (`BoundedGraphRunner`), explicit tool output schemas, and timeout guards.
+2. Separate durable thread memory from retrieved evidence (`IsolatedThreadMemory` + `LocalTop-KRetriever`) with citation checks before final synthesis.
+3. Gate prompts and retrieval precision with automated eval suites on every CI run. *(See [production-rag-qa](https://github.com/Shubhankart101/production-rag-qa) &amp; [DiscoverAndUseLocalMCP](https://github.com/Shubhankart101/DiscoverAndUseLocalMCP))*
+
+</details>
+
 ---
 
 ## 🎓 Certifications, Tutorials & Delivery Loop
@@ -286,6 +456,20 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 <!-- FUN_CORNER_END -->
 
 </details>
+
+---
+
+## 💬 Guestbook & Connect
+
+*Say hi, drop a topic you'd like to collaborate on, or ping me directly — each button pre-fills an interactive prompt:*
+
+<p align="center">
+  <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?title=Guestbook%3A+Hi+Shubhankar!&body=**Name%20/%20Handle%3A**%20%0A**Where%20from%3A**%20%0A**Favorite%20project%20here%3A**%20%0A**Message%3A**%20"><img src="https://img.shields.io/badge/👋_Sign_Guestbook-Hello!-1DB954?style=for-the-badge&logo=github&logoColor=white" alt="Sign Guestbook via GitHub Issue" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?title=Ask%3A+Cloud+%2F+DevOps+%2F+Agentic+AI&body=**Topic%3A**%20(Azure%20%2F%20Terraform%20%2F%20Kubernetes%20%2F%20Agentic%20AI)%0A**Question%3A**%20"><img src="https://img.shields.io/badge/💡_Ask_Me-Cloud_%26_AI-1f6feb?style=for-the-badge&logo=github&logoColor=white" alt="Ask a Cloud or AI Question" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?title=Collab%3A+Let%27s+Build+Something&body=**Area%3A**%20%0A**Idea%3A**%20"><img src="https://img.shields.io/badge/🤝_Collaborate-Open_Idea-8A2BE2?style=for-the-badge&logo=github&logoColor=white" alt="Propose Collaboration" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/stargazers"><img src="https://img.shields.io/badge/⭐_Star_Profile-Support-F59E0B?style=for-the-badge&logo=github&logoColor=white" alt="Star this GitHub profile repo" /></a>
+  <a href="mailto:shubhankar.thapliyal@gmail.com?subject=Reaching%20out%20from%20your%20GitHub%20profile"><img src="https://img.shields.io/badge/✉️_Email_Direct-Connect-0A66C2?style=for-the-badge&logo=gmail&logoColor=white" alt="Send Email" /></a>
+</p>
 
 ---
 

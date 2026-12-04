@@ -37,6 +37,12 @@ class PortfolioApiTests(APITestCase):
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]["slug"], "CollabDocs")
 
+        all_projects = self.client.get(reverse("project-list"))
+        slugs = {item["slug"] for item in all_projects.data}
+        self.assertIn("production-rag-qa", slugs)
+        self.assertIn("DiscoverAndUseLocalMCP", slugs)
+        self.assertIn("TerraformRepoForNotes", slugs)
+
     def test_project_list_filters_by_category(self):
         response = self.client.get(reverse("project-list"), {"category": "API"})
 

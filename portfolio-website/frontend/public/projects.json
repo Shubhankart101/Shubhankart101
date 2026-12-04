@@ -10,6 +10,16 @@
     "demo_url": ""
   },
   {
+    "title": "AnsibleForDevOpsRepoForNotes",
+    "slug": "AnsibleForDevOpsRepoForNotes",
+    "category": "DevOps",
+    "summary": "150-question Ansible readiness bank with beginner, intermediate & advanced labs.",
+    "description": "Hands-on Ansible configuration management notes, shared roles examples, playbooks, and tiered DevOps interview preparation labs.",
+    "stack": ["Ansible", "YAML", "Automation", "Interview Prep"],
+    "repo_url": "https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes",
+    "demo_url": ""
+  },
+  {
     "title": "BoundedGraphRunner-TraceExtractor",
     "slug": "BoundedGraphRunner-TraceExtractor",
     "category": "Automation",
@@ -17,6 +27,16 @@
     "description": "A focused runner for bounded graph workflows with trace inspection.",
     "stack": ["Python", "Graph workflows", "Testing"],
     "repo_url": "https://github.com/Shubhankart101/BoundedGraphRunner-TraceExtractor",
+    "demo_url": ""
+  },
+  {
+    "title": "BoundedParallelReviewRunner",
+    "slug": "BoundedParallelReviewRunner",
+    "category": "Automation",
+    "summary": "Asynchronous release-review runner with bounded concurrency and timeout isolation.",
+    "description": "Asynchronous release-review runner with bounded concurrency, timeout isolation, and deterministic input-order preservation.",
+    "stack": ["Python", "AsyncIO", "LangGraph", "Concurrency"],
+    "repo_url": "https://github.com/Shubhankart101/BoundedParallelReviewRunner",
     "demo_url": ""
   },
   {
@@ -50,6 +70,16 @@
     "demo_url": ""
   },
   {
+    "title": "DatadagLogTraceAgent",
+    "slug": "DatadagLogTraceAgent",
+    "category": "DevOps",
+    "summary": "Observability trace and log diagnostic workflow using TypeScript.",
+    "description": "An observability trace and log inspection agent built in TypeScript for structured incident diagnostics.",
+    "stack": ["TypeScript", "Observability", "Tracing", "Agents"],
+    "repo_url": "https://github.com/Shubhankart101/DatadagLogTraceAgent",
+    "demo_url": ""
+  },
+  {
     "title": "DevTrack",
     "slug": "DevTrack",
     "category": "DevOps",
@@ -57,6 +87,26 @@
     "description": "A Django issue-tracking API with automated tests, GitHub Actions, and Terraform-managed Azure infrastructure.",
     "stack": ["Python", "Django", "GitHub Actions", "Terraform"],
     "repo_url": "https://github.com/Shubhankart101/DevTrack",
+    "demo_url": ""
+  },
+  {
+    "title": "DiscoverAndUseLocalMCP",
+    "slug": "DiscoverAndUseLocalMCP",
+    "category": "Platform",
+    "summary": "Local MCP host with stdio server discovery and safe typed execution.",
+    "description": "Local Model Context Protocol (MCP) host with stdio server configuration, capability discovery, and safe typed tool execution.",
+    "stack": ["Python", "MCP", "Stdio", "Typed Tools"],
+    "repo_url": "https://github.com/Shubhankart101/DiscoverAndUseLocalMCP",
+    "demo_url": ""
+  },
+  {
+    "title": "DynamicClaimsTriageSupervisor",
+    "slug": "DynamicClaimsTriageSupervisor",
+    "category": "Automation",
+    "summary": "Dynamic supervisor routing insurance verification checks to specialists.",
+    "description": "Dynamic claims-triage supervisor workflow routing incomplete insurance verification checks to eligible specialist agents.",
+    "stack": ["Python", "LangGraph", "Multi-Agent", "Supervisor"],
+    "repo_url": "https://github.com/Shubhankart101/DynamicClaimsTriageSupervisor",
     "demo_url": ""
   },
   {
@@ -70,6 +120,16 @@
     "demo_url": ""
   },
   {
+    "title": "ExposeThreeMCPPrimitives",
+    "slug": "ExposeThreeMCPPrimitives",
+    "category": "API",
+    "summary": "Workshop MCP server exposing Resource, Tool, and Prompt primitives.",
+    "description": "Local equipment workshop server built with FastMCP exposing Model Context Protocol Resource, Tool, and Prompt primitives.",
+    "stack": ["Python", "FastMCP", "MCP", "API"],
+    "repo_url": "https://github.com/Shubhankart101/ExposeThreeMCPPrimitives",
+    "demo_url": ""
+  },
+  {
     "title": "FlightPriceMonitorAlertSystem",
     "slug": "FlightPriceMonitorAlertSystem",
     "category": "Automation",
@@ -77,6 +137,16 @@
     "description": "A small automation project for tracking flight prices and surfacing changes.",
     "stack": ["Python", "Automation", "Alerts"],
     "repo_url": "https://github.com/Shubhankart101/FlightPriceMonitorAlertSystem",
+    "demo_url": ""
+  },
+  {
+    "title": "GitlabForDevOpsRepoForNotes",
+    "slug": "GitlabForDevOpsRepoForNotes",
+    "category": "DevOps",
+    "summary": "150-question GitLab CI/CD bank with multi-tier pipeline labs.",
+    "description": "Hands-on GitLab CI/CD reference repository covering runners, stages, security gates, and tiered DevOps interview preparation.",
+    "stack": ["GitLab CI/CD", "YAML", "Pipelines", "DevOps"],
+    "repo_url": "https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes",
     "demo_url": ""
   },
   {
@@ -100,6 +170,16 @@
     "demo_url": ""
   },
   {
+    "title": "Kubernetes-DockerForDevOpsRepoForNotes",
+    "slug": "Kubernetes-DockerForDevOpsRepoForNotes",
+    "category": "DevOps",
+    "summary": "150-question Kubernetes & Docker bank with container & AKS labs.",
+    "description": "Comprehensive Kubernetes and Docker operational guides, Helm/Go templates, and beginner-to-advanced production troubleshooting labs.",
+    "stack": ["Kubernetes", "Docker", "Helm", "Containers"],
+    "repo_url": "https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes",
+    "demo_url": ""
+  },
+  {
     "title": "LaunchCrew",
     "slug": "LaunchCrew",
     "category": "Product",
@@ -107,6 +187,16 @@
     "description": "A project workspace for coordinating launch activity, team updates, and delivery tasks.",
     "stack": ["Python", "Django", "Product"],
     "repo_url": "https://github.com/Shubhankart101/LaunchCrew",
+    "demo_url": ""
+  },
+  {
+    "title": "LLM-PoweredFileSystemAssistant",
+    "slug": "LLM-PoweredFileSystemAssistant",
+    "category": "Automation",
+    "summary": "Autonomous LLM assistant with function calling and document parsing.",
+    "description": "Autonomous LLM-Powered File System Assistant supporting function calling, PDF/DOCX/TXT document parsing, contextual search, and structured reports.",
+    "stack": ["Python", "LLM", "Function Calling", "Document Parsing"],
+    "repo_url": "https://github.com/Shubhankart101/LLM-PoweredFileSystemAssistant",
     "demo_url": ""
   },
   {
@@ -140,6 +230,36 @@
     "demo_url": ""
   },
   {
+    "title": "PowershellScriptingForDevOpsRepoForNotes",
+    "slug": "PowershellScriptingForDevOpsRepoForNotes",
+    "category": "Automation",
+    "summary": "150-question PowerShell readiness bank with Azure & ops automation scripts.",
+    "description": "PowerShell scripting playbooks, Azure operational automation patterns, and tiered DevOps interview preparation labs.",
+    "stack": ["PowerShell", "Azure", "Automation", "DevOps"],
+    "repo_url": "https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes",
+    "demo_url": ""
+  },
+  {
+    "title": "production-rag-qa",
+    "slug": "production-rag-qa",
+    "category": "Platform",
+    "summary": "Permission-aware production RAG Q&A with Azure Terraform & CI eval gates.",
+    "description": "Permission-aware production Retrieval-Augmented Generation Q&A platform over enterprise documents with Azure Terraform infrastructure, CI/CD, and evaluation gates.",
+    "stack": ["Python", "RAG", "Terraform", "Azure", "CI/CD Evals"],
+    "repo_url": "https://github.com/Shubhankart101/production-rag-qa",
+    "demo_url": ""
+  },
+  {
+    "title": "PythonScriptingForDevOpsRepoForNotes",
+    "slug": "PythonScriptingForDevOpsRepoForNotes",
+    "category": "Automation",
+    "summary": "150-question Python for DevOps bank with operational automation labs.",
+    "description": "Python automation modules, file/API tooling examples, and tiered DevOps engineering readiness exercises.",
+    "stack": ["Python", "Scripting", "DevOps", "Automation"],
+    "repo_url": "https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes",
+    "demo_url": ""
+  },
+  {
     "title": "RetrievalAsAToolLoop",
     "slug": "RetrievalAsAToolLoop",
     "category": "Automation",
@@ -160,6 +280,36 @@
     "demo_url": ""
   },
   {
+    "title": "SharedStateReleaseCrew",
+    "slug": "SharedStateReleaseCrew",
+    "category": "DevOps",
+    "summary": "Software-release review crew with role-safe inputs and bounded handoffs.",
+    "description": "Multi-agent software release review crew featuring role-safe state inputs, bounded public handoffs, and resilient sequential orchestration.",
+    "stack": ["Python", "LangGraph", "Release Automation", "Agents"],
+    "repo_url": "https://github.com/Shubhankart101/SharedStateReleaseCrew",
+    "demo_url": ""
+  },
+  {
+    "title": "ShellScriptingForDevOpsRepoForNotes",
+    "slug": "ShellScriptingForDevOpsRepoForNotes",
+    "category": "Automation",
+    "summary": "150-question Shell & Bash scripting bank with Linux automation labs.",
+    "description": "Bash and Shell scripting reference guides, Linux operations helpers, and beginner-to-advanced DevOps exercises.",
+    "stack": ["Bash", "Shell", "Linux", "Automation"],
+    "repo_url": "https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes",
+    "demo_url": ""
+  },
+  {
+    "title": "SpecialistReviewer",
+    "slug": "SpecialistReviewer",
+    "category": "Automation",
+    "summary": "Release-review workflow with LangGraph execution and Pydantic validation.",
+    "description": "Specialist release-review workflow combining LangGraph execution, Pydantic v2 schema validation, and trusted identity enforcement.",
+    "stack": ["Python", "LangGraph", "Pydantic v2", "Security"],
+    "repo_url": "https://github.com/Shubhankart101/SpecialistReviewer",
+    "demo_url": ""
+  },
+  {
     "title": "SubLedger",
     "slug": "SubLedger",
     "category": "API",
@@ -177,6 +327,16 @@
     "description": "A team knowledge platform built to organize internal documentation and shared knowledge.",
     "stack": ["Python", "Django", "REST API"],
     "repo_url": "https://github.com/Shubhankart101/TeamBoard",
+    "demo_url": ""
+  },
+  {
+    "title": "TerraformRepoForNotes",
+    "slug": "TerraformRepoForNotes",
+    "category": "DevOps",
+    "summary": "150-question Terraform IaC bank with multi-environment provisioning labs.",
+    "description": "Terraform Infrastructure as Code modules, state governance practices, and tiered DevOps interview preparation tracks.",
+    "stack": ["Terraform", "HCL", "Azure", "Infrastructure as Code"],
+    "repo_url": "https://github.com/Shubhankart101/TerraformRepoForNotes",
     "demo_url": ""
   },
   {

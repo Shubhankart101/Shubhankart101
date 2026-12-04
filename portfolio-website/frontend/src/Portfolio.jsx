@@ -270,6 +270,16 @@ export default function Portfolio() {
               {categories.map((item) => <button type="button" key={item} aria-pressed={category === item} className={category === item ? 'category-button is-active' : 'category-button'} onClick={() => { setProjectsLoading(true); setProjectsError(''); setCategory(item) }}>{item}</button>)}
             </div>
           </div>
+          {!projectsLoading && !projectsError && (
+            <div className="contact-copy-row" style={{ marginBottom: '14px' }}>
+              <p className="workbench-note" style={{ margin: 0 }}>Showing {projects.length} featured repositories</p>
+              {(query || category !== 'All') && (
+                <button type="button" className="workbench-pill" onClick={() => { setProjectsLoading(true); setQuery(''); setCategory('All') }}>
+                  Reset filter
+                </button>
+              )}
+            </div>
+          )}
           <div className="project-grid" aria-live="polite">
             {projectsLoading && <p className="project-message">Loading selected work...</p>}
             {!projectsLoading && projectsError && <div className="project-message project-error" role="alert"><div><p>{projectsError}</p><a className="text-link" href={staticPortfolioUrl} target="_blank" rel="noreferrer">Static GitHub Pages backup <ArrowUpRight size={15} /></a><a className="text-link" href={profileReadmeUrl} target="_blank" rel="noreferrer">GitHub README backup <ArrowUpRight size={15} /></a></div><button className="text-link" type="button" onClick={() => { setProjectsLoading(true); setReloadKey((key) => key + 1) }}>Try again <ArrowUpRight size={15} /></button></div>}

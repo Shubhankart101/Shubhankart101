@@ -7,7 +7,7 @@
 <p align="center">
   <a href="#-github-snapshot"><img src="https://img.shields.io/badge/📊_Snapshot-0d1117?style=flat-square" alt="Jump to GitHub Snapshot" /></a>
   <a href="#-top-repositories"><img src="https://img.shields.io/badge/📌_Projects-0d1117?style=flat-square" alt="Jump to Top Repositories" /></a>
-  <a href="#-interactive-architecture--ecosystem-map"><img src="https://img.shields.io/badge/🗺️_Architecture-0d1117?style=flat-square" alt="Jump to Architecture Map" /></a>
+  <a href="#-interactive-architecture--ecosystem-map"><img src="https://img.shields.io/badge/🧩_Architecture-0d1117?style=flat-square" alt="Jump to Architecture Map" /></a>
   <a href="#-cloud--ai-quick-quiz"><img src="https://img.shields.io/badge/⚡_Ops_Quiz-0d1117?style=flat-square" alt="Jump to Quick Quiz" /></a>
   <a href="#-on-repeat"><img src="https://img.shields.io/badge/🎧_Spotify_Deck-1DB954?style=flat-square&logo=spotify&logoColor=white" alt="Jump to Spotify Deck" /></a>
   <a href="#-guestbook--connect"><img src="https://img.shields.io/badge/💬_Guestbook-1f6feb?style=flat-square" alt="Jump to Guestbook" /></a>
@@ -294,7 +294,7 @@ gh repo clone Shubhankart101/WEB_API_L3
 
 ---
 
-## 🗺️ Interactive Architecture & Ecosystem Map
+## 🧩 Interactive Architecture & Ecosystem Map
 
 <details open>
 <summary><strong>Explore how my Cloud, Agentic AI &amp; Portfolio systems fit together (pan, zoom, or click any node)</strong></summary>

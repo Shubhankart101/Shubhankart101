@@ -5,6 +5,10 @@
 </p>
 
 <p align="center">
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net"><img src="https://img.shields.io/badge/Live_Site-Interactive_Retro_Desk-b3201b?style=for-the-badge&logo=microsoftazure&logoColor=white" alt="Open the live interactive retro desk portfolio on Azure" /></a>
+</p>
+
+<p align="center">
   <a href="#-github-snapshot"><img src="https://img.shields.io/badge/📊_Snapshot-0d1117?style=flat-square" alt="Jump to GitHub Snapshot" /></a>
   <a href="#-top-repositories"><img src="https://img.shields.io/badge/📌_Projects-0d1117?style=flat-square" alt="Jump to Top Repositories" /></a>
   <a href="#-interactive-architecture--ecosystem-map"><img src="https://img.shields.io/badge/🧩_Architecture-0d1117?style=flat-square" alt="Jump to Architecture Map" /></a>

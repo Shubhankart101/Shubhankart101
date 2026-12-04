@@ -276,12 +276,12 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 <summary><strong>One small deployment joke</strong></summary>
 
 <!-- FUN_CORNER_START -->
-> Why was the deployment so calm?
+> Why did the infrastructure engineer review the plan twice?
 >
-> It had already checked its environment variables.
+> Because production deserves a second look.
 
 <p align="center">
-	<img src="https://raw.githubusercontent.com/Shubhankart101/DevTrack/main/docs/assets/great-job.gif" width="420" alt="Great job deployment celebration">
+	<img src="https://raw.githubusercontent.com/Shubhankart101/DevTrack/main/docs/assets/eyebrow-raise-dwight.gif" width="420" alt="Infrastructure review reaction">
 </p>
 <!-- FUN_CORNER_END -->
 

@@ -249,22 +249,22 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 
 <!-- SPOTIFY_CARD_START -->
 <p align="center">
-  <a href="https://shubhankart101.github.io/Shubhankart101/#spotify">
+  <a href="https://shubhankart101.github.io/Shubhankart101/player.html">
     <img src="assets/spotify-card.svg" alt="Spotify Now Listening and Featured Top Tracks" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://shubhankart101.github.io/Shubhankart101/?autoplay=1#spotify"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+Play+%2F+Pause&amp;message=Interactive+Deck&amp;color=1DB954&amp;labelColor=0e1a24&amp;logo=spotify&amp;logoColor=white&amp;style=for-the-badge" alt="Open interactive Spotify player with play, pause, and seek controls" /></a>
-  <a href="https://shubhankart101.github.io/Shubhankart101/?track=4yw695Bc9OBuAfYChwrTHD&amp;autoplay=1#spotify"><img src="https://img.shields.io/static/v1?label=Next+%E2%8F%AD&amp;message=Hukum+Reloaded&amp;color=263744&amp;labelColor=0e1a24&amp;logo=spotify&amp;logoColor=white&amp;style=for-the-badge" alt="Cue next track Hukum Reloaded in the interactive player" /></a>
+  <a href="https://shubhankart101.github.io/Shubhankart101/player.html?autoplay=1"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+Play+%2F+Pause&amp;message=Interactive+Deck&amp;color=1DB954&amp;labelColor=0e1a24&amp;logo=spotify&amp;logoColor=white&amp;style=for-the-badge" alt="Open interactive Spotify player with play, pause, and seek controls" /></a>
+  <a href="https://shubhankart101.github.io/Shubhankart101/player.html?track=1XKxiWemK2bQZuSvT6DU6B&amp;autoplay=1"><img src="https://img.shields.io/static/v1?label=Next+%E2%8F%AD&amp;message=Over+There&amp;color=263744&amp;labelColor=0e1a24&amp;logo=spotify&amp;logoColor=white&amp;style=for-the-badge" alt="Cue next track Over There in the interactive player" /></a>
 </p>
 
 <p align="center">
-  <a href="https://open.spotify.com/track/1ju7EsSGvRybSNEsRvc7qY"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%231&amp;message=Simple+Man&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Simple Man by Lynyrd Skynyrd on Spotify" /></a>
-  <a href="https://open.spotify.com/track/4yw695Bc9OBuAfYChwrTHD"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%232&amp;message=Hukum+Reloaded&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Hukum Reloaded by Anirudh Ravichander, Super Subu on Spotify" /></a>
-  <a href="https://open.spotify.com/track/6dNJ3lasVLPd0078T9yqlm"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%233&amp;message=Joker+And+The+Thief&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Joker And The Thief by Wolfmother on Spotify" /></a>
-  <a href="https://open.spotify.com/track/6otiaV2fagE3s8IvP6WkwG"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%234&amp;message=I%27m+Just+a+Kid&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play I&#39;m Just a Kid by Simple Plan on Spotify" /></a>
-  <a href="https://open.spotify.com/track/5DgY6Ab0vpyUMKnY9ubFOF"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%235&amp;message=Hukum+-+Thalaivar+Alappara&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Hukum - Thalaivar Alappara by Anirudh Ravichander, Super Subu on Spotify" /></a>
+  <a href="https://open.spotify.com/track/7pptwdzVuFDNJlqAqVgf1T"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%231&amp;message=Adhoora.&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Adhoora. by Mayavi Rox, Arjoo Das, Pishach on Spotify" /></a>
+  <a href="https://open.spotify.com/track/1XKxiWemK2bQZuSvT6DU6B"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%232&amp;message=Over+There&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Over There by chris gerolmo &amp; g.o.d. on Spotify" /></a>
+  <a href="https://open.spotify.com/track/0rlLBWFFTQiOWi963SH9bb"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%233&amp;message=Choo+Lo&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Choo Lo by The Local Train on Spotify" /></a>
+  <a href="https://open.spotify.com/track/5sgKNeR32p6mdynX6J3rky"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%234&amp;message=La+Mer+%28En+Directo%29&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play La Mer (En Directo) by Julio Iglesias on Spotify" /></a>
+  <a href="https://open.spotify.com/track/0TL0LFcwIBF5eX7arDIKxY"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%235&amp;message=Husn&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Husn by Anuv Jain on Spotify" /></a>
 </p>
 <!-- SPOTIFY_CARD_END -->
 

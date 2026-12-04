@@ -297,40 +297,83 @@ gh repo clone Shubhankart101/WEB_API_L3
 ## 🧩 Interactive Architecture & Ecosystem Map
 
 <details open>
-<summary><strong>Explore how my Cloud, Agentic AI &amp; Portfolio systems fit together (pan, zoom, or click any node)</strong></summary>
+<summary><strong>Explore all 29 featured projects across RAG, MCP, LangGraph, Python &amp; .NET (pan, zoom, or click any project)</strong></summary>
 
 ```mermaid
 flowchart LR
-  Core["Shubhankar Engineering Focus"]
-  IaC["Cloud & IaC (Terraform / Ansible / AKS)"]
-  AI["Agentic AI (LangGraph / RAG / MCP)"]
-  App["Platforms (Django / FastAPI / .NET)"]
-  Auto["Profile Automation (Actions / SVG / Pages)"]
+  Core["Featured Projects (29)"]
+  RAG["RAG & MCP Systems (7)"]
+  AGENTS["LangGraph & Multi-Agent (8)"]
+  PLAT["Python, Django & FastAPI (11)"]
+  DOTNET[".NET Web API Track (3)"]
 
-  Core --> IaC
-  Core --> AI
-  Core --> App
-  Core --> Auto
+  Core --> RAG
+  Core --> AGENTS
+  Core --> PLAT
+  Core --> DOTNET
 
-  IaC --> TF["TerraformRepoForNotes"]
-  IaC --> AN["AnsibleForDevOpsRepoForNotes"]
-  AI --> RAG["production-rag-qa"]
-  AI --> MCP["DiscoverAndUseLocalMCP"]
-  App --> DT["DevTrack"]
-  App --> API["WEB_API_L3"]
-  Auto --> SITE["Portfolio Backup (GitHub Pages)"]
-  Auto --> DECK["Interactive Spotify Deck"]
+  RAG --> P01["production-rag-qa"]
+  RAG --> P02["DiscoverAndUseLocalMCP"]
+  RAG --> P03["ExposeThreeMCPPrimitives"]
+  RAG --> P04["LLM-PoweredFileSystemAssistant"]
+  RAG --> P05["LocalTop-KRetriever"]
+  RAG --> P06["RetrievalAsAToolLoop"]
+  RAG --> P07["SafeLocalToolDispatcher"]
 
-  click IaC "https://github.com/Shubhankart101/TerraformRepoForNotes" "Open Terraform Notes"
-  click TF "https://github.com/Shubhankart101/TerraformRepoForNotes" "Open TerraformRepoForNotes"
-  click AN "https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes" "Open AnsibleForDevOpsRepoForNotes"
-  click AI "https://github.com/Shubhankart101/production-rag-qa" "Open production-rag-qa"
-  click RAG "https://github.com/Shubhankart101/production-rag-qa" "Open production-rag-qa"
-  click MCP "https://github.com/Shubhankart101/DiscoverAndUseLocalMCP" "Open DiscoverAndUseLocalMCP"
-  click DT "https://github.com/Shubhankart101/DevTrack" "Open DevTrack"
-  click API "https://github.com/Shubhankart101/WEB_API_L3" "Open WEB_API_L3"
-  click SITE "https://shubhankart101.github.io/Shubhankart101/" "Open Portfolio Site"
-  click DECK "https://shubhankart101.github.io/Shubhankart101/player.html" "Open Spotify Player"
+  AGENTS --> P08["BoundedGraphRunner-TraceExtractor"]
+  AGENTS --> P09["BoundedParallelReviewRunner"]
+  AGENTS --> P10["CompactLongConversationState"]
+  AGENTS --> P11["ConditionalResearchGraph"]
+  AGENTS --> P12["DynamicClaimsTriageSupervisor"]
+  AGENTS --> P13["IsolatedThreadMemory"]
+  AGENTS --> P14["SharedStateReleaseCrew"]
+  AGENTS --> P15["SpecialistReviewer"]
+
+  PLAT --> P16["DevTrack"]
+  PLAT --> P17["AccountCare"]
+  PLAT --> P18["CollabDocs"]
+  PLAT --> P19["EventHub"]
+  PLAT --> P20["FlightPriceMonitorAlertSystem"]
+  PLAT --> P21["India-s-Journey"]
+  PLAT --> P22["LaunchCrew"]
+  PLAT --> P23["MeetGuard"]
+  PLAT --> P24["NovaNotebook"]
+  PLAT --> P25["SubLedger"]
+  PLAT --> P26["TeamBoard"]
+
+  DOTNET --> P27["WEB_API_L1"]
+  DOTNET --> P28["WEB_API_L2"]
+  DOTNET --> P29["WEB_API_L3"]
+
+  click P01 "https://github.com/Shubhankart101/production-rag-qa" "Open production-rag-qa"
+  click P02 "https://github.com/Shubhankart101/DiscoverAndUseLocalMCP" "Open DiscoverAndUseLocalMCP"
+  click P03 "https://github.com/Shubhankart101/ExposeThreeMCPPrimitives" "Open ExposeThreeMCPPrimitives"
+  click P04 "https://github.com/Shubhankart101/LLM-PoweredFileSystemAssistant" "Open LLM-PoweredFileSystemAssistant"
+  click P05 "https://github.com/Shubhankart101/LocalTop-KRetriever" "Open LocalTop-KRetriever"
+  click P06 "https://github.com/Shubhankart101/RetrievalAsAToolLoop" "Open RetrievalAsAToolLoop"
+  click P07 "https://github.com/Shubhankart101/SafeLocalToolDispatcher" "Open SafeLocalToolDispatcher"
+  click P08 "https://github.com/Shubhankart101/BoundedGraphRunner-TraceExtractor" "Open BoundedGraphRunner-TraceExtractor"
+  click P09 "https://github.com/Shubhankart101/BoundedParallelReviewRunner" "Open BoundedParallelReviewRunner"
+  click P10 "https://github.com/Shubhankart101/CompactLongConversationState" "Open CompactLongConversationState"
+  click P11 "https://github.com/Shubhankart101/ConditionalResearchGraph" "Open ConditionalResearchGraph"
+  click P12 "https://github.com/Shubhankart101/DynamicClaimsTriageSupervisor" "Open DynamicClaimsTriageSupervisor"
+  click P13 "https://github.com/Shubhankart101/IsolatedThreadMemory" "Open IsolatedThreadMemory"
+  click P14 "https://github.com/Shubhankart101/SharedStateReleaseCrew" "Open SharedStateReleaseCrew"
+  click P15 "https://github.com/Shubhankart101/SpecialistReviewer" "Open SpecialistReviewer"
+  click P16 "https://github.com/Shubhankart101/DevTrack" "Open DevTrack"
+  click P17 "https://github.com/Shubhankart101/AccountCare" "Open AccountCare"
+  click P18 "https://github.com/Shubhankart101/CollabDocs" "Open CollabDocs"
+  click P19 "https://github.com/Shubhankart101/EventHub" "Open EventHub"
+  click P20 "https://github.com/Shubhankart101/FlightPriceMonitorAlertSystem" "Open FlightPriceMonitorAlertSystem"
+  click P21 "https://github.com/Shubhankart101/India-s-Journey" "Open India-s-Journey"
+  click P22 "https://github.com/Shubhankart101/LaunchCrew" "Open LaunchCrew"
+  click P23 "https://github.com/Shubhankart101/MeetGuard" "Open MeetGuard"
+  click P24 "https://github.com/Shubhankart101/NovaNotebook" "Open NovaNotebook"
+  click P25 "https://github.com/Shubhankart101/SubLedger" "Open SubLedger"
+  click P26 "https://github.com/Shubhankart101/TeamBoard" "Open TeamBoard"
+  click P27 "https://github.com/Shubhankart101/WEB_API_L1" "Open WEB_API_L1"
+  click P28 "https://github.com/Shubhankart101/WEB_API_L2" "Open WEB_API_L2"
+  click P29 "https://github.com/Shubhankart101/WEB_API_L3" "Open WEB_API_L3"
 ```
 
 </details>

@@ -30,8 +30,8 @@ function HammerSickle() {
   )
 }
 
-export default function XpLogin({ onLogin, onPrefetch }) {
-  const [phase, setPhase] = useState('off')
+export default function XpLogin({ onLogin, onPrefetch, loggingOff = false }) {
+  const [phase, setPhase] = useState(loggingOff ? 'logoff' : 'off')
   const phaseRef = useRef(phase)
   phaseRef.current = phase
   const timers = useRef([])
@@ -40,9 +40,18 @@ export default function XpLogin({ onLogin, onPrefetch }) {
 
   useEffect(() => {
     onPrefetch?.()
+    // Logging off: the anthem plays over "Logging off…", then the Guest log-on screen returns.
+    if (phaseRef.current === 'logoff') {
+      stopMusic.current = playAnthem(() => setPhase((current) => (current === 'logoff' ? 'login' : current)))
+    }
     const list = timers.current
     return () => { list.forEach((timer) => window.clearTimeout(timer)); stopMusic.current() }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function skipLogoff() {
+    stopMusic.current(0.6)
+    setPhase('login')
+  }
 
   // Browsers only allow sound after a click, so the PC starts with its power button.
   // The boot screen lasts exactly as long as Kalinka.
@@ -112,11 +121,20 @@ export default function XpLogin({ onLogin, onPrefetch }) {
   }
 
   const welcome = phase === 'welcome' || phase === 'leaving'
+  const loggingOffNow = phase === 'logoff'
   return (
-    <div className={`xp-login${welcome ? ' is-welcome' : ''}${phase === 'leaving' ? ' is-leaving' : ''}`}>
+    <div className={`xp-login${welcome || loggingOffNow ? ' is-welcome' : ''}${phase === 'leaving' ? ' is-leaving' : ''}`}>
       <header className="xp-top" />
       <main className="xp-middle">
-        {welcome ? (
+        {loggingOffNow ? (
+          <div className="xp-welcome sw-logoff" role="status" aria-label="Logging off">
+            <Star size={56} />
+            <p lang="ru">до свидания</p>
+            <small>logging off, comrade · saving your settings…</small>
+            <div className="xp-boot-bar" aria-hidden="true"><i /><i /><i /></div>
+            <button type="button" className="sw-skip" onClick={skipLogoff}>Skip ▸</button>
+          </div>
+        ) : welcome ? (
           <div className="xp-welcome" role="status">
             <p lang="ru">добро пожаловать</p>
             <small>welcome, comrade · loading your personal settings…</small>
@@ -141,7 +159,7 @@ export default function XpLogin({ onLogin, onPrefetch }) {
         )}
       </main>
       <footer className="xp-bottom">
-        {!welcome && (
+        {!welcome && !loggingOffNow && (
           <>
             <button type="button" className="xp-power" onClick={() => { stopMusic.current(); setPhase('shutdown') }}><i aria-hidden="true">⏻</i>Turn off computer</button>
             <p>After you log on, click anything on the desk.<br />Prefer plain text? <a href="?classic">Open the classic page</a>.</p>

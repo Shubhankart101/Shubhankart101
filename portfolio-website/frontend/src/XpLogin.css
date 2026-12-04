@@ -52,7 +52,9 @@
 .xp-welcome { position: relative; justify-self: center; display: grid; justify-items: center; gap: 8px; animation: xp-in 400ms ease; }
 .xp-welcome p { margin: 0; color: #fff; font-size: 64px; font-style: italic; font-weight: 700; text-shadow: 2px 2px 3px rgba(0,0,0,.35); }
 .xp-welcome small { color: #ffd34d; font-size: 14px; }
-.xp-welcome .xp-boot-bar { margin-top: 18px; border-color: #ffd34d; }
+.xp-welcome .xp-boot-bar { grid-row: auto; margin-top: 14px; border-color: #ffd34d; }
+.sw-logoff { gap: 4px; }
+.sw-logoff p { font-size: 56px; }
 .sw-skip { margin-top: 10px; padding: 4px 12px; border: 1px solid rgba(255, 211, 77, .5); border-radius: 3px; color: #ffe3c4; background: rgba(110, 10, 8, .5); font: 12px Tahoma, Verdana, sans-serif; cursor: pointer; }
 .sw-skip:hover, .sw-skip:focus-visible { outline: 0; border-color: #ffd34d; color: #fff; }
 .xp-login.is-leaving { opacity: 0; transition: opacity 700ms ease; }

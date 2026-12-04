@@ -30,6 +30,14 @@ vi.mock('../api.js', () => ({
 }))
 
 describe('Soviet Windows log-on screen', () => {
+  it('plays the anthem over the log-off screen, then returns to the Guest log-on', async () => {
+    render(<XpLogin onLogin={vi.fn()} loggingOff />)
+    expect(screen.getByRole('status', { name: 'Logging off' })).toHaveTextContent('до свидания')
+    expect(screen.queryByRole('button', { name: /guest/i })).not.toBeInTheDocument()
+    act(() => tracks.end.anthem())
+    expect(await screen.findByRole('button', { name: /guest/i })).toBeInTheDocument()
+  })
+
   it('waits for Kalinka to finish before the log-on screen, and for the anthem before the desk', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const onLogin = vi.fn()

@@ -192,9 +192,9 @@ describe('spotify-card helper and Netlify function', () => {
       topTracks: [t1, t2],
     })
 
-    assert.match(block, /href="https:\/\/shubhankart101\.github\.io\/Shubhankart101\/#spotify"/)
-    assert.match(block, /href="https:\/\/shubhankart101\.github\.io\/Shubhankart101\/\?autoplay=1#spotify"/)
-    assert.match(block, /href="https:\/\/shubhankart101\.github\.io\/Shubhankart101\/\?track=2&amp;autoplay=1#spotify"/)
+    assert.match(block, /href="https:\/\/shubhankart101\.github\.io\/Shubhankart101\/player\.html"/)
+    assert.match(block, /href="https:\/\/shubhankart101\.github\.io\/Shubhankart101\/player\.html\?autoplay=1"/)
+    assert.match(block, /href="https:\/\/shubhankart101\.github\.io\/Shubhankart101\/player\.html\?track=2&amp;autoplay=1"/)
     assert.match(block, /href="https:\/\/open\.spotify\.com\/track\/1"/)
     assert.match(block, /href="https:\/\/open\.spotify\.com\/track\/2"/)
     assert.match(block, /img\.shields\.io\/static\/v1/)

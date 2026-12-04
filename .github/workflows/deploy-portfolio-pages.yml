@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - "portfolio-website/frontend/public/backup.html"
+      - "portfolio-website/frontend/public/player.html"
       - "portfolio-website/frontend/public/projects.json"
       - "portfolio-website/frontend/public/repos.json"
       - "portfolio-website/frontend/public/spotify.json"
@@ -37,6 +38,7 @@ jobs:
         run: |
           mkdir -p site
           cp portfolio-website/frontend/public/backup.html site/index.html
+          cp portfolio-website/frontend/public/player.html site/
           cp portfolio-website/frontend/public/projects.json site/
           cp portfolio-website/frontend/public/repos.json site/
           cp portfolio-website/frontend/public/spotify.json site/

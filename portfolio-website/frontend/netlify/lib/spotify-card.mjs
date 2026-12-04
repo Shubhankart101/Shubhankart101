@@ -2,7 +2,7 @@ const TOKEN_URL = 'https://accounts.spotify.com/api/token'
 const API_BASE = 'https://api.spotify.com/v1'
 const DEFAULT_LIMIT = 5
 const MAX_LIMIT = 5
-const DEFAULT_PLAYER_URL = 'https://shubhankart101.github.io/Shubhankart101/#spotify'
+const DEFAULT_PLAYER_URL = 'https://shubhankart101.github.io/Shubhankart101/player.html'
 const VALID_RANGES = new Set(['short_term', 'medium_term', 'long_term'])
 const RANGE_LABELS = {
   short_term: 'LAST 4 WEEKS',
@@ -645,8 +645,9 @@ function buildPlayerActionBadge(label, message, href, color = '1DB954', alt = ''
 function buildTrackDeepLink(playerUrl, track) {
   const trackId = extractTrackId(track)
   if (!trackId) return playerUrl
-  const base = playerUrl.split('#')[0].split('?')[0]
-  return `${base}?track=${encodeURIComponent(trackId)}&autoplay=1#spotify`
+  const [withoutHash, hash] = playerUrl.split('#')
+  const base = withoutHash.split('?')[0]
+  return `${base}?track=${encodeURIComponent(trackId)}&autoplay=1${hash ? `#${hash}` : ''}`
 }
 
 export function renderSpotifyReadmeBlock(
@@ -659,7 +660,9 @@ export function renderSpotifyReadmeBlock(
   const queue = buildSvgQueue(data)
   const nextTrack = queue[1] || null
 
-  const autoplayUrl = `${playerUrl.split('#')[0]}?autoplay=1#spotify`
+  const [withoutHash, hash] = playerUrl.split('#')
+  const base = withoutHash.split('?')[0]
+  const autoplayUrl = `${base}?autoplay=1${hash ? `#${hash}` : ''}`
   const deckActions = [
     `  ${buildPlayerActionBadge('▶ Play / Pause', 'Interactive Deck', autoplayUrl, '1DB954', 'Open interactive Spotify player with play, pause, and seek controls')}`,
   ]

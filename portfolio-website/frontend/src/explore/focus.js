@@ -29,6 +29,15 @@ export function pathTo(id) {
   return path
 }
 
+export function computeCameraFraming(spotId, aspect) {
+  const safeAspect = Math.max(0.25, Number(aspect) || 1)
+  const fov = safeAspect < 0.95 ? Math.min(56, 40 + (0.95 - safeAspect) * 32) : 40
+  const maxPull = spotId === 'mac' ? 1.75 : spotId === 'desk' ? 1.55 : 1.7
+  const ratio = spotId === 'mac' ? 0.82 : spotId === 'desk' ? 0.98 : 1.02
+  const pullBack = Math.min(maxPull, Math.max(1, ratio / safeAspect))
+  return { fov, pullBack }
+}
+
 export function focusReducer(stack, action) {
   switch (action.type) {
     case 'focus': {

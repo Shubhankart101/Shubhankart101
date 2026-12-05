@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { playAnthem, playKalinka } from './explore/sound.js'
+import { playAnthem, playKalinka, sound } from './explore/sound.js'
 import './XpLogin.css'
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -57,6 +57,7 @@ export default function XpLogin({ onLogin, onPrefetch, loggingOff = false }) {
   // The boot screen lasts exactly as long as Kalinka.
   function powerOn() {
     if (phase !== 'off') return
+    sound.unlock?.()
     setPhase('boot')
     stopMusic.current = playKalinka(() => setPhase((current) => (current === 'boot' ? 'login' : current)))
   }
@@ -75,6 +76,7 @@ export default function XpLogin({ onLogin, onPrefetch, loggingOff = false }) {
 
   function logIn() {
     if (phase !== 'login') return
+    sound.unlock?.()
     stopMusic.current(0.3)
     setPhase('welcome')
     stopMusic.current = playAnthem(enterDesk)
@@ -105,8 +107,10 @@ export default function XpLogin({ onLogin, onPrefetch, loggingOff = false }) {
           <p><span>Shubhankar</span><b>Soviet Windows</b></p>
         </div>
         <div className="xp-boot-bar" aria-hidden="true"><i /><i /><i /></div>
-        <small className="xp-boot-foot">© 1989–2026 Shubhankar Thapliyal · Ministry of Portfolios</small>
-        <small className="xp-boot-skip">Click to skip</small>
+        <div className="xp-boot-meta">
+          <small className="xp-boot-foot">© 1989–2026 Shubhankar Thapliyal · Ministry of Portfolios</small>
+          <button type="button" className="xp-boot-skip" onClick={(event) => { event.stopPropagation(); skipBoot() }}>Skip ▸</button>
+        </div>
       </div>
     )
   }

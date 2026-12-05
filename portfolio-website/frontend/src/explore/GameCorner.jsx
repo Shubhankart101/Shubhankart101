@@ -72,6 +72,34 @@ function CRT() {
     }
   }, [desk.escapeRef, desk.top])
 
+  const startOrPauseGame = () => {
+    const state = engine.current
+    if (state.status === 'title' || state.status === 'over') {
+      state.game = state.cart === 'snake' ? createSnake() : createBreakout()
+      state.status = 'playing'
+      state.lastStep = now()
+      sound.coin()
+    } else if (state.status === 'paused') state.status = 'playing'
+    else if (state.status === 'playing' && state.cart === 'bricks') state.launch = true
+    else if (state.status === 'playing') { state.status = 'paused'; sound.back() }
+  }
+
+  useEffect(() => {
+    const controlRef = desk.crtControlRef
+    controlRef.current = {
+      pressStart: startOrPauseGame,
+      turn(dx, dy) {
+        const state = engine.current
+        if (state.status === 'playing' && state.cart === 'snake') state.game = turnSnake(state.game, { x: dx, y: dy })
+      },
+      setPaddle(left, right) {
+        engine.current.keys.left = left ? 1 : 0
+        engine.current.keys.right = right ? 1 : 0
+      },
+    }
+    return () => { controlRef.current = null }
+  }, [desk.crtControlRef])
+
   useEffect(() => {
     if (!focused) return undefined
     const directions = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] }
@@ -80,13 +108,7 @@ function CRT() {
       if (event.target instanceof HTMLInputElement) return
       if (directions[event.code] || event.code === 'Space' || event.code === 'Enter') event.preventDefault()
       if (event.code === 'Space' || event.code === 'Enter') {
-        if (state.status === 'title' || state.status === 'over') {
-          state.game = state.cart === 'snake' ? createSnake() : createBreakout()
-          state.status = 'playing'
-          state.lastStep = now()
-          sound.coin()
-        } else if (state.status === 'paused') state.status = 'playing'
-        else if (state.status === 'playing' && state.cart === 'bricks') state.launch = true
+        startOrPauseGame()
         return
       }
       const direction = directions[event.code]
@@ -135,8 +157,8 @@ function CRT() {
       const cart = CARTS.find((item) => item.id === state.cart)
       centerText(ctx, cart.title, 92, 34, cart.color)
       centerText(ctx, `HIGH ${String(state.high).padStart(6, '0')}`, 124, 12, '#efeae0', MONO_FONT)
-      if (Math.floor(t * 2) % 2 === 0) centerText(ctx, 'PRESS SPACE', 168, 16, '#5fb8b8')
-      centerText(ctx, focused ? 'ESC: BACK' : 'CLICK THE CRT TO PLAY', 214, 10, '#a9a39a', MONO_FONT)
+      if (Math.floor(t * 2) % 2 === 0) centerText(ctx, 'TAP START / SPACE', 168, 15, '#5fb8b8')
+      centerText(ctx, focused ? 'ESC OR BACK TO LEAVE' : 'TAP THE CRT TO PLAY', 214, 10, '#a9a39a', MONO_FONT)
     } else {
       if (state.status === 'playing' && state.cart === 'snake') {
         if (t - state.lastStep > snakeInterval(state.game.score) / 1000) {
@@ -183,7 +205,7 @@ function CRT() {
         ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H)
         centerText(ctx, game?.won ? 'SHIPPED!' : 'GAME OVER', 104, 28, game?.won ? '#6fe65f' : '#e8505b')
         centerText(ctx, `SCORE ${game?.score ?? 0} · HIGH ${state.high}`, 132, 12, '#efeae0', MONO_FONT)
-        if (Math.floor(t * 2) % 2 === 0) centerText(ctx, 'PRESS SPACE', 168, 14, '#5fb8b8')
+        if (Math.floor(t * 2) % 2 === 0) centerText(ctx, 'TAP START / SPACE', 168, 14, '#5fb8b8')
       }
     }
     drawScanlines(ctx)
@@ -195,7 +217,7 @@ function CRT() {
       <Prop id="crt" name="CRT TV" child enabled={!focused && !['rack', 'shelf', 'radio'].includes(desk.top)} onSelect={() => desk.focus('crt')} hit={[0.44, 0.38, 0.38]} hitAt={[0, 0.19, 0]} bubbleAt={[0, 0.44, 0]}>
         <RoundPart args={[0.42, 0.36, 0.36]} radius={0.03} position={[0, 0.19, 0]} color="#2a2420" roughness={0.5} />
         <Part position={[0, 0.21, 0.181]} geometry={<boxGeometry args={[0.35, 0.27, 0.01]} />} color="#171310" roughness={0.4} />
-        <mesh position={[0, 0.21, 0.187]}>
+        <mesh position={[0, 0.21, 0.187]} onClick={focused ? (event) => { event.stopPropagation(); startOrPauseGame() } : undefined}>
           <planeGeometry args={[0.3, 0.225]} />
           <meshBasicMaterial map={texture} toneMapped={false} />
         </mesh>

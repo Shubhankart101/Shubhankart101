@@ -100,6 +100,7 @@ export const playAnthem = (onEnd) => playTrack('/audio/anthem.mp3', { volume: 0.
 
 export const sound = {
   isMuted: () => muted,
+  unlock() { audio() },
   setMuted(value) {
     muted = value
     if (muted && context) context.suspend()

@@ -315,14 +315,14 @@ export function Room() {
       <Partition length={3.4} position={[-1.2, 0, -2.4]} fabric={fabric} />
       <Partition length={2.6} position={[2.4, 0, -2.0]} fabric={fabric} />
 
-      <mesh position={[0, -0.95, 0]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[12, 10]} />
+      <mesh position={[0, -0.95, 0.8]} rotation-x={-Math.PI / 2} receiveShadow>
+        <planeGeometry args={[14, 12]} />
         <meshStandardMaterial map={carpet} roughness={1} />
       </mesh>
 
       {/* Drop ceiling with buzzing fluorescent troffers. */}
-      <mesh position={[0, 2.7, -0.8]} rotation-x={Math.PI / 2}>
-        <planeGeometry args={[12, 8]} />
+      <mesh position={[0, 2.7, 0.2]} rotation-x={Math.PI / 2}>
+        <planeGeometry args={[14, 12]} />
         <meshStandardMaterial map={ceiling} roughness={1} />
       </mesh>
       {[[-1.4, -0.6], [1.2, -0.6], [-1.4, -2.4], [1.2, -2.4], [0, 1.1]].map(([x, z]) => (

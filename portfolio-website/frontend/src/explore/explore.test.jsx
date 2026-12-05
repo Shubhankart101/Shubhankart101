@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import XpLogin from '../XpLogin.jsx'
 import { getGithubRepos } from '../api.js'
 import { GitHubApp } from './apps.jsx'
-import { focusReducer } from './focus.js'
+import { TouchHud } from './DeskStage.jsx'
+import { computeCameraFraming, focusReducer, SPOTS } from './focus.js'
 import { createSnake, stepSnake, turnSnake } from './games.js'
 import { runShell } from './shell.js'
 import System7 from './System7.jsx'
@@ -57,6 +58,14 @@ describe('Soviet Windows log-on screen', () => {
     await vi.advanceTimersByTimeAsync(800)
     await vi.waitFor(() => expect(onLogin).toHaveBeenCalledOnce())
     vi.useRealTimers()
+  })
+
+  it('offers an accessible skip button during the boot screen for mobile and desktop users', async () => {
+    const user = userEvent.setup()
+    render(<XpLogin onLogin={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: /power on/i }))
+    await user.click(screen.getByRole('button', { name: /skip/i }))
+    expect(await screen.findByRole('button', { name: /guest/i })).toBeInTheDocument()
   })
 })
 
@@ -137,6 +146,64 @@ describe('System 7 desktop', () => {
     await user.dblClick(screen.getByRole('button', { name: 'Projects' }))
     await user.type(screen.getByRole('searchbox', { name: 'Find projects' }), 'nothing-matches')
     expect(screen.getByText('No disks match.')).toBeInTheDocument()
+  })
+
+  it('keeps portrait mobile camera inside the room while preserving desktop framing', () => {
+    expect(computeCameraFraming('desk', 1280 / 800)).toEqual({ fov: 40, pullBack: 1 })
+    const portrait = computeCameraFraming('desk', 390 / 844)
+    expect(portrait.fov).toBeGreaterThan(50)
+    const camY = SPOTS.desk.target[1] + (SPOTS.desk.position[1] - SPOTS.desk.target[1]) * portrait.pullBack
+    const camZ = SPOTS.desk.target[2] + (SPOTS.desk.position[2] - SPOTS.desk.target[2]) * portrait.pullBack
+    expect(camY).toBeLessThan(2.7)
+    expect(camZ).toBeLessThan(5)
+    expect(computeCameraFraming('mac', 390 / 844).pullBack).toBeLessThanOrEqual(1.75)
+  })
+
+  it('provides touch HUD controls for CRT games, floppy disks, radio, and Mac shortcuts', async () => {
+    const user = userEvent.setup()
+    const crtControlRef = { current: { pressStart: vi.fn(), turn: vi.fn(), setPaddle: vi.fn() } }
+    const onInsertCart = vi.fn()
+    const onFocusCrt = vi.fn()
+    const onInsertDisk = vi.fn()
+    const onOpenApp = vi.fn()
+    const radio = { paused: true, track: { name: 'Adhoora.' }, tune: vi.fn(), togglePlay: vi.fn() }
+
+    const { rerender } = render(
+      <TouchHud top="crt" cart="snake" projects={projects} browserSlug={null} radio={radio} onInsertCart={onInsertCart} onFocusCrt={onFocusCrt} onInsertDisk={onInsertDisk} onOpenApp={onOpenApp} crtControlRef={crtControlRef} />,
+    )
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Move up' }))
+    expect(crtControlRef.current.turn).toHaveBeenCalledWith(0, -1)
+    await user.click(screen.getByRole('button', { name: 'Start or pause game' }))
+    expect(crtControlRef.current.pressStart).toHaveBeenCalledOnce()
+
+    rerender(
+      <TouchHud top="crt" cart="bricks" projects={projects} browserSlug={null} radio={radio} onInsertCart={onInsertCart} onFocusCrt={onFocusCrt} onInsertDisk={onInsertDisk} onOpenApp={onOpenApp} crtControlRef={crtControlRef} />,
+    )
+    const leftBtn = screen.getByRole('button', { name: 'Move left' })
+    fireEvent.pointerDown(leftBtn)
+    expect(crtControlRef.current.setPaddle).toHaveBeenLastCalledWith(true, false)
+    fireEvent.pointerCancel(leftBtn)
+    expect(crtControlRef.current.setPaddle).toHaveBeenLastCalledWith(false, false)
+
+    rerender(
+      <TouchHud top="rack" cart={null} projects={projects} browserSlug={null} radio={radio} onInsertCart={onInsertCart} onFocusCrt={onFocusCrt} onInsertDisk={onInsertDisk} onOpenApp={onOpenApp} crtControlRef={crtControlRef} />,
+    )
+    await user.click(screen.getByRole('button', { name: 'DevTrack' }))
+    expect(onInsertDisk).toHaveBeenCalledWith('DevTrack')
+
+    rerender(
+      <TouchHud top="radio" cart={null} projects={projects} browserSlug={null} radio={radio} onInsertCart={onInsertCart} onFocusCrt={onFocusCrt} onInsertDisk={onInsertDisk} onOpenApp={onOpenApp} crtControlRef={crtControlRef} />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Play radio' }))
+    expect(radio.togglePlay).toHaveBeenCalledOnce()
+    await user.click(screen.getByRole('button', { name: 'Next station' }))
+    expect(radio.tune).toHaveBeenCalledWith(1)
+
+    rerender(
+      <TouchHud top="mac" cart={null} projects={projects} browserSlug={null} radio={radio} onInsertCart={onInsertCart} onFocusCrt={onFocusCrt} onInsertDisk={onInsertDisk} onOpenApp={onOpenApp} crtControlRef={crtControlRef} />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Terminal' }))
+    expect(onOpenApp).toHaveBeenCalledWith('terminal')
   })
 
   it('flips Rolodex cards with the tabs', async () => {

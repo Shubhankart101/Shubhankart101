@@ -65,7 +65,7 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
       const offset = (current.length % 5) * 18
       const size = { ...defaults, ...extra }
       const x = Math.max(6, Math.min(172 + offset, SCREEN_W - size.w - 6))
-      const y = Math.min(28 + offset, SCREEN_H - size.h - 6)
+      const y = Math.max(24, Math.min(28 + offset, SCREEN_H - size.h - 6))
       return [...current, { id, x, y, zoomed: false, rolled: false, z: zRef.current, ...defaults, ...extra }]
     })
   }
@@ -97,7 +97,7 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
   }, [request]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function startDrag(event, win) {
-    if (event.button !== 0 || win.zoomed) return
+    if (event.button !== 0 || event.isPrimary === false || win.zoomed) return
     raise(win.id)
     const root = rootRef.current
     const scale = root ? root.getBoundingClientRect().width / root.offsetWidth || 1 : 1
@@ -106,9 +106,14 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
       x: Math.min(SCREEN_W - 40, Math.max(-win.w + 60, start.wx + (moveEvent.clientX - start.x) / scale)),
       y: Math.min(SCREEN_H - 30, Math.max(20, start.wy + (moveEvent.clientY - start.y) / scale)),
     })
-    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
+    const up = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+    }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
   }
 
   function handleTerminalAction(action) {

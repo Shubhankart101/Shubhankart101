@@ -1,5 +1,5 @@
 /* "Soviet Windows": a 2001-style log-on screen in red and gold. Power button → boot (Kalinka) → user picker → anthem → desk. */
-.sw-power-screen, .xp-boot, .xp-login, .xp-off { position: fixed; z-index: 500; inset: 0; font-family: Tahoma, Verdana, 'Segoe UI', sans-serif; user-select: none; }
+.sw-power-screen, .xp-boot, .xp-login, .xp-off { position: fixed; z-index: 500; inset: 0; font-family: Tahoma, Verdana, 'Segoe UI', sans-serif; user-select: none; touch-action: manipulation; }
 .xp-boot :is(h1, p, small, span, b), .xp-login :is(h1, p, small, span), .sw-power-screen p { font-family: Tahoma, Verdana, 'Segoe UI', sans-serif; letter-spacing: 0; }
 
 .sw-power-screen { display: grid; place-content: center; justify-items: center; gap: 18px; background: radial-gradient(circle at 50% 45%, #1a0605, #000 70%); color: #8a7a6a; }
@@ -19,8 +19,10 @@
 .xp-boot-bar i:nth-child(2) { animation-delay: .1s; }
 .xp-boot-bar i:nth-child(3) { animation-delay: .2s; }
 @keyframes xp-slide { from { left: -36px; } to { left: 160px; } }
-.xp-boot-foot { position: absolute; bottom: 28px; left: 32px; color: #ccc; font-size: 12px; }
-.xp-boot-skip { position: absolute; right: 32px; bottom: 28px; color: #777; font-size: 12px; }
+.xp-boot-meta { position: absolute; right: 32px; bottom: max(20px, env(safe-area-inset-bottom, 0px)); left: 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.xp-boot-foot { color: #ccc; font-size: 12px; }
+.xp-boot-skip { padding: 6px 12px; border: 1px solid rgba(255, 211, 77, .45); border-radius: 3px; color: #ffe3c4; background: rgba(110, 10, 8, .35); font: 12px Tahoma, Verdana, sans-serif; white-space: nowrap; cursor: pointer; }
+.xp-boot-skip:hover, .xp-boot-skip:focus-visible { outline: 0; border-color: #ffd34d; color: #fff; }
 
 .xp-login { display: grid; grid-template-rows: 78px 1fr 92px; color: #fff; background: #b3201b; animation: xp-in 500ms ease; }
 @keyframes xp-in { from { opacity: 0; } }
@@ -32,7 +34,7 @@
 .xp-power i { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid #fff; border-radius: 4px; background: linear-gradient(#f39169, #d9471b); font-style: normal; font-size: 15px; box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
 .xp-power:hover { text-decoration: underline; }
 
-.xp-middle { position: relative; display: grid; grid-template-columns: 1fr 2px 1fr; align-items: center; overflow: hidden; background: radial-gradient(circle at 18% 14%, #e8574a 0, #b3201b 42%, #8a1310 100%); }
+.xp-middle { position: relative; display: grid; grid-template-columns: 1fr 2px 1fr; align-items: center; overflow-x: hidden; overflow-y: auto; background: radial-gradient(circle at 18% 14%, #e8574a 0, #b3201b 42%, #8a1310 100%); }
 .xp-middle::before { position: absolute; top: 50%; left: 18%; width: 520px; height: 520px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,3 39.5,24 61.5,24 43.5,37 50.5,59 32,45.5 13.5,59 20.5,37 2.5,24 24.5,24' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat; content: ''; opacity: .05; transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; }
 .xp-left { position: relative; justify-self: end; display: grid; justify-items: end; gap: 6px; padding-right: 44px; text-align: right; }
 .xp-left h1 { margin: 0; font-size: 38px; font-weight: 700; letter-spacing: -.5px; }
@@ -55,7 +57,7 @@
 .xp-welcome .xp-boot-bar { grid-row: auto; margin-top: 14px; border-color: #ffd34d; }
 .sw-logoff { gap: 4px; }
 .sw-logoff p { font-size: 56px; }
-.sw-skip { margin-top: 10px; padding: 4px 12px; border: 1px solid rgba(255, 211, 77, .5); border-radius: 3px; color: #ffe3c4; background: rgba(110, 10, 8, .5); font: 12px Tahoma, Verdana, sans-serif; cursor: pointer; }
+.sw-skip { margin-top: 10px; min-height: 36px; padding: 6px 16px; border: 1px solid rgba(255, 211, 77, .5); border-radius: 3px; color: #ffe3c4; background: rgba(110, 10, 8, .5); font: 13px Tahoma, Verdana, sans-serif; cursor: pointer; }
 .sw-skip:hover, .sw-skip:focus-visible { outline: 0; border-color: #ffd34d; color: #fff; }
 .xp-login.is-leaving { opacity: 0; transition: opacity 700ms ease; }
 
@@ -65,16 +67,33 @@
 .sw-star { filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
 
 @media (max-width: 760px) {
-  .xp-login { grid-template-rows: 54px 1fr auto; }
-  .xp-middle { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center; gap: 24px; }
+  .xp-login { grid-template-rows: 48px 1fr auto; }
+  .xp-middle { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center; gap: 20px; padding: 16px; }
   .xp-left { justify-self: center; justify-items: center; padding: 0; text-align: center; }
+  .xp-left h1 { font-size: clamp(28px, 7.5vw, 38px); }
+  .xp-left p { margin-top: 10px; font-size: 16px; }
   .xp-divider { display: none; }
   .xp-right { justify-self: center; padding: 0; }
-  .xp-user { width: min(340px, 86vw); }
-  .xp-bottom { flex-direction: column; padding: 14px 20px; }
+  .xp-user { width: min(340px, 88vw); }
+  .xp-bottom { flex-direction: column; gap: 10px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .xp-power { min-height: 40px; }
   .xp-bottom p { text-align: center; }
-  .xp-boot-brand p { font-size: 32px; }
-  .xp-welcome p { font-size: 40px; }
+  .xp-boot { padding: 20px; }
+  .xp-boot-brand { gap: 14px; }
+  .xp-boot-brand p { font-size: clamp(24px, 7vw, 32px); }
+  .xp-boot-meta { right: 16px; left: 16px; flex-direction: column-reverse; align-items: center; gap: 12px; text-align: center; }
+  .xp-boot-skip { min-height: 40px; padding: 8px 18px; font-size: 13px; }
+  .xp-welcome { padding-inline: 16px; text-align: center; }
+  .xp-welcome p, .sw-logoff p { font-size: clamp(26px, 8.5vw, 40px); }
+  .xp-off { padding: 20px; font-size: 18px; }
+}
+@media (max-height: 500px) {
+  .xp-login { grid-template-rows: 28px 1fr auto; }
+  .xp-middle { grid-template-columns: 1fr 2px 1fr; grid-template-rows: 1fr; gap: 16px; }
+  .xp-left { justify-self: end; justify-items: end; padding-right: 16px; text-align: right; }
+  .xp-left p { margin-top: 8px; font-size: 14px; }
+  .xp-right { justify-self: start; padding-left: 12px; }
+  .xp-boot-bar { margin-top: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .xp-boot-bar i, .sw-power-on span { animation: none; }

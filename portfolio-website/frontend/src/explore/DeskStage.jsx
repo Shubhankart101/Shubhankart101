@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { BEAT_SPOT, focusReducer, SPOTS } from './focus.js'
-import { GameCorner } from './GameCorner.jsx'
+import { BEAT_SPOT, computeCameraFraming, focusReducer, SPOTS } from './focus.js'
+import { CARTS, GameCorner } from './GameCorner.jsx'
 import { DeskContext } from './kit.jsx'
 import { FloppyRack, Keyboard, Macintosh, Mouse, RACK_SIZE } from './Macintosh.jsx'
 import { Rolodex } from './Rolodex.jsx'
@@ -57,16 +57,22 @@ function CameraRig({ spotId, mode }) {
   const goalPosition = useMemo(() => new THREE.Vector3(), [])
   const goalTarget = useMemo(() => new THREE.Vector3(), [])
   const target = useRef(new THREE.Vector3(...SPOTS.desk.target))
+  const stableAspect = useRef(null)
 
   useEffect(() => { invalidate() }, [spotId, size.width, size.height, invalidate])
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05)
     const spot = SPOTS[spotId] ?? SPOTS.desk
-    // Spots are framed for landscape; pull the camera back on taller viewports so props still fit.
-    // On phones the Mac is the destination, so it gets a gentler pull-back to keep its screen readable.
-    const aspect = size.width / size.height
-    const pullBack = Math.max(1, (spotId === 'mac' ? 0.95 : 1.5) / aspect)
+    const rawAspect = size.width / Math.max(1, size.height)
+    const typingInDesk = size.width <= 768 && typeof document !== 'undefined' && document.activeElement?.matches?.('input, textarea, select')
+    if (!typingInDesk || stableAspect.current === null) stableAspect.current = rawAspect
+    const aspect = stableAspect.current
+    const { fov: targetFov, pullBack } = computeCameraFraming(spotId, aspect)
+    if (Math.abs(camera.fov - targetFov) > 0.1) {
+      camera.fov = targetFov
+      camera.updateProjectionMatrix()
+    }
     goalTarget.fromArray(spot.target)
     goalPosition.fromArray(spot.position).sub(goalTarget).multiplyScalar(pullBack).add(goalTarget)
     if (mode === 'explore' && spotId === 'desk') {
@@ -109,6 +115,122 @@ function Scene({ spotId, mode }) {
   )
 }
 
+export function TouchHud({
+  top,
+  cart,
+  projects,
+  browserSlug,
+  radio,
+  onInsertCart,
+  onFocusCrt,
+  onInsertDisk,
+  onOpenApp,
+  crtControlRef,
+}) {
+  return (
+    <>
+      {top === 'games' && (
+        <div className="hud-touch-bar hud-touch-only" role="group" aria-label="Cartridge controls">
+          {CARTS.map((item) => (
+            <button key={item.id} type="button" className={`hud-btn${cart === item.id ? ' is-active' : ''}`} onClick={() => onInsertCart(item.id)}>
+              {item.title}
+            </button>
+          ))}
+          <button type="button" className="hud-btn" onClick={onFocusCrt}>Focus CRT →</button>
+        </div>
+      )}
+      {top === 'crt' && (
+        <div className="hud-crt-pad hud-touch-only" role="group" aria-label="Touch game controller">
+          {cart === 'snake' ? (
+            <div className="hud-dpad">
+              <button type="button" className="hud-btn hud-dpad-up" onPointerDown={() => crtControlRef.current?.turn(0, -1)} aria-label="Move up">▲</button>
+              <button type="button" className="hud-btn hud-dpad-left" onPointerDown={() => crtControlRef.current?.turn(-1, 0)} aria-label="Move left">◀</button>
+              <button type="button" className="hud-btn hud-dpad-right" onPointerDown={() => crtControlRef.current?.turn(1, 0)} aria-label="Move right">▶</button>
+              <button type="button" className="hud-btn hud-dpad-down" onPointerDown={() => crtControlRef.current?.turn(0, 1)} aria-label="Move down">▼</button>
+            </div>
+          ) : cart === 'bricks' ? (
+            <div className="hud-paddle-keys">
+              <button
+                type="button"
+                className="hud-btn"
+                onPointerDown={() => crtControlRef.current?.setPaddle(true, false)}
+                onPointerUp={() => crtControlRef.current?.setPaddle(false, false)}
+                onPointerCancel={() => crtControlRef.current?.setPaddle(false, false)}
+                onPointerLeave={() => crtControlRef.current?.setPaddle(false, false)}
+                aria-label="Move left"
+              >
+                ◀ Left
+              </button>
+              <button
+                type="button"
+                className="hud-btn"
+                onPointerDown={() => crtControlRef.current?.setPaddle(false, true)}
+                onPointerUp={() => crtControlRef.current?.setPaddle(false, false)}
+                onPointerCancel={() => crtControlRef.current?.setPaddle(false, false)}
+                onPointerLeave={() => crtControlRef.current?.setPaddle(false, false)}
+                aria-label="Move right"
+              >
+                Right ▶
+              </button>
+            </div>
+          ) : null}
+          <div className="hud-pad-actions">
+            {cart && (
+              <button type="button" className="hud-btn hud-btn-primary" onClick={() => crtControlRef.current?.pressStart()} aria-label="Start or pause game">
+                Start / Pause
+              </button>
+            )}
+            {!cart && CARTS.map((item) => (
+              <button key={item.id} type="button" className="hud-btn" onClick={() => onInsertCart(item.id)}>
+                Load {item.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {top === 'rack' && (
+        <div className="hud-disk-tray hud-touch-only" role="group" aria-label="Featured project disks">
+          {projects.slice(0, RACK_SIZE).map((project) => (
+            <button
+              key={project.slug}
+              type="button"
+              className={`hud-btn${browserSlug === project.slug ? ' is-active' : ''}`}
+              onClick={() => onInsertDisk(project.slug)}
+            >
+              {project.title}
+            </button>
+          ))}
+        </div>
+      )}
+      {top === 'radio' && radio && (
+        <div className="hud-touch-bar hud-touch-only" role="group" aria-label="Radio controls">
+          <button type="button" className="hud-btn" onClick={() => radio.tune(-1)} aria-label="Previous station">◀◀</button>
+          <button type="button" className="hud-btn hud-btn-primary" onClick={radio.togglePlay} aria-label={radio.paused ? 'Play radio' : 'Pause radio'}>
+            {radio.paused ? '▶ Play' : '❚❚ Pause'}
+          </button>
+          <button type="button" className="hud-btn" onClick={() => radio.tune(1)} aria-label="Next station">▶▶</button>
+          {radio.track && <span className="hud-radio-track">{radio.track.name}</span>}
+        </div>
+      )}
+      {top === 'mac' && (
+        <div className="hud-touch-bar hud-touch-only" role="group" aria-label="Quick Mac apps">
+          {[
+            ['projects', 'Projects'],
+            ['career', 'Career'],
+            ['mail', 'Mail'],
+            ['terminal', 'Terminal'],
+            ['resume', 'Resume'],
+          ].map(([id, label]) => (
+            <button key={id} type="button" className="hud-btn" onClick={() => onOpenApp(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+
 export default function DeskStage({ mode, beat, projects: allProjects, profile, resumeUrl, onEnterExplore, onExitExplore, onLogOff }) {
   const projects = useMemo(() => allProjects.filter((project) => isFeatured(project.slug)), [allProjects])
   const [stack, dispatch] = useReducer(focusReducer, ['desk'])
@@ -126,6 +248,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const clearToken = useRef(0)
   const flyingRef = useRef(null)
   const escapeRef = useRef(() => false)
+  const crtControlRef = useRef(null)
   const timers = useRef([])
   const top = stack.at(-1)
   const spotId = mode === 'explore' ? top : (BEAT_SPOT[beat] ?? 'desk')
@@ -240,6 +363,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     openApp,
     radio,
     escapeRef,
+    crtControlRef,
   }
 
   return (
@@ -276,7 +400,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
               {stack.map((id) => <li key={id}>{SPOTS[id].label}</li>)}
             </ol>
             <div className="hud-right">
-              <button type="button" className="hud-btn" onClick={back} disabled={stack.length < 2}>Back · Esc</button>
+              <button type="button" className="hud-btn" onClick={back} disabled={stack.length < 2}>Back<span className="hud-btn-kbd"> · Esc</span></button>
               <button type="button" className="hud-btn" aria-pressed={!muted} onClick={desk.toggleMute}>{muted ? 'Sound off' : 'Sound on'}</button>
               <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={desk.toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
               {onLogOff && <button type="button" className="hud-btn" onClick={() => { sound.back(); onLogOff() }}>Log off</button>}
@@ -306,7 +430,19 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
           {top === 'radio' && radio.preview && (
             <button type="button" className="hud-btn hud-spotify" onClick={radio.signIn}>Playing 30-second previews · Log in to Spotify for full songs ↗</button>
           )}
-          <p className="hud-caption"><span aria-hidden="true" />{hovered ? `Hover: ${hovered.name}` : CAPTIONS[top]}</p>
+          <TouchHud
+            top={top}
+            cart={cart}
+            projects={projects}
+            browserSlug={browserSlug}
+            radio={radio}
+            onInsertCart={insertCart}
+            onFocusCrt={() => dispatch({ type: 'focus', id: 'crt' })}
+            onInsertDisk={insertDisk}
+            onOpenApp={openApp}
+            crtControlRef={crtControlRef}
+          />
+          <p className={`hud-caption${top !== 'desk' ? ' is-touch-hidden' : ''}`}><span aria-hidden="true" />{hovered ? `Hover: ${hovered.name}` : CAPTIONS[top]}</p>
           <p className="hud-hint">{HINTS[top]}</p>
         </div>
       )}

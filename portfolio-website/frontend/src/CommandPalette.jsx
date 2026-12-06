@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowUpRight, Search, X } from 'lucide-react'
+import { answerPortfolioQuestion } from './data/concierge.js'
 
 export default function CommandPalette({
   open,
@@ -35,12 +36,15 @@ export default function CommandPalette({
   }
 
   const normalized = query.trim().toLowerCase()
+  const conciergeReply = query.trim().length >= 2 ? answerPortfolioQuestion(query, projects) : null
   const items = [
     { id: 'sec-work', type: 'Section', title: 'Selected Work & Projects', action: () => jumpToSection('work') },
+    { id: 'sec-arch', type: 'Section', title: 'Interactive Architecture Map', action: () => jumpToSection('architecture') },
     { id: 'sec-approach', type: 'Section', title: 'Field Delivery Loop (Interactive Stages)', action: () => jumpToSection('approach') },
     { id: 'sec-creds', type: 'Section', title: 'Verified Certifications, Skills & Runbooks', action: () => jumpToSection('credentials') },
     { id: 'sec-github', type: 'Section', title: 'GitHub Public Repository Stats', action: () => jumpToSection('github') },
     { id: 'sec-spotify', type: 'Section', title: 'Interactive Spotify Player Deck', action: () => jumpToSection('spotify') },
+    { id: 'sec-guestbook', type: 'Section', title: 'Retro Desk Guestbook', action: () => jumpToSection('guestbook') },
     { id: 'act-email', type: 'Action', title: 'Copy Email (shubhankar.thapliyal@gmail.com)', action: () => { onCopyEmail?.(); handleClose() } },
     ...(onPreviewResume ? [{ id: 'act-resume-preview', type: 'Action', title: 'Preview Inline Resume / CV', action: () => { handleClose(); onPreviewResume() } }] : []),
     { id: 'act-resume', type: 'Action', title: 'Download Updated Resume PDF', action: () => { window.open(resumeUrl, '_blank', 'noreferrer'); handleClose() } },
@@ -70,10 +74,33 @@ export default function CommandPalette({
             autoFocus
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filter sections, projects, skills, or actions..."
+            placeholder="Ask a question (e.g. LangGraph, Azure, experience) or jump..."
             aria-label="Filter quick jump commands"
           />
         </label>
+        {conciergeReply && (
+          <div className="cmd-concierge" aria-live="polite">
+            <span className="cmd-result-type">Ask My Work · Concierge</span>
+            <p className="cmd-concierge-text">{conciergeReply.answer}</p>
+            {conciergeReply.matches?.length > 0 && (
+              <div className="cmd-concierge-matches">
+                {conciergeReply.matches.map((match) => (
+                  <button
+                    key={match.slug}
+                    type="button"
+                    className="workbench-pill"
+                    onClick={() => {
+                      handleClose()
+                      onOpenProject?.(match.slug)
+                    }}
+                  >
+                    {match.title} <ArrowUpRight size={12} />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <ul className="cmd-results">
           {items.length > 0 ? items.map((entry) => (
             <li key={entry.id}>

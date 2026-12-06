@@ -1,7 +1,10 @@
 // Tiny sound kit: UI blips are synthesized with Web Audio; the log-on music is recorded audio.
 let context = null
 let muted = false
+let ambientOn = false
+let ambientNode = null
 const listeners = new Set()
+const ambientListeners = new Set()
 
 function audio() {
   if (muted || typeof window === 'undefined') return null
@@ -10,6 +13,51 @@ function audio() {
   context ??= new AudioContextClass()
   if (context.state === 'suspended') context.resume()
   return context
+}
+
+function stopAmbientNode() {
+  if (!ambientNode) return
+  try {
+    ambientNode.source.stop()
+    ambientNode.source.disconnect()
+    ambientNode.gain.disconnect()
+  } catch {
+    // Ignore stop errors if context already closed
+  }
+  ambientNode = null
+}
+
+function syncAmbientAudio() {
+  if (muted || !ambientOn) {
+    stopAmbientNode()
+    return
+  }
+  const ctx = audio()
+  if (!ctx || ambientNode) return
+  try {
+    const length = Math.max(1, ctx.sampleRate * 2)
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate)
+    const data = buffer.getChannelData(0)
+    let last = 0
+    for (let i = 0; i < length; i += 1) {
+      const white = Math.random() * 2 - 1
+      last = (last + 0.02 * white) / 1.02
+      data[i] = last * 3.5
+    }
+    const source = ctx.createBufferSource()
+    source.buffer = buffer
+    source.loop = true
+    const filter = ctx.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.value = 380
+    const gain = ctx.createGain()
+    gain.gain.value = 0.035
+    source.connect(filter).connect(gain).connect(ctx.destination)
+    source.start()
+    ambientNode = { source, gain }
+  } catch {
+    ambientNode = null
+  }
 }
 
 function tone(frequency, duration, { type = 'square', volume = 0.04, delay = 0 } = {}) {
@@ -116,12 +164,29 @@ export const sound = {
       if (muted) context.suspend?.().catch?.(() => {})
       else if (context.state === 'suspended') context.resume?.().catch?.(() => {})
     }
+    syncAmbientAudio()
     listeners.forEach((listener) => listener(muted))
   },
   subscribe(listener) {
     listeners.add(listener)
     return () => listeners.delete(listener)
   },
+  isAmbienceOn: () => ambientOn,
+  setAmbience(value) {
+    ambientOn = Boolean(value)
+    syncAmbientAudio()
+    ambientListeners.forEach((listener) => listener(ambientOn))
+  },
+  subscribeAmbience(listener) {
+    ambientListeners.add(listener)
+    return () => ambientListeners.delete(listener)
+  },
+  startGame: () => {
+    tone(523, 0.07, { volume: 0.035 })
+    tone(659, 0.07, { delay: 0.07, volume: 0.035 })
+    tone(784, 0.12, { delay: 0.14, volume: 0.04 })
+  },
+  paddle: () => tone(520, 0.035, { type: 'triangle', volume: 0.025 }),
   hover: () => tone(1320, 0.04, { volume: 0.015 }),
   click: () => tone(660, 0.06, { volume: 0.03 }),
   back: () => tone(440, 0.07, { volume: 0.03 }),

@@ -22,6 +22,19 @@ test.describe('portfolio browser smoke tests', () => {
       })
     })
     expect(untransformedVisible).toBe(false)
+
+    // Interactive Architecture Map, Retro Guestbook, and live status badge work cleanly in Legacy view.
+    const archHeading = page.getByRole('heading', { name: /interactive architecture map/i })
+    await archHeading.scrollIntoViewIfNeeded()
+    await expect(archHeading).toBeVisible()
+    await page.getByRole('button', { name: /agentic ai & rag/i }).click()
+
+    await page.getByLabel('Visitor name').fill('E2E Verifier')
+    await page.getByLabel('Guestbook note').fill('Verified Architecture Map and retro Guestbook in Playwright!')
+    await page.getByRole('button', { name: /sign guestbook/i }).click()
+    await expect(page.getByText('Verified Architecture Map and retro Guestbook in Playwright!')).toBeVisible()
+    await expect(page.getByLabel('Live platform deployment status')).toContainText('ONLINE')
+
     expect(errors).toEqual([])
   })
 
@@ -43,6 +56,9 @@ test.describe('portfolio browser smoke tests', () => {
     await page.getByRole('button', { name: /switch to new 3d desk view/i }).click()
     await page.waitForSelector('main.desk-3d.is-exploring canvas')
     await expect(page.getByRole('button', { name: /lamp on/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /desk secrets progress/i })).toContainText('★ 0/5')
+    await page.getByRole('button', { name: /lamp on/i }).click()
+    await expect(page.getByRole('button', { name: /desk secrets progress/i })).toContainText('★ 1/5')
     expect(errors).toEqual([])
   })
 })

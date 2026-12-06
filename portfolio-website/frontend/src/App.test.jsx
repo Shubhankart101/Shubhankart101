@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import Portfolio from './Portfolio.jsx'
 import RecoveryPage from './RecoveryPage.jsx'
-import { createContact, getGithubRepos, getProfile, getProject, getProjects, getSpotifyData } from './api.js'
+import { addGuestbookEntry, createContact, getGithubRepos, getGuestbook, getPlatformStatus, getProfile, getProject, getProjects, getSpotifyData } from './api.js'
 
 vi.mock('./explore/DeskStage.jsx', () => ({
   default: ({ onOpenClassic }) => (
@@ -17,8 +17,11 @@ vi.mock('./api.js', () => ({
   apiBaseUrl: '/api',
   hasConfiguredApi: true,
   hasContactEndpoint: true,
+  addGuestbookEntry: vi.fn(),
   createContact: vi.fn(),
   getGithubRepos: vi.fn(),
+  getGuestbook: vi.fn(),
+  getPlatformStatus: vi.fn(),
   getProfile: vi.fn(),
   getProject: vi.fn(),
   getProjects: vi.fn(),
@@ -73,6 +76,14 @@ describe('portfolio website', () => {
     getProjects.mockImplementation(async (params) => filterProjects(params))
     getProject.mockImplementation(async (slug) => projects.find((project) => project.slug === slug))
     createContact.mockResolvedValue({ id: 1 })
+    getGuestbook.mockResolvedValue([
+      { id: 'seed-1', author: 'Desk Monitor', badge: 'SYSTEM 7', note: 'Production is steady.' },
+    ])
+    addGuestbookEntry.mockImplementation(async ({ author, badge, note }) => [
+      { id: 'new-1', author, badge, note },
+      { id: 'seed-1', author: 'Desk Monitor', badge: 'SYSTEM 7', note: 'Production is steady.' },
+    ])
+    getPlatformStatus.mockResolvedValue({ status: 'ONLINE', sha: 'abc1234', updatedAt: '' })
   })
 
   it('keeps the README backup available from app error pages', () => {
@@ -367,7 +378,7 @@ describe('portfolio website', () => {
     expect(screen.getByText(/termination reason \(OOMKilled\)/i)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /interactive skill filter/i }))
-    await user.click(screen.getByRole('button', { name: /terraform/i }))
+    await user.click(within(document.getElementById('credentials')).getByRole('button', { name: /terraform/i }))
     await waitFor(() => expect(getProjects).toHaveBeenLastCalledWith(expect.objectContaining({ q: 'Terraform' })))
 
     await user.click(screen.getByRole('button', { name: /open quick jump palette/i }))
@@ -502,5 +513,35 @@ describe('portfolio website', () => {
     fireEvent.submit(screen.getByLabelText('What are you working on?').closest('form'))
 
     expect(await screen.findByRole('link', { name: /open prefilled email/i })).toHaveAttribute('href', relayError.mailtoUrl)
+  })
+
+  it('supports Architecture Map topology filtering, CommandPalette concierge, Guestbook signing, and live platform badge', async () => {
+    const user = userEvent.setup()
+    render(<Portfolio />)
+
+    // Footer renders live platform deployment badge.
+    expect(await screen.findByLabelText(/live platform deployment status/i)).toHaveTextContent('ONLINE · abc1234')
+
+    // Architecture Map switches pillars and opens mapped repositories.
+    const archSection = document.getElementById('architecture')
+    await user.click(within(archSection).getByRole('button', { name: /backend apis/i }))
+    await user.click(within(archSection).getByRole('button', { name: /devtrack/i }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('heading', { name: 'DevTrack' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Close project details' }))
+
+    // CommandPalette inline Ask My Work concierge answers portfolio queries.
+    await user.click(screen.getByRole('button', { name: /quick jump/i }))
+    const palette = await screen.findByRole('dialog')
+    await user.type(within(palette).getByRole('searchbox'), 'Django')
+    expect(within(palette).getByText(/Ask My Work/i)).toBeInTheDocument()
+    expect(within(palette).getByRole('button', { name: /CollabDocs/i })).toBeInTheDocument()
+    await user.click(within(palette).getByRole('button', { name: /close quick jump/i }))
+
+    // Guestbook form submits signature and updates the log.
+    await user.type(screen.getByLabelText('Visitor name'), 'Priya')
+    await user.type(screen.getByLabelText('Guestbook note'), 'Great Terraform architecture overview!')
+    await user.click(screen.getByRole('button', { name: /sign guestbook/i }))
+    expect(await screen.findByText('Great Terraform architecture overview!')).toBeInTheDocument()
   })
 })

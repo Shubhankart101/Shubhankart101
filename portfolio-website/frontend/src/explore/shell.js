@@ -1,10 +1,12 @@
+import { answerPortfolioQuestion } from '../data/concierge.js'
 import { about, career, credentials } from './content.js'
+import { DESK_SECRETS, readUnlockedSecrets } from './secrets.js'
 
 // A small shell over a virtual file system for MacTerminal.
 export const HOME = '/Users/shubhankar'
 
 const COMMAND_NAMES = [
-  'ls', 'cd', 'pwd', 'cat', 'open', 'tree', 'man',
+  'ls', 'cd', 'pwd', 'cat', 'open', 'tree', 'man', 'ask', 'secrets', 'guestbook', 'status',
   'whoami', 'uname', 'neofetch', 'date', 'echo', 'contact',
   'terraform', 'kubectl', 'az', 'gh', 'clear', 'exit',
 ]
@@ -16,6 +18,10 @@ const MAN_PAGES = {
   open: 'open <project|file|dir> — open project floppy, Resume, or window',
   tree: 'tree — display virtual workstation hierarchy',
   man: 'man <command> — show command reference',
+  ask: 'ask "<question>" — ask the portfolio concierge about stack, projects, or experience',
+  secrets: 'secrets — inspect unlocked 3D desk secrets checklist',
+  guestbook: 'guestbook — open the retro Guestbook window',
+  status: 'status — show live platform & catalog health summary',
   terraform: 'terraform plan — preview IaC module & drift status',
   kubectl: 'kubectl get pods — inspect running workload pods',
   az: 'az account show — display Azure portfolio environment metadata',
@@ -115,7 +121,7 @@ export function completeShellInput(input, { cwd = HOME, projects = [] } = {}) {
   return { next: input, matches: candidates }
 }
 
-export function runShell(input, { cwd = HOME, projects = [], profile = {} } = {}) {
+export function runShell(input, { cwd = HOME, projects = [], profile = {}, secrets } = {}) {
   const fs = buildFileSystem(projects)
   const line = input.trim().replace(/\s+/g, ' ')
   const [command = '', ...args] = line.split(' ')
@@ -126,8 +132,29 @@ export function runShell(input, { cwd = HOME, projects = [], profile = {} } = {}
       return result([])
     case 'help':
       return result([
-        'Commands: ls · cd · pwd · cat · open · tree · man · whoami · neofetch · contact · clear · exit',
-        'DevOps:   terraform plan · kubectl get pods · az account show · gh repo list',
+        'Commands: ls · cd · pwd · cat · open · tree · ask · secrets · guestbook · clear · exit',
+        'DevOps:   terraform plan · kubectl get pods · az account show · gh repo list · status',
+      ])
+    case 'ask': {
+      const query = args.join(' ').replace(/^["']|["']$/g, '').trim()
+      if (!query) return result(['usage: ask "<question>" (e.g., ask "Which repos use LangGraph?")'])
+      const reply = answerPortfolioQuestion(query, projects)
+      const matchLines = (reply.matches || []).map((item) => `  • ${item.title} (${item.category}) — ${item.summary}`)
+      return result([reply.answer, ...(matchLines.length ? ['', ...matchLines] : [])])
+    }
+    case 'secrets': {
+      const unlocked = new Set(Array.isArray(secrets) ? secrets : readUnlockedSecrets())
+      return result([
+        `Desk Secrets (${unlocked.size}/${DESK_SECRETS.length}):`,
+        ...DESK_SECRETS.map((item) => `${unlocked.has(item.id) ? '[✓]' : '[ ]'} ${item.label} — ${item.hint}`),
+      ])
+    }
+    case 'guestbook':
+      return result(['Opening Guestbook ...'], { action: { type: 'openWindow', id: 'guestbook' } })
+    case 'status':
+      return result([
+        'Platform: Azure Static Web Apps + Netlify Parity',
+        `Catalog:  ${projects.length} featured disks · Guestbook & Contact live`,
       ])
     case 'man': {
       const target = (args[0] || '').toLowerCase()
@@ -221,7 +248,7 @@ export function runShell(input, { cwd = HOME, projects = [], profile = {} } = {}
     case 'gh':
       return result(projects.slice(0, 10).map((item) => `${item.slug} [${item.category}]`).concat(projects.length > 10 ? [`...and ${projects.length - 10} more (type ls Projects)`] : []))
     case 'sudo':
-      if (/^sudo rm -rf? ?\/?/.test(line) && line.includes('-rf')) return result(crashLines)
+      if (/^sudo rm -rf? ?\/?/.test(line) && line.includes('-rf')) return result(crashLines, { action: { type: 'secret', id: 'terminal' } })
       return result(['sudo: nice try. This incident will be reported to /dev/null.'])
     case 'rm':
       return result([line.includes('-rf') ? 'rm: refused.' : 'rm: permission denied. Nice try.'])

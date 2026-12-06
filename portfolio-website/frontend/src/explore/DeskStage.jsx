@@ -10,6 +10,7 @@ import { Rolodex } from './Rolodex.jsx'
 import { Radio } from './Radio.jsx'
 import { useSpotifyRadio } from './useSpotifyRadio.js'
 import { Cube, Headphones, Lamp, Lights, Mug, Phone, Room, Shelf } from './Room.jsx'
+import { GOLDEN_DISK_PROJECT, hasAllSecrets, readUnlockedSecrets, unlockSecret } from './secrets.js'
 import { sound } from './sound.js'
 import { about } from './content.js'
 import { isFeatured } from './featured.js'
@@ -227,11 +228,19 @@ export function TouchHud({
 }
 
 export default function DeskStage({ mode, beat, projects: allProjects, profile, resumeUrl, onEnterExplore, onExitExplore, onOpenClassic, onLogOff }) {
-  const projects = useMemo(() => allProjects.filter((project) => isFeatured(project.slug)), [allProjects])
+  const [unlockedSecrets, setUnlockedSecrets] = useState(() => readUnlockedSecrets())
+  const projects = useMemo(() => {
+    const base = allProjects.filter((project) => isFeatured(project.slug))
+    if (hasAllSecrets(unlockedSecrets) && !base.some((project) => project.slug === GOLDEN_DISK_PROJECT.slug)) {
+      return [...base, GOLDEN_DISK_PROJECT]
+    }
+    return base
+  }, [allProjects, unlockedSecrets])
   const [stack, dispatch] = useReducer(focusReducer, ['desk'])
   const [hovered, setHoveredState] = useState(null)
   const [lampOn, setLampOn] = useState(true)
   const [muted, setMuted] = useState(sound.isMuted())
+  const [ambienceOn, setAmbienceOn] = useState(sound.isAmbienceOn())
   const [browserSlug, setBrowserSlug] = useState(null)
   const [flying, setFlying] = useState(null)
   const [cart, setCart] = useState(null)
@@ -265,6 +274,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   }, [])
   useEffect(() => clearTimers, [clearTimers])
   useEffect(() => sound.subscribe(setMuted), [])
+  useEffect(() => sound.subscribeAmbience(setAmbienceOn), [])
 
   const resetExploreActivity = useCallback(() => {
     clearTimers()
@@ -303,13 +313,22 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     if (stack.length > 1) { sound.back(); dispatch({ type: 'back' }) } else exitExplore()
   }, [stack.length, exitExplore])
 
+  const handleUnlockSecret = useCallback((id) => {
+    setUnlockedSecrets(unlockSecret(id))
+  }, [])
+
   const toggleLamp = useCallback(() => {
     sound.lamp()
     setLampOn((value) => !value)
-  }, [])
+    handleUnlockSecret('lamp')
+  }, [handleUnlockSecret])
 
   const toggleMute = useCallback(() => {
     sound.setMuted(!sound.isMuted())
+  }, [])
+
+  const toggleAmbience = useCallback(() => {
+    sound.setAmbience(!sound.isAmbienceOn())
   }, [])
 
   useEffect(() => {
@@ -430,11 +449,13 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     radio: radioState,
     setEscapeHandler,
     setCrtControl,
+    unlockedSecrets,
+    unlockSecret: handleUnlockSecret,
   }), [
     mode, spotId, top, activeHovered, setHovered, clearHovered, back,
     lampOn, toggleLamp, muted, toggleMute, projects, profile, resumeUrl,
     browserSlug, flying, insertDisk, cart, insertCart, macRequest, openApp,
-    radioState, setEscapeHandler, setCrtControl,
+    radioState, setEscapeHandler, setCrtControl, unlockedSecrets, handleUnlockSecret,
   ])
 
   return (
@@ -478,7 +499,9 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
               )}
               <button type="button" className="hud-btn" onClick={back} disabled={stack.length < 2}>Back<span className="hud-btn-kbd"> · Esc</span></button>
               <button type="button" className="hud-btn" aria-pressed={!muted} onClick={toggleMute}>{muted ? 'Sound off' : 'Sound on'}</button>
+              <button type="button" className="hud-btn" aria-pressed={ambienceOn} onClick={toggleAmbience}>{ambienceOn ? 'Rain on' : 'Rain off'}</button>
               <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
+              <button type="button" className="hud-btn" onClick={() => openApp('monitor')} aria-label="Desk secrets progress">★ {unlockedSecrets.length}/5</button>
               {onLogOff && <button type="button" className="hud-btn" onClick={() => { resetExploreActivity(); sound.back(); onLogOff() }}>Log off</button>}
             </div>
           </div>

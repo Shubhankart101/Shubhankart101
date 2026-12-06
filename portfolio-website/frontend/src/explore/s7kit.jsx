@@ -9,6 +9,7 @@ export function Icon({ kind }) {
   if (kind === 'music') return <svg {...common}><path d="M6.5 3.5l7-2v9" fill="none" stroke="#000" /><path d="M6.5 3.5v9" stroke="#000" /><path d="M3.5 11.5h3v3h-3zM10.5 9.5h3v3h-3z" fill="#111" /></svg>
   if (kind === 'mail') return <svg {...common}><path d="M1.5 3.5h13v9h-13z" fill="#fff" stroke="#000" /><path d="M1.5 3.5l6.5 5 6.5-5" fill="none" stroke="#000" /></svg>
   if (kind === 'cert') return <svg {...common}><path d="M1.5 2.5h13v9h-13z" fill="#fff" stroke="#000" /><path d="M4 5.5h8M4 7.5h5" stroke="#000" /><path d="M10.5 9.5h3v3l-1.5-1-1.5 1z" fill="#c8402f" stroke="#000" /></svg>
+  if (kind === 'map') return <svg {...common}><rect x="1.5" y="1.5" width="4" height="4" fill="#008080" stroke="#000" /><rect x="10.5" y="1.5" width="4" height="4" fill="#fff" stroke="#000" /><rect x="6" y="10.5" width="4" height="4" fill="#e2632b" stroke="#000" /><path d="M5.5 3.5h5M8 5.5v5" stroke="#000" /></svg>
   return <svg {...common}><path d="M2.5 2.5h10l1 1v10h-11z" fill="#fff" stroke="#000" /><path d="M5 2.5h6v4h-6z" fill="#111" /><path d="M4.5 9.5h7v4h-7z" fill="#e9e3d1" stroke="#000" /></svg>
 }
 

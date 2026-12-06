@@ -57,6 +57,8 @@ export function Macintosh() {
               resumeUrl={desk.resumeUrl}
               browserSlug={desk.browserSlug}
               request={desk.macRequest}
+              secrets={desk.unlockedSecrets}
+              onUnlockSecret={desk.unlockSecret}
               onOpenProject={desk.insertDisk}
               onEject={desk.eject}
               onShutDown={desk.back}
@@ -131,23 +133,28 @@ function wrapLines(ctx, text, width) {
 function Floppy({ project, index, count }) {
   const desk = useDesk()
   const ref = useRef()
-  const color = DISK_COLORS[index % DISK_COLORS.length]
+  const isGold = project.slug === 'MinistryOfDevOpsGold'
+  const color = isGold ? '#f5c542' : DISK_COLORS[index % DISK_COLORS.length]
   const label = useCanvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#1b1b1b'; ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = '#f4efe1'; ctx.fillRect(22, 16, w - 44, 150)
+    ctx.fillStyle = isGold ? '#9a6b0e' : '#1b1b1b'; ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = isGold ? '#fff8db' : '#f4efe1'; ctx.fillRect(22, 16, w - 44, 150)
     ctx.fillStyle = color; ctx.fillRect(22, 16, w - 44, 22)
     ctx.fillStyle = '#111'; ctx.font = `700 28px ${PIXEL_FONT}`
     wrapLines(ctx, project.title, w - 64).forEach((line, row) => ctx.fillText(line, 32, 72 + row * 30))
     ctx.font = `500 13px ${MONO_FONT}`; ctx.fillStyle = '#4a4744'
     ctx.fillText(`${String(index + 1).padStart(2, '0')} · ${project.category}`, 32, 156)
-    ctx.fillStyle = '#9aa0a6'; ctx.fillRect(70, 186, 116, 70)
-    ctx.fillStyle = '#5c6166'; ctx.fillRect(150, 196, 22, 46)
-  }, [project.title, project.category, index, color])
+    ctx.fillStyle = isGold ? '#f2d27a' : '#9aa0a6'; ctx.fillRect(70, 186, 116, 70)
+    ctx.fillStyle = isGold ? '#b8872f' : '#5c6166'; ctx.fillRect(150, 196, 22, 46)
+  }, [project.title, project.category, index, color, isGold])
   const materials = useMemo(() => {
-    const body = new THREE.MeshStandardMaterial({ color: '#1b1b1b', roughness: 0.5 })
-    const face = new THREE.MeshStandardMaterial({ map: label, roughness: 0.6 })
+    const body = new THREE.MeshStandardMaterial({
+      color: isGold ? '#d4a017' : '#1b1b1b',
+      roughness: isGold ? 0.25 : 0.5,
+      metalness: isGold ? 0.75 : 0,
+    })
+    const face = new THREE.MeshStandardMaterial({ map: label, roughness: isGold ? 0.35 : 0.6, metalness: isGold ? 0.35 : 0 })
     return [face, face, body, body, body, body]
-  }, [label])
+  }, [label, isGold])
 
   const home = useMemo(() => new THREE.Vector3((index - (count - 1) / 2) * DISK_GAP, 0.112, 0), [index, count])
   const slot = useMemo(() => MAC_POSITION.clone().add(SLOT_OFFSET).sub(RACK_POSITION), [])

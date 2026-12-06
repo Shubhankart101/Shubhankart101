@@ -12,8 +12,10 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { apiBaseUrl, createContact, getProfile, getProject, getProjects, hasConfiguredApi, hasContactEndpoint } from './api.js'
+import { apiBaseUrl, createContact, getPlatformStatus, getProfile, getProject, getProjects, hasConfiguredApi, hasContactEndpoint } from './api.js'
 import { about, buildCaseStudy, career, certifications } from './data/portfolioContent.js'
+import { ArchitectureMap } from './components/ArchitectureMap.jsx'
+import { GuestbookSection } from './components/GuestbookSection.jsx'
 import CommandPalette from './CommandPalette.jsx'
 import CredentialsAndLab from './CredentialsAndLab.jsx'
 import DeliveryStory from './DeliveryStory.jsx'
@@ -205,6 +207,7 @@ export default function Portfolio() {
   const [toastMessage, setToastMessage] = useState('')
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [deskProjects, setDeskProjects] = useState([])
+  const [platformStatus, setPlatformStatus] = useState({ status: 'ONLINE', sha: 'main', updatedAt: '' })
   const [exploring, setExploring] = useState(false)
   const [loggedIn, setLoggedIn] = useState(() => {
     try { return typeof window !== 'undefined' && window.sessionStorage?.getItem('desk-session-active') === '1' } catch { return false }
@@ -244,6 +247,16 @@ export default function Portfolio() {
     }
     window.addEventListener('popstate', syncFromUrl)
     return () => window.removeEventListener('popstate', syncFromUrl)
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getPlatformStatus?.({ signal: controller.signal })
+      ?.then((info) => {
+        if (info?.status) setPlatformStatus(info)
+      })
+      .catch(() => {})
+    return () => controller.abort()
   }, [])
 
   const toastTimerRef = useRef(null)
@@ -488,6 +501,8 @@ export default function Portfolio() {
 
         <DeliveryStory />
 
+        <ArchitectureMap projects={projects} onSelectProject={(slug) => setActiveProject(slug)} />
+
         <RepositoryStats />
 
         <section className="experience-band" id="experience" aria-labelledby="experience-title">
@@ -550,6 +565,8 @@ export default function Portfolio() {
           </form> : <div className="contact-form contact-static mac-window" data-title="message.txt"><p>Email and LinkedIn remain direct.</p><a className="button button-dark form-submit" href={`mailto:${profile.email}`}>Email me <ArrowUpRight size={17} /></a></div>}
         </section>
 
+        <GuestbookSection />
+
         <section className="closer-section section-wrap" aria-labelledby="closer-title">
           <h2 id="closer-title">Every prop on this desk works.</h2>
           <p>{webgl ? 'Fly to the Mac, pick a floppy, put a cartridge in and play. Try the Terminal too, with something you would never run in production.' : <>Go on, open the Terminal on the Mac. Try <code>help</code>, or something you would never run in production.</>}</p>
@@ -606,7 +623,14 @@ export default function Portfolio() {
 
       <footer className="site-footer">
         <a className="brand" href="#top"><span className="brand-mark">ST</span><span className="brand-name">SHUBHANKAR<br />THAPLIYAL</span></a>
-        <p>Cloud platforms, built to hold up.</p><div className="footer-links">{webgl && <button className="back-top footer-view-switch" type="button" onClick={() => switchView(false)}>New view <ArrowUpRight size={15} /></button>}<a className="back-top" href={staticPortfolioUrl} target="_blank" rel="noreferrer">Static site backup <ArrowUpRight size={15} /></a><a className="back-top" href={profileReadmeUrl} target="_blank" rel="noreferrer">README backup <ArrowUpRight size={15} /></a><a className="back-top" href="#top">Back to top <ArrowUpRight size={15} /></a></div>
+        <p>Cloud platforms, built to hold up.</p>
+        <div className="footer-links">
+          <span className="status-pill" aria-label="Live platform deployment status"><i aria-hidden="true" />{platformStatus.status} · {platformStatus.sha}</span>
+          {webgl && <button className="back-top footer-view-switch" type="button" onClick={() => switchView(false)}>New view <ArrowUpRight size={15} /></button>}
+          <a className="back-top" href={staticPortfolioUrl} target="_blank" rel="noreferrer">Static site backup <ArrowUpRight size={15} /></a>
+          <a className="back-top" href={profileReadmeUrl} target="_blank" rel="noreferrer">README backup <ArrowUpRight size={15} /></a>
+          <a className="back-top" href="#top">Back to top <ArrowUpRight size={15} /></a>
+        </div>
       </footer>
       {activeProject && (
         <ProjectDialog

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import {
@@ -11,6 +11,7 @@ import {
 import { staticPortfolioUrl } from './content.js'
 import { LAMP_HITBOX } from './focus.js'
 import { Glow, Part, Prop } from './kit.jsx'
+import { getSkyPalette } from './secrets.js'
 import { sound } from './sound.js'
 
 const WOOD = '#a8763f'
@@ -101,11 +102,11 @@ function drawCeiling(ctx, w, h) {
 }
 
 function drawSkyline(ctx, w, h) {
+  const palette = getSkyPalette()
   const sky = ctx.createLinearGradient(0, 0, 0, h)
-  sky.addColorStop(0, '#1c2a55')
-  sky.addColorStop(0.5, '#5a4f86')
-  sky.addColorStop(0.78, '#e0846a')
-  sky.addColorStop(1, '#f6c27a')
+  sky.addColorStop(0, palette.skyTop)
+  sky.addColorStop(0.65, palette.skyBottom)
+  sky.addColorStop(1, palette.period === 'day' ? '#c8e4f8' : palette.skyBottom)
   ctx.fillStyle = sky
   ctx.fillRect(0, 0, w, h)
   const rand = seeded(1989)
@@ -120,23 +121,23 @@ function drawSkyline(ctx, w, h) {
       if (lit) {
         for (let wy = h - bh - base + 8; wy < h - 6; wy += 9) {
           for (let wx = x + 5; wx < x + bw - 5; wx += 7) {
-            if (rand() > 0.62) { ctx.fillStyle = rand() > 0.3 ? 'rgba(255,214,130,.85)' : 'rgba(190,220,255,.7)'; ctx.fillRect(wx, wy, 3, 4) }
+            if (rand() > 0.62) { ctx.fillStyle = rand() > 0.3 ? palette.windowLit : 'rgba(190,220,255,.7)'; ctx.fillRect(wx, wy, 3, 4) }
           }
         }
       }
       x += bw + rand() * 6
     }
   }
-  layer(0, '#3b3a5a', 120, 300, false)
+  layer(0, palette.period === 'day' ? '#6580a0' : '#3b3a5a', 120, 300, false)
   // A slim Art Deco spire tower, the skyline's landmark.
   const sx = w * 0.34
-  ctx.fillStyle = '#26253d'
+  ctx.fillStyle = palette.period === 'day' ? '#495c78' : '#26253d'
   ctx.fillRect(sx - 40, h - 330, 80, 330)
   ctx.fillRect(sx - 28, h - 380, 56, 50)
   ctx.fillRect(sx - 16, h - 420, 32, 40)
   ctx.fillRect(sx - 6, h - 470, 12, 50)
   ctx.fillRect(sx - 1.5, h - 520, 3, 50)
-  layer(0, '#1d1c30', 90, 320, true)
+  layer(0, palette.windowDark, 90, 320, true)
 }
 
 function drawBlotter(ctx, w, h) {
@@ -271,13 +272,26 @@ function Partition({ length, position, rotationY = 0, fabric }) {
   )
 }
 
-function StickyNote({ position, text, color, rotation = 0 }) {
-  const texture = useCanvasTexture(160, 160, drawStickyNote(text, color), [text, color])
+function StickyNote({ id = 'sticky', position, notes, text, color, rotation = 0 }) {
+  const list = notes?.length ? notes : [text || '']
+  const [index, setIndex] = useState(0)
+  const activeText = list[index % list.length]
+  const texture = useCanvasTexture(160, 160, drawStickyNote(activeText, color), [activeText, color])
   return (
-    <mesh position={position} rotation-z={rotation}>
-      <planeGeometry args={[0.09, 0.09]} />
-      <meshStandardMaterial map={texture} roughness={0.95} />
-    </mesh>
+    <Prop
+      id={id}
+      name="Sticky note · click to flip note"
+      position={position}
+      rotation-z={rotation}
+      hit={[0.1, 0.1, 0.03]}
+      bubbleAt={[0, 0.08, 0.02]}
+      onSelect={() => {
+        sound.blip(740)
+        setIndex((current) => (current + 1) % list.length)
+      }}
+    >
+      <Part geometry={<planeGeometry args={[0.09, 0.09]} />} material={<meshStandardMaterial map={texture} roughness={0.95} />} />
+    </Prop>
   )
 }
 
@@ -357,20 +371,21 @@ export function Room() {
       <Poster id="poster-beck" name="First, make it work. · about me" x={0.02} draw={drawBeckPoster} app="about" tilt={-0.01} />
       <Poster id="poster-ship" name="Ship it. · everything I've shipped" x={0.72} draw={drawShipPoster} app="projects" tilt={0.02} />
       <Nameplate />
-      <StickyNote position={[-0.36, 0.72, -0.814]} text={'call ops\nre: pager'} color="#f7e463" rotation={0.06} />
-      <StickyNote position={[0.33, 0.66, -0.814]} text={'rollback\nplan!!'} color="#ff9fc0" rotation={-0.05} />
-      <StickyNote position={[1.06, 0.74, -0.814]} text={'ext. 4207'} color="#a8e6a1" rotation={0.03} />
+      <StickyNote id="sticky-ops" position={[-0.36, 0.72, -0.814]} notes={['call ops\nre: pager', 'check aks\nnodes!', 'zero\ndowntime']} color="#f7e463" rotation={0.06} />
+      <StickyNote id="sticky-rollback" position={[0.33, 0.66, -0.814]} notes={['rollback\nplan!!', 'tf plan\nbefore!', '5 secrets\non desk?']} color="#ff9fc0" rotation={-0.05} />
+      <StickyNote id="sticky-ext" position={[1.06, 0.74, -0.814]} notes={['ext. 4207', 'ask cmd\nin mac', 'guestbook\nin OS']} color="#a8e6a1" rotation={0.03} />
     </group>
   )
 }
 
 export function Lights() {
   const { lampOn } = useDesk()
+  const skyTint = useMemo(() => getSkyPalette().ambientTint, [])
   // Office fluorescents are always on; the desk lamp switches between "working late" and "after hours".
   return (
     <>
-      <ambientLight intensity={lampOn ? 0.42 : 0.16} color="#eef2ff" />
-      <hemisphereLight args={['#e8eeff', '#3a3530', lampOn ? 0.5 : 0.16]} />
+      <ambientLight intensity={lampOn ? 0.42 : 0.16} color={skyTint} />
+      <hemisphereLight args={[skyTint, '#3a3530', lampOn ? 0.5 : 0.16]} />
       <directionalLight
         position={[0.4, 2.6, 0.9]}
         intensity={lampOn ? 0.85 : 0.35}
@@ -383,7 +398,7 @@ export function Lights() {
         shadow-camera-top={2}
         shadow-camera-bottom={-1}
       />
-      <pointLight position={[0, 0.38, 0.15]} intensity={0.3} distance={1.4} color="#5fd0d0" />
+      <pointLight position={[0, 0.38, 0.15]} intensity={lampOn ? 0.3 : 0.78} distance={lampOn ? 1.4 : 2.1} color="#5fd0d0" />
     </>
   )
 }
@@ -425,6 +440,7 @@ export function Lamp() {
 }
 
 function Rocket({ active, ...props }) {
+  const desk = useDesk()
   const ref = useRef()
   const start = useRef(-10)
   useFrame(() => {
@@ -435,7 +451,7 @@ function Rocket({ active, ...props }) {
   })
   return (
     <group {...props}>
-      <Prop id="rocket" child enabled={active} name="Rocket · it wiggles" hit={[0.12, 0.34, 0.12]} hitAt={[0, 0.16, 0]} bubbleAt={[0, 0.38, 0]} onSelect={() => { start.current = now(); sound.blip(520) }}>
+      <Prop id="rocket" child enabled={active} name="Rocket · it wiggles" hit={[0.12, 0.34, 0.12]} hitAt={[0, 0.16, 0]} bubbleAt={[0, 0.38, 0]} onSelect={() => { start.current = now(); sound.blip(520); desk.unlockSecret?.('shelf') }}>
         <group ref={ref}>
           <Part position={[0, 0.13, 0]} geometry={<cylinderGeometry args={[0.04, 0.045, 0.2, 24]} />} color="#ece6da" roughness={0.4} />
           <Part position={[0, 0.275, 0]} geometry={<coneGeometry args={[0.04, 0.09, 24]} />} color="#c8402f" roughness={0.4} />
@@ -453,6 +469,7 @@ function Rocket({ active, ...props }) {
 }
 
 function Planet({ active, ...props }) {
+  const desk = useDesk()
   const ref = useRef()
   const start = useRef(-10)
   useFrame((_, delta) => {
@@ -463,7 +480,7 @@ function Planet({ active, ...props }) {
   })
   return (
     <group {...props}>
-      <Prop id="planet" child enabled={active} name="Planet · it jumps" hit={[0.17, 0.17, 0.17]} bubbleAt={[0, 0.16, 0]} onSelect={() => { start.current = now(); sound.blip(330) }}>
+      <Prop id="planet" child enabled={active} name="Planet · it jumps" hit={[0.17, 0.17, 0.17]} bubbleAt={[0, 0.16, 0]} onSelect={() => { start.current = now(); sound.blip(330); desk.unlockSecret?.('shelf') }}>
         <group ref={ref}>
           <Part geometry={<icosahedronGeometry args={[0.078, 1]} />} material={<meshStandardMaterial color="#b8352a" flatShading roughness={0.8} />} />
           {[[0.05, 0.04, 0.045], [-0.04, -0.02, 0.06], [0.02, -0.05, -0.055]].map((position, index) => (
@@ -483,13 +500,15 @@ function drawRobotFace(ctx, w, h) {
 }
 
 function Robot({ active, ...props }) {
+  const desk = useDesk()
   const head = useRef()
   const start = useRef(-10)
   const face = useCanvasTexture(160, 120, drawRobotFace)
-  useFrame(() => {
+  useFrame(({ clock }) => {
     if (!head.current) return
     const t = now() - start.current
-    head.current.rotation.z = 0.14 + (t < 1.2 ? Math.sin(t * 12) * 0.18 * (1.2 - t) : 0)
+    const groove = desk.radio && !desk.radio.paused ? Math.sin(clock.elapsedTime * 5.2) * 0.08 : 0
+    head.current.rotation.z = 0.14 + groove + (t < 1.2 ? Math.sin(t * 12) * 0.18 * (1.2 - t) : 0)
   })
   const orange = '#e2632b'
   return (
@@ -502,7 +521,7 @@ function Robot({ active, ...props }) {
         hit={[0.2, 0.28, 0.2]}
         hitAt={[0, 0.13, 0.03]}
         bubbleAt={[0, 0.34, 0]}
-        onSelect={() => { start.current = now(); window.open(staticPortfolioUrl, '_blank', 'noopener') }}
+        onSelect={() => { start.current = now(); desk.unlockSecret?.('shelf'); window.open(staticPortfolioUrl, '_blank', 'noopener') }}
       >
         <Part position={[0, 0.06, 0]} geometry={<boxGeometry args={[0.13, 0.09, 0.08]} />} color={orange} roughness={0.5} />
         {['#4f9d5d', '#3a6ea5', '#c8402f'].map((color, index) => (
@@ -580,9 +599,38 @@ function drawMugLabel(ctx, w, h) {
 }
 
 export function Mug() {
+  const desk = useDesk()
   const label = useCanvasTexture(256, 96, drawMugLabel)
+  const [sips, setSips] = useState(0)
+  const steamRef = useRef()
+  const steamBurstAt = useRef(-10)
+  useFrame(({ clock }) => {
+    const group = steamRef.current
+    if (!group) return
+    const boost = Math.max(0, 1 - (now() - steamBurstAt.current) / 1.8)
+    group.children.forEach((puff, index) => {
+      const phase = ((clock.elapsedTime * (0.45 + boost * 0.6) + index * 0.33) % 1)
+      puff.position.y = 0.105 + phase * (0.09 + boost * 0.06)
+      puff.position.x = Math.sin(clock.elapsedTime * 2 + index) * 0.012
+      const scale = 0.6 + Math.sin(phase * Math.PI) * (0.65 + boost * 0.45)
+      puff.scale.setScalar(scale)
+    })
+  })
   return (
-    <Prop id="mug" name="/dev/coffee · still in use" position={[-0.38, 0, 0.44]} hit={[0.12, 0.12, 0.1]} hitAt={[0.01, 0.05, 0]} bubbleAt={[0, 0.16, 0]} onSelect={() => sound.blip(260)}>
+    <Prop
+      id="mug"
+      name={sips ? `/dev/coffee · ${sips} sip${sips === 1 ? '' : 's'} taken` : '/dev/coffee · click for a sip'}
+      position={[-0.38, 0, 0.44]}
+      hit={[0.12, 0.12, 0.1]}
+      hitAt={[0.01, 0.05, 0]}
+      bubbleAt={[0, 0.16, 0]}
+      onSelect={() => {
+        steamBurstAt.current = now()
+        setSips((count) => count + 1)
+        desk.unlockSecret?.('coffee')
+        sound.blip(260)
+      }}
+    >
       <Part position={[0, 0.05, 0]} geometry={<cylinderGeometry args={[0.042, 0.038, 0.1, 28]} />} color="#efe8d8" roughness={0.35} />
       <mesh position={[0, 0.052, 0]}>
         <cylinderGeometry args={[0.0425, 0.0395, 0.05, 28, 1, true, -0.75, 1.5]} />
@@ -590,6 +638,14 @@ export function Mug() {
       </mesh>
       <Part position={[0.046, 0.052, 0]} geometry={<torusGeometry args={[0.025, 0.007, 10, 20]} />} color="#efe8d8" roughness={0.35} />
       <mesh position={[0, 0.094, 0]} rotation-x={-Math.PI / 2}><circleGeometry args={[0.037, 24]} /><meshStandardMaterial color="#3b2416" roughness={0.2} /></mesh>
+      <group ref={steamRef}>
+        {[0, 1, 2].map((index) => (
+          <mesh key={index} position={[0, 0.11, 0]}>
+            <sphereGeometry args={[0.012, 8, 8]} />
+            <meshBasicMaterial color="#eef6ff" transparent opacity={0.28} />
+          </mesh>
+        ))}
+      </group>
     </Prop>
   )
 }
@@ -658,7 +714,7 @@ export function Phone() {
   return (
     <Prop
       id="phone"
-      name="Desk phone · leave me a message"
+      name="Desk phone · Line 1 Pager / Mail"
       position={[-0.66, 0, 0.5]}
       rotation-y={0.35}
       hit={[0.22, 0.12, 0.2]}

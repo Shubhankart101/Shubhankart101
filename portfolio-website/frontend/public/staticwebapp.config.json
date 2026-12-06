@@ -2,6 +2,7 @@
   "routes": [
     { "route": "/spotify.svg", "rewrite": "/api/spotify" },
     { "route": "/api/contact/", "rewrite": "/api/contact" },
+    { "route": "/api/guestbook/", "rewrite": "/api/guestbook" },
     { "route": "/assets/*", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
     { "route": "/audio/*", "headers": { "cache-control": "public, max-age=604800" } }
   ],

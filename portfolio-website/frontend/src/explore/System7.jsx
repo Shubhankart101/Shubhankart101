@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ApproachApp, CredentialsApp, GitHubApp, MailApp, MusicApp, ProjectsApp } from './apps.jsx'
 import { about, buildCaseStudy, career } from './content.js'
 import MacTerminal from './MacTerminal.jsx'
+import { ActivityMonitorApp, ArchitectureApp, CalculatorApp, GuestbookApp, PaintApp } from './s7Extras.jsx'
 import { IconButton } from './s7kit.jsx'
 import { sound } from './sound.js'
 
@@ -17,6 +18,8 @@ const desktopIcons = [
   { id: 'credentials', label: 'Credentials', icon: 'cert' },
   { id: 'music', label: 'Music', icon: 'music' },
   { id: 'mail', label: 'Mail', icon: 'mail' },
+  { id: 'map', label: 'Arch Map', icon: 'map' },
+  { id: 'guestbook', label: 'Guestbook', icon: 'doc' },
   { id: 'resume', label: 'Resume', icon: 'doc' },
   { id: 'terminal', label: 'MacTerminal', icon: 'terminal' },
 ]
@@ -29,11 +32,16 @@ const windowDefaults = {
   github: { title: 'GitHub', w: 520, h: 360 },
   music: { title: 'Music', w: 430, h: 330 },
   mail: { title: 'Mail', w: 400, h: 330 },
+  map: { title: 'Architecture Map', w: 470, h: 320 },
+  guestbook: { title: 'Desk Guestbook', w: 420, h: 320 },
+  paint: { title: 'Pixel Paint', w: 310, h: 320 },
+  calc: { title: 'Calculator', w: 220, h: 260 },
+  monitor: { title: 'Activity Monitor', w: 360, h: 330 },
   resume: { title: 'Resume', w: 340, h: 230 },
   credentials: { title: 'Credentials', w: 480, h: 330 },
   terminal: { title: 'MacTerminal', w: 470, h: 290 },
-  trash: { title: 'Trash', w: 260, h: 140 },
-  aboutmac: { title: 'About This Macintosh', w: 330, h: 150 },
+  trash: { title: 'Trash', w: 290, h: 190 },
+  aboutmac: { title: 'About This Macintosh', w: 330, h: 165 },
   browser: { title: 'Project', w: 560, h: 380 },
 }
 
@@ -46,17 +54,47 @@ function useClock() {
   return now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
 
-export default function System7({ projects = [], profile = {}, resumeUrl, browserSlug, request, onOpenProject, onEject, onShutDown }) {
+export default function System7({
+  projects = [],
+  profile = {},
+  resumeUrl,
+  browserSlug,
+  request,
+  secrets = [],
+  onUnlockSecret,
+  onOpenProject,
+  onEject,
+  onShutDown,
+}) {
   const rootRef = useRef(null)
   const [windows, setWindows] = useState([])
   const [selected, setSelected] = useState(null)
   const [menu, setMenu] = useState(null)
+  const [theme, setTheme] = useState('teal')
+  const [saver, setSaver] = useState(false)
+  const [trashEmptied, setTrashEmptied] = useState(false)
   const [handledSlug, setHandledSlug] = useState(null)
   const [handledRequestKey, setHandledRequestKey] = useState(null)
   const dragCleanupRef = useRef(null)
+  const idleTimerRef = useRef(0)
   const clock = useClock()
 
   useEffect(() => () => dragCleanupRef.current?.(), [])
+
+  useEffect(() => {
+    const arm = () => {
+      window.clearTimeout(idleTimerRef.current)
+      idleTimerRef.current = window.setTimeout(() => setSaver(true), 45000)
+    }
+    arm()
+    return () => window.clearTimeout(idleTimerRef.current)
+  }, [])
+
+  const resetIdle = () => {
+    if (saver) setSaver(false)
+    window.clearTimeout(idleTimerRef.current)
+    idleTimerRef.current = window.setTimeout(() => setSaver(true), 45000)
+  }
 
   function openWindow(id, extra = {}, { quiet = false } = {}) {
     if (!quiet) sound.click()
@@ -136,6 +174,7 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
     if (action.type === 'openProject') onOpenProject?.(action.slug)
     if (action.type === 'openResume') openWindow('resume')
     if (action.type === 'openWindow' && windowDefaults[action.id]) openWindow(action.id)
+    if (action.type === 'secret') onUnlockSecret?.(action.id)
   }
 
   function renderContent(win) {
@@ -185,9 +224,35 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
       )
     }
     if (kind === 'credentials') return <CredentialsApp />
-    if (kind === 'terminal') return <MacTerminal projects={projects} profile={profile} onAction={handleTerminalAction} />
-    if (kind === 'trash') return <div className="s7-doc"><p>The Trash is empty.</p><p className="s7-muted">Every bug from 2018 was emptied here.</p></div>
-    if (kind === 'aboutmac') return <div className="s7-doc"><strong>System 7.5.3 · DevOps edition</strong><p className="s7-muted">Built-in memory: 8 years</p><p>Largest unused block: coffee.</p></div>
+    if (kind === 'map') return <ArchitectureApp projects={projects} onOpenProject={onOpenProject} />
+    if (kind === 'guestbook') return <GuestbookApp />
+    if (kind === 'paint') return <PaintApp />
+    if (kind === 'calc') return <CalculatorApp />
+    if (kind === 'monitor') return <ActivityMonitorApp secrets={secrets} />
+    if (kind === 'terminal') return <MacTerminal projects={projects} profile={profile} secrets={secrets} onAction={handleTerminalAction} />
+    if (kind === 'trash') {
+      return (
+        <div className="s7-doc">
+          {trashEmptied ? (
+            <>
+              <p>The Trash is empty.</p>
+              <p className="s7-muted">Freed 0.0 KB of legacy Jenkinsfiles &amp; unused NAT gateways.</p>
+            </>
+          ) : (
+            <>
+              <p>3 deprecated artifacts waiting:</p>
+              <ul>
+                <li><code>legacy-jenkinsfile.groovy</code></li>
+                <li><code>unused-nat-gateway.tf</code></li>
+                <li><code>todo-fix-later.sh</code></li>
+              </ul>
+              <button type="button" className="s7-button" onClick={() => { sound.back(); setTrashEmptied(true) }}>Empty Trash</button>
+            </>
+          )}
+        </div>
+      )
+    }
+    if (kind === 'aboutmac') return <div className="s7-doc"><strong>System 7.5.3 · DevOps edition</strong><p className="s7-muted">Built-in memory: 8 years · Secrets: {secrets.length}/5</p><p>Largest unused block: coffee.</p></div>
     if (kind === 'browser') {
       const project = projects.find((item) => item.slug === win.slug)
       if (!project) return null
@@ -220,10 +285,13 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
 
   return (
     <div
-      className="s7"
+      className={`s7 s7-theme-${theme}`}
       ref={rootRef}
       style={{ width: SCREEN_W, height: SCREEN_H }}
+      onPointerMove={resetIdle}
+      onKeyDown={resetIdle}
       onPointerDown={(event) => {
+        resetIdle()
         if (!(event.target instanceof Element && event.target.closest('.s7-menu'))) setMenu(null)
         if (event.target === event.currentTarget) setSelected(null)
       }}
@@ -231,9 +299,45 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
       <div className="s7-menubar">
         <div className="s7-menu">
           <button type="button" className={menu === 'apple' ? 'is-open' : ''} onClick={() => setMenu(menu === 'apple' ? null : 'apple')} aria-label="Apple menu">◆</button>
-          {menu === 'apple' && <div className="s7-dropdown"><button type="button" onClick={() => openWindow('aboutmac')}>About This Macintosh…</button></div>}
+          {menu === 'apple' && (
+            <div className="s7-dropdown">
+              <button type="button" onClick={() => openWindow('aboutmac')}>About This Macintosh…</button>
+              <button type="button" onClick={() => openWindow('monitor')}>Activity Monitor…</button>
+            </div>
+          )}
         </div>
-        <span>File</span><span>Edit</span><span>View</span>
+        <div className="s7-menu">
+          <button type="button" className={menu === 'file' ? 'is-open' : ''} onClick={() => setMenu(menu === 'file' ? null : 'file')}>File</button>
+          {menu === 'file' && (
+            <div className="s7-dropdown">
+              <button type="button" onClick={() => openWindow('terminal')}>New MacTerminal</button>
+              <button type="button" onClick={() => openWindow('map')}>Architecture Map</button>
+              <button type="button" onClick={() => openWindow('guestbook')}>Desk Guestbook</button>
+              <button type="button" onClick={() => openWindow('paint')}>Pixel Paint</button>
+              <button type="button" onClick={() => openWindow('calc')}>Calculator</button>
+            </div>
+          )}
+        </div>
+        <div className="s7-menu">
+          <button type="button" className={menu === 'edit' ? 'is-open' : ''} onClick={() => setMenu(menu === 'edit' ? null : 'edit')}>Edit</button>
+          {menu === 'edit' && (
+            <div className="s7-dropdown">
+              <button type="button" onClick={() => { setSelected(null); setMenu(null) }}>Clear Selection</button>
+              <button type="button" onClick={() => { navigator.clipboard?.writeText?.(window.location.href).catch(() => {}); setMenu(null) }}>Copy Portfolio Link</button>
+            </div>
+          )}
+        </div>
+        <div className="s7-menu">
+          <button type="button" className={menu === 'view' ? 'is-open' : ''} onClick={() => setMenu(menu === 'view' ? null : 'view')}>View</button>
+          {menu === 'view' && (
+            <div className="s7-dropdown">
+              <button type="button" onClick={() => { setTheme('teal'); setMenu(null) }}>Theme: Classic Teal</button>
+              <button type="button" onClick={() => { setTheme('green'); setMenu(null) }}>Theme: Green UNIX</button>
+              <button type="button" onClick={() => { setTheme('amber'); setMenu(null) }}>Theme: Amber CRT</button>
+              <button type="button" onClick={() => { setMenu(null); setSaver(true) }}>Start Screensaver</button>
+            </div>
+          )}
+        </div>
         <div className="s7-menu">
           <button type="button" className={menu === 'special' ? 'is-open' : ''} onClick={() => setMenu(menu === 'special' ? null : 'special')}>Special</button>
           {menu === 'special' && (
@@ -244,7 +348,15 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
             </div>
           )}
         </div>
-        <span>Help</span>
+        <div className="s7-menu">
+          <button type="button" className={menu === 'help' ? 'is-open' : ''} onClick={() => setMenu(menu === 'help' ? null : 'help')}>Help</button>
+          {menu === 'help' && (
+            <div className="s7-dropdown">
+              <button type="button" onClick={() => openWindow('monitor')}>Desk Secrets ({secrets.length}/5)…</button>
+              <button type="button" onClick={() => openWindow('aboutmac')}>System Guide…</button>
+            </div>
+          )}
+        </div>
         <span className="s7-clock">{clock}</span>
       </div>
 
@@ -269,6 +381,17 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
           {!win.rolled && <div className="s7-body">{renderContent(win)}</div>}
         </section>
       ))}
+      {saver && (
+        <button
+          type="button"
+          className="s7-screensaver"
+          aria-label="Starfield screensaver, click to wake"
+          onClick={() => resetIdle()}
+        >
+          <span className="s7-saver-title">SHUBHANKAR OS · IDLE</span>
+          <span className="s7-saver-sub">Click or move pointer to resume session</span>
+        </button>
+      )}
     </div>
   )
 }

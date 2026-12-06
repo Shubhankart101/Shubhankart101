@@ -182,3 +182,113 @@ export async function getSpotifyData({ signal } = {}) {
   const snapshot = await staticResponse.json().catch(() => null)
   return requireObject(snapshot, 'Spotify')
 }
+
+const LOCAL_GUESTBOOK_KEY = 'shubhankar-guestbook-local-v1'
+const DEFAULT_GUESTBOOK = [
+  {
+    id: 'seed-1',
+    author: 'Desk Monitor',
+    badge: 'SYSTEM 7',
+    note: 'Production is steady. Try Deploy Ops on the CRT or run neofetch in MacTerminal.',
+    createdAt: '2026-12-01T10:00:00Z',
+  },
+  {
+    id: 'seed-2',
+    author: 'ST-FM Radio',
+    badge: 'ON REPEAT',
+    note: 'Pull a floppy from the orange rack to inspect any featured architecture breakdown.',
+    createdAt: '2026-12-02T14:30:00Z',
+  },
+]
+
+function readLocalGuestbook() {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return DEFAULT_GUESTBOOK
+    const saved = JSON.parse(window.localStorage.getItem(LOCAL_GUESTBOOK_KEY) || 'null')
+    return Array.isArray(saved) && saved.length > 0 ? saved : DEFAULT_GUESTBOOK
+  } catch {
+    return DEFAULT_GUESTBOOK
+  }
+}
+
+function saveLocalGuestbook(list) {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(LOCAL_GUESTBOOK_KEY, JSON.stringify(list.slice(0, 30)))
+    }
+  } catch {
+    // Ignore storage error
+  }
+}
+
+export async function getGuestbook({ signal } = {}) {
+  try {
+    const res = await fetch('/api/guestbook', { signal })
+    if (res.ok) {
+      const payload = await res.json().catch(() => null)
+      if (Array.isArray(payload?.entries)) return payload.entries
+    }
+  } catch (error) {
+    if (error?.name === 'AbortError') throw error
+  }
+  return readLocalGuestbook()
+}
+
+export async function addGuestbookEntry(values) {
+  const author = String(values?.author || '').trim()
+  const badge = String(values?.badge || '').trim() || 'VISITOR'
+  const note = String(values?.note || '').trim()
+  if (!author || author.length > 40) throw new Error('Name must be 1 to 40 characters.')
+  if (note.length < 4 || note.length > 180) throw new Error('Note must be 4 to 180 characters.')
+
+  try {
+    const res = await fetch('/api/guestbook', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ author, badge, note }),
+    })
+    const payload = await res.json().catch(() => null)
+    if (res.ok && Array.isArray(payload?.entries)) {
+      saveLocalGuestbook(payload.entries)
+      return payload.entries
+    }
+    if (res.status >= 400 && res.status < 500) {
+      throw new Error(extractErrorMessage(payload) || 'Could not save guestbook note.')
+    }
+  } catch (error) {
+    if (error?.message && error.message !== 'Failed to fetch') {
+      // Fall through only on network failure / 404 static dev; rethrow explicit validation errors
+      if (/characters|Too many|guestbook/i.test(error.message)) throw error
+    }
+  }
+
+  const next = [
+    { id: `local-${Date.now()}`, author, badge, note, createdAt: new Date().toISOString() },
+    ...readLocalGuestbook(),
+  ]
+  saveLocalGuestbook(next)
+  return next
+}
+
+export async function getPlatformStatus({ signal } = {}) {
+  try {
+    const response = await fetch('https://api.github.com/repos/Shubhankart101/Shubhankart101/commits?per_page=1', {
+      signal,
+      headers: { Accept: 'application/vnd.github+json' },
+    })
+    if (response.ok) {
+      const commits = await response.json().catch(() => null)
+      const latest = Array.isArray(commits) ? commits[0] : null
+      if (latest?.sha) {
+        return {
+          status: 'ONLINE',
+          sha: latest.sha.slice(0, 7),
+          updatedAt: latest.commit?.author?.date || '',
+        }
+      }
+    }
+  } catch (error) {
+    if (error?.name === 'AbortError') throw error
+  }
+  return { status: 'ONLINE', sha: 'main', updatedAt: '' }
+}

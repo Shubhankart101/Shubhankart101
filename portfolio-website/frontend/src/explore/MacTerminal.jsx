@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { completeShellInput, HOME, prompt, runShell } from './shell.js'
 
-export default function MacTerminal({ projects, profile, onAction, autoFocus = true }) {
+export default function MacTerminal({ projects, profile, secrets, onAction, autoFocus = true }) {
   const [cwd, setCwd] = useState(HOME)
-  const [lines, setLines] = useState(['MacTerminal 1.0 — type "help" or press Tab to autocomplete.'])
+  const [lines, setLines] = useState(['MacTerminal 1.0 — type "help", ask "<q>", or press Tab.'])
   const [value, setValue] = useState('')
   const [history, setHistory] = useState([])
   const [historyIndex, setHistoryIndex] = useState(-1)
@@ -15,7 +15,7 @@ export default function MacTerminal({ projects, profile, onAction, autoFocus = t
 
   function submit(event) {
     event.preventDefault()
-    const output = runShell(value, { cwd, projects, profile })
+    const output = runShell(value, { cwd, projects, profile, secrets })
     if (value.trim()) setHistory((current) => [...current, value])
     setHistoryIndex(-1)
     setValue('')

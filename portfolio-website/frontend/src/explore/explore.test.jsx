@@ -9,6 +9,8 @@ import { TouchHud } from './DeskStage.jsx'
 import { computeCameraFraming, focusReducer, htmlScreenEventHandlers, isPropInteractive, LAMP_HITBOX, PROP_HIT_SCALE, SPOTS } from './focus.js'
 import { buildFileSystem, completeShellInput, runShell } from './shell.js'
 import { CARTS, createOps, createSnake, stepOps, stepSnake, turnSnake } from './games.js'
+import { DESK_SECRETS, getSkyPalette, GOLDEN_DISK_PROJECT, hasAllSecrets, unlockSecret } from './secrets.js'
+import { sound } from './sound.js'
 import System7 from './System7.jsx'
 import RolodexCard from './RolodexCard.jsx'
 
@@ -27,7 +29,10 @@ vi.mock('./sound.js', async (importOriginal) => ({
 vi.mock('../api.js', () => ({
   hasConfiguredApi: false,
   hasContactEndpoint: false,
+  addGuestbookEntry: vi.fn(async ({ author, badge, note }) => [{ id: 'gb-test', author, badge, note }]),
   createContact: vi.fn(),
+  getGuestbook: vi.fn(async () => [{ id: 'gb-seed', author: 'Ops Bot', badge: 'SYSTEM 7', note: 'Ready on deck.' }]),
+  getPlatformStatus: vi.fn(async () => ({ status: 'ONLINE', sha: 'main', updatedAt: '' })),
   getSpotifyData: vi.fn(() => new Promise(() => {})),
   getGithubRepos: vi.fn(),
 }))
@@ -355,5 +360,90 @@ describe('System 7 desktop', () => {
     expect(win).toHaveTextContent('Problem')
     expect(win).toHaveTextContent('Architecture')
     expect(win).toHaveTextContent('Outcome')
+  })
+
+  it('tracks all 5 desk secrets, computes time-of-day sky palettes, and toggles room ambience state', () => {
+    window.localStorage?.clear()
+    expect(getSkyPalette(new Date('2026-01-01T11:00:00')).period).toBe('day')
+    expect(getSkyPalette(new Date('2026-01-01T17:30:00')).period).toBe('dusk')
+    expect(getSkyPalette(new Date('2026-01-01T23:00:00')).period).toBe('night')
+
+    let current = []
+    DESK_SECRETS.forEach((item) => {
+      current = unlockSecret(item.id)
+    })
+    expect(hasAllSecrets(current)).toBe(true)
+    expect(GOLDEN_DISK_PROJECT.slug).toBe('MinistryOfDevOpsGold')
+
+    const seen = []
+    const unsub = sound.subscribeAmbience((val) => seen.push(val))
+    sound.setAmbience(true)
+    expect(sound.isAmbienceOn()).toBe(true)
+    sound.setAmbience(false)
+    expect(sound.isAmbienceOn()).toBe(false)
+    expect(seen).toEqual([true, false])
+    unsub()
+  })
+
+  it('supports ask, secrets, guestbook, and sudo rm -rf secret action in MacTerminal shell', () => {
+    const askOut = runShell('ask "Django"', { projects })
+    expect(askOut.lines.join(' ')).toContain('DevTrack')
+
+    const secretOut = runShell('secrets', { projects, secrets: ['lamp', 'coffee'] })
+    expect(secretOut.lines.join(' ')).toContain('Desk Secrets (2/5)')
+    expect(secretOut.lines.join(' ')).toContain('[✓] Night Shift')
+
+    const gbOut = runShell('guestbook', { projects })
+    expect(gbOut.action).toEqual({ type: 'openWindow', id: 'guestbook' })
+
+    const nukeOut = runShell('sudo rm -rf /', { projects })
+    expect(nukeOut.action).toEqual({ type: 'secret', id: 'terminal' })
+  })
+
+  it('runs Calculator, Pixel Paint, Activity Monitor, Arch Map, Guestbook, View themes, and Screensaver in System 7', async () => {
+    const user = userEvent.setup()
+    render(<System7 projects={projects} profile={profile} resumeUrl="/RESUME.pdf" secrets={['lamp']} onOpenProject={vi.fn()} />)
+
+    // Calculator via File menu: 7 * 6 = 42
+    await user.click(screen.getByRole('button', { name: 'File' }))
+    await user.click(screen.getByRole('button', { name: 'Calculator' }))
+    const calcWin = screen.getByRole('region', { name: 'Calculator' })
+    await user.click(calcWin.querySelector('button:nth-child(5)')) // '7'
+    await user.click(calcWin.querySelector('button:nth-child(4)')) // '*'
+    await user.click(calcWin.querySelector('button:nth-child(11)')) // '6'
+    await user.click(calcWin.querySelector('button:nth-child(16)')) // '='
+    expect(screen.getByTestId('s7-calc-display')).toHaveTextContent('42')
+
+    // Activity Monitor via Help menu shows secrets count
+    await user.click(screen.getByRole('button', { name: 'Help' }))
+    await user.click(screen.getByRole('button', { name: /desk secrets/i }))
+    expect(screen.getByRole('region', { name: 'Activity Monitor' })).toHaveTextContent('Desk Secrets Discovered: 1 / 5')
+
+    // Pixel Paint opens from File menu
+    await user.click(screen.getByRole('button', { name: 'File' }))
+    await user.click(screen.getByRole('button', { name: 'Pixel Paint' }))
+    const paintWin = screen.getByRole('region', { name: 'Pixel Paint' })
+    expect(paintWin).toHaveTextContent('Export PNG')
+
+    // Guestbook desktop window signs a new note
+    await user.dblClick(screen.getByRole('button', { name: 'Guestbook' }))
+    const gbWin = screen.getByRole('region', { name: 'Desk Guestbook' })
+    expect(gbWin).toHaveTextContent('Ops Bot')
+    await user.type(gbWin.querySelector('input[aria-label="Guestbook name"]'), 'Maya')
+    await user.type(gbWin.querySelector('input[aria-label="Guestbook note"]'), 'Awesome OS simulator!')
+    await user.click(gbWin.querySelector('button[type="submit"]'))
+    expect(await screen.findByText('Awesome OS simulator!')).toBeInTheDocument()
+
+    // View menu switches CRT theme & invokes screensaver (dismissible by click)
+    await user.click(screen.getByRole('button', { name: 'View' }))
+    await user.click(screen.getByRole('button', { name: 'Theme: Green UNIX' }))
+    expect(document.querySelector('.s7')).toHaveClass('s7-theme-green')
+
+    await user.click(screen.getByRole('button', { name: 'View' }))
+    await user.click(screen.getByRole('button', { name: 'Start Screensaver' }))
+    const saverBtn = screen.getByRole('button', { name: /starfield screensaver/i })
+    expect(saverBtn).toBeInTheDocument()
+    await user.click(saverBtn)
+    expect(screen.queryByRole('button', { name: /starfield screensaver/i })).not.toBeInTheDocument()
   })
 })

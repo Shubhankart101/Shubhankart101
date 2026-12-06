@@ -90,13 +90,19 @@ function CRT() {
     })
   }, [setEscapeHandler, deskTop])
 
+  const unlockSecretRef = useRef(desk.unlockSecret)
+  useEffect(() => {
+    unlockSecretRef.current = desk.unlockSecret
+  }, [desk.unlockSecret])
+
   const startOrPauseGame = () => {
     const state = engine.current
     if (state.status === 'title' || state.status === 'over') {
       state.game = state.cart === 'snake' ? createSnake() : state.cart === 'ops' ? createOps() : createBreakout()
       state.status = 'playing'
       state.lastStep = now()
-      sound.coin()
+      sound.startGame?.()
+      unlockSecretRef.current?.('arcade')
     } else if (state.status === 'paused') state.status = 'playing'
     else if (state.status === 'playing' && state.cart === 'bricks') state.launch = true
     else if (state.status === 'playing') { state.status = 'paused'; sound.back() }
@@ -193,8 +199,10 @@ function CRT() {
       }
       if (state.status === 'playing' && state.cart === 'bricks') {
         const before = state.game.score
+        const prevVy = state.game.ball.vy
         stepBreakout(state.game, delta, { ...state.keys, launch: state.launch })
         state.launch = false
+        if (prevVy > 0 && state.game.ball.vy < 0 && state.game.ball.y > 205) sound.paddle?.()
         if (state.game.score > before) sound.blip(1200)
         if (state.game.over) { state.status = 'over'; sound.over() }
       }
@@ -202,7 +210,7 @@ function CRT() {
         const beforeScore = state.game.score
         const beforeLives = state.game.lives
         stepOps(state.game, delta, state.keys)
-        if (state.game.score > beforeScore) sound.coin()
+        if (state.game.score > beforeScore) sound.paddle?.()
         if (state.game.lives < beforeLives) sound.blip(220)
         if (state.game.over) { state.status = 'over'; sound.over() }
       }

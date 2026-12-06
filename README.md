@@ -132,7 +132,8 @@ open DevTrack            # fly the floppy disk physically into drive A:
 ```
 
 - **View Menu Themes:** Switch System 7 live between **Classic Teal**, **Green UNIX**, and **Amber CRT**, or launch the **Starfield Screensaver**.
-- **Built-in Apps:** **Pixel Paint** (16×16 sketchpad with PNG export), **Calculator**, **Activity Monitor**, **Architecture Map**, and **Trash** cleanup Easter egg.
+- **Built-in Apps:** **Pixel Paint** (16×16 sketchpad with PNG export), **Calculator**, **Activity Monitor**, **Architecture Map**, **Platform Telemetry**, **Desk Guestbook**, **Execution Trace Stepper**, and **Trash** cleanup Easter egg.
+- **Legacy View (`?classic=1`):** Responsive **Interactive Architecture Map**, **Live Execution Trace Stepper**, **Outage Triage Simulator**, **`Ctrl+K` "Ask My Work" Concierge**, **Meta-Ops Telemetry**, and **Guestbook** (mobile & desktop verified via Playwright).
 
 </details>
 

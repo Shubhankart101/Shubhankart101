@@ -8,14 +8,14 @@ A responsive React portfolio backed by a Django REST API. Project content is sto
 
 On WebGL-capable desktops the whole site is a 3D late-80s New York office cubicle (three.js / React Three Fiber, in `frontend/src/explore/`), inspired by [c-na.dev](https://www.c-na.dev/). Everything is explored on the desk: hover a prop to see what it is, click to fly in, and press Esc to step back.
 
-- **Macintosh** (System 7): About, Projects, Approach, GitHub, Career, Credentials, Music, Mail, Resume and a terminal.
-- **Floppy rack**: one disk per featured repository from the profile README; inserting a disk opens it on the Mac.
-- **Radio**: Spotify playlist player with an LCD and physical keys. Full tracks need the visitor to be logged in to Spotify; otherwise Spotify plays 30-second previews.
-- **Rolodex, desk phone, shelf binders, posters and a game console** (Snake and Brick Deploy).
+- **Macintosh** (System 7): About, Projects, Approach, GitHub, Career, Credentials, Music, Mail, Resume, **Pixel Paint**, **Calculator**, **Activity Monitor**, **Architecture Map**, **Retro Guestbook**, **Platform Telemetry**, switchable themes (**Teal**, **Green UNIX**, **Amber CRT**), a 45s **Starfield Screensaver**, and **MacTerminal** (`ask "<q>"`, `secrets`, `guestbook`, `status`, `drill`, `resolve`, `neofetch`).
+- **Floppy rack**: one disk per featured repository (29) plus an unlockable **Golden Release Floppy** (`MinistryOfDevOpsGold`) when all **5 desk secrets** (`lamp`, `coffee`, `shelf`, `arcade`, `terminal`) are discovered. Inserting a disk opens its Case Study + interactive **Execution Trace Stepper**.
+- **Radio & Living Cubicle**: Spotify playlist player with LCD controls (radio playback triggers a Robot shelf-toy groove), live time-of-day window skyline palette, clickable sticky notes, animated steam puffs on `/dev/coffee`, a wall-mounted **GitHub Commit Cadence Heatmap**, Line-1 Phone Pager alerts for 3AM outage drills, and a toggleable Web Audio Lo-Fi Rain ambience soundscape.
+- **Game console & CRT TV**: three playable cartridges — **Snake**, **Bricks**, and **Deploy Ops** — with touch D-pad/paddle controls and chiptune SFX.
 
 Before the desk, a "Soviet Windows" log-on screen plays: Power on → boot screen while Kalinka plays → click **Guest** → welcome screen while the anthem plays → desk. Both screens can be skipped. The recordings live in `frontend/public/audio/`.
 
-Add `?classic` to the URL (or use a device without WebGL) for the plain scrolling page.
+Add `?classic=1` to the URL (or use a device without WebGL) for the Legacy Engineering view — complete with the **Interactive Architecture Map**, **Live Execution Trace Stepper**, **Interactive Outage Simulator**, **`Ctrl+K` Ask My Work Concierge**, **Meta-Ops Telemetry Drawer**, and **Retro Guestbook**. Deep links also support `?role=fde|devops|ai`, `?app=terminal|telemetry|map|guestbook|monitor|paint|calc`, and `?project=<slug>`.
 
 The root [GitHub profile README](../README.md) is a static fallback for projects, work history, contact details, and resume links. The [GitHub Pages backup](https://shubhankart101.github.io/Shubhankart101/) shares its featured project catalog with the React app and offers searchable projects and collapsible experience. App and server error screens link to both.
 
@@ -45,7 +45,7 @@ The static, searchable backup is deployed by `.github/workflows/deploy-portfolio
 
 ## Azure Static Web Apps (Terraform)
 
-The production site runs on an Azure Static Web App (Free tier) in resource group `rg-portfolio-desk` (East Asia), defined in Terraform under [`infra/`](../infra). The Spotify Netlify Function is reused as an Azure Function in `frontend/api/` (its shared code is copied in by `npm run build` there), and `frontend/public/staticwebapp.config.json` rewrites `/spotify.svg` to it and falls back to `index.html` for client-side routes.
+The production site runs on an Azure Static Web App (Free tier) with an optional Azure Storage Table (`guestbook`) in resource group `rg-portfolio-desk` (East Asia), defined in Terraform under [`infra/`](../infra). Serverless Netlify/Azure Functions live under `frontend/netlify/` and `frontend/api/` (shared modules synced by `api/sync-shared.mjs`), providing `/api/spotify`, `/api/contact`, and `/api/guestbook` (merging Azure Table Storage when configured with live GitHub `README.md` Visitor Wall signatures). `frontend/public/staticwebapp.config.json` rewrites `/spotify.svg`, `/api/contact/`, and `/api/guestbook/`, and falls back to `index.html` for client-side routes.
 
 Provision the infrastructure and deploy from the repository root (requires the Azure CLI logged in, Terraform and Node.js):
 
@@ -97,12 +97,14 @@ Open the URL Vite prints, usually `http://localhost:5173`.
 
 ```powershell
 cd backend
-python manage.py test
+python manage.py test portfolio_api
 python manage.py spectacular --validate
 cd ..\frontend
-npm test
-npm run lint
+npm test -- --run
+node --test netlify/lib/spotify-card.test.mjs netlify/lib/contact-handler.test.mjs netlify/lib/guestbook-handler.test.mjs
+npx oxlint
 npm run build
+npm run test:e2e
 ```
 
 ## Production notes

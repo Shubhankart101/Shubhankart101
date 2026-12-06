@@ -533,7 +533,7 @@ export default function Portfolio() {
         <ArchitectureMap
           key={spotlight?.archPillar || 'default'}
           initialPillar={spotlight?.archPillar || null}
-          projects={projects}
+          projects={deskProjects.length > 0 ? deskProjects : projects}
           onSelectProject={(slug) => setActiveProject(slug)}
         />
 

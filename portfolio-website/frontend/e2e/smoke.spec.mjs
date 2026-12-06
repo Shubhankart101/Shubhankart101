@@ -27,6 +27,21 @@ test.describe('portfolio browser smoke tests', () => {
     const archHeading = page.getByRole('heading', { name: /interactive architecture map/i })
     await archHeading.scrollIntoViewIfNeeded()
     await expect(archHeading).toBeVisible()
+    await page.getByRole('button', { name: /cloud & iac/i }).click()
+
+    // Ensure every Architecture Map card and text wraps strictly inside its .arch-detail mac-window container.
+    const archOverflow = await page.evaluate(() => {
+      const box = document.querySelector('.arch-detail')
+      if (!box) return false
+      const boxRect = box.getBoundingClientRect()
+      if (box.scrollWidth > box.clientWidth + 2) return true
+      return [...box.querySelectorAll('.arch-repo-node, .arch-repo-top strong')].some((el) => {
+        const r = el.getBoundingClientRect()
+        return r.right > boxRect.right + 1 || el.scrollWidth > el.clientWidth + 2
+      })
+    })
+    expect(archOverflow).toBe(false)
+
     await page.getByRole('button', { name: /agentic ai & rag/i }).click()
 
     await page.getByLabel('Visitor name').fill('E2E Verifier')

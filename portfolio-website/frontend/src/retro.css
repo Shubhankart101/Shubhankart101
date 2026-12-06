@@ -223,7 +223,24 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 .runbook-cmd { border-color: #000; color: var(--phosphor); background: #0a0f0a; font-family: var(--mono); }
 .workbench-pill { border-color: var(--room-line); border-radius: 0; background: var(--room-2); font: 600 13px var(--display); }
 .workbench-pill:hover, .workbench-pill.is-active { border-color: var(--accent-bright); color: var(--accent-bright); background: var(--room-2); }
-.mac-window .workbench-pill { border-color: #000; background: var(--win-paper-2); }
+.mac-window .workbench-pill { border-color: #000; background: var(--win-paper-2); color: var(--win-ink); }
+.mac-window .workbench-pill:hover, .mac-window .workbench-pill.is-active { border-color: #000; background: var(--accent); color: #fff; }
+
+/* Architecture Map, Guestbook, Trace Stepper & Telemetry inside Retro Legacy theme */
+.arch-detail { --win-pad: 18px; padding-right: 20px; padding-bottom: 20px; padding-left: 20px; }
+.arch-pillars { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+.arch-pillar-card.is-selected { border-color: var(--accent-bright); background: #142520; box-shadow: 3px 3px 0 #000; }
+.arch-repo-node { border-color: #000; background: #fff; box-shadow: 2px 2px 0 #000; }
+.arch-repo-node:hover { border-color: var(--accent); box-shadow: 4px 4px 0 var(--accent); }
+.guestbook-form, .guestbook-wall { --win-pad: 18px; padding-right: 20px; padding-bottom: 20px; padding-left: 20px; }
+.guestbook-form input, .guestbook-form select, .guestbook-form textarea { border-color: #000; background: #fff; color: var(--win-ink); font-family: var(--mono); }
+.guestbook-entry { border-color: #000; background: #fff; }
+.mac-window .trace-stepper, .mac-window .meta-ops-card { border-color: #000; background: #fff; }
+.mac-window .trace-node { border-color: #000; background: var(--win-paper-2); color: var(--win-ink); }
+.mac-window .trace-node.is-done { background: #dff7f5; }
+.mac-window .trace-node.is-active { border-color: #000; background: var(--accent); color: #fff; }
+.mac-window .trace-node.is-active span { color: #e6fffe; }
+.mac-window .trace-readout pre, .mac-window .runbook-drill-log { border-color: #000; background: #0a0f0a; color: var(--phosphor); }
 
 /* Music */
 .spotify-grid { grid-template-columns: 1fr; }

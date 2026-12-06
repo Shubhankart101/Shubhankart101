@@ -254,12 +254,26 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const top = stack.at(-1)
   const spotId = mode === 'explore' ? top : (BEAT_SPOT[beat] ?? 'desk')
 
-  const later = useCallback((fn, ms) => { timers.current.push(window.setTimeout(fn, ms)) }, [])
-  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), [])
+  const clearTimers = useCallback(() => {
+    timers.current.forEach((timer) => window.clearTimeout(timer))
+    timers.current = []
+  }, [])
+
+  const later = useCallback((fn, ms) => {
+    const id = window.setTimeout(() => {
+      timers.current = timers.current.filter((item) => item !== id)
+      fn()
+    }, ms)
+    timers.current.push(id)
+  }, [])
+  useEffect(() => clearTimers, [clearTimers])
   useEffect(() => sound.subscribe(setMuted), [])
 
   useEffect(() => {
     if (mode !== 'explore') {
+      clearTimers()
+      flyingRef.current = null
+      setFlying(null)
       hoveredRef.current = null
       setHoveredState(null)
       return undefined
@@ -270,7 +284,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { window.clearTimeout(timer); document.body.style.overflow = previousOverflow }
-  }, [mode])
+  }, [mode, clearTimers])
 
   // Props can vanish or be disabled under the pointer when the camera moves (e.g. a disk entering the drive).
   useEffect(() => {

@@ -52,7 +52,10 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
   const [selected, setSelected] = useState(null)
   const [menu, setMenu] = useState(null)
   const zRef = useRef(10)
+  const dragCleanupRef = useRef(null)
   const clock = useClock()
+
+  useEffect(() => () => dragCleanupRef.current?.(), [])
 
   function openWindow(id, extra = {}) {
     sound.click()
@@ -97,8 +100,10 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
   }, [request]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function startDrag(event, win) {
-    if (event.button !== 0 || event.isPrimary === false || win.zoomed) return
+    if (event.button !== 0 || event.isPrimary === false) return
     raise(win.id)
+    if (win.zoomed) return
+    dragCleanupRef.current?.()
     const root = rootRef.current
     const scale = root ? root.getBoundingClientRect().width / root.offsetWidth || 1 : 1
     const start = { x: event.clientX, y: event.clientY, wx: win.x, wy: win.y }
@@ -110,7 +115,9 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)
+      dragCleanupRef.current = null
     }
+    dragCleanupRef.current = up
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
     window.addEventListener('pointercancel', up)
@@ -127,9 +134,12 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
     const kind = win.id.split(':')[0]
     if (win.id.startsWith('career:')) {
       const item = career.find((entry) => entry.year === win.id.split(':')[1])
+      if (!item) return null
       return <div className="s7-doc"><strong>{item.role}</strong><p className="s7-muted">{item.org} · {item.year}</p><p>{item.detail}</p></div>
     }
     if (kind === 'about') {
+      const linkedinUrl = profile?.linkedin || 'https://www.linkedin.com/in/shubhankarthapliyal/'
+      const githubUrl = profile?.github || 'https://github.com/Shubhankart101'
       return (
         <div className="s7-about">
           <img src={`${import.meta.env.BASE_URL}profile-image.jpg`} alt="" />
@@ -137,7 +147,7 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
             <strong>{about.name}</strong>
             <p className="s7-muted">{about.role}</p>
             <p>{about.bio}</p>
-            <p><a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a> · <a href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a></p>
+            <p><a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn ↗</a> · <a href={githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a></p>
           </div>
         </div>
       )
@@ -193,7 +203,15 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
   }
 
   return (
-    <div className="s7" ref={rootRef} style={{ width: SCREEN_W, height: SCREEN_H }} onPointerDown={(event) => event.target === event.currentTarget && (setSelected(null), setMenu(null))}>
+    <div
+      className="s7"
+      ref={rootRef}
+      style={{ width: SCREEN_W, height: SCREEN_H }}
+      onPointerDown={(event) => {
+        if (!(event.target instanceof Element && event.target.closest('.s7-menu'))) setMenu(null)
+        if (event.target === event.currentTarget) setSelected(null)
+      }}
+    >
       <div className="s7-menubar">
         <div className="s7-menu">
           <button type="button" className={menu === 'apple' ? 'is-open' : ''} onClick={() => setMenu(menu === 'apple' ? null : 'apple')} aria-label="Apple menu">◆</button>
@@ -228,9 +246,9 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
           aria-label={win.title}
         >
           <header className="s7-titlebar" onPointerDown={(event) => startDrag(event, win)} onDoubleClick={() => update(win.id, { rolled: !win.rolled })}>
-            <button type="button" className="s7-close" onPointerDown={(event) => event.stopPropagation()} onClick={() => closeWindow(win.id)} aria-label={`Close ${win.title}`} />
+            <button type="button" className="s7-close" onPointerDown={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()} onClick={() => closeWindow(win.id)} aria-label={`Close ${win.title}`} />
             <span className="s7-title">{win.title}</span>
-            <button type="button" className="s7-zoom" onPointerDown={(event) => event.stopPropagation()} onClick={() => update(win.id, { zoomed: !win.zoomed })} aria-label={`Zoom ${win.title}`} />
+            <button type="button" className="s7-zoom" onPointerDown={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()} onClick={() => update(win.id, { zoomed: !win.zoomed, rolled: false })} aria-label={`Zoom ${win.title}`} />
           </header>
           {!win.rolled && <div className="s7-body">{renderContent(win)}</div>}
         </section>

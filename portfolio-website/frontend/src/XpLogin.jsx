@@ -33,24 +33,34 @@ function HammerSickle() {
 export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = false }) {
   const [phase, setPhase] = useState(loggingOff ? 'logoff' : 'off')
   const phaseRef = useRef(phase)
-  phaseRef.current = phase
   const timers = useRef([])
   const stopMusic = useRef(() => {})
+  const updatePhase = (next) => {
+    setPhase((prev) => {
+      const resolved = typeof next === 'function' ? next(prev) : next
+      phaseRef.current = resolved
+      return resolved
+    })
+  }
   const later = (fn, ms) => timers.current.push(window.setTimeout(fn, reducedMotion() ? Math.min(ms, 300) : ms))
 
   useEffect(() => {
     onPrefetch?.()
     // Logging off: the anthem plays over "Logging off…", then the Guest log-on screen returns.
     if (phaseRef.current === 'logoff') {
-      stopMusic.current = playAnthem(() => setPhase((current) => (current === 'logoff' ? 'login' : current)))
+      stopMusic.current = playAnthem(() => updatePhase((current) => (current === 'logoff' ? 'login' : current)))
     }
     const list = timers.current
-    return () => { list.forEach((timer) => window.clearTimeout(timer)); stopMusic.current() }
+    return () => {
+      list.forEach((timer) => window.clearTimeout(timer))
+      timers.current = []
+      stopMusic.current()
+    }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   function skipLogoff() {
     stopMusic.current(0.6)
-    setPhase('login')
+    updatePhase('login')
   }
 
   // Browsers only allow sound after a click, so the PC starts with its power button.
@@ -58,19 +68,19 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
   function powerOn() {
     if (phase !== 'off') return
     sound.unlock?.()
-    setPhase('boot')
-    stopMusic.current = playKalinka(() => setPhase((current) => (current === 'boot' ? 'login' : current)))
+    updatePhase('boot')
+    stopMusic.current = playKalinka(() => updatePhase((current) => (current === 'boot' ? 'login' : current)))
   }
 
   function skipBoot() {
     stopMusic.current(0.4)
-    setPhase('login')
+    updatePhase('login')
   }
 
   // The welcome screen holds until the anthem has played through, then the desk opens.
   function enterDesk() {
     if (phaseRef.current !== 'welcome') return
-    setPhase('leaving')
+    updatePhase('leaving')
     later(() => onLogin(), 700)
   }
 
@@ -78,7 +88,7 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
     if (phase !== 'login') return
     sound.unlock?.()
     stopMusic.current(0.3)
-    setPhase('welcome')
+    updatePhase('welcome')
     stopMusic.current = playAnthem(enterDesk)
   }
 
@@ -128,7 +138,7 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
 
   if (phase === 'shutdown') {
     return (
-      <button type="button" className="xp-off" onClick={() => setPhase('login')}>
+      <button type="button" className="xp-off" onClick={() => updatePhase('login')}>
         It is now safe to turn off your computer, comrade.
         <small>(Click to turn it back on.)</small>
       </button>
@@ -176,7 +186,7 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
       <footer className="xp-bottom">
         {!welcome && !loggingOffNow && (
           <>
-            <button type="button" className="xp-power" onClick={() => { stopMusic.current(); setPhase('shutdown') }}><i aria-hidden="true">⏻</i>Turn off computer</button>
+            <button type="button" className="xp-power" onClick={() => { stopMusic.current(); updatePhase('shutdown') }}><i aria-hidden="true">⏻</i>Turn off computer</button>
             <p>After you log on, click anything on the desk.<br />Prefer plain text? <a href="?classic=1" onClick={(event) => { if (!onClassic) return; event.preventDefault(); stopMusic.current(0.2); onClassic() }}>Open legacy view</a>.</p>
           </>
         )}

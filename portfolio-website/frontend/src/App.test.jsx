@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Portfolio from './Portfolio.jsx'
 import RecoveryPage from './RecoveryPage.jsx'
@@ -431,5 +431,43 @@ describe('portfolio website', () => {
     await user.click(screen.getByRole('button', { name: /open quick jump palette/i }))
     expect(screen.getByRole('searchbox', { name: 'Filter quick jump commands' })).toHaveValue('')
     expect(screen.getByRole('button', { name: /selected work & projects/i })).toBeInTheDocument()
+  })
+
+  it('does not deadlock Spotify embed initialization if a track is selected before SDK loads', async () => {
+    delete window.SpotifyIframeApi
+    const user = userEvent.setup()
+    const controller = {
+      togglePlay: vi.fn(),
+      play: vi.fn(),
+      pause: vi.fn(),
+      seek: vi.fn(),
+      loadUri: vi.fn(),
+      destroy: vi.fn(),
+      addListener: vi.fn(),
+    }
+    const createController = vi.fn((_host, _opts, cb) => cb(controller))
+    getSpotifyData.mockResolvedValueOnce({
+      configured: true,
+      rangeLabel: 'LAST 4 WEEKS',
+      nowPlaying: null,
+      lastPlayed: { id: 'trk1', uri: 'spotify:track:trk1', name: 'Adhoora.', artists: 'The Yellow Diary', durationMs: 240000 },
+      topTracks: [{ id: 'trk2', uri: 'spotify:track:trk2', name: 'Choo Lo', artists: 'The Local Train', durationMs: 233000 }],
+    })
+
+    try {
+      render(<Portfolio />)
+      const secondTrack = await screen.findByRole('button', { name: /choo lo/i })
+      await user.click(secondTrack)
+
+      await act(async () => {
+        window.onSpotifyIframeApiReady?.({ createController })
+      })
+
+      await waitFor(() => expect(createController).toHaveBeenCalledOnce())
+      expect(screen.getByRole('button', { name: 'Pause track' })).toBeEnabled()
+    } finally {
+      delete window.SpotifyIframeApi
+      document.querySelector('script[src="https://open.spotify.com/embed/iframe-api/v1"]')?.remove()
+    }
   })
 })

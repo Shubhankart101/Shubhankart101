@@ -154,7 +154,7 @@ export default function Portfolio() {
   const [classicMode, setClassicMode] = useState(() => (
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('classic')
   ))
-  const webgl = useMemo(supportsWebGL, [])
+  const webgl = useMemo(() => supportsWebGL(), [])
   const deskOnly = webgl && !classicMode
   const wideDesk = useMediaQuery('(min-width: 1101px)')
   const deferredQuery = useDeferredValue(query)
@@ -169,16 +169,15 @@ export default function Portfolio() {
     }
     setClassicMode(toClassic)
     setExploring(false)
-    if (!toClassic) {
-      setLoggedOff(false)
-      setLoggedIn(true)
-    }
+    setLoggedOff(false)
+    if (!toClassic) setLoggedIn(true)
   }
 
   useEffect(() => {
     const syncFromUrl = () => {
       setClassicMode(new URLSearchParams(window.location.search).has('classic'))
       setExploring(false)
+      setLoggedOff(false)
     }
     window.addEventListener('popstate', syncFromUrl)
     return () => window.removeEventListener('popstate', syncFromUrl)
@@ -301,7 +300,7 @@ export default function Portfolio() {
   }
 
   if (deskOnly) {
-    if (!loggedIn) return <XpLogin key={loggedOff ? 'logoff' : 'boot'} loggingOff={loggedOff} onLogin={() => setLoggedIn(true)} onClassic={() => switchView(true)} onPrefetch={() => import('./explore/DeskStage.jsx')} />
+    if (!loggedIn) return <XpLogin key={loggedOff ? 'logoff' : 'boot'} loggingOff={loggedOff} onLogin={() => { setLoggedOff(false); setLoggedIn(true) }} onClassic={() => switchView(true)} onPrefetch={() => import('./explore/DeskStage.jsx')} />
     // The desk is the whole site: every section lives on a prop or a Mac app.
     return (
       <main className="desk-3d is-exploring" id="main" aria-label="Shubhankar Thapliyal's interactive desk">

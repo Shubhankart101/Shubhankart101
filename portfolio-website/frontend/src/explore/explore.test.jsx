@@ -293,4 +293,26 @@ describe('System 7 desktop', () => {
       canvasHost.remove()
     }
   })
+
+  it('closes System 7 menus when clicking windows and unrolls windows on zoom', async () => {
+    const user = userEvent.setup()
+    render(<System7 projects={projects} profile={profile} resumeUrl="/RESUME.pdf" />)
+
+    await user.dblClick(screen.getByRole('button', { name: 'About Me' }))
+    const win = screen.getByRole('region', { name: 'About Me' })
+    expect(win).toHaveTextContent('DevOps')
+
+    await user.click(screen.getByRole('button', { name: 'Apple menu' }))
+    expect(screen.getByRole('button', { name: /about this macintosh/i })).toBeInTheDocument()
+
+    // Clicking anywhere inside a window dismisses an open menu bar dropdown.
+    fireEvent.pointerDown(win)
+    expect(screen.queryByRole('button', { name: /about this macintosh/i })).not.toBeInTheDocument()
+
+    // Rolling up hides the body; zooming unrolls and reveals the window body again.
+    await user.dblClick(win.querySelector('.s7-titlebar'))
+    expect(win).not.toHaveTextContent('DevOps')
+    await user.click(screen.getByRole('button', { name: 'Zoom About Me' }))
+    expect(win).toHaveTextContent('DevOps')
+  })
 })

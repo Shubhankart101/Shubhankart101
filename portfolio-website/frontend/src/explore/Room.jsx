@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { staticPortfolioUrl } from './content.js'
@@ -211,11 +211,12 @@ function drawStickyNote(text, color) {
 }
 
 function useWrapped(texture, x, y) {
-  useMemo(() => {
-    texture.wrapS = THREE.RepeatWrapping
-    texture.wrapT = THREE.RepeatWrapping
-    texture.repeat.set(x, y)
-    texture.needsUpdate = true
+  useEffect(() => {
+    const wrapped = texture
+    wrapped.wrapS = THREE.RepeatWrapping
+    wrapped.wrapT = THREE.RepeatWrapping
+    wrapped.repeat.set(x, y)
+    wrapped.needsUpdate = true
   }, [texture, x, y])
   return texture
 }
@@ -639,6 +640,8 @@ export function Phone() {
   const handset = useRef()
   const liftedAt = useRef(-10)
   const lamp = useRef()
+  const openTimerRef = useRef(0)
+  useEffect(() => () => window.clearTimeout(openTimerRef.current), [])
   useFrame(({ clock }) => {
     const t = now() - liftedAt.current
     if (handset.current) {
@@ -658,7 +661,12 @@ export function Phone() {
       hit={[0.22, 0.12, 0.2]}
       hitAt={[0, 0.05, 0]}
       bubbleAt={[0, 0.18, 0]}
-      onSelect={() => { liftedAt.current = now(); sound.ring(); window.setTimeout(() => desk.openApp('mail'), 700) }}
+      onSelect={() => {
+        liftedAt.current = now()
+        sound.ring()
+        window.clearTimeout(openTimerRef.current)
+        openTimerRef.current = window.setTimeout(() => desk.openApp('mail'), 700)
+      }}
     >
       <Part position={[0, 0.03, 0]} rotation-x={-0.18} geometry={<boxGeometry args={[0.2, 0.05, 0.18]} />} color={beige} roughness={0.5} />
       {Array.from({ length: 12 }, (_, key) => (

@@ -113,11 +113,15 @@ export default function SpotifyPlayer() {
   const expectedUriRef = useRef('')
   const pendingPlayRef = useRef(false)
   const draggingRef = useRef(false)
+  const scrubSecRef = useRef(null)
+  const scrubCleanupRef = useRef(null)
 
   useEffect(() => {
     playlistRef.current = playlist
     activeIndexRef.current = activeIndex
   }, [playlist, activeIndex])
+
+  useEffect(() => () => scrubCleanupRef.current?.(), [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -200,6 +204,7 @@ export default function SpotifyPlayer() {
 
     return () => {
       cancelled = true
+      if (!controllerRef.current) mountedUriRef.current = ''
     }
   }, [initialUri, initialDurationMs])
 
@@ -372,20 +377,41 @@ export default function SpotifyPlayer() {
                 aria-label="Seek track position"
                 onPointerDown={() => {
                   draggingRef.current = true
+                  scrubCleanupRef.current?.()
+                  const finishScrub = () => {
+                    scrubCleanupRef.current?.()
+                    if (draggingRef.current && scrubSecRef.current !== null) {
+                      commitSeek(scrubSecRef.current)
+                    }
+                    draggingRef.current = false
+                    scrubSecRef.current = null
+                  }
+                  window.addEventListener('pointerup', finishScrub, { once: true })
+                  window.addEventListener('pointercancel', finishScrub, { once: true })
+                  scrubCleanupRef.current = () => {
+                    window.removeEventListener('pointerup', finishScrub)
+                    window.removeEventListener('pointercancel', finishScrub)
+                    scrubCleanupRef.current = null
+                  }
                 }}
                 onPointerUp={() => {
-                  if (draggingRef.current && scrubSec !== null) {
-                    commitSeek(scrubSec)
+                  scrubCleanupRef.current?.()
+                  if (draggingRef.current && scrubSecRef.current !== null) {
+                    commitSeek(scrubSecRef.current)
                   }
                   draggingRef.current = false
+                  scrubSecRef.current = null
                 }}
                 onPointerCancel={() => {
+                  scrubCleanupRef.current?.()
                   draggingRef.current = false
+                  scrubSecRef.current = null
                   setScrubSec(null)
                 }}
                 onChange={(event) => {
                   const nextSec = Number(event.target.value)
                   if (draggingRef.current) {
+                    scrubSecRef.current = nextSec
                     setScrubSec(nextSec)
                   } else {
                     commitSeek(nextSec)

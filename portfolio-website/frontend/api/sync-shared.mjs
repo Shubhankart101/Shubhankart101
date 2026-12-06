@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const files = ['functions/spotify.mjs', 'lib/spotify-card.mjs']
+const files = ['functions/spotify.mjs', 'lib/spotify-card.mjs', 'functions/contact.mjs', 'lib/contact-handler.mjs']
 
 for (const file of files) {
   const target = join(here, 'netlify', file)

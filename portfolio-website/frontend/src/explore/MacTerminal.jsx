@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { HOME, prompt, runShell } from './shell.js'
+import { completeShellInput, HOME, prompt, runShell } from './shell.js'
 
 export default function MacTerminal({ projects, profile, onAction, autoFocus = true }) {
   const [cwd, setCwd] = useState(HOME)
-  const [lines, setLines] = useState(['MacTerminal 1.0 — type "help" to look around.'])
+  const [lines, setLines] = useState(['MacTerminal 1.0 — type "help" or press Tab to autocomplete.'])
   const [value, setValue] = useState('')
   const [history, setHistory] = useState([])
   const [historyIndex, setHistoryIndex] = useState(-1)
@@ -26,6 +26,16 @@ export default function MacTerminal({ projects, profile, onAction, autoFocus = t
   }
 
   function onKeyDown(event) {
+    if (event.key === 'Tab') {
+      event.preventDefault()
+      const completion = completeShellInput(value, { cwd, projects })
+      if (completion.next !== value) {
+        setValue(completion.next)
+      } else if (completion.matches.length > 1) {
+        setLines((current) => [...current, `${prompt(cwd)} ${value}`, completion.matches.slice(0, 12).join('  ')].slice(-80))
+      }
+      return
+    }
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
     event.preventDefault()
     if (!history.length) return

@@ -1,5 +1,11 @@
 // Cartridge games drawn onto the CRT. Pure state + step functions so they can be unit tested.
 
+export const CARTS = [
+  { id: 'snake', title: 'SNAKE', color: '#4f9d5d', blurb: 'A grid that speeds up' },
+  { id: 'bricks', title: 'BRICK DEPLOY', color: '#e8505b', blurb: 'Break the monolith' },
+  { id: 'ops', title: 'DEPLOY OPS', color: '#e8a33d', blurb: 'Catch releases, dodge outages' },
+]
+
 export const SNAKE_COLS = 20
 export const SNAKE_ROWS = 15
 
@@ -85,5 +91,64 @@ export function stepBreakout(state, dt, input) {
     if (state.lives <= 0) state.over = true
   }
   if (state.bricks.every((brick) => !brick.alive)) { state.won = true; state.over = true }
+  return state
+}
+
+// Deploy Ops: catch green releases (+15) and dodge red P0 outages.
+export function createOps() {
+  return {
+    paddle: { x: 134, w: 52 },
+    drops: [],
+    spawnIn: 0.45,
+    elapsed: 0,
+    score: 0,
+    lives: 3,
+    over: false,
+    won: false,
+  }
+}
+
+export function stepOps(state, dt, input, rand = Math.random) {
+  if (state.over) return state
+  state.elapsed += dt
+  state.paddle.x = Math.min(320 - state.paddle.w, Math.max(0, state.paddle.x + (input.right - input.left) * 260 * dt))
+
+  state.spawnIn -= dt
+  if (state.spawnIn <= 0) {
+    const hazard = rand() < 0.38
+    const speed = 78 + Math.min(95, state.score * 0.25) + rand() * 32
+    state.drops.push({
+      x: 16 + Math.floor(rand() * 276),
+      y: 22,
+      w: hazard ? 14 : 12,
+      h: hazard ? 14 : 12,
+      vy: speed,
+      kind: hazard ? 'outage' : 'deploy',
+      hit: false,
+    })
+    state.spawnIn = Math.max(0.32, 0.9 - Math.min(0.45, state.elapsed * 0.01))
+  }
+
+  for (const drop of state.drops) {
+    drop.y += drop.vy * dt
+    const caught =
+      !drop.hit &&
+      drop.y + drop.h >= 216 &&
+      drop.y <= 226 &&
+      drop.x + drop.w >= state.paddle.x &&
+      drop.x <= state.paddle.x + state.paddle.w
+
+    if (caught) {
+      drop.hit = true
+      if (drop.kind === 'outage') {
+        state.lives -= 1
+        if (state.lives <= 0) state.over = true
+      } else {
+        state.score += 15
+      }
+    }
+  }
+
+  state.drops = state.drops.filter((drop) => !drop.hit && drop.y < 248)
   return state
 }

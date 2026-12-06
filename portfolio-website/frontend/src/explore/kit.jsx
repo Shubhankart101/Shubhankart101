@@ -1,13 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useContext, useLayoutEffect, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html, Outlines, RoundedBox } from '@react-three/drei'
-import * as THREE from 'three'
 import { isPropInteractive, PROP_HIT_SCALE } from './focus.js'
+import { HoverContext, useDesk } from './deskHooks.js'
 import { sound } from './sound.js'
-
-export const DeskContext = createContext(null)
-export const useDesk = () => useContext(DeskContext)
-const HoverContext = createContext(false)
 
 const GLOW = '#ffe66b'
 
@@ -41,13 +37,10 @@ export function Prop({ id, name, enabled = true, child = false, onSelect, hit, h
   )
 }
 
-function Glow() {
+export function Glow() {
   // World-space thickness: screen-space outlines streak on flat, camera-facing faces.
   return useContext(HoverContext) ? <Outlines thickness={0.0045} color={GLOW} /> : null
 }
-
-export { Glow }
-export const useHovered = () => useContext(HoverContext)
 
 export function Part({ geometry, color = '#ccc', material, children, roughness = 0.65, metalness = 0, emissive, emissiveIntensity, castShadow = true, ...meshProps }) {
   return (
@@ -68,53 +61,6 @@ export function RoundPart({ args, radius = 0.01, color = '#ccc', roughness = 0.6
       <Glow />
     </RoundedBox>
   )
-}
-
-export function useCanvasTexture(width, height, draw, deps = []) {
-  const invalidate = useThree((state) => state.invalidate)
-  const texture = useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    const result = new THREE.CanvasTexture(canvas)
-    result.colorSpace = THREE.SRGBColorSpace
-    result.anisotropy = 4
-    return result
-  }, [width, height])
-
-  useEffect(() => {
-    let alive = true
-    const paint = () => {
-      if (!alive) return
-      draw(texture.image.getContext('2d'), width, height)
-      texture.needsUpdate = true
-      invalidate()
-    }
-    paint()
-    document.fonts?.ready.then(paint)
-    return () => { alive = false }
-    // `draw` is recreated every render; callers list its real inputs in `deps`.
-  }, [texture, invalidate, ...deps]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => texture.dispose(), [texture])
-  return texture
-}
-
-export const PIXEL_FONT = '"Pixelify Sans", "IBM Plex Mono", monospace'
-export const MONO_FONT = '"IBM Plex Mono", monospace'
-
-// drei's <Html> picks its DOM target on first render. Mounting it before the canvas is attached makes
-// the target change, which unmounts its React root mid-render and silently drops the content.
-// Gate scene-level Html until the first frame has been drawn.
-export function useCanvasReady() {
-  const [ready, setReady] = useState(false)
-  const done = useRef(false)
-  useFrame(() => {
-    if (done.current) return
-    done.current = true
-    setReady(true)
-  })
-  return ready
 }
 
 function PortalCommitBridge({ invalidate, onCommit, children }) {

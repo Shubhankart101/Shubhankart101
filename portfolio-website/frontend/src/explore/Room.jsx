@@ -1,9 +1,16 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import {
+  applyWrappedTexture,
+  MONO_FONT,
+  PIXEL_FONT,
+  useCanvasTexture,
+  useDesk,
+} from './deskHooks.js'
 import { staticPortfolioUrl } from './content.js'
 import { LAMP_HITBOX } from './focus.js'
-import { Glow, MONO_FONT, Part, PIXEL_FONT, Prop, useCanvasTexture, useDesk } from './kit.jsx'
+import { Glow, Part, Prop } from './kit.jsx'
 import { sound } from './sound.js'
 
 const WOOD = '#a8763f'
@@ -212,11 +219,7 @@ function drawStickyNote(text, color) {
 
 function useWrapped(texture, x, y) {
   useEffect(() => {
-    const wrapped = texture
-    wrapped.wrapS = THREE.RepeatWrapping
-    wrapped.wrapT = THREE.RepeatWrapping
-    wrapped.repeat.set(x, y)
-    wrapped.needsUpdate = true
+    applyWrappedTexture(texture, x, y)
   }, [texture, x, y])
   return texture
 }

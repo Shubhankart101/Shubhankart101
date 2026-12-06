@@ -1,25 +1,19 @@
-import { useEffect, useMemo, useState } from 'react'
-import { createContact, getGithubRepos, getSpotifyData, hasConfiguredApi } from '../api.js'
-import { certifications, runbooks, skillChips } from '../CredentialsAndLab.jsx'
-import { stages } from '../DeliveryStory.jsx'
+import { useMemo, useState } from 'react'
+import {
+  createContact,
+  getGithubRepos,
+  getSpotifyData,
+  hasConfiguredApi,
+  hasContactEndpoint,
+} from '../api.js'
 import { filterRepositories, summarizeRepositories } from '../repositoryStats.js'
+import { certifications, runbooks, skillChips, stages } from './content.js'
 import { isFeatured } from './featured.js'
 import { IconButton } from './s7kit.jsx'
 import { sound } from './sound.js'
+import { useLoad } from './useLoad.js'
 
 const githubFallback = 'https://github.com/Shubhankart101?tab=repositories'
-
-export function useLoad(load) {
-  const [state, setState] = useState({ status: 'loading', data: null, error: '' })
-  useEffect(() => {
-    const controller = new AbortController()
-    load({ signal: controller.signal })
-      .then((data) => setState({ status: 'ready', data, error: '' }))
-      .catch((error) => { if (error.name !== 'AbortError') setState({ status: 'error', data: null, error: error.message }) })
-    return () => controller.abort()
-  }, [load])
-  return state
-}
 
 export function ProjectsApp({ projects, selected, onSelect, onOpenProject }) {
   const [query, setQuery] = useState('')
@@ -151,27 +145,38 @@ export function MusicApp() {
 }
 
 export function MailApp({ profile }) {
-  const [state, setState] = useState({ status: 'idle', error: '' })
+  const [state, setState] = useState({ status: 'idle', error: '', mailtoUrl: '' })
+  const canUseApi = hasContactEndpoint ?? hasConfiguredApi
+  const openMailtoDraft = (values) => {
+    const recipient = profile?.email || 'shubhankar.thapliyal@gmail.com'
+    const body = `${values.message}\n\n— ${values.name} (${values.email})`
+    const url = `mailto:${recipient}?subject=${encodeURIComponent(values.subject || 'Hello from your desk')}&body=${encodeURIComponent(body)}`
+    window.location.href = url
+    return url
+  }
+
   async function submit(event) {
     event.preventDefault()
     const form = event.currentTarget
     const values = Object.fromEntries(new FormData(form))
-    if (!hasConfiguredApi) {
-      // Static hosting (Netlify without the Django API): hand the draft to the visitor's mail app.
-      const recipient = profile?.email || 'shubhankar.thapliyal@gmail.com'
-      const body = `${values.message}\n\n— ${values.name} (${values.email})`
-      window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(values.subject || 'Hello from your desk')}&body=${encodeURIComponent(body)}`
-      setState({ status: 'sent', error: '' })
+    if (!canUseApi) {
+      const url = openMailtoDraft(values)
+      setState({ status: 'sent', error: '', mailtoUrl: url })
       return
     }
-    setState({ status: 'sending', error: '' })
+    setState({ status: 'sending', error: '', mailtoUrl: '' })
     try {
       await createContact(values)
       form.reset()
       sound.coin()
-      setState({ status: 'sent', error: '' })
+      setState({ status: 'sent', error: '', mailtoUrl: '' })
     } catch (error) {
-      setState({ status: 'error', error: error.message })
+      if (error?.mailtoUrl) {
+        window.location.href = error.mailtoUrl
+        setState({ status: 'sent', error: '', mailtoUrl: error.mailtoUrl })
+        return
+      }
+      setState({ status: 'error', error: error.message, mailtoUrl: '' })
     }
   }
   return (
@@ -183,7 +188,11 @@ export function MailApp({ profile }) {
       <textarea name="message" required minLength="20" maxLength="5000" rows="5" placeholder="What are you working on?" aria-label="Message" />
       <p className="s7-actions">
         <button className="s7-button" type="submit" disabled={state.status === 'sending'}>{state.status === 'sending' ? 'Sending…' : 'Send'}</button>
-        {state.status === 'sent' && <span role="status">✓ {hasConfiguredApi ? 'Message received. I will be in touch.' : 'Opened in your mail app.'}</span>}
+        {state.status === 'sent' && (
+          <span role="status">
+            ✓ {!canUseApi || state.mailtoUrl ? 'Opened in your mail app.' : 'Message received. I will be in touch.'}
+          </span>
+        )}
         {state.status === 'error' && <span role="alert" className="s7-error">{state.error}</span>}
       </p>
     </form>

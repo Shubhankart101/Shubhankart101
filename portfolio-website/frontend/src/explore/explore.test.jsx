@@ -7,8 +7,8 @@ import { getGithubRepos } from '../api.js'
 import { GitHubApp } from './apps.jsx'
 import { TouchHud } from './DeskStage.jsx'
 import { computeCameraFraming, focusReducer, htmlScreenEventHandlers, isPropInteractive, LAMP_HITBOX, PROP_HIT_SCALE, SPOTS } from './focus.js'
-import { createSnake, stepSnake, turnSnake } from './games.js'
-import { buildFileSystem, runShell } from './shell.js'
+import { buildFileSystem, completeShellInput, runShell } from './shell.js'
+import { CARTS, createOps, createSnake, stepOps, stepSnake, turnSnake } from './games.js'
 import System7 from './System7.jsx'
 import RolodexCard from './RolodexCard.jsx'
 
@@ -26,6 +26,7 @@ vi.mock('./sound.js', async (importOriginal) => ({
 
 vi.mock('../api.js', () => ({
   hasConfiguredApi: false,
+  hasContactEndpoint: false,
   createContact: vi.fn(),
   getSpotifyData: vi.fn(() => new Promise(() => {})),
   getGithubRepos: vi.fn(),
@@ -314,5 +315,45 @@ describe('System 7 desktop', () => {
     expect(win).not.toHaveTextContent('DevOps')
     await user.click(screen.getByRole('button', { name: 'Zoom About Me' }))
     expect(win).toHaveTextContent('DevOps')
+  })
+
+  it('supports Tab autocompletion and DevOps CLI commands in MacTerminal shell', () => {
+    expect(completeShellInput('open Proj', { projects }).next).toBe('open Projects/')
+    expect(completeShellInput('cd Pro', { projects }).next).toBe('cd Projects/')
+    expect(runShell('terraform plan', { projects }).lines.join(' ')).toContain('Plan: 0 to add')
+    expect(runShell('kubectl get pods', { projects }).lines.join(' ')).toContain('portfolio-frontend')
+    expect(runShell('tree', { projects }).lines.join(' ')).toContain('Credentials.txt')
+    expect(runShell('man kubectl', { projects }).lines[0]).toContain('workload pods')
+  })
+
+  it('includes Deploy Ops third CRT cartridge game logic and touch controls', () => {
+    expect(CARTS.map((cart) => cart.id)).toEqual(['snake', 'bricks', 'ops'])
+    const state = createOps()
+    state.drops.push({ x: state.paddle.x + 10, y: 215, w: 12, h: 12, vy: 80, kind: 'deploy', hit: false })
+    stepOps(state, 0.05, { left: 0, right: 0 }, () => 0.9)
+    expect(state.score).toBe(15)
+
+    state.drops.push(
+      { x: state.paddle.x + 10, y: 215, w: 14, h: 14, vy: 80, kind: 'outage', hit: false },
+      { x: state.paddle.x + 10, y: 215, w: 14, h: 14, vy: 80, kind: 'outage', hit: false },
+      { x: state.paddle.x + 10, y: 215, w: 14, h: 14, vy: 80, kind: 'outage', hit: false },
+    )
+    stepOps(state, 0.05, { left: 0, right: 0 }, () => 0.9)
+    expect(state.over).toBe(true)
+
+    const crtControlRef = { current: { pressStart: vi.fn(), turn: vi.fn(), setPaddle: vi.fn() } }
+    render(
+      <TouchHud top="crt" cart="ops" projects={projects} browserSlug={null} radio={{ paused: true, track: null, tune: vi.fn(), togglePlay: vi.fn() }} onInsertCart={vi.fn()} onFocusCrt={vi.fn()} onInsertDisk={vi.fn()} onOpenApp={vi.fn()} crtControlRef={crtControlRef} />,
+    )
+    expect(screen.getByRole('button', { name: 'Move left' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Move right' })).toBeInTheDocument()
+  })
+
+  it('displays Problem, Architecture, and Outcome case study highlights in System 7 project browser', () => {
+    render(<System7 projects={projects} profile={profile} resumeUrl="/RESUME.pdf" browserSlug="DevTrack" onOpenProject={vi.fn()} />)
+    const win = screen.getByRole('region', { name: 'Project: DevTrack' })
+    expect(win).toHaveTextContent('Problem')
+    expect(win).toHaveTextContent('Architecture')
+    expect(win).toHaveTextContent('Outcome')
   })
 })

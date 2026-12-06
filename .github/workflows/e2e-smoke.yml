@@ -1,0 +1,33 @@
+name: Portfolio Browser Smoke Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "portfolio-website/frontend/**"
+      - ".github/workflows/e2e-smoke.yml"
+  pull_request:
+    paths:
+      - "portfolio-website/frontend/**"
+      - ".github/workflows/e2e-smoke.yml"
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portfolio-website/frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: portfolio-website/frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

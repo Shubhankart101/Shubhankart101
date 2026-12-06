@@ -1,5 +1,6 @@
 export const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
 export const hasConfiguredApi = Boolean(import.meta.env.VITE_API_BASE_URL?.trim()) || import.meta.env.MODE === 'development'
+export const hasContactEndpoint = hasConfiguredApi || import.meta.env.BASE_URL === '/'
 const invalidResponseMessage = 'The API returned an invalid response. Check VITE_API_BASE_URL.'
 async function loadStaticProjects(signal) {
   const response = await fetch(`${import.meta.env.BASE_URL}projects.json`, { signal })
@@ -57,7 +58,12 @@ async function request(path, { signal, ...options } = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(extractErrorMessage(payload) || 'Something went wrong. Please try again.')
+    const err = new Error(extractErrorMessage(payload) || 'Something went wrong. Please try again.')
+    if (payload && typeof payload === 'object') {
+      if (typeof payload.code === 'string') err.code = payload.code
+      if (typeof payload.mailtoUrl === 'string') err.mailtoUrl = payload.mailtoUrl
+    }
+    throw err
   }
   if (response.status !== 204 && payload === null) {
     throw new Error(invalidResponseMessage)

@@ -1,14 +1,30 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { createBreakout, createSnake, SNAKE_COLS, SNAKE_ROWS, snakeInterval, stepBreakout, stepSnake, turnSnake } from './games.js'
-import { MONO_FONT, Part, PIXEL_FONT, Prop, RoundPart, useCanvasTexture, useDesk } from './kit.jsx'
+import {
+  createCanvasTexture,
+  markTextureDirty,
+  MONO_FONT,
+  PIXEL_FONT,
+  useCanvasTexture,
+  useDesk,
+} from './deskHooks.js'
+import {
+  CARTS,
+  createBreakout,
+  createOps,
+  createSnake,
+  SNAKE_COLS,
+  SNAKE_ROWS,
+  snakeInterval,
+  stepBreakout,
+  stepOps,
+  stepSnake,
+  turnSnake,
+} from './games.js'
+import { Part, Prop, RoundPart } from './kit.jsx'
 import { sound } from './sound.js'
 
-export const CARTS = [
-  { id: 'snake', title: 'SNAKE', color: '#4f9d5d', blurb: 'A grid that speeds up' },
-  { id: 'bricks', title: 'BRICK DEPLOY', color: '#e8505b', blurb: 'Break the monolith' },
-]
 const CRT_POSITION = [-0.98, 0, -0.4]
 const CONSOLE_POSITION = new THREE.Vector3(-0.84, 0, 0.1)
 const HOLDER_POSITION = new THREE.Vector3(-1.18, 0, 0.2)
@@ -45,7 +61,7 @@ function centerText(ctx, text, y, size, color, font = PIXEL_FONT) {
 function CRT() {
   const desk = useDesk()
   const canvas = useMemo(() => { const element = document.createElement('canvas'); element.width = W; element.height = H; return element }, [])
-  const texture = useMemo(() => { const result = new THREE.CanvasTexture(canvas); result.colorSpace = THREE.SRGBColorSpace; result.magFilter = THREE.NearestFilter; return result }, [canvas])
+  const texture = useMemo(() => { const result = createCanvasTexture(W, H); result.magFilter = THREE.NearestFilter; return result }, [])
   const engine = useRef({ status: 'dvd', cart: null, glitchUntil: 0, game: null, lastStep: 0, keys: { left: 0, right: 0 }, launch: false, dvd: { x: 60, y: 50, vx: 58, vy: 42, hue: 180 }, high: 0 })
   const focused = desk.mode === 'explore' && desk.top === 'crt'
 
@@ -65,17 +81,19 @@ function CRT() {
     if (!focused && engine.current.status === 'playing') engine.current.status = 'paused'
   }, [focused])
 
+  const { setEscapeHandler, setCrtControl, top: deskTop } = desk
+
   useEffect(() => {
-    desk.escapeRef.current = () => {
-      if (desk.top === 'crt' && engine.current.status === 'playing') { engine.current.status = 'paused'; sound.back(); return true }
+    setEscapeHandler?.(() => {
+      if (deskTop === 'crt' && engine.current.status === 'playing') { engine.current.status = 'paused'; sound.back(); return true }
       return false
-    }
-  }, [desk.escapeRef, desk.top])
+    })
+  }, [setEscapeHandler, deskTop])
 
   const startOrPauseGame = () => {
     const state = engine.current
     if (state.status === 'title' || state.status === 'over') {
-      state.game = state.cart === 'snake' ? createSnake() : createBreakout()
+      state.game = state.cart === 'snake' ? createSnake() : state.cart === 'ops' ? createOps() : createBreakout()
       state.status = 'playing'
       state.lastStep = now()
       sound.coin()
@@ -85,8 +103,7 @@ function CRT() {
   }
 
   useEffect(() => {
-    const controlRef = desk.crtControlRef
-    controlRef.current = {
+    setCrtControl?.({
       pressStart: startOrPauseGame,
       turn(dx, dy) {
         const state = engine.current
@@ -96,17 +113,22 @@ function CRT() {
         engine.current.keys.left = left ? 1 : 0
         engine.current.keys.right = right ? 1 : 0
       },
-    }
-    return () => { controlRef.current = null }
-  }, [desk.crtControlRef])
+    })
+    return () => setCrtControl?.(null)
+  }, [setCrtControl])
 
   useEffect(() => {
     if (!focused) return undefined
     const directions = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] }
     const onDown = (event) => {
       const state = engine.current
-      if (event.target instanceof HTMLInputElement) return
-      if (directions[event.code] || event.code === 'Space' || event.code === 'Enter') event.preventDefault()
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return
+      if (directions[event.code] || event.code === 'Space' || event.code === 'Enter' || event.code === 'KeyP') event.preventDefault()
+      if (event.code === 'KeyP') {
+        if (state.status === 'playing') { state.status = 'paused'; sound.back() }
+        else if (state.status === 'paused') state.status = 'playing'
+        return
+      }
       if (event.code === 'Space' || event.code === 'Enter') {
         startOrPauseGame()
         return
@@ -114,7 +136,7 @@ function CRT() {
       const direction = directions[event.code]
       if (!direction || state.status !== 'playing') return
       if (state.cart === 'snake') state.game = turnSnake(state.game, { x: direction[0], y: direction[1] })
-      if (state.cart === 'bricks') {
+      if (state.cart === 'bricks' || state.cart === 'ops') {
         if (direction[0] < 0) state.keys.left = 1
         if (direction[0] > 0) state.keys.right = 1
       }
@@ -155,7 +177,7 @@ function CRT() {
       if (t > state.glitchUntil) state.status = 'title'
     } else if (state.status === 'title') {
       const cart = CARTS.find((item) => item.id === state.cart)
-      centerText(ctx, cart.title, 92, 34, cart.color)
+      centerText(ctx, cart.title, 92, 30, cart.color)
       centerText(ctx, `HIGH ${String(state.high).padStart(6, '0')}`, 124, 12, '#efeae0', MONO_FONT)
       if (Math.floor(t * 2) % 2 === 0) centerText(ctx, 'TAP START / SPACE', 168, 15, '#5fb8b8')
       centerText(ctx, focused ? 'ESC OR BACK TO LEAVE' : 'TAP THE CRT TO PLAY', 214, 10, '#a9a39a', MONO_FONT)
@@ -176,6 +198,14 @@ function CRT() {
         if (state.game.score > before) sound.blip(1200)
         if (state.game.over) { state.status = 'over'; sound.over() }
       }
+      if (state.status === 'playing' && state.cart === 'ops') {
+        const beforeScore = state.game.score
+        const beforeLives = state.game.lives
+        stepOps(state.game, delta, state.keys)
+        if (state.game.score > beforeScore) sound.coin()
+        if (state.game.lives < beforeLives) sound.blip(220)
+        if (state.game.over) { state.status = 'over'; sound.over() }
+      }
       const game = state.game
       if (state.cart === 'snake' && game) {
         const cell = W / SNAKE_COLS
@@ -188,6 +218,19 @@ function CRT() {
         game.bricks.forEach((brick) => { if (brick.alive) { ctx.fillStyle = brick.color; ctx.fillRect(brick.x, brick.y, brick.w, brick.h) } })
         ctx.fillStyle = '#efeae0'; ctx.fillRect(game.paddle.x, 222, game.paddle.w, 6)
         ctx.fillStyle = '#fff'; ctx.fillRect(game.ball.x - 3, game.ball.y - 3, 6, 6)
+        ctx.fillStyle = '#e8505b'
+        for (let life = 0; life < game.lives; life += 1) ctx.fillRect(W - 14 - life * 10, 8, 6, 6)
+      }
+      if (state.cart === 'ops' && game) {
+        game.drops.forEach((drop) => {
+          ctx.fillStyle = drop.kind === 'outage' ? '#e8505b' : '#6fe65f'
+          ctx.fillRect(drop.x, drop.y, drop.w, drop.h)
+          ctx.fillStyle = '#111'
+          ctx.font = `700 10px ${MONO_FONT}`
+          ctx.fillText(drop.kind === 'outage' ? '!' : '+', drop.x + 3, drop.y + 10)
+        })
+        ctx.fillStyle = '#e8a33d'
+        ctx.fillRect(game.paddle.x, 218, game.paddle.w, 8)
         ctx.fillStyle = '#e8505b'
         for (let life = 0; life < game.lives; life += 1) ctx.fillRect(W - 14 - life * 10, 8, 6, 6)
       }
@@ -209,7 +252,12 @@ function CRT() {
       }
     }
     drawScanlines(ctx)
-    texture.needsUpdate = true
+    const dest = texture.image?.getContext?.('2d')
+    if (dest) {
+      dest.clearRect(0, 0, W, H)
+      dest.drawImage(canvas, 0, 0)
+    }
+    markTextureDirty(texture)
   })
 
   return (
@@ -243,7 +291,7 @@ function Cart({ cart, index }) {
     return [new THREE.MeshStandardMaterial({ map: label, roughness: 0.6 }), body, body, body, body, body]
   }, [label])
   const home = useMemo(() => {
-    const offset = new THREE.Vector3(-0.034 + index * 0.034, 0.095, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), HOLDER_ROTATION)
+    const offset = new THREE.Vector3((index - (CARTS.length - 1) / 2) * 0.032, 0.095, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), HOLDER_ROTATION)
     return HOLDER_POSITION.clone().add(offset)
   }, [index])
   const seated = useMemo(() => CONSOLE_POSITION.clone().add(new THREE.Vector3(0, 0.12, -0.02)), [])
@@ -298,7 +346,7 @@ export function GameCorner() {
       <CRT />
       <Console />
       <group position={HOLDER_POSITION.toArray()} rotation-y={HOLDER_ROTATION}>
-        <Part position={[0, 0.025, 0]} geometry={<boxGeometry args={[0.11, 0.05, 0.15]} />} color="#e9e3d1" roughness={0.6} />
+        <Part position={[0, 0.025, 0]} geometry={<boxGeometry args={[0.13, 0.05, 0.15]} />} color="#e9e3d1" roughness={0.6} />
       </group>
       {CARTS.map((cart, index) => <Cart key={cart.id} cart={cart} index={index} />)}
     </group>

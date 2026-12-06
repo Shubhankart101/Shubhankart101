@@ -1,5 +1,6 @@
+import { useCanvasReady, useDesk } from './deskHooks.js'
 import { htmlScreenEventHandlers } from './focus.js'
-import { DeskHtml, Part, Prop, useCanvasReady, useDesk } from './kit.jsx'
+import { DeskHtml, Part, Prop } from './kit.jsx'
 import RolodexCard from './RolodexCard.jsx'
 
 const CARD_PX = 360

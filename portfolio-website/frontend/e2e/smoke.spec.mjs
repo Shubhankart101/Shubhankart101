@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test'
+
+test.describe('portfolio browser smoke tests', () => {
+  test('legacy view renders cleanly without untransformed floating overlays or page errors', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (err) => errors.push(err.message))
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/?classic=1')
+
+    await expect(page.getByRole('heading', { name: 'Shubhankar Thapliyal' })).toBeVisible()
+    await expect(page.getByText(/showing \d+ featured repositories/i)).toBeVisible()
+
+    // No oversized untransformed 640px System 7 overlay or Rolodex overlay may float visible at (0,0) in top-left of sidebar.
+    await page.waitForSelector('aside.desk-3d canvas')
+    await page.waitForTimeout(800)
+    const untransformedVisible = await page.evaluate(() => {
+      return [...document.querySelectorAll('.s7, .rolo')].some((node) => {
+        const rect = node.getBoundingClientRect()
+        const visible = getComputedStyle(node).visibility !== 'hidden'
+        return visible && rect.width > 340
+      })
+    })
+    expect(untransformedVisible).toBe(false)
+    expect(errors).toEqual([])
+  })
+
+  test('new 3D view boots cleanly, switches to legacy view, and fits mobile viewport without overflow', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (err) => errors.push(err.message))
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+
+    await expect(page.getByRole('button', { name: /power on/i })).toBeVisible()
+    await page.getByRole('link', { name: /switch to legacy view/i }).click()
+
+    await expect(page.getByRole('heading', { name: 'Shubhankar Thapliyal' })).toBeVisible()
+    const overflows = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
+    expect(overflows).toBe(false)
+
+    // Switching back to New view restores the interactive 3D desk cleanly.
+    await page.getByRole('button', { name: /switch to new 3d desk view/i }).click()
+    await page.waitForSelector('main.desk-3d.is-exploring canvas')
+    await expect(page.getByRole('button', { name: /lamp on/i })).toBeVisible()
+    expect(errors).toEqual([])
+  })
+})

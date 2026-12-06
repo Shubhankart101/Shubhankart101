@@ -1,57 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy, ShieldCheck, Terminal, Wrench } from 'lucide-react'
-
-export const certifications = [
-  { tier: 'Expert / Architect', name: 'Microsoft Certified: DevOps Engineer Expert', valid: 'Valid through 2028', cat: 'expert' },
-  { tier: 'Expert / Architect', name: 'Microsoft Certified: Azure Solutions Architect Expert', valid: 'Valid through 2028', cat: 'expert' },
-  { tier: 'Expert / Architect', name: 'Microsoft Certified: Agentic AI Business Solutions Architect', valid: 'Valid through 2028', cat: 'expert' },
-  { tier: 'Associate', name: 'Microsoft Certified: Azure Administrator Associate', valid: 'Valid through 2028', cat: 'expert' },
-  { tier: 'Associate', name: 'Microsoft Certified: Azure AI Apps & Agents Developer', valid: 'Valid through 2028', cat: 'expert' },
-  { tier: 'Associate', name: 'Microsoft Certified: MLOps Engineer Associate', valid: 'Valid through 2028', cat: 'expert' },
-  { tier: 'Copilot & IaC', name: 'GitHub Copilot Certification', valid: 'Valid Aug 2028', cat: 'copilot' },
-  { tier: 'Copilot & IaC', name: 'HashiCorp Certified: Terraform Associate (003)', valid: 'Valid through 2028', cat: 'copilot' },
-  { tier: 'Fundamentals', name: 'Microsoft Certified: Azure, Data, AI, Power Platform & SCI (5)', valid: 'Verified Credentials', cat: 'fund' },
-  { tier: 'Foundational', name: 'Python For Everybody · GSM & Telecommunications / Communications (3)', valid: 'Core Foundations', cat: 'fund' },
-]
-
-export const skillChips = [
-  'Azure', 'AWS', 'Terraform', 'Ansible', 'Docker', 'Kubernetes',
-  'Python', 'LangGraph', 'MCP', 'Django', 'FastAPI', '.NET',
-  'Bash', 'PowerShell', 'GitLab CI/CD',
-]
-
-export const runbooks = [
-  {
-    id: 'drift',
-    label: 'Terraform Drift Recovery',
-    steps: [
-      'Inspect delta cleanly using refresh-only plan before touching production state.',
-      'Reconcile manual portal edits via import blocks or state mv without recreating infra.',
-      'Automate scheduled drift checks and RBAC guardrails in CI.',
-    ],
-    cmd: 'terraform plan -refresh-only -out=drift.tfplan',
-  },
-  {
-    id: 'oom',
-    label: 'AKS Exit Code 137 (OOMKill)',
-    steps: [
-      'Verify container termination reason (OOMKilled) via pod describe rather than CPU metrics.',
-      'Decouple startup and readiness probes from liveness probes during warmups.',
-      'Tune worker memory bounds and configure HPA triggers cleanly.',
-    ],
-    cmd: 'kubectl get events --sort-by=.lastTimestamp -A | grep OOMKilling',
-  },
-  {
-    id: 'rag',
-    label: 'Agentic RAG & MCP Timeout',
-    steps: [
-      'Enforce bounded recursion budgets and tool execution timeouts inside LangGraph.',
-      'Separate isolated thread memory from per-query retrieved Top-K evidence.',
-      'Gate prompt and retrieval accuracy regressions inside CI.',
-    ],
-    cmd: 'gh repo clone Shubhankart101/production-rag-qa',
-  },
-]
+import { certifications, runbooks, skillChips } from './data/portfolioContent.js'
 
 export default function CredentialsAndLab({ onSelectSkill, onNotify }) {
   const [activeMode, setActiveMode] = useState('certs')

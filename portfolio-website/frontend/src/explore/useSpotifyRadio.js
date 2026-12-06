@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getSpotifyData } from '../api.js'
-import { loadSpotifyIframeApi, normalizePlayablePlaylist } from '../SpotifyPlayer.jsx'
+import { loadSpotifyIframeApi, normalizePlayablePlaylist } from '../spotifyHelpers.js'
 import { sound } from './sound.js'
 
 // Spotify playback for the desk radio. Spotify's iFrame player is mounted (invisibly) into `hostRef`
@@ -36,7 +36,7 @@ export function useSpotifyRadio() {
   const firstUri = tracks[0]?.uri
   const [session, setSession] = useState(0)
   const indexRef = useRef(0)
-  indexRef.current = index
+  useEffect(() => { indexRef.current = index }, [index])
   useEffect(() => {
     if (!firstUri || !hostRef.current || controllerRef.current) return undefined
     let cancelled = false
@@ -124,7 +124,9 @@ export function useSpotifyRadio() {
     if (autoplay || !paused) embed.play?.()
   }, [tracks, index, paused])
 
-  advanceRef.current = () => tune(1, { autoplay: true })
+  useEffect(() => {
+    advanceRef.current = () => tune(1, { autoplay: true })
+  }, [tune])
 
   return { hostRef, status, ready, tracks, index, track: tracks[index] ?? null, paused, position, duration, preview, signIn, togglePlay, tune }
 }

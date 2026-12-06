@@ -12,7 +12,8 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { apiBaseUrl, createContact, getProfile, getProject, getProjects, hasConfiguredApi } from './api.js'
+import { apiBaseUrl, createContact, getProfile, getProject, getProjects, hasConfiguredApi, hasContactEndpoint } from './api.js'
+import { about, buildCaseStudy, career, certifications } from './data/portfolioContent.js'
 import CommandPalette from './CommandPalette.jsx'
 import CredentialsAndLab from './CredentialsAndLab.jsx'
 import DeliveryStory from './DeliveryStory.jsx'
@@ -103,6 +104,8 @@ function ProjectDialog({ slug, onClose, onCopyClone }) {
     return () => document.removeEventListener('keydown', closeOnEscape)
   }, [onClose])
 
+  const study = useMemo(() => buildCaseStudy(project), [project])
+
   return (
     <div className="dialog-scrim" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className="project-dialog mac-window" data-title={`${slug.toLowerCase()}.info`} role="dialog" aria-modal="true" aria-labelledby="dialog-title">
@@ -113,6 +116,13 @@ function ProjectDialog({ slug, onClose, onCopyClone }) {
           <p className="dialog-summary">{project.summary}</p>
           <p className="dialog-description">{project.description}</p>
           <ul className="stack-list" aria-label="Technologies">{project.stack.map((item) => <li key={item}>{item}</li>)}</ul>
+          {study && (
+            <dl className="case-study" aria-label="Case study highlights">
+              <div><dt>Problem</dt><dd>{study.problem}</dd></div>
+              <div><dt>Architecture</dt><dd>{study.architecture}</dd></div>
+              <div><dt>Outcome</dt><dd>{study.outcome}</dd></div>
+            </dl>
+          )}
           <div className="dialog-actions">
             <a className="button button-dark" href={project.repo_url} target="_blank" rel="noreferrer">View repository <ArrowUpRight size={17} /></a>
             <button
@@ -132,6 +142,51 @@ function ProjectDialog({ slug, onClose, onCopyClone }) {
   )
 }
 
+function ResumeDialog({ profile, resumeUrl, onClose, onCopyEmail }) {
+  useEffect(() => {
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [onClose])
+
+  return (
+    <div className="dialog-scrim" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <section className="project-dialog resume-dialog mac-window" data-title="cv-preview.pdf" role="dialog" aria-modal="true" aria-labelledby="resume-dialog-title">
+        <button className="icon-button dialog-close" type="button" onClick={onClose} aria-label="Close resume preview"><X size={20} /></button>
+        <p className="eyebrow">CURRICULUM VITAE · AT A GLANCE</p>
+        <h2 id="resume-dialog-title">{about.name}</h2>
+        <p className="dialog-summary">{about.role} · {about.location}</p>
+        <div className="resume-sheet">
+          <div>
+            <h3>Experience</h3>
+            <ul>
+              {career.map((item) => (
+                <li key={item.year}><strong>{item.year} · {item.role} ({item.org}):</strong> {item.detail}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3>Selected Certifications</h3>
+            <ul>
+              {certifications.slice(0, 6).map((cert) => (
+                <li key={cert.name}>{cert.name} <span className="optional-label">{cert.valid}</span></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="dialog-actions">
+          <a className="button button-dark" href={resumeUrl} download>Download PDF <Download size={16} /></a>
+          <button className="button button-secondary" type="button" onClick={() => onCopyEmail?.(profile.email)}>
+            <Copy size={15} /> Copy email
+          </button>
+        </div>
+      </section>
+    </div>
+  )
+}
+
 export default function Portfolio() {
   const [profile, setProfile] = useState(fallbackProfile)
   const [projects, setProjects] = useState([])
@@ -142,14 +197,18 @@ export default function Portfolio() {
   const [projectsLoading, setProjectsLoading] = useState(true)
   const [projectsError, setProjectsError] = useState('')
   const [activeProject, setActiveProject] = useState(null)
+  const [resumeOpen, setResumeOpen] = useState(false)
   const [contactStatus, setContactStatus] = useState('idle')
   const [contactError, setContactError] = useState('')
+  const [contactMailto, setContactMailto] = useState('')
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [toastMessage, setToastMessage] = useState('')
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [deskProjects, setDeskProjects] = useState([])
   const [exploring, setExploring] = useState(false)
-  const [loggedIn, setLoggedIn] = useState(false)
+  const [loggedIn, setLoggedIn] = useState(() => {
+    try { return typeof window !== 'undefined' && window.sessionStorage?.getItem('desk-session-active') === '1' } catch { return false }
+  })
   const [loggedOff, setLoggedOff] = useState(false)
   const [classicMode, setClassicMode] = useState(() => (
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('classic')
@@ -158,6 +217,7 @@ export default function Portfolio() {
   const deskOnly = webgl && !classicMode
   const wideDesk = useMediaQuery('(min-width: 1101px)')
   const deferredQuery = useDeferredValue(query)
+  const canSubmitContact = hasContactEndpoint ?? hasConfiguredApi
 
   function switchView(toClassic) {
     if (typeof window !== 'undefined') {
@@ -170,7 +230,10 @@ export default function Portfolio() {
     setClassicMode(toClassic)
     setExploring(false)
     setLoggedOff(false)
-    if (!toClassic) setLoggedIn(true)
+    if (!toClassic) {
+      try { window.sessionStorage?.setItem('desk-session-active', '1') } catch { /* ignore */ }
+      setLoggedIn(true)
+    }
   }
 
   useEffect(() => {
@@ -287,6 +350,7 @@ export default function Portfolio() {
     event.preventDefault()
     setContactStatus('submitting')
     setContactError('')
+    setContactMailto('')
     const form = event.currentTarget
     const values = Object.fromEntries(new FormData(form).entries())
     try {
@@ -295,18 +359,45 @@ export default function Portfolio() {
       setContactStatus('sent')
     } catch (error) {
       setContactError(error.message)
+      if (error?.mailtoUrl) setContactMailto(error.mailtoUrl)
       setContactStatus('error')
     }
   }
 
   if (deskOnly) {
-    if (!loggedIn) return <XpLogin key={loggedOff ? 'logoff' : 'boot'} loggingOff={loggedOff} onLogin={() => { setLoggedOff(false); setLoggedIn(true) }} onClassic={() => switchView(true)} onPrefetch={() => import('./explore/DeskStage.jsx')} />
+    if (!loggedIn) {
+      return (
+        <XpLogin
+          key={loggedOff ? 'logoff' : 'boot'}
+          loggingOff={loggedOff}
+          onLogin={() => {
+            try { window.sessionStorage?.setItem('desk-session-active', '1') } catch { /* ignore */ }
+            setLoggedOff(false)
+            setLoggedIn(true)
+          }}
+          onClassic={() => switchView(true)}
+          onPrefetch={() => import('./explore/DeskStage.jsx')}
+        />
+      )
+    }
     // The desk is the whole site: every section lives on a prop or a Mac app.
     return (
       <main className="desk-3d is-exploring" id="main" aria-label="Shubhankar Thapliyal's interactive desk">
         <h1 className="sr-only">Shubhankar Thapliyal — Azure DevOps engineer and technical lead</h1>
         <Suspense fallback={<DeskLoader />}>
-          <DeskStage mode="explore" beat="home" projects={deskProjects} profile={profile} resumeUrl={resumeUrl} onOpenClassic={() => switchView(true)} onLogOff={() => { setLoggedOff(true); setLoggedIn(false) }} />
+          <DeskStage
+            mode="explore"
+            beat="home"
+            projects={deskProjects}
+            profile={profile}
+            resumeUrl={resumeUrl}
+            onOpenClassic={() => switchView(true)}
+            onLogOff={() => {
+              try { window.sessionStorage?.removeItem('desk-session-active') } catch { /* ignore */ }
+              setLoggedOff(true)
+              setLoggedIn(false)
+            }}
+          />
         </Suspense>
       </main>
     )
@@ -406,7 +497,10 @@ export default function Portfolio() {
                 <img src={`${import.meta.env.BASE_URL}profile-image.jpg`} alt="Portrait of Shubhankar Thapliyal" />
               </figure>
               <p>Eight years across engineering, cloud operations, and delivery teams. I stay close to the people using the platform, from first deployment through production readiness.</p>
-              <a className="text-link" href={profile.linkedin} target="_blank" rel="noreferrer">Connect on LinkedIn <ArrowUpRight size={16} /></a>
+              <div className="contact-copy-row">
+                <a className="text-link" href={profile.linkedin} target="_blank" rel="noreferrer">Connect on LinkedIn <ArrowUpRight size={16} /></a>
+                <button className="workbench-pill" type="button" onClick={() => setResumeOpen(true)}>Preview CV</button>
+              </div>
             </div>
             <ol className="career-list mac-window" data-title="experience.log" aria-label="Experience, newest first">
               <li><span className="career-date">2025 - NOW</span><div><h3>Technical Lead</h3><p>Wipro / Enterprise Ansible roles, Terraform (35% faster), GitLab CI/CD &amp; GenAI generator</p></div><span className="career-arrow">01</span></li>
@@ -439,14 +533,21 @@ export default function Portfolio() {
             </div>
             <div className="social-links"><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><CodeXml size={19} /></a><a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><BriefcaseBusiness size={19} /></a></div>
           </div>
-          {hasConfiguredApi ? <form className="contact-form mac-window" data-title="message.txt" onSubmit={handleContactSubmit}>
+          {canSubmitContact ? <form className="contact-form mac-window" data-title="message.txt" onSubmit={handleContactSubmit}>
             <div className="form-row"><label>Name<input name="name" autoComplete="name" maxLength="100" required /></label><label>Email<input name="email" type="email" autoComplete="email" maxLength="254" required /></label></div>
             <label>Subject <span className="optional-label">OPTIONAL</span><input name="subject" maxLength="150" /></label>
             <label>What are you working on?<textarea name="message" rows="4" minLength="20" maxLength="5000" required /></label>
-            {contactError && <div className="contact-error"><p className="form-error" role="alert">{contactError}</p><a className="text-link" href={staticPortfolioUrl} target="_blank" rel="noreferrer">Open static GitHub Pages backup <ArrowUpRight size={15} /></a><a className="text-link" href={profileReadmeUrl} target="_blank" rel="noreferrer">Open profile README backup <ArrowUpRight size={15} /></a></div>}
+            {contactError && (
+              <div className="contact-error">
+                <p className="form-error" role="alert">{contactError}</p>
+                {contactMailto && <a className="button button-secondary" href={contactMailto}>Open prefilled email <ArrowUpRight size={15} /></a>}
+                <a className="text-link" href={staticPortfolioUrl} target="_blank" rel="noreferrer">Open static GitHub Pages backup <ArrowUpRight size={15} /></a>
+                <a className="text-link" href={profileReadmeUrl} target="_blank" rel="noreferrer">Open profile README backup <ArrowUpRight size={15} /></a>
+              </div>
+            )}
             {contactStatus === 'sent' && <p className="form-success" role="status"><Check size={17} /> Message received. I'll be in touch.</p>}
             <button className="button button-dark form-submit" type="submit" disabled={contactStatus === 'submitting'}>{contactStatus === 'submitting' ? 'Sending...' : 'Send message'} <ArrowUpRight size={17} /></button>
-          </form> : <div className="contact-form contact-static mac-window" data-title="message.txt"><p>The contact form is available when the Django API is configured. Email and LinkedIn remain direct.</p><a className="button button-dark form-submit" href={`mailto:${profile.email}`}>Email me <ArrowUpRight size={17} /></a></div>}
+          </form> : <div className="contact-form contact-static mac-window" data-title="message.txt"><p>Email and LinkedIn remain direct.</p><a className="button button-dark form-submit" href={`mailto:${profile.email}`}>Email me <ArrowUpRight size={17} /></a></div>}
         </section>
 
         <section className="closer-section section-wrap" aria-labelledby="closer-title">
@@ -515,6 +616,14 @@ export default function Portfolio() {
           onCopyClone={(cmd) => copyToClipboard(cmd, 'Clone command')}
         />
       )}
+      {resumeOpen && (
+        <ResumeDialog
+          profile={profile}
+          resumeUrl={resumeUrl}
+          onClose={() => setResumeOpen(false)}
+          onCopyEmail={(addr) => copyToClipboard(addr, 'Email')}
+        />
+      )}
       <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
@@ -522,6 +631,7 @@ export default function Portfolio() {
         onOpenProject={(slug) => setActiveProject(slug)}
         onCopyEmail={() => copyToClipboard(profile.email, 'Email')}
         onOpenNewView={webgl ? () => switchView(false) : undefined}
+        onPreviewResume={() => setResumeOpen(true)}
         resumeUrl={resumeUrl}
       />
       {toastMessage && <div className="copy-toast" aria-live="polite">{toastMessage}</div>}

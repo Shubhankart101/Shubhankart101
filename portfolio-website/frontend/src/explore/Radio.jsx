@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { formatClock } from '../SpotifyPlayer.jsx'
-import { MONO_FONT, Part, PIXEL_FONT, Prop, RoundPart, useCanvasTexture, useDesk } from './kit.jsx'
+import { formatClock } from '../spotifyHelpers.js'
+import { markTextureDirty, MONO_FONT, PIXEL_FONT, useCanvasTexture, useDesk } from './deskHooks.js'
+import { Part, Prop, RoundPart } from './kit.jsx'
 
 const CREAM = '#e9e3d1'
 const INK = '#1d2a12'
@@ -105,15 +106,15 @@ function Lcd({ radio }) {
     return result
   }, [canvas])
   const radioRef = useRef(radio)
-  radioRef.current = radio
   const last = useRef(-1)
+  useEffect(() => { radioRef.current = radio }, [radio])
   useEffect(() => () => texture.dispose(), [texture])
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
     if (t - last.current < 1 / 15) return
     last.current = t
     drawLcd(canvas.getContext('2d'), radioRef.current, t)
-    texture.needsUpdate = true
+    markTextureDirty(texture)
   })
   return (
     <mesh position={[0, 0.112, 0.0535]}>

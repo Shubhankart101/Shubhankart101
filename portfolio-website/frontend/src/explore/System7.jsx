@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApproachApp, CredentialsApp, GitHubApp, MailApp, MusicApp, ProjectsApp } from './apps.jsx'
-import { about, career } from './content.js'
+import { about, buildCaseStudy, career } from './content.js'
 import MacTerminal from './MacTerminal.jsx'
 import { IconButton } from './s7kit.jsx'
 import { sound } from './sound.js'
@@ -51,25 +51,26 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
   const [windows, setWindows] = useState([])
   const [selected, setSelected] = useState(null)
   const [menu, setMenu] = useState(null)
-  const zRef = useRef(10)
+  const [handledSlug, setHandledSlug] = useState(null)
+  const [handledRequestKey, setHandledRequestKey] = useState(null)
   const dragCleanupRef = useRef(null)
   const clock = useClock()
 
   useEffect(() => () => dragCleanupRef.current?.(), [])
 
-  function openWindow(id, extra = {}) {
-    sound.click()
+  function openWindow(id, extra = {}, { quiet = false } = {}) {
+    if (!quiet) sound.click()
     setMenu(null)
-    zRef.current += 1
     setWindows((current) => {
+      const topZ = current.reduce((maxZ, item) => Math.max(maxZ, item.z), 10) + 1
       const existing = current.find((item) => item.id === id)
-      if (existing) return current.map((item) => (item.id === id ? { ...item, ...extra, z: zRef.current, rolled: false } : item))
+      if (existing) return current.map((item) => (item.id === id ? { ...item, ...extra, z: topZ, rolled: false } : item))
       const defaults = windowDefaults[id.split(':')[0]] ?? { title: id, w: 320, h: 200 }
       const offset = (current.length % 5) * 18
       const size = { ...defaults, ...extra }
       const x = Math.max(6, Math.min(172 + offset, SCREEN_W - size.w - 6))
       const y = Math.max(24, Math.min(28 + offset, SCREEN_H - size.h - 6))
-      return [...current, { id, x, y, zoomed: false, rolled: false, z: zRef.current, ...defaults, ...extra }]
+      return [...current, { id, x, y, zoomed: false, rolled: false, z: topZ, ...defaults, ...extra }]
     })
   }
 
@@ -84,20 +85,27 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
   }
 
   function raise(id) {
-    zRef.current += 1
-    update(id, { z: zRef.current })
+    setWindows((current) => {
+      const topZ = current.reduce((maxZ, item) => Math.max(maxZ, item.z), 10) + 1
+      return current.map((item) => (item.id === id ? { ...item, z: topZ } : item))
+    })
   }
 
-  useEffect(() => {
-    if (!browserSlug) return
-    const project = projects.find((item) => item.slug === browserSlug)
-    if (project) openWindow('browser', { title: `Project: ${project.title}`, slug: browserSlug })
-  }, [browserSlug, projects]) // openWindow only touches state setters, so it is safe to omit.
+  const slugMatch = browserSlug ? projects.find((item) => item.slug === browserSlug) : null
+  if (slugMatch && browserSlug !== handledSlug) {
+    setHandledSlug(browserSlug)
+    openWindow('browser', { title: `Project: ${slugMatch.title}`, slug: browserSlug }, { quiet: true })
+  } else if (!browserSlug && handledSlug !== null) {
+    setHandledSlug(null)
+  }
 
-  // Props around the desk (posters, headphones, shelf) ask the Mac to open one of its apps.
-  useEffect(() => {
-    if (request?.id && windowDefaults[request.id]) openWindow(request.id)
-  }, [request]) // eslint-disable-line react-hooks/exhaustive-deps
+  const requestKey = request?.id && windowDefaults[request.id] ? `${request.id}:${request.n ?? 0}` : null
+  if (requestKey && requestKey !== handledRequestKey) {
+    setHandledRequestKey(requestKey)
+    openWindow(request.id, {}, { quiet: true })
+  } else if (!requestKey && handledRequestKey !== null) {
+    setHandledRequestKey(null)
+  }
 
   function startDrag(event, win) {
     if (event.button !== 0 || event.isPrimary === false) return
@@ -183,6 +191,7 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
     if (kind === 'browser') {
       const project = projects.find((item) => item.slug === win.slug)
       if (!project) return null
+      const study = buildCaseStudy(project)
       return (
         <div className="s7-browser">
           <div className="s7-location"><span>LOCATION:</span><input readOnly value={project.repo_url} aria-label="Location" /></div>
@@ -191,6 +200,13 @@ export default function System7({ projects = [], profile = {}, resumeUrl, browse
             <p>{project.summary}</p>
             <p className="s7-chips"><span>{project.category}</span>{project.stack.slice(0, 4).map((item) => <span key={item}>{item}</span>)}</p>
             <p className="s7-muted">{project.description}</p>
+            {study && (
+              <dl className="s7-case">
+                <div><dt>Problem</dt><dd>{study.problem}</dd></div>
+                <div><dt>Architecture</dt><dd>{study.architecture}</dd></div>
+                <div><dt>Outcome</dt><dd>{study.outcome}</dd></div>
+              </dl>
+            )}
             <p className="s7-actions">
               <a className="s7-button" href={project.repo_url} target="_blank" rel="noreferrer">Open repository ↗</a>
               <button className="s7-button" type="button" onClick={() => closeWindow('browser')}>Eject disk</button>

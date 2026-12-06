@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { BEAT_SPOT, computeCameraFraming, focusReducer, SPOTS } from './focus.js'
-import { CARTS, GameCorner } from './GameCorner.jsx'
-import { DeskContext } from './kit.jsx'
+import { DeskContext, stepCameraRig } from './deskHooks.js'
+import { BEAT_SPOT, focusReducer, SPOTS } from './focus.js'
+import { CARTS } from './games.js'
+import { GameCorner } from './GameCorner.jsx'
 import { FloppyRack, Keyboard, Macintosh, Mouse, RACK_SIZE } from './Macintosh.jsx'
 import { Rolodex } from './Rolodex.jsx'
 import { Radio } from './Radio.jsx'
@@ -13,6 +14,17 @@ import { sound } from './sound.js'
 import { about } from './content.js'
 import { isFeatured } from './featured.js'
 import './explore.css'
+
+const KEYBOARD_SPOTS = {
+  0: 'desk',
+  1: 'mac',
+  2: 'rack',
+  3: 'games',
+  4: 'crt',
+  5: 'rolodex',
+  6: 'radio',
+  7: 'shelf',
+}
 
 // Everything on the old page has a home on the desk; the index makes each one discoverable.
 const INDEX = [
@@ -42,11 +54,11 @@ const CAPTIONS = {
 }
 
 const HINTS = {
-  desk: 'Hover to see what things are · click to fly in · Esc steps back',
+  desk: 'Hover to look · 1–7 jump spots · M mute · L lamp · Esc backs out',
   mac: 'Click an icon to select, again to open · drag title bars · double-click a title bar to roll it up',
   rack: 'Hover a disk to lift it · click to load it into the Mac',
   games: 'Click a cartridge to put it in · click the CRT to play',
-  crt: 'Arrows / WASD to move · Space to start · Esc pauses, Esc again leaves',
+  crt: 'Arrows / WASD to move · Space start/action · P pause · Esc leaves',
   rolodex: 'Click the tabs to flip cards',
   shelf: 'The rocket wiggles, the planet jumps, the robot is a doorway',
   radio: 'Press ▶ on the radio to listen · ◀◀ ▶▶ change station · it keeps playing while you explore',
@@ -63,30 +75,13 @@ function CameraRig({ spotId, mode }) {
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05)
-    const spot = SPOTS[spotId] ?? SPOTS.desk
     const rawAspect = size.width / Math.max(1, size.height)
     const typingInDesk = size.width <= 768 && typeof document !== 'undefined' && document.activeElement?.matches?.('input, textarea, select')
     if (!typingInDesk || stableAspect.current === null) stableAspect.current = rawAspect
     const aspect = stableAspect.current
-    const { fov: targetFov, pullBack } = computeCameraFraming(spotId, aspect)
-    if (Math.abs(camera.fov - targetFov) > 0.1) {
-      camera.fov = targetFov
-      camera.updateProjectionMatrix()
+    if (stepCameraRig(camera, target.current, goalPosition, goalTarget, spotId, mode, aspect, pointer, delta)) {
+      invalidate()
     }
-    goalTarget.fromArray(spot.target)
-    goalPosition.fromArray(spot.position).sub(goalTarget).multiplyScalar(pullBack).add(goalTarget)
-    if (mode === 'explore' && spotId === 'desk') {
-      goalPosition.x += pointer.x * 0.12
-      goalPosition.y += pointer.y * 0.06
-    }
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, goalPosition.x, 3.2, delta)
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, goalPosition.y, 3.2, delta)
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, goalPosition.z, 3.2, delta)
-    target.current.x = THREE.MathUtils.damp(target.current.x, goalTarget.x, 3.6, delta)
-    target.current.y = THREE.MathUtils.damp(target.current.y, goalTarget.y, 3.6, delta)
-    target.current.z = THREE.MathUtils.damp(target.current.z, goalTarget.z, 3.6, delta)
-    camera.lookAt(target.current)
-    if (camera.position.distanceTo(goalPosition) > 0.001 || target.current.distanceTo(goalTarget) > 0.001) invalidate()
   })
   return null
 }
@@ -148,7 +143,7 @@ export function TouchHud({
               <button type="button" className="hud-btn hud-dpad-right" onPointerDown={() => crtControlRef.current?.turn(1, 0)} aria-label="Move right">▶</button>
               <button type="button" className="hud-btn hud-dpad-down" onPointerDown={() => crtControlRef.current?.turn(0, 1)} aria-label="Move down">▼</button>
             </div>
-          ) : cart === 'bricks' ? (
+          ) : cart === 'bricks' || cart === 'ops' ? (
             <div className="hud-paddle-keys">
               <button
                 type="button"
@@ -242,8 +237,8 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const [cart, setCart] = useState(null)
   const [macRequest, setMacRequest] = useState(null)
   const [indexOpen, setIndexOpen] = useState(() => typeof window === 'undefined' || window.innerWidth > 760)
-  const radio = useSpotifyRadio()
-  const [intro, setIntro] = useState(false)
+  const { hostRef: radioHostRef, ...radioState } = useSpotifyRadio()
+  const [intro, setIntro] = useState(() => mode === 'explore')
   const hoveredRef = useRef(null)
   const clearToken = useRef(0)
   const flyingRef = useRef(null)
@@ -253,6 +248,8 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const timers = useRef([])
   const top = stack.at(-1)
   const spotId = mode === 'explore' ? top : (BEAT_SPOT[beat] ?? 'desk')
+  const activeHovered = mode === 'explore' && hovered?.spot === top ? hovered : null
+  const isIndexOpen = indexOpen && top === 'desk'
 
   const clearTimers = useCallback(() => {
     timers.current.forEach((timer) => window.clearTimeout(timer))
@@ -269,17 +266,16 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   useEffect(() => clearTimers, [clearTimers])
   useEffect(() => sound.subscribe(setMuted), [])
 
+  const resetExploreActivity = useCallback(() => {
+    clearTimers()
+    flyingRef.current = null
+    hoveredRef.current = null
+    setFlying(null)
+    setHoveredState(null)
+  }, [clearTimers])
+
   useEffect(() => {
-    if (mode !== 'explore') {
-      clearTimers()
-      flyingRef.current = null
-      setFlying(null)
-      hoveredRef.current = null
-      setHoveredState(null)
-      return undefined
-    }
-    dispatch({ type: 'reset' })
-    setIntro(true)
+    if (mode !== 'explore') return clearTimers
     const timer = window.setTimeout(() => setIntro(false), 4200)
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -289,25 +285,67 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   // Props can vanish or be disabled under the pointer when the camera moves (e.g. a disk entering the drive).
   useEffect(() => {
     hoveredRef.current = null
-    setHoveredState(null)
-    if (top !== 'desk') setIndexOpen(false)
   }, [top])
 
+  const enterExplore = useCallback(() => {
+    dispatch({ type: 'reset' })
+    setIntro(true)
+    onEnterExplore?.()
+  }, [onEnterExplore])
+
+  const exitExplore = useCallback(() => {
+    resetExploreActivity()
+    dispatch({ type: 'reset' })
+    onExitExplore?.()
+  }, [resetExploreActivity, onExitExplore])
+
   const back = useCallback(() => {
-    if (stack.length > 1) { sound.back(); dispatch({ type: 'back' }) } else onExitExplore?.()
-  }, [stack.length, onExitExplore])
+    if (stack.length > 1) { sound.back(); dispatch({ type: 'back' }) } else exitExplore()
+  }, [stack.length, exitExplore])
+
+  const toggleLamp = useCallback(() => {
+    sound.lamp()
+    setLampOn((value) => !value)
+  }, [])
+
+  const toggleMute = useCallback(() => {
+    sound.setMuted(!sound.isMuted())
+  }, [])
 
   useEffect(() => {
     if (mode !== 'explore') return undefined
     const onKey = (event) => {
-      if (event.key !== 'Escape') return
-      event.preventDefault()
-      if (escapeRef.current()) return
-      back()
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        if (escapeRef.current()) return
+        back()
+        return
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const targetEl = event.target
+      if (
+        targetEl instanceof HTMLElement &&
+        (targetEl.matches('input, textarea, select, [contenteditable="true"]') || targetEl.closest('.mac-terminal'))
+      ) return
+      if (top === 'crt') return
+      const lower = event.key.toLowerCase()
+      if (lower === 'm') {
+        event.preventDefault()
+        toggleMute()
+      } else if (lower === 'l') {
+        event.preventDefault()
+        toggleLamp()
+      } else if (KEYBOARD_SPOTS[event.key]) {
+        event.preventDefault()
+        sound.click()
+        const targetSpot = KEYBOARD_SPOTS[event.key]
+        if (targetSpot === 'desk') dispatch({ type: 'reset' })
+        else dispatch({ type: 'focus', id: targetSpot })
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [mode, back])
+  }, [mode, back, top, toggleMute, toggleLamp])
 
   const insertDisk = useCallback((slug) => {
     if (flyingRef.current) return
@@ -340,32 +378,44 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     else dispatch({ type: 'focus', id: entry.spot })
   }, [openApp])
 
-  const desk = {
+  const setHovered = useCallback((next) => {
+    clearToken.current += 1
+    if (hoveredRef.current?.id === next.id) return
+    hoveredRef.current = next
+    sound.hover()
+    setHoveredState({ ...next, spot: top })
+  }, [top])
+
+  const clearHovered = useCallback((id) => {
+    const token = ++clearToken.current
+    queueMicrotask(() => {
+      if (token !== clearToken.current || hoveredRef.current?.id !== id) return
+      hoveredRef.current = null
+      setHoveredState(null)
+    })
+  }, [])
+
+  const setEscapeHandler = useCallback((fn) => {
+    escapeRef.current = fn
+  }, [])
+
+  const setCrtControl = useCallback((ctrl) => {
+    crtControlRef.current = ctrl
+  }, [])
+
+  const desk = useMemo(() => ({
     mode,
     spot: spotId,
     top: mode === 'explore' ? top : null,
-    hovered,
-    setHovered(next) {
-      clearToken.current += 1
-      if (hoveredRef.current?.id === next.id) return
-      hoveredRef.current = next
-      sound.hover()
-      setHoveredState(next)
-    },
-    clearHovered(id) {
-      const token = ++clearToken.current
-      queueMicrotask(() => {
-        if (token !== clearToken.current || hoveredRef.current?.id !== id) return
-        hoveredRef.current = null
-        setHoveredState(null)
-      })
-    },
+    hovered: activeHovered,
+    setHovered,
+    clearHovered,
     focus: (id) => dispatch({ type: 'focus', id }),
     back,
     lampOn,
-    toggleLamp: () => { sound.lamp(); setLampOn((value) => !value) },
+    toggleLamp,
     muted,
-    toggleMute: () => sound.setMuted(!sound.isMuted()),
+    toggleMute,
     projects,
     profile,
     resumeUrl,
@@ -377,19 +427,24 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     insertCart,
     macRequest,
     openApp,
-    radio,
-    escapeRef,
-    crtControlRef,
-  }
+    radio: radioState,
+    setEscapeHandler,
+    setCrtControl,
+  }), [
+    mode, spotId, top, activeHovered, setHovered, clearHovered, back,
+    lampOn, toggleLamp, muted, toggleMute, projects, profile, resumeUrl,
+    browserSlug, flying, insertDisk, cart, insertCart, macRequest, openApp,
+    radioState, setEscapeHandler, setCrtControl,
+  ])
 
   return (
     <div
-      className={`stage stage-${mode}${hovered ? ' is-pointing' : ''}`}
-      onClick={mode === 'site' ? onEnterExplore : undefined}
+      className={`stage stage-${mode}${activeHovered ? ' is-pointing' : ''}`}
+      onClick={mode === 'site' ? enterExplore : undefined}
       role={mode === 'site' ? 'button' : undefined}
       tabIndex={mode === 'site' ? 0 : undefined}
       aria-label={mode === 'site' ? 'Take the desk for a spin' : undefined}
-      onKeyDown={mode === 'site' ? (event) => (event.key === 'Enter' || event.key === ' ') && (event.preventDefault(), onEnterExplore()) : undefined}
+      onKeyDown={mode === 'site' ? (event) => (event.key === 'Enter' || event.key === ' ') && (event.preventDefault(), enterExplore()) : undefined}
     >
       <Canvas
         shadows
@@ -406,34 +461,34 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
 
       {mode === 'site' && <p className="stage-site-hint"><span aria-hidden="true" />The desk · click to take it for a spin</p>}
 
-      <div className="radio-player-host" aria-hidden="true"><div ref={radio.hostRef} /></div>
+      <div className="radio-player-host" aria-hidden="true"><div ref={radioHostRef} /></div>
 
       {mode === 'explore' && (
         <div className="hud">
           <div className="hud-top">
-            {onExitExplore && <button type="button" className="hud-btn" onClick={onExitExplore}>← Back to site</button>}
+            {onExitExplore && <button type="button" className="hud-btn" onClick={exitExplore}>← Back to site</button>}
             <ol className="hud-crumbs" aria-label="Where you are">
               {stack.map((id) => <li key={id}>{SPOTS[id].label}</li>)}
             </ol>
             <div className="hud-right">
               {onOpenClassic && (
-                <button type="button" className="hud-btn hud-view-switch" onClick={() => { sound.back(); onOpenClassic() }} aria-label="Switch to legacy view">
+                <button type="button" className="hud-btn hud-view-switch" onClick={() => { resetExploreActivity(); sound.back(); onOpenClassic() }} aria-label="Switch to legacy view">
                   ← Legacy view
                 </button>
               )}
               <button type="button" className="hud-btn" onClick={back} disabled={stack.length < 2}>Back<span className="hud-btn-kbd"> · Esc</span></button>
-              <button type="button" className="hud-btn" aria-pressed={!muted} onClick={desk.toggleMute}>{muted ? 'Sound off' : 'Sound on'}</button>
-              <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={desk.toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
-              {onLogOff && <button type="button" className="hud-btn" onClick={() => { sound.back(); onLogOff() }}>Log off</button>}
+              <button type="button" className="hud-btn" aria-pressed={!muted} onClick={toggleMute}>{muted ? 'Sound off' : 'Sound on'}</button>
+              <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
+              {onLogOff && <button type="button" className="hud-btn" onClick={() => { resetExploreActivity(); sound.back(); onLogOff() }}>Log off</button>}
             </div>
           </div>
-          <nav className={`hud-index${indexOpen ? ' is-open' : ''}`} aria-label="Desk index">
-            <button type="button" className="hud-index-head" aria-expanded={indexOpen} onClick={() => { sound.blip(); setIndexOpen((open) => !open) }}>
+          <nav className={`hud-index${isIndexOpen ? ' is-open' : ''}`} aria-label="Desk index">
+            <button type="button" className="hud-index-head" aria-expanded={isIndexOpen} onClick={() => { sound.blip(); setIndexOpen((open) => !open) }}>
               <strong>{about.name}</strong>
               <span>{about.role} · {about.location}</span>
-              <i aria-hidden="true">{indexOpen ? '–' : '+'}</i>
+              <i aria-hidden="true">{isIndexOpen ? '–' : '+'}</i>
             </button>
-            {indexOpen && (
+            {isIndexOpen && (
               <>
                 <ul>
                   {INDEX.map((entry) => (
@@ -442,29 +497,29 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                     </li>
                   ))}
                   <li><a href={resumeUrl} download>Resume (PDF)<span>download</span></a></li>
-                  {onOpenClassic && <li><button type="button" onClick={() => { sound.back(); onOpenClassic() }}>Legacy view<span>classic page</span></button></li>}
+                  {onOpenClassic && <li><button type="button" onClick={() => { resetExploreActivity(); sound.back(); onOpenClassic() }}>Legacy view<span>classic page</span></button></li>}
                 </ul>
                 <p className="hud-index-foot">Or just click things on the desk.</p>
               </>
             )}
           </nav>
           {intro && <p className="hud-intro">Hover anything, click to fly in, Esc to step back.</p>}
-          {top === 'radio' && radio.preview && (
-            <button type="button" className="hud-btn hud-spotify" onClick={radio.signIn}>Playing 30-second previews · Log in to Spotify for full songs ↗</button>
+          {top === 'radio' && radioState.preview && (
+            <button type="button" className="hud-btn hud-spotify" onClick={radioState.signIn}>Playing 30-second previews · Log in to Spotify for full songs ↗</button>
           )}
           <TouchHud
             top={top}
             cart={cart}
             projects={projects}
             browserSlug={browserSlug}
-            radio={radio}
+            radio={radioState}
             onInsertCart={insertCart}
             onFocusCrt={() => dispatch({ type: 'focus', id: 'crt' })}
             onInsertDisk={insertDisk}
             onOpenApp={openApp}
             crtControlRef={crtControlRef}
           />
-          <p className={`hud-caption${top !== 'desk' ? ' is-touch-hidden' : ''}`}><span aria-hidden="true" />{hovered ? `Hover: ${hovered.name}` : CAPTIONS[top]}</p>
+          <p className={`hud-caption${top !== 'desk' ? ' is-touch-hidden' : ''}`}><span aria-hidden="true" />{activeHovered ? `Hover: ${activeHovered.name}` : CAPTIONS[top]}</p>
           <p className="hud-hint">{HINTS[top]}</p>
         </div>
       )}

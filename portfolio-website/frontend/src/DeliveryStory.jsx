@@ -10,56 +10,20 @@ import {
   RotateCcw,
 } from 'lucide-react'
 
-export const stages = [
-  {
-    label: 'Plan',
-    title: 'Start with the outcome.',
-    detail: 'Translate the customer problem into a small, measurable change before choosing the tooling.',
-    icon: ClipboardList,
-  },
-  {
-    label: 'Code',
-    title: 'Make the change legible.',
-    detail: 'Keep application and infrastructure changes reviewable, versioned, and easy to hand over.',
-    icon: Braces,
-  },
-  {
-    label: 'Build',
-    title: 'Repeat the reliable path.',
-    detail: 'Turn successful local steps into consistent, automated builds that teams can trust.',
-    icon: Hammer,
-  },
-  {
-    label: 'Test',
-    title: 'Find the edge before launch.',
-    detail: 'Validate behavior, security, and failure handling before a release reaches a customer environment.',
-    icon: CheckCheck,
-  },
-  {
-    label: 'Release',
-    title: 'Ship a known artifact.',
-    detail: 'Promote a verified version with traceable approvals, clear ownership, and a recovery plan.',
-    icon: PackageCheck,
-  },
-  {
-    label: 'Deploy',
-    title: 'Bring it into the field.',
-    detail: 'Work with customer and operations teams to fit the rollout to real constraints and production needs.',
-    icon: CloudUpload,
-  },
-  {
-    label: 'Operate',
-    title: 'Stay close after launch.',
-    detail: 'Use live signals, runbooks, and direct feedback to keep the service understandable and dependable.',
-    icon: Activity,
-  },
-  {
-    label: 'Improve',
-    title: 'Close the loop.',
-    detail: 'Feed lessons from production back into the platform, the pipeline, and the next customer outcome.',
-    icon: RotateCcw,
-  },
-]
+import { stages as stageContent } from './data/portfolioContent.js'
+
+const stageIcons = {
+  Plan: ClipboardList,
+  Code: Braces,
+  Build: Hammer,
+  Test: CheckCheck,
+  Release: PackageCheck,
+  Deploy: CloudUpload,
+  Operate: Activity,
+  Improve: RotateCcw,
+}
+
+const stages = stageContent.map((item) => ({ ...item, icon: stageIcons[item.label] }))
 
 export default function DeliveryStory() {
   const [activeStage, setActiveStage] = useState(0)

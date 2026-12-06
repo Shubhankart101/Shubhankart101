@@ -8,6 +8,7 @@ export default function CommandPalette({
   onOpenProject,
   onCopyEmail,
   onOpenNewView,
+  onPreviewResume,
   resumeUrl,
 }) {
   const [query, setQuery] = useState('')
@@ -41,6 +42,7 @@ export default function CommandPalette({
     { id: 'sec-github', type: 'Section', title: 'GitHub Public Repository Stats', action: () => jumpToSection('github') },
     { id: 'sec-spotify', type: 'Section', title: 'Interactive Spotify Player Deck', action: () => jumpToSection('spotify') },
     { id: 'act-email', type: 'Action', title: 'Copy Email (shubhankar.thapliyal@gmail.com)', action: () => { onCopyEmail?.(); handleClose() } },
+    ...(onPreviewResume ? [{ id: 'act-resume-preview', type: 'Action', title: 'Preview Inline Resume / CV', action: () => { handleClose(); onPreviewResume() } }] : []),
     { id: 'act-resume', type: 'Action', title: 'Download Updated Resume PDF', action: () => { window.open(resumeUrl, '_blank', 'noreferrer'); handleClose() } },
     ...(onOpenNewView ? [{ id: 'act-new-view', type: 'View', title: 'Switch to New 3D Desk View', action: () => { handleClose(); onOpenNewView() } }] : []),
     ...projects.map((project) => ({

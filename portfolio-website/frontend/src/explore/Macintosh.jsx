@@ -1,8 +1,9 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { MONO_FONT, PIXEL_FONT, useCanvasReady, useCanvasTexture, useDesk } from './deskHooks.js'
 import { htmlScreenEventHandlers } from './focus.js'
-import { DeskHtml, MONO_FONT, Part, PIXEL_FONT, Prop, RoundPart, useCanvasReady, useCanvasTexture, useDesk } from './kit.jsx'
+import { DeskHtml, Part, Prop, RoundPart } from './kit.jsx'
 import System7, { SCREEN_W } from './System7.jsx'
 
 export const MAC_POSITION = new THREE.Vector3(0, 0, -0.18)

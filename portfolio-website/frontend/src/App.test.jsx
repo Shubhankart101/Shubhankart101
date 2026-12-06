@@ -16,6 +16,7 @@ vi.mock('./explore/DeskStage.jsx', () => ({
 vi.mock('./api.js', () => ({
   apiBaseUrl: '/api',
   hasConfiguredApi: true,
+  hasContactEndpoint: true,
   createContact: vi.fn(),
   getGithubRepos: vi.fn(),
   getProfile: vi.fn(),
@@ -53,6 +54,7 @@ function filterProjects({ q = '', category = 'All' } = {}) {
 describe('portfolio website', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    window.sessionStorage?.clear()
     getProfile.mockResolvedValue({
       name: 'Shubhankar Thapliyal', role: 'Azure DevOps Engineer | Technical Lead',
       location: 'New Delhi, India', email: 'shubhankar.thapliyal@gmail.com',
@@ -469,5 +471,36 @@ describe('portfolio website', () => {
       delete window.SpotifyIframeApi
       document.querySelector('script[src="https://open.spotify.com/embed/iframe-api/v1"]')?.remove()
     }
+  })
+
+  it('renders Case Study highlights in ProjectDialog, inline Resume modal, and contact mailto relay fallback', async () => {
+    const user = userEvent.setup()
+    const relayError = new Error('Direct relay is unconfigured in static hosting.')
+    relayError.mailtoUrl = 'mailto:shubhankar.thapliyal@gmail.com?subject=Inquiry'
+    createContact.mockRejectedValueOnce(relayError)
+
+    render(<Portfolio />)
+
+    // ProjectDialog includes structured Problem / Architecture / Outcome highlights.
+    await user.click(await screen.findByRole('button', { name: 'View details for DevTrack' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Problem')).toBeInTheDocument()
+    expect(within(dialog).getByText('Architecture')).toBeInTheDocument()
+    expect(within(dialog).getByText('Outcome')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Close project details' }))
+
+    // Inline Resume preview modal opens cleanly from Experience section.
+    await user.click(screen.getByRole('button', { name: 'Preview CV' }))
+    const cvDialog = await screen.findByRole('dialog')
+    expect(within(cvDialog).getByRole('heading', { name: /shubhankar thapliyal/i })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Close resume preview' }))
+
+    // Contact submission falling back to mailto relay exposes prefilled email action.
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Alex Example' } })
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'alex@example.com' } })
+    fireEvent.change(screen.getByLabelText('What are you working on?'), { target: { value: 'Looking for platform engineering help on AKS.' } })
+    fireEvent.submit(screen.getByLabelText('What are you working on?').closest('form'))
+
+    expect(await screen.findByRole('link', { name: /open prefilled email/i })).toHaveAttribute('href', relayError.mailtoUrl)
   })
 })

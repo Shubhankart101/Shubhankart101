@@ -30,7 +30,16 @@ export function loadSpotifyIframeApi() {
 
     const existing = document.querySelector(`script[src="${SPOTIFY_IFRAME_SCRIPT}"]`)
     if (existing) {
-      existing.addEventListener('error', () => reject(new Error('Failed to load Spotify embed SDK')), { once: true })
+      existing.addEventListener('load', () => {
+        if (!window.SpotifyIframeApi) return
+        iframeApiPromise = null
+        resolve(window.SpotifyIframeApi)
+      }, { once: true })
+      existing.addEventListener('error', () => {
+        iframeApiPromise = null
+        existing.remove()
+        reject(new Error('Failed to load Spotify embed SDK'))
+      }, { once: true })
       return
     }
 
@@ -39,6 +48,7 @@ export function loadSpotifyIframeApi() {
     script.async = true
     script.onerror = () => {
       iframeApiPromise = null
+      script.remove()
       reject(new Error('Failed to load Spotify embed SDK'))
     }
     document.body.appendChild(script)

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ArrowUpRight, Search, X } from 'lucide-react'
 
 export default function CommandPalette({
@@ -12,19 +12,24 @@ export default function CommandPalette({
 }) {
   const [query, setQuery] = useState('')
 
+  const handleClose = useCallback(() => {
+    setQuery('')
+    onClose()
+  }, [onClose])
+
   useEffect(() => {
     if (!open) return undefined
     function onKeyDown(event) {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') handleClose()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [open, onClose])
+  }, [open, handleClose])
 
   if (!open) return null
 
   const jumpToSection = (sectionId) => {
-    onClose()
+    handleClose()
     document.getElementById(sectionId)?.scrollIntoView?.({ behavior: 'smooth' })
   }
 
@@ -35,24 +40,24 @@ export default function CommandPalette({
     { id: 'sec-creds', type: 'Section', title: 'Verified Certifications, Skills & Runbooks', action: () => jumpToSection('credentials') },
     { id: 'sec-github', type: 'Section', title: 'GitHub Public Repository Stats', action: () => jumpToSection('github') },
     { id: 'sec-spotify', type: 'Section', title: 'Interactive Spotify Player Deck', action: () => jumpToSection('spotify') },
-    { id: 'act-email', type: 'Action', title: 'Copy Email (shubhankar.thapliyal@gmail.com)', action: () => { onCopyEmail?.(); onClose() } },
-    { id: 'act-resume', type: 'Action', title: 'Download Updated Resume PDF', action: () => { window.open(resumeUrl, '_blank', 'noreferrer'); onClose() } },
-    ...(onOpenNewView ? [{ id: 'act-new-view', type: 'View', title: 'Switch to New 3D Desk View', action: () => { onClose(); onOpenNewView() } }] : []),
+    { id: 'act-email', type: 'Action', title: 'Copy Email (shubhankar.thapliyal@gmail.com)', action: () => { onCopyEmail?.(); handleClose() } },
+    { id: 'act-resume', type: 'Action', title: 'Download Updated Resume PDF', action: () => { window.open(resumeUrl, '_blank', 'noreferrer'); handleClose() } },
+    ...(onOpenNewView ? [{ id: 'act-new-view', type: 'View', title: 'Switch to New 3D Desk View', action: () => { handleClose(); onOpenNewView() } }] : []),
     ...projects.map((project) => ({
       id: `proj-${project.slug}`,
       type: `Project · ${project.category}`,
       title: `Inspect ${project.title}`,
       action: () => {
-        onClose()
+        handleClose()
         onOpenProject?.(project.slug)
       },
     })),
   ].filter((entry) => `${entry.type} ${entry.title}`.toLowerCase().includes(normalized))
 
   return (
-    <div className="dialog-scrim" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div className="dialog-scrim" onMouseDown={(event) => event.target === event.currentTarget && handleClose()}>
       <section className="project-dialog mac-window" data-title="quick-jump.app" role="dialog" aria-modal="true" aria-labelledby="cmd-palette-title">
-        <button className="icon-button dialog-close" type="button" onClick={onClose} aria-label="Close quick jump"><X size={20} /></button>
+        <button className="icon-button dialog-close" type="button" onClick={handleClose} aria-label="Close quick jump"><X size={20} /></button>
         <p className="eyebrow">QUICK JUMP · CTRL+K</p>
         <h2 id="cmd-palette-title">Jump to any section, project, or action</h2>
         <label className="search-control cmd-search-box">

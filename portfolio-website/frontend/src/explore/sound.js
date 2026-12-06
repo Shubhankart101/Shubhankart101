@@ -51,16 +51,24 @@ let track = null
 
 function playTrack(src, { volume = 0.8, onEnd } = {}) {
   let ended = false
-  const finish = () => { if (!ended) { ended = true; onEnd?.() } }
+  let fallbackTimer = 0
+  const finish = () => {
+    window.clearTimeout(fallbackTimer)
+    if (!ended) { ended = true; onEnd?.() }
+  }
   if (typeof window === 'undefined' || typeof window.Audio !== 'function') {
-    window?.setTimeout?.(finish, 1500)
-    return () => {}
+    fallbackTimer = window?.setTimeout?.(finish, 1500) ?? 0
+    return () => { ended = true; window?.clearTimeout?.(fallbackTimer) }
   }
   track?.stop(0.3)
   const element = new window.Audio(src)
   element.volume = volume
-  const fallback = () => window.setTimeout(finish, 1500)
+  const fallback = () => {
+    window.clearTimeout(fallbackTimer)
+    fallbackTimer = window.setTimeout(finish, 1500)
+  }
   const play = () => {
+    window.clearTimeout(fallbackTimer)
     try {
       const promise = element.play()
       if (promise?.catch) promise.catch(fallback)
@@ -74,6 +82,7 @@ function playTrack(src, { volume = 0.8, onEnd } = {}) {
   const current = {
     stop(fade = 0.8) {
       ended = true
+      window.clearTimeout(fallbackTimer)
       unsubscribe()
       if (track === current) track = null
       window.clearInterval(fadeTimer)
@@ -103,7 +112,10 @@ export const sound = {
   unlock() { audio() },
   setMuted(value) {
     muted = value
-    if (muted && context) context.suspend()
+    if (context) {
+      if (muted) context.suspend?.().catch?.(() => {})
+      else if (context.state === 'suspended') context.resume?.().catch?.(() => {})
+    }
     listeners.forEach((listener) => listener(muted))
   },
   subscribe(listener) {

@@ -95,7 +95,7 @@ export function GitHubApp() {
       </dl>
       <div className="s7-langs" aria-label="Languages">
         {top.map((language) => (
-          <div key={language.name}><span>{language.name}</span><i style={{ width: `${(language.repositories / summary.repositories) * 100}%` }} /><b>{language.repositories}</b></div>
+          <div key={language.name}><span>{language.name}</span><i style={{ width: `${(language.repositories / Math.max(summary.repositories, 1)) * 100}%` }} /><b>{language.repositories}</b></div>
         ))}
       </div>
       <div className="s7-toolbar">
@@ -127,7 +127,7 @@ export function MusicApp() {
   return (
     <div className="s7-app">
       <p className="s7-muted">{data.nowPlaying?.isPlaying ? 'NOW PLAYING' : 'ON REPEAT'} · {data.rangeLabel}</p>
-      {playing && (
+      {playing ? (
         <iframe
           key={playing}
           title="Spotify player"
@@ -136,7 +136,7 @@ export function MusicApp() {
           allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
           loading="lazy"
         />
-      )}
+      ) : !tracks.length && <p className="s7-muted">No tracks loaded right now.</p>}
       <ol className="s7-list s7-tracks">
         {tracks.map((track, index) => (
           <li key={track.id}>
@@ -158,8 +158,9 @@ export function MailApp({ profile }) {
     const values = Object.fromEntries(new FormData(form))
     if (!hasConfiguredApi) {
       // Static hosting (Netlify without the Django API): hand the draft to the visitor's mail app.
+      const recipient = profile?.email || 'shubhankar.thapliyal@gmail.com'
       const body = `${values.message}\n\n— ${values.name} (${values.email})`
-      window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(values.subject || 'Hello from your desk')}&body=${encodeURIComponent(body)}`
+      window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(values.subject || 'Hello from your desk')}&body=${encodeURIComponent(body)}`
       setState({ status: 'sent', error: '' })
       return
     }
@@ -213,7 +214,7 @@ export function CredentialsApp() {
           </select>
           <ol>{runbook.steps.map((item) => <li key={item}>{item}</li>)}</ol>
           <p className="s7-cmd"><code>{runbook.cmd}</code>
-            <button type="button" className="s7-button" onClick={() => { navigator.clipboard?.writeText(runbook.cmd); setCopied(true); sound.blip(1100) }}>{copied ? 'Copied' : 'Copy'}</button>
+            <button type="button" className="s7-button" onClick={() => { navigator.clipboard?.writeText(runbook.cmd)?.catch?.(() => {}); setCopied(true); sound.blip(1100) }}>{copied ? 'Copied' : 'Copy'}</button>
           </p>
         </div>
       )}

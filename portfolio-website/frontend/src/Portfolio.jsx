@@ -1,4 +1,4 @@
-import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUpRight,
@@ -184,9 +184,26 @@ export default function Portfolio() {
     return () => window.removeEventListener('popstate', syncFromUrl)
   }, [])
 
+  const toastTimerRef = useRef(null)
+
+  useEffect(() => () => window.clearTimeout(toastTimerRef.current), [])
+
   function showToast(message) {
+    window.clearTimeout(toastTimerRef.current)
     setToastMessage(message)
-    window.setTimeout(() => setToastMessage((current) => (current === message ? '' : current)), 2200)
+    toastTimerRef.current = window.setTimeout(() => setToastMessage(''), 2200)
+  }
+
+  function applyProjectFilters(nextQuery, nextCategory) {
+    if (nextQuery === query && nextCategory === category) return
+    setQuery(nextQuery)
+    setCategory(nextCategory)
+    setProjectsError('')
+    if (nextQuery === deferredQuery && nextCategory === category) {
+      setProjectsLoading(false)
+      return
+    }
+    setProjectsLoading(true)
   }
 
   async function copyToClipboard(text, label) {
@@ -346,17 +363,17 @@ export default function Portfolio() {
           </div>
           <div className="project-controls">
             <label className="search-control"><Search size={18} aria-hidden="true" /><span className="sr-only">Search projects</span>
-              <input type="search" aria-label="Search projects" placeholder="Search projects or tools" value={query} onChange={(event) => { setProjectsLoading(true); setProjectsError(''); setQuery(event.target.value) }} />
+              <input type="search" aria-label="Search projects" placeholder="Search projects or tools" value={query} onChange={(event) => applyProjectFilters(event.target.value, category)} />
             </label>
             <div className="category-control" role="group" aria-label="Filter projects by category">
-              {categories.map((item) => <button type="button" key={item} aria-pressed={category === item} className={category === item ? 'category-button is-active' : 'category-button'} onClick={() => { setProjectsLoading(true); setProjectsError(''); setCategory(item) }}>{item}</button>)}
+              {categories.map((item) => <button type="button" key={item} aria-pressed={category === item} className={category === item ? 'category-button is-active' : 'category-button'} onClick={() => applyProjectFilters(query, item)}>{item}</button>)}
             </div>
           </div>
           {!projectsLoading && !projectsError && (
             <div className="contact-copy-row" style={{ marginBottom: '14px' }}>
               <p className="workbench-note" style={{ margin: 0 }}>Showing {projects.length} featured repositories</p>
               {(query || category !== 'All') && (
-                <button type="button" className="workbench-pill" onClick={() => { setProjectsLoading(true); setQuery(''); setCategory('All') }}>
+                <button type="button" className="workbench-pill" onClick={() => applyProjectFilters('', 'All')}>
                   Reset filter
                 </button>
               )}
@@ -404,10 +421,7 @@ export default function Portfolio() {
         <CredentialsAndLab
           onNotify={showToast}
           onSelectSkill={(skill) => {
-            setProjectsLoading(true)
-            setProjectsError('')
-            setCategory('All')
-            setQuery(skill)
+            applyProjectFilters(skill, 'All')
             showToast(`Filtered selected work by ${skill}`)
             document.getElementById('work')?.scrollIntoView?.({ behavior: 'smooth' })
           }}
@@ -496,6 +510,7 @@ export default function Portfolio() {
       </footer>
       {activeProject && (
         <ProjectDialog
+          key={activeProject}
           slug={activeProject}
           onClose={() => setActiveProject(null)}
           onCopyClone={(cmd) => copyToClipboard(cmd, 'Clone command')}

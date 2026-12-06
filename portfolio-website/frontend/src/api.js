@@ -19,6 +19,24 @@ function filterStaticProjects(projects, { q, category }) {
   })
 }
 
+function extractErrorMessage(value) {
+  if (typeof value === 'string') return value.trim() || null
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const found = extractErrorMessage(item)
+      if (found) return found
+    }
+    return null
+  }
+  if (value && typeof value === 'object') {
+    for (const nested of Object.values(value)) {
+      const found = extractErrorMessage(nested)
+      if (found) return found
+    }
+  }
+  return null
+}
+
 async function request(path, { signal, ...options } = {}) {
   const response = await fetch(`${apiBaseUrl}/${path}`, {
     ...options,
@@ -39,8 +57,7 @@ async function request(path, { signal, ...options } = {}) {
   }
 
   if (!response.ok) {
-    const firstError = payload && Object.values(payload).flat(Infinity)[0]
-    throw new Error(typeof firstError === 'string' ? firstError : 'Something went wrong. Please try again.')
+    throw new Error(extractErrorMessage(payload) || 'Something went wrong. Please try again.')
   }
   if (response.status !== 204 && payload === null) {
     throw new Error(invalidResponseMessage)

@@ -403,4 +403,33 @@ describe('portfolio website', () => {
       ctxSpy.mockRestore()
     }
   })
+
+  it('does not stick on loading when re-selecting an active category or clearing quick jump query on close', async () => {
+    const user = userEvent.setup()
+    render(<Portfolio />)
+
+    expect(await screen.findByText('Showing 2 featured repositories')).toBeInTheDocument()
+
+    // Clicking an already-active category pill must not freeze on "Loading selected work...".
+    await user.click(screen.getByRole('button', { name: 'All' }))
+    expect(screen.queryByText('Loading selected work...')).not.toBeInTheDocument()
+    expect(screen.getByText('Showing 2 featured repositories')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'API' }))
+    expect(await screen.findByText('Showing 1 featured repositories')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'API' }))
+    expect(screen.queryByText('Loading selected work...')).not.toBeInTheDocument()
+    expect(screen.getByText('Showing 1 featured repositories')).toBeInTheDocument()
+
+    // Closing the command palette resets any leftover search filter before reopening.
+    await user.click(screen.getByRole('button', { name: /open quick jump palette/i }))
+    await user.type(screen.getByRole('searchbox', { name: 'Filter quick jump commands' }), 'DevTrack')
+    expect(screen.queryByRole('button', { name: /selected work & projects/i })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Close quick jump' }))
+
+    await user.click(screen.getByRole('button', { name: /open quick jump palette/i }))
+    expect(screen.getByRole('searchbox', { name: 'Filter quick jump commands' })).toHaveValue('')
+    expect(screen.getByRole('button', { name: /selected work & projects/i })).toBeInTheDocument()
+  })
 })

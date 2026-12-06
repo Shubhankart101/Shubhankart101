@@ -21,7 +21,7 @@ const dir = (children) => ({ type: 'dir', children })
 const text = (body) => ({ type: 'file', body })
 
 export function buildFileSystem(projects = []) {
-  const projectFiles = Object.fromEntries(projects.slice(0, 16).map((project) => [`${project.slug}.disk`, { type: 'disk', slug: project.slug, body: `${project.title}\n${project.summary}\nStack: ${project.stack.join(', ')}` }]))
+  const projectFiles = Object.fromEntries(projects.map((project) => [`${project.slug}.disk`, { type: 'disk', slug: project.slug, body: `${project.title}\n${project.summary}\nStack: ${project.stack.join(', ')}` }]))
   const careerFiles = Object.fromEntries(career.map((item) => [`${item.year}-${item.org}.txt`, text(`${item.role} · ${item.org} (${item.year})\n${item.detail}`)]))
   return dir({
     Users: dir({

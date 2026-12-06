@@ -17,6 +17,7 @@ export function useSpotifyRadio() {
   const controllerRef = useRef(null)
   const pendingPlay = useRef(false)
   const endedRef = useRef(false)
+  const rearmTimerRef = useRef(0)
   const advanceRef = useRef(() => {})
 
   useEffect(() => {
@@ -69,7 +70,11 @@ export function useSpotifyRadio() {
     return () => { cancelled = true }
   }, [firstUri, session]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => () => { controllerRef.current?.destroy?.(); controllerRef.current = null }, [])
+  useEffect(() => () => {
+    window.clearTimeout(rearmTimerRef.current)
+    controllerRef.current?.destroy?.()
+    controllerRef.current = null
+  }, [])
 
   // Spotify only streams whole tracks to visitors signed in to Spotify in this browser; otherwise
   // it serves a 15–30 s preview, which shows up as a much shorter reported duration.
@@ -113,7 +118,8 @@ export function useSpotifyRadio() {
     const embed = controllerRef.current
     if (!embed) return
     // Re-arm end-of-track detection once the new track has started from the top.
-    window.setTimeout(() => { endedRef.current = false }, 1500)
+    window.clearTimeout(rearmTimerRef.current)
+    rearmTimerRef.current = window.setTimeout(() => { endedRef.current = false }, 1500)
     embed.loadUri(tracks[next].uri)
     if (autoplay || !paused) embed.play?.()
   }, [tracks, index, paused])

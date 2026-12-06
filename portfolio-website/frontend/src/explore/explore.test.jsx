@@ -7,7 +7,7 @@ import { GitHubApp } from './apps.jsx'
 import { TouchHud } from './DeskStage.jsx'
 import { computeCameraFraming, focusReducer, SPOTS } from './focus.js'
 import { createSnake, stepSnake, turnSnake } from './games.js'
-import { runShell } from './shell.js'
+import { buildFileSystem, runShell } from './shell.js'
 import System7 from './System7.jsx'
 import RolodexCard from './RolodexCard.jsx'
 
@@ -225,5 +225,20 @@ describe('System 7 desktop', () => {
     expect(screen.getByRole('tabpanel')).toHaveTextContent('me@example.com')
     await user.click(screen.getByRole('tab', { name: 'Resume' }))
     expect(screen.getByRole('link', { name: /download/i })).toHaveAttribute('href', '/RESUME.pdf')
+  })
+
+  it('exposes all projects in MacTerminal filesystem without truncating at 16', () => {
+    const many = Array.from({ length: 20 }, (_, i) => ({
+      title: `Project${i + 1}`,
+      slug: `Project${i + 1}`,
+      summary: `Summary ${i + 1}`,
+      stack: ['Terraform'],
+    }))
+    const fs = buildFileSystem(many)
+    expect(Object.keys(fs.children.Users.children.shubhankar.children.Projects.children)).toHaveLength(20)
+    const result = runShell('ls /Users/shubhankar/Projects', { projects: many })
+    const entries = result.lines[0].split('  ')
+    expect(entries).toContain('Project20.disk')
+    expect(entries.filter((entry) => entry.endsWith('.disk'))).toHaveLength(20)
   })
 })

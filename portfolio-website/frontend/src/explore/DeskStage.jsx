@@ -249,6 +249,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const flyingRef = useRef(null)
   const escapeRef = useRef(() => false)
   const crtControlRef = useRef(null)
+  const requestSeqRef = useRef(0)
   const timers = useRef([])
   const top = stack.at(-1)
   const spotId = mode === 'explore' ? top : (BEAT_SPOT[beat] ?? 'desk')
@@ -315,7 +316,8 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
 
   const openApp = useCallback((id) => {
     dispatch({ type: 'focus', id: 'mac' })
-    setMacRequest({ id, n: Date.now() })
+    requestSeqRef.current += 1
+    setMacRequest({ id, n: requestSeqRef.current })
   }, [])
 
   const goTo = useCallback((entry) => {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, Copy, ShieldCheck, Terminal, Wrench } from 'lucide-react'
 
 export const certifications = [
@@ -58,6 +58,9 @@ export default function CredentialsAndLab({ onSelectSkill, onNotify }) {
   const [certFilter, setCertFilter] = useState('all')
   const [activeRunbook, setActiveRunbook] = useState('drift')
   const [copiedCmd, setCopiedCmd] = useState('')
+  const copyTimerRef = useRef(null)
+
+  useEffect(() => () => window.clearTimeout(copyTimerRef.current), [])
 
   const visibleCerts = certFilter === 'all'
     ? certifications
@@ -71,9 +74,10 @@ export default function CredentialsAndLab({ onSelectSkill, onNotify }) {
     } catch {
       // Fallback gracefully when clipboard API is restricted
     }
+    window.clearTimeout(copyTimerRef.current)
     setCopiedCmd(cmd)
     onNotify?.('Command copied to clipboard')
-    setTimeout(() => setCopiedCmd(''), 2000)
+    copyTimerRef.current = window.setTimeout(() => setCopiedCmd(''), 2000)
   }
 
   return (

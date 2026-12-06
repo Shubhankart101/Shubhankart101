@@ -221,4 +221,14 @@ describe('portfolio API client', () => {
     await expect(getSpotifyData()).resolves.toEqual(staticPayload)
     expect(fetch).toHaveBeenNthCalledWith(2, '/spotify.json', { signal: undefined })
   })
+
+  it('extracts nested error messages from structured JSON failure payloads', async () => {
+    fetch.mockResolvedValueOnce(
+      jsonResponse({ errors: { field: { detail: ['Nested validation error'] } } }, 400, { 'content-type': 'application/json' }),
+    )
+
+    await expect(
+      createContact({ name: 'Test User', email: 'test@example.com', message: 'Hello there friend' }),
+    ).rejects.toThrow('Nested validation error')
+  })
 })

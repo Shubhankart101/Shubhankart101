@@ -198,8 +198,8 @@ function CRT() {
       if (state.status === 'paused') {
         ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0, 0, W, H)
         centerText(ctx, 'PAUSED', 100, 30, '#f3c77a')
-        centerText(ctx, 'SPACE: RESUME', 136, 12, '#efeae0', MONO_FONT)
-        centerText(ctx, 'ESC AGAIN: LEAVE', 156, 12, '#efeae0', MONO_FONT)
+        centerText(ctx, 'TAP START / SPACE', 136, 12, '#efeae0', MONO_FONT)
+        centerText(ctx, 'ESC OR BACK: LEAVE', 156, 12, '#efeae0', MONO_FONT)
       }
       if (state.status === 'over') {
         ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H)

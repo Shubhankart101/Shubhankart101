@@ -255,7 +255,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const [cart, setCart] = useState(null)
   const [macRequest, setMacRequest] = useState(() => (initialApp ? { id: initialApp, n: 1 } : null))
   const [incident, setIncident] = useState({ active: false, scenarioId: 'aks-oom', resolvedCount: 0 })
-  const [indexOpen, setIndexOpen] = useState(() => typeof window === 'undefined' || window.innerWidth > 760)
+  const [indexOpen, setIndexOpen] = useState(false)
   const { hostRef: radioHostRef, ...radioState } = useSpotifyRadio()
   const [intro, setIntro] = useState(() => mode === 'explore')
   const hoveredRef = useRef(null)

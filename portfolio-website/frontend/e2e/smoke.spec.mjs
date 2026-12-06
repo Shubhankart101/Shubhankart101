@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test.describe('portfolio browser smoke tests', () => {
   test('legacy view renders cleanly without untransformed floating overlays or page errors', async ({ page }) => {
+    test.setTimeout(60_000)
     const errors = []
     page.on('pageerror', (err) => errors.push(err.message))
 
@@ -80,6 +81,17 @@ test.describe('portfolio browser smoke tests', () => {
     // Switching back to New view restores the interactive 3D desk cleanly.
     await page.getByRole('button', { name: /switch to new 3d desk view/i }).click()
     await page.waitForSelector('main.desk-3d.is-exploring canvas')
+
+    // Desk index starts collapsed on page load and only opens when clicking '+'.
+    const deskIndexHead = page.locator('.hud-index-head')
+    await expect(deskIndexHead).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('.hud-index ul')).toHaveCount(0)
+    await deskIndexHead.click()
+    await expect(deskIndexHead).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.locator('.hud-index ul')).toBeVisible()
+    await deskIndexHead.click()
+    await expect(deskIndexHead).toHaveAttribute('aria-expanded', 'false')
+
     await expect(page.getByRole('button', { name: /lamp on/i })).toBeVisible()
     await expect(page.getByRole('button', { name: /desk secrets progress/i })).toContainText('★ 0/5')
     await page.getByRole('button', { name: /lamp on/i }).click()
@@ -97,10 +109,32 @@ test.describe('portfolio browser smoke tests', () => {
     await page.getByRole('button', { name: 'Mainframe Drill' }).click()
     await expect(page.getByRole('button', { name: /active outage/i })).toBeVisible()
 
-    // Soviet idle screensaver activates on hotkey I and dismisses cleanly on click.
+    // Soviet idle screensaver covers the full viewport with zero overflow and dismisses cleanly.
     await page.keyboard.press('i')
     const saver = page.getByRole('button', { name: /soviet crt starfield screensaver/i })
     await expect(saver).toBeVisible()
+    const saverMetrics = await page.evaluate(() => {
+      const btn = document.querySelector('.soviet-saver.is-global')
+      const cvs = btn?.querySelector('canvas')
+      const r = btn?.getBoundingClientRect()
+      const cr = cvs?.getBoundingClientRect()
+      return {
+        btnW: Math.round(r?.width || 0),
+        btnH: Math.round(r?.height || 0),
+        cvsW: Math.round(cr?.width || 0),
+        cvsH: Math.round(cr?.height || 0),
+        vpW: window.innerWidth,
+        vpH: window.innerHeight,
+        overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+        overflowY: document.documentElement.scrollHeight > window.innerHeight + 1,
+      }
+    })
+    expect(saverMetrics.btnW).toBe(saverMetrics.vpW)
+    expect(saverMetrics.btnH).toBe(saverMetrics.vpH)
+    expect(saverMetrics.cvsW).toBe(saverMetrics.vpW)
+    expect(saverMetrics.cvsH).toBe(saverMetrics.vpH)
+    expect(saverMetrics.overflowX).toBe(false)
+    expect(saverMetrics.overflowY).toBe(false)
     await saver.click()
     await expect(saver).not.toBeVisible()
     expect(errors).toEqual([])

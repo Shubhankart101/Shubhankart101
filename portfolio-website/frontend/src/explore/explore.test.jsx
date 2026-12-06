@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
+import { createRoot } from 'react-dom/client'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import XpLogin from '../XpLogin.jsx'
 import { getGithubRepos } from '../api.js'
 import { GitHubApp } from './apps.jsx'
 import { TouchHud } from './DeskStage.jsx'
-import { computeCameraFraming, focusReducer, SPOTS } from './focus.js'
+import { computeCameraFraming, focusReducer, htmlScreenEventHandlers, isPropInteractive, LAMP_HITBOX, PROP_HIT_SCALE, SPOTS } from './focus.js'
 import { createSnake, stepSnake, turnSnake } from './games.js'
 import { buildFileSystem, runShell } from './shell.js'
 import System7 from './System7.jsx'
@@ -240,5 +241,56 @@ describe('System 7 desktop', () => {
     const entries = result.lines[0].split('  ')
     expect(entries).toContain('Project20.disk')
     expect(entries.filter((entry) => entry.endsWith('.disk'))).toHaveLength(20)
+  })
+
+  it('prevents Lamp hitbox overlap and disables Lamp clicks when focused on either monitor', () => {
+    // Lamp is interactive on the desk overview, but disabled while zoomed into Mac, CRT, or Rolodex.
+    expect(isPropInteractive('explore', 'desk', { child: false })).toBe(true)
+    expect(isPropInteractive('explore', 'mac', { child: false })).toBe(false)
+    expect(isPropInteractive('explore', 'crt', { child: false })).toBe(false)
+    expect(isPropInteractive('explore', 'rolodex', { child: false })).toBe(false)
+    expect(isPropInteractive('explore', 'crt', { child: true })).toBe(true)
+
+    // Verify Lamp's expanded hitbox never enters the Macintosh or CRT horizontal spans.
+    const halfWidth = (LAMP_HITBOX.hit[0] * PROP_HIT_SCALE) / 2
+    const centerX = LAMP_HITBOX.position[0] + LAMP_HITBOX.hitAt[0]
+    const lampMinX = centerX - halfWidth
+    const lampMaxX = centerX + halfWidth
+    const macMinX = -0.3
+    const crtMaxX = -0.705
+    expect(lampMaxX).toBeLessThan(macMinX)
+    expect(lampMinX).toBeGreaterThan(crtMaxX)
+  })
+
+  it('isolates Html monitor pointer and click events from bubbling to R3F Canvas listeners', async () => {
+    const user = userEvent.setup()
+    const canvasHost = document.createElement('div')
+    const portalHost = document.createElement('div')
+    canvasHost.appendChild(portalHost)
+    document.body.appendChild(canvasHost)
+
+    const onCanvasClick = vi.fn()
+    const onCanvasPointerDown = vi.fn()
+    canvasHost.addEventListener('click', onCanvasClick)
+    canvasHost.addEventListener('pointerdown', onCanvasPointerDown)
+
+    const root = createRoot(portalHost)
+    try {
+      await act(async () => {
+        root.render(
+          <div {...htmlScreenEventHandlers}>
+            <button type="button">Inside Mac</button>
+          </div>,
+        )
+      })
+      await user.click(screen.getByRole('button', { name: 'Inside Mac' }))
+      expect(onCanvasPointerDown).not.toHaveBeenCalled()
+      expect(onCanvasClick).not.toHaveBeenCalled()
+    } finally {
+      await act(async () => {
+        root.unmount()
+      })
+      canvasHost.remove()
+    }
   })
 })

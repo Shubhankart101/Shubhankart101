@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html, Outlines, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
+import { isPropInteractive, PROP_HIT_SCALE } from './focus.js'
 import { sound } from './sound.js'
 
 export const DeskContext = createContext(null)
@@ -10,14 +11,11 @@ const HoverContext = createContext(false)
 
 const GLOW = '#ffe66b'
 
-// Spots whose own items (disks, cartridges, toys, radio keys) take over interaction while zoomed in.
-const CONTAINER_SPOTS = ['rack', 'games', 'crt', 'shelf', 'radio']
-
 // One hover language for every prop: outline glow, a retro speech bubble with its name, and an
 // invisible, oversized hit box so props are easy to grab. `child` marks items inside a container spot.
 export function Prop({ id, name, enabled = true, child = false, onSelect, hit, hitAt = [0, 0, 0], bubbleAt, children, ...groupProps }) {
   const desk = useDesk()
-  const active = desk.mode === 'explore' && enabled && (child || !CONTAINER_SPOTS.includes(desk.top))
+  const active = isPropInteractive(desk.mode, desk.top, { enabled, child })
   const hovered = active && desk.hovered?.id === id
 
   return (
@@ -30,7 +28,7 @@ export function Prop({ id, name, enabled = true, child = false, onSelect, hit, h
       <HoverContext.Provider value={hovered}>{children}</HoverContext.Provider>
       {hit && active && (
         <mesh position={hitAt}>
-          <boxGeometry args={hit.map((size) => size * 1.25)} />
+          <boxGeometry args={hit.map((size) => size * PROP_HIT_SCALE)} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       )}

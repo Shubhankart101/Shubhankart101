@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import * as THREE from 'three'
+import { htmlScreenEventHandlers } from './focus.js'
 import { MONO_FONT, Part, PIXEL_FONT, Prop, RoundPart, useCanvasReady, useCanvasTexture, useDesk } from './kit.jsx'
 import System7, { SCREEN_W } from './System7.jsx'
 
@@ -23,46 +24,51 @@ export function Macintosh() {
   const showScreen = ['desk', 'mac'].includes(desk.spot)
   return (
     <Prop id="mac" name="My Macintosh" enabled={!focused} onSelect={() => desk.focus('mac')} position={MAC_POSITION.toArray()} hit={[0.48, 0.62, 0.5]} hitAt={[0, 0.31, 0]} bubbleAt={[0, 0.68, 0]}>
-      <RoundPart args={[0.46, 0.58, 0.48]} radius={0.028} position={[0, 0.3, 0]} color={BEIGE} roughness={0.55} />
-      <Part position={[0, 0.006, 0.02]} geometry={<boxGeometry args={[0.4, 0.012, 0.42]} />} color="#c9bfa5" />
-      {/* Pushed forward so the ~6° backwards lean keeps the top edge in front of the case face. */}
-      <group position={[0, 0.385, 0.258]} rotation-x={-0.1}>
-        <Part position={[0, 0, -0.002]} geometry={<boxGeometry args={[0.39, 0.31, 0.012]} />} color="#cfc4a8" />
-        <mesh position={[0, 0, 0.004]}>
-          <boxGeometry args={[0.355, 0.272, 0.004]} />
-          <meshStandardMaterial color="#121212" roughness={0.9} />
-        </mesh>
-        <mesh position={[0, 0, 0.0065]}>
-          <planeGeometry args={[SCREEN_WIDTH, SCREEN_WIDTH * 0.75]} />
-          <meshBasicMaterial color="#0b6f6f" toneMapped={false} />
-        </mesh>
-        {ready && <Html
-          transform
-          position={[0, 0, 0.007]}
-          distanceFactor={(SCREEN_WIDTH * 400) / SCREEN_W}
-          zIndexRange={[30, 10]}
-          pointerEvents={focused ? 'auto' : 'none'}
-          className="mac-screen-html"
-        >
-          <div inert={!focused} style={{ visibility: showScreen ? 'visible' : 'hidden' }}>
-            <System7
-              projects={desk.projects}
-              profile={desk.profile}
-              resumeUrl={desk.resumeUrl}
-              browserSlug={desk.browserSlug}
-              request={desk.macRequest}
-              onOpenProject={desk.insertDisk}
-              onEject={desk.eject}
-              onShutDown={desk.back}
-            />
-          </div>
-        </Html>}
+      <group
+        onClick={focused ? (event) => event.stopPropagation() : undefined}
+        onPointerOver={focused ? (event) => event.stopPropagation() : undefined}
+      >
+        <RoundPart args={[0.46, 0.58, 0.48]} radius={0.028} position={[0, 0.3, 0]} color={BEIGE} roughness={0.55} />
+        <Part position={[0, 0.006, 0.02]} geometry={<boxGeometry args={[0.4, 0.012, 0.42]} />} color="#c9bfa5" />
+        {/* Pushed forward so the ~6° backwards lean keeps the top edge in front of the case face. */}
+        <group position={[0, 0.385, 0.258]} rotation-x={-0.1}>
+          <Part position={[0, 0, -0.002]} geometry={<boxGeometry args={[0.39, 0.31, 0.012]} />} color="#cfc4a8" />
+          <mesh position={[0, 0, 0.004]}>
+            <boxGeometry args={[0.355, 0.272, 0.004]} />
+            <meshStandardMaterial color="#121212" roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 0, 0.0065]}>
+            <planeGeometry args={[SCREEN_WIDTH, SCREEN_WIDTH * 0.75]} />
+            <meshBasicMaterial color="#0b6f6f" toneMapped={false} />
+          </mesh>
+          {ready && <Html
+            transform
+            position={[0, 0, 0.007]}
+            distanceFactor={(SCREEN_WIDTH * 400) / SCREEN_W}
+            zIndexRange={[30, 10]}
+            pointerEvents={focused ? 'auto' : 'none'}
+            className="mac-screen-html"
+          >
+            <div inert={!focused} style={{ visibility: showScreen ? 'visible' : 'hidden' }} {...htmlScreenEventHandlers}>
+              <System7
+                projects={desk.projects}
+                profile={desk.profile}
+                resumeUrl={desk.resumeUrl}
+                browserSlug={desk.browserSlug}
+                request={desk.macRequest}
+                onOpenProject={desk.insertDisk}
+                onEject={desk.eject}
+                onShutDown={desk.back}
+              />
+            </div>
+          </Html>}
+        </group>
+        <Part position={[SLOT_OFFSET.x, SLOT_OFFSET.y, 0.241]} geometry={<boxGeometry args={[0.13, 0.012, 0.006]} />} color="#1e1b18" />
+        <Part position={[-0.16, 0.14, 0.241]} geometry={<boxGeometry args={[0.03, 0.03, 0.004]} />} color="#008080" />
+        {[-0.1, -0.06, -0.02, 0.02, 0.06, 0.1].map((x) => (
+          <mesh key={x} position={[x, 0.598, -0.05]}><boxGeometry args={[0.012, 0.004, 0.18]} /><meshStandardMaterial color="#bfb398" /></mesh>
+        ))}
       </group>
-      <Part position={[SLOT_OFFSET.x, SLOT_OFFSET.y, 0.241]} geometry={<boxGeometry args={[0.13, 0.012, 0.006]} />} color="#1e1b18" />
-      <Part position={[-0.16, 0.14, 0.241]} geometry={<boxGeometry args={[0.03, 0.03, 0.004]} />} color="#008080" />
-      {[-0.1, -0.06, -0.02, 0.02, 0.06, 0.1].map((x) => (
-        <mesh key={x} position={[x, 0.598, -0.05]}><boxGeometry args={[0.012, 0.004, 0.18]} /><meshStandardMaterial color="#bfb398" /></mesh>
-      ))}
     </Prop>
   )
 }

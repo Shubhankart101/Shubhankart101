@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { staticPortfolioUrl } from './content.js'
+import { LAMP_HITBOX } from './focus.js'
 import { Glow, MONO_FONT, Part, PIXEL_FONT, Prop, useCanvasTexture, useDesk } from './kit.jsx'
 import { sound } from './sound.js'
 
@@ -387,7 +388,7 @@ export function Lamp() {
   const { lampOn, toggleLamp } = useDesk()
   const target = useMemo(() => new THREE.Object3D(), [])
   return (
-    <Prop id="lamp" name={lampOn ? 'Lamp · click to switch off' : 'Lamp · click to switch on'} onSelect={toggleLamp} position={[-0.62, 0, -0.5]} hit={[0.56, 0.84, 0.3]} hitAt={[0.18, 0.42, 0.05]} bubbleAt={[0.25, 0.92, 0.1]}>
+    <Prop id="lamp" name={lampOn ? 'Lamp · click to switch off' : 'Lamp · click to switch on'} onSelect={toggleLamp} {...LAMP_HITBOX}>
       <primitive object={target} position={[0.6, 0, 0.62]} />
       <Part position={[0, 0.015, 0]} geometry={<cylinderGeometry args={[0.09, 0.1, 0.03, 32]} />} color="#26221e" roughness={0.4} />
       <Part position={[0, 0.36, 0]} geometry={<cylinderGeometry args={[0.012, 0.012, 0.7, 12]} />} color="#2f2a25" metalness={0.4} roughness={0.4} />

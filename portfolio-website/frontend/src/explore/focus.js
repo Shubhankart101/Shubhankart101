@@ -38,6 +38,32 @@ export function computeCameraFraming(spotId, aspect) {
   return { fov, pullBack }
 }
 
+export const PROP_HIT_SCALE = 1.25
+export const CONTAINER_SPOTS = ['mac', 'rack', 'games', 'crt', 'shelf', 'radio', 'rolodex']
+
+export function isPropInteractive(mode, top, { enabled = true, child = false } = {}) {
+  return mode === 'explore' && Boolean(enabled) && (Boolean(child) || !CONTAINER_SPOTS.includes(top))
+}
+
+export const LAMP_HITBOX = {
+  position: [-0.62, 0, -0.5],
+  hit: [0.24, 0.62, 0.2],
+  hitAt: [0.1, 0.36, 0.04],
+  bubbleAt: [0.22, 0.86, 0.1],
+}
+
+const stopPropagation = (event) => event.stopPropagation()
+
+export const htmlScreenEventHandlers = {
+  onClick: stopPropagation,
+  onContextMenu: stopPropagation,
+  onDoubleClick: stopPropagation,
+  onPointerCancel: stopPropagation,
+  onPointerDown: stopPropagation,
+  onPointerUp: stopPropagation,
+  onPointerMove: stopPropagation,
+}
+
 export function focusReducer(stack, action) {
   switch (action.type) {
     case 'focus': {

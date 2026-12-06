@@ -102,7 +102,21 @@ test.describe('portfolio browser smoke tests', () => {
     await page.getByRole('button', { name: 'Open 80s office audio mixer' }).click()
     const audWin = page.getByRole('region', { name: 'Office Audio Mixer' })
     await expect(audWin).toBeVisible()
-    await expect(audWin.getByText(/Web Audio Engine:\s*RUNNING/i)).toBeVisible()
+    await expect(audWin.getByText(/Office Audio Engine:\s*RUNNING/i)).toBeVisible()
+    const audioStatuses = await page.evaluate(async () => {
+      const tracks = [
+        '/audio/office-ambience.mp3',
+        '/audio/office-mainframe.mp3',
+        '/audio/office-floor.mp3',
+        '/audio/office-printer.mp3',
+        '/audio/office-typing.mp3',
+        '/audio/office-phone.mp3',
+        '/audio/rain-ambience.mp3',
+      ]
+      const res = await Promise.all(tracks.map((src) => fetch(src, { method: 'HEAD' })))
+      return res.map((r) => r.status)
+    })
+    expect(audioStatuses).toEqual([200, 200, 200, 200, 200, 200, 200])
     await page.waitForTimeout(900)
     await audWin.getByRole('button', { name: 'Test Keyboard Clatter' }).click()
     await audWin.getByRole('button', { name: 'Test Printer Zip' }).click()

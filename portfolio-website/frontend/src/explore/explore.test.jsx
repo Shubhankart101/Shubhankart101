@@ -553,7 +553,7 @@ describe('System 7 desktop', () => {
     await user.click(screen.getByRole('button', { name: 'File' }))
     await user.click(screen.getByRole('button', { name: 'Office Audio Mixer' }))
     const audWin = screen.getByRole('region', { name: 'Office Audio Mixer' })
-    expect(audWin).toHaveTextContent(/Web Audio Engine:/i)
+    expect(audWin).toHaveTextContent(/Office Audio Engine:/i)
     await user.click(screen.getByRole('button', { name: '80s Office Loop' }))
     expect(sound.getAmbienceMode()).toBe('office')
     await user.click(screen.getByRole('button', { name: 'Test Desk Phone' }))

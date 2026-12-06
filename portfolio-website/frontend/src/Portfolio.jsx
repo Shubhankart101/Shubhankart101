@@ -26,6 +26,7 @@ import DeskScene from './DeskScene.jsx'
 import RepositoryStats from './RepositoryStats.jsx'
 import SpotifyPlayer from './SpotifyPlayer.jsx'
 import XpLogin from './XpLogin.jsx'
+import { sound } from './explore/sound.js'
 import './Portfolio.css'
 import './retro.css'
 
@@ -242,10 +243,12 @@ export default function Portfolio() {
     setClassicMode(toClassic)
     setExploring(false)
     setLoggedOff(false)
-    import('./explore/sound.js').then(({ sound }) => {
-      if (toClassic) sound.setAmbience(false)
-      else if (!sound.isMuted() && sound.getAmbienceMode() === 'off') sound.setAmbienceMode('office')
-    }).catch(() => {})
+    if (toClassic) {
+      sound.setAmbience(false)
+    } else {
+      sound.unlock?.()
+      if (!sound.isMuted() && sound.getAmbienceMode() === 'off') sound.setAmbienceMode('office')
+    }
     if (!toClassic) {
       try { window.sessionStorage?.setItem('desk-session-active', '1') } catch { /* ignore */ }
       setLoggedIn(true)
@@ -400,9 +403,8 @@ export default function Portfolio() {
             try { window.sessionStorage?.setItem('desk-session-active', '1') } catch { /* ignore */ }
             setLoggedOff(false)
             setLoggedIn(true)
-            import('./explore/sound.js').then(({ sound }) => {
-              if (!sound.isMuted() && sound.getAmbienceMode() === 'off') sound.setAmbienceMode('office')
-            }).catch(() => {})
+            sound.unlock?.()
+            if (!sound.isMuted() && sound.getAmbienceMode() === 'off') sound.setAmbienceMode('office')
           }}
           onClassic={() => switchView(true)}
           onPrefetch={() => import('./explore/DeskStage.jsx')}
@@ -425,7 +427,7 @@ export default function Portfolio() {
             onOpenClassic={() => switchView(true)}
             onLogOff={() => {
               try { window.sessionStorage?.removeItem('desk-session-active') } catch { /* ignore */ }
-              import('./explore/sound.js').then(({ sound }) => sound.setAmbience(false)).catch(() => {})
+              sound.setAmbience(false)
               setLoggedOff(true)
               setLoggedIn(false)
             }}

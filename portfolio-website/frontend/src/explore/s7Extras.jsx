@@ -549,10 +549,10 @@ export function AudioMixerApp() {
   return (
     <div className="s7-monitor">
       <div className="s7-mini-note">
-        <b>Late 80s / Early 90s Cubicle Soundscape:</b> Warm fluorescent HVAC room tone, tape-drive blower, Model M keystrokes &amp; 9-pin printer bursts.
+        <b>Real Recorded 80s / 90s Cubicle Audio:</b> Authentic looping field recordings of office keyboards, desk phone rings, hardware fan hum &amp; paper printers.
       </div>
       <div className="s7-mf-status" role="status">
-        <span><b>Web Audio Engine:</b> {audioState.toUpperCase()}</span>
+        <span><b>Office Audio Engine:</b> {audioState.toUpperCase()}</span>
         {audioState === 'suspended' && (
           <button type="button" className="s7-btn is-active" onClick={() => syncMode(mode === 'off' ? 'office' : mode)}>
             Resume Sound
@@ -581,10 +581,10 @@ export function AudioMixerApp() {
         <div className="s7-secrets-title">Interactive Cubicle Layers</div>
         <div className="s7-mf-actions">
           {[
-            ['hvac', 'HVAC + Florescent'],
-            ['mainframe', 'Mainframe Fan'],
-            ['keyboards', 'Keystroke Bursts'],
-            ['printer', 'Dot-Matrix Zip'],
+            ['hvac', 'Office Ambience Loop'],
+            ['mainframe', 'Mainframe Fan Hum'],
+            ['keyboards', 'Office Floor Typing'],
+            ['printer', 'Printer & Paper Feed'],
           ].map(([key, label]) => (
             <button
               key={key}

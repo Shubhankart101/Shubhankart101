@@ -1,10 +1,12 @@
-// Tiny sound kit: UI blips & rich late-80s/early-90s office cubicle soundscape synthesized with Web Audio;
-// the log-on music is recorded audio.
+// Tiny sound kit: UI blips use lightweight Web Audio cues;
+// office ambience, mainframe hum, rain & log-on tracks use real recorded CC0 audio assets.
 let context = null
 let muted = false
 let ambientOn = false
 let ambientMode = 'office' // 'office' | 'rain' | 'off'
 let ambientVolume = 0.78
+let ambientBlocked = false
+
 const ambientLayers = {
   hvac: true,
   mainframe: true,
@@ -12,7 +14,22 @@ const ambientLayers = {
   printer: true,
 }
 
-let ambientState = null
+const AMBIENT_TRACKS = {
+  hvac: { src: '/audio/office-ambience.mp3', weight: 0.72, mode: 'office' },
+  mainframe: { src: '/audio/office-mainframe.mp3', weight: 0.42, mode: 'office' },
+  keyboards: { src: '/audio/office-floor.mp3', weight: 0.46, mode: 'office' },
+  printer: { src: '/audio/office-printer.mp3', weight: 0.34, mode: 'office' },
+  rain: { src: '/audio/rain-ambience.mp3', weight: 0.8, mode: 'rain' },
+}
+
+const CUE_TRACKS = {
+  typing: { src: '/audio/office-typing.mp3', weight: 0.85, maxMs: 2600 },
+  printer: { src: '/audio/office-printer.mp3', weight: 0.82, maxMs: 3200 },
+  bell: { src: '/audio/office-phone.mp3', weight: 0.8, maxMs: 2200 },
+}
+
+let ambientElements = null // Map<key, HTMLAudioElement>
+let activeCue = null
 let gestureHooksAttached = false
 const listeners = new Set()
 const ambientListeners = new Set()
@@ -21,42 +38,29 @@ function notifyAmbience() {
   ambientListeners.forEach((listener) => listener(ambientOn))
 }
 
-function createPinkNoiseBuffer(ctx, seconds = 3) {
-  const length = Math.max(1, Math.floor(ctx.sampleRate * seconds))
-  const buffer = ctx.createBuffer(1, length, ctx.sampleRate)
-  const data = buffer.getChannelData(0)
-  let b0 = 0
-  let b1 = 0
-  let b2 = 0
-  let b3 = 0
-  let b4 = 0
-  let b5 = 0
-  let b6 = 0
-  for (let i = 0; i < length; i += 1) {
-    const white = Math.random() * 2 - 1
-    b0 = 0.99886 * b0 + white * 0.0555179
-    b1 = 0.99332 * b1 + white * 0.0750759
-    b2 = 0.96900 * b2 + white * 0.1538520
-    b3 = 0.86650 * b3 + white * 0.3104856
-    b4 = 0.55000 * b4 + white * 0.5329522
-    b5 = -0.7616 * b5 - white * 0.0168980
-    const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11
-    b6 = white * 0.115926
-    // Smooth loop seam in the last 256 samples
-    data[i] = Math.max(-0.95, Math.min(0.95, pink))
+function stopActiveCue() {
+  if (!activeCue) return
+  window.clearTimeout(activeCue.timer)
+  try {
+    activeCue.el.pause?.()
+    activeCue.el.removeAttribute?.('src')
+    activeCue.el.load?.()
+  } catch {
+    // Ignore cleanup errors
   }
-  return buffer
+  activeCue = null
 }
 
 function handleUserGestureResume() {
-  if (!context || muted) return
-  if (context.state === 'suspended') {
-    context.resume?.().then(() => {
-      if (ambientOn && !ambientState) syncAmbientAudio()
+  if (context && !muted && context.state === 'suspended') {
+    context.resume?.().catch(() => {})
+  }
+  if (!muted && ambientOn && ambientMode !== 'off') {
+    if (ambientBlocked || !ambientElements) {
+      ambientBlocked = false
+      syncAmbientAudio()
       notifyAmbience()
-    }).catch(() => {})
-  } else if (ambientOn && !ambientState) {
-    syncAmbientAudio()
+    }
   }
 }
 
@@ -73,306 +77,108 @@ function audio() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext
   if (!AudioContextClass) return null
   attachGestureHooks()
-  if (!context) {
-    context = new AudioContextClass()
-    context.addEventListener?.('statechange', notifyAmbience)
-  }
-  if (context.state === 'suspended') {
-    context.resume?.().then(() => {
-      notifyAmbience()
-    }).catch(() => {})
-  }
+  context ??= new AudioContextClass()
+  if (context.state === 'suspended') context.resume?.().catch(() => {})
   return context
 }
 
-function playSingleKeystroke(ctx, dest, when, isSpace = false) {
-  if (!ctx?.createBufferSource || !ctx?.createBiquadFilter || !ctx?.createGain) return
+function tryPlayAudioElement(el) {
+  if (!el || typeof el.play !== 'function') return
   try {
-    // Buckling-spring click transient using short shaped noise + tactile pop
-    const clickDur = isSpace ? 0.032 : 0.022
-    const buf = ctx.createBuffer(1, Math.max(1, Math.ceil(ctx.sampleRate * clickDur)), ctx.sampleRate)
-    const ch = buf.getChannelData(0)
-    for (let i = 0; i < ch.length; i += 1) {
-      ch[i] = (Math.random() * 2 - 1) * Math.exp((-i / ch.length) * 5.2)
+    const res = el.play()
+    if (res && typeof res.then === 'function') {
+      res
+        .then(() => {
+          if (ambientBlocked) {
+            ambientBlocked = false
+            notifyAmbience()
+          }
+        })
+        .catch((err) => {
+          if (err?.name === 'NotAllowedError') {
+            ambientBlocked = true
+            notifyAmbience()
+          }
+        })
     }
-    const src = ctx.createBufferSource()
-    src.buffer = buf
-
-    const bp = ctx.createBiquadFilter()
-    bp.type = 'bandpass'
-    bp.frequency.setValueAtTime(isSpace ? 920 : 2500 + Math.random() * 1400, when)
-    bp.Q.setValueAtTime(1.5, when)
-
-    const clickGain = ctx.createGain()
-    clickGain.gain.setValueAtTime(isSpace ? 0.24 : 0.22 + Math.random() * 0.08, when)
-    clickGain.gain.exponentialRampToValueAtTime(0.0005, when + clickDur)
-
-    src.connect(bp).connect(clickGain).connect(dest)
-    src.start(when)
-
-    // Spring body thock
-    const osc = ctx.createOscillator()
-    const oscGain = ctx.createGain()
-    osc.type = 'triangle'
-    osc.frequency.setValueAtTime(isSpace ? 210 : 880 + Math.random() * 340, when)
-    osc.frequency.exponentialRampToValueAtTime(isSpace ? 95 : 290, when + 0.024)
-    oscGain.gain.setValueAtTime(isSpace ? 0.14 : 0.11, when)
-    oscGain.gain.exponentialRampToValueAtTime(0.0005, when + 0.026)
-    osc.connect(oscGain).connect(dest)
-    osc.start(when)
-    osc.stop(when + 0.028)
-  } catch {
-    // Ignore partially mocked test Web Audio contexts
-  }
-}
-
-function playKeyboardBurst(ctx, dest) {
-  if (!ctx || !dest || muted || !ambientOn || !ambientLayers.keyboards || ambientMode !== 'office') return
-  const keys = 6 + Math.floor(Math.random() * 8)
-  let offset = 0
-  for (let i = 0; i < keys; i += 1) {
-    const isSpace = i > 0 && i % 5 === 0
-    playSingleKeystroke(ctx, dest, ctx.currentTime + offset, isSpace)
-    offset += (isSpace ? 0.095 : 0.055) + Math.random() * 0.07
-  }
-}
-
-function playPrinterZip(ctx, dest) {
-  if (!ctx || !dest || muted || !ambientOn || !ambientLayers.printer || ambientMode !== 'office') return
-  if (!ctx.createOscillator || !ctx.createGain) return
-  try {
-    // Epson FX-80 9-pin dot-matrix head pass + tractor feed zip
-    const start = ctx.currentTime
-    const pulses = 11
-    for (let i = 0; i < pulses; i += 1) {
-      const t = start + i * 0.036
-      const pinOsc = ctx.createOscillator()
-      const pinGain = ctx.createGain()
-      pinOsc.type = 'sawtooth'
-      pinOsc.frequency.setValueAtTime(430 + (i % 3) * 65, t)
-      pinGain.gain.setValueAtTime(0.11, t)
-      pinGain.gain.exponentialRampToValueAtTime(0.0005, t + 0.028)
-      pinOsc.connect(pinGain).connect(dest)
-      pinOsc.start(t)
-      pinOsc.stop(t + 0.03)
+  } catch (err) {
+    if (err?.name === 'NotAllowedError') {
+      ambientBlocked = true
+      notifyAmbience()
     }
-
-    // Paper advance servo sweep
-    const feedStart = start + pulses * 0.036 + 0.05
-    const feedOsc = ctx.createOscillator()
-    const feedGain = ctx.createGain()
-    feedOsc.type = 'sawtooth'
-    feedOsc.frequency.setValueAtTime(290, feedStart)
-    feedOsc.frequency.linearRampToValueAtTime(490, feedStart + 0.14)
-    feedOsc.frequency.linearRampToValueAtTime(320, feedStart + 0.24)
-    feedGain.gain.setValueAtTime(0.09, feedStart)
-    feedGain.gain.exponentialRampToValueAtTime(0.0005, feedStart + 0.25)
-    feedOsc.connect(feedGain).connect(dest)
-    feedOsc.start(feedStart)
-    feedOsc.stop(feedStart + 0.26)
-  } catch {
-    // Ignore partially mocked test contexts
-  }
-}
-
-function playDistantDeskBell(ctx, dest) {
-  if (!ctx || !dest || muted || !ambientOn || ambientMode !== 'office') return
-  if (!ctx.createOscillator || !ctx.createGain || !ctx.createBiquadFilter) return
-  try {
-    const start = ctx.currentTime
-    const lpf = ctx.createBiquadFilter()
-    lpf.type = 'lowpass'
-    lpf.frequency.value = 1100
-    lpf.connect(dest)
-
-    for (let ring = 0; ring < 2; ring += 1) {
-      const base = start + ring * 0.28
-      ;[440, 480].forEach((freq) => {
-        const osc = ctx.createOscillator()
-        const g = ctx.createGain()
-        osc.type = 'sine'
-        osc.frequency.setValueAtTime(freq, base)
-        g.gain.setValueAtTime(0.045, base)
-        g.gain.exponentialRampToValueAtTime(0.0005, base + 0.18)
-        osc.connect(g).connect(lpf)
-        osc.start(base)
-        osc.stop(base + 0.19)
-      })
-    }
-  } catch {
-    // Ignore partially mocked test contexts
   }
 }
 
 function stopAmbientNode() {
-  if (!ambientState) return
-  if (ambientState.firstCueTimer) window.clearTimeout(ambientState.firstCueTimer)
-  if (ambientState.eventTimer) window.clearInterval(ambientState.eventTimer)
-  ambientState.nodes.forEach((node) => {
+  if (!ambientElements) return
+  ambientElements.forEach((el) => {
     try {
-      node.stop?.()
-      node.disconnect?.()
+      el.pause?.()
+      el.removeAttribute?.('src')
+      el.load?.()
     } catch {
-      // Ignore already stopped audio nodes
+      // Ignore audio teardown errors
     }
   })
-  try {
-    ambientState.master?.disconnect?.()
-    ambientState.compressor?.disconnect?.()
-  } catch {
-    // Ignore disconnect errors
-  }
-  ambientState = null
+  ambientElements = null
+}
+
+function computeLayerVolume(key, spec) {
+  if (muted || !ambientOn || ambientMode !== spec.mode) return 0
+  if (key !== 'rain' && !ambientLayers[key]) return 0
+  return Math.max(0, Math.min(1, spec.weight * ambientVolume))
 }
 
 function applyAmbientLayerGains() {
-  if (!ambientState) return
-  ambientState.master.gain.value = ambientVolume
-  if (ambientState.hvacGain) {
-    ambientState.hvacGain.gain.value = ambientMode === 'rain' ? 0.26 : (ambientLayers.hvac ? 0.22 : 0)
-  }
-  if (ambientState.fluorescentGain) {
-    ambientState.fluorescentGain.gain.value = ambientMode === 'office' && ambientLayers.hvac ? 0.045 : 0
-  }
-  if (ambientState.mainframeGain) {
-    ambientState.mainframeGain.gain.value = ambientMode === 'office' && ambientLayers.mainframe ? 0.18 : 0
-  }
+  if (!ambientElements) return
+  ambientElements.forEach((el, key) => {
+    const spec = AMBIENT_TRACKS[key]
+    if (!spec) return
+    const nextVol = computeLayerVolume(key, spec)
+    el.volume = nextVol
+    if (nextVol > 0 && el.paused && !muted && ambientOn) {
+      tryPlayAudioElement(el)
+    } else if (nextVol === 0 && !el.paused) {
+      try { el.pause?.() } catch { /* ignore */ }
+    }
+  })
 }
 
 function syncAmbientAudio() {
   if (muted || !ambientOn || ambientMode === 'off') {
     stopAmbientNode()
+    stopActiveCue()
     return
   }
-  const ctx = audio()
-  if (!ctx) return
-  if (ambientState) {
-    applyAmbientLayerGains()
-    return
+  if (typeof window === 'undefined' || typeof window.Audio !== 'function') return
+  attachGestureHooks()
+
+  if (!ambientElements) {
+    ambientElements = new Map()
+    Object.entries(AMBIENT_TRACKS).forEach(([key, spec]) => {
+      if (spec.mode !== ambientMode) return
+      const el = new window.Audio(spec.src)
+      el.loop = true
+      el.preload = 'auto'
+      el.volume = computeLayerVolume(key, spec)
+      ambientElements.set(key, el)
+    })
   }
-  try {
-    const master = ctx.createGain()
-    master.gain.value = ambientVolume
+  applyAmbientLayerGains()
+}
 
-    const compressor = ctx.createDynamicsCompressor ? ctx.createDynamicsCompressor() : null
-    if (compressor) {
-      compressor.threshold.value = -16
-      compressor.knee.value = 18
-      compressor.ratio.value = 4
-      compressor.attack.value = 0.005
-      compressor.release.value = 0.15
-      master.connect(compressor).connect(ctx.destination)
-    } else {
-      master.connect(ctx.destination)
-    }
-
-    // Layer 1: Warm audible 80s office AC air-handler + fluorescent room tone (or Night Rain)
-    const buffer = createPinkNoiseBuffer(ctx, 3)
-    const noiseSource = ctx.createBufferSource()
-    noiseSource.buffer = buffer
-    noiseSource.loop = true
-
-    const airFilter = ctx.createBiquadFilter()
-    airFilter.type = 'bandpass'
-    airFilter.frequency.value = ambientMode === 'rain' ? 1150 : 480
-    airFilter.Q.value = ambientMode === 'rain' ? 0.45 : 0.65
-
-    const hvacGain = ctx.createGain()
-    hvacGain.gain.value = ambientMode === 'rain' ? 0.26 : (ambientLayers.hvac ? 0.22 : 0)
-    noiseSource.connect(airFilter).connect(hvacGain).connect(master)
-    noiseSource.start()
-
-    // Subtle 120 Hz + 240 Hz ceiling fluorescent fixture ballast hum
-    const ballastLow = ctx.createOscillator()
-    ballastLow.type = 'sine'
-    ballastLow.frequency.value = 120
-    const ballastHigh = ctx.createOscillator()
-    ballastHigh.type = 'sine'
-    ballastHigh.frequency.value = 240
-    const ballastHighTrim = ctx.createGain()
-    ballastHighTrim.gain.value = 0.4
-    const fluorescentGain = ctx.createGain()
-    fluorescentGain.gain.value = ambientMode === 'office' && ambientLayers.hvac ? 0.045 : 0
-    ballastLow.connect(fluorescentGain)
-    ballastHigh.connect(ballastHighTrim).connect(fluorescentGain)
-    fluorescentGain.connect(master)
-    ballastLow.start()
-    ballastHigh.start()
-
-    // Layer 2: Audible ES-1840 Mainframe blower turbine & spinning reel drive
-    const turbineRoot = ctx.createOscillator()
-    turbineRoot.type = 'triangle'
-    turbineRoot.frequency.value = 164
-    const turbineHarm = ctx.createOscillator()
-    turbineHarm.type = 'sine'
-    turbineHarm.frequency.value = 328
-    const harmTrim = ctx.createGain()
-    harmTrim.gain.value = 0.42
-
-    const blowerAir = ctx.createBufferSource()
-    blowerAir.buffer = buffer
-    blowerAir.loop = true
-    const blowerFilter = ctx.createBiquadFilter()
-    blowerFilter.type = 'bandpass'
-    blowerFilter.frequency.value = 620
-    blowerFilter.Q.value = 2.0
-    const blowerTrim = ctx.createGain()
-    blowerTrim.gain.value = 0.55
-
-    const mainframeGain = ctx.createGain()
-    mainframeGain.gain.value = ambientMode === 'office' && ambientLayers.mainframe ? 0.18 : 0
-
-    turbineRoot.connect(mainframeGain)
-    turbineHarm.connect(harmTrim).connect(mainframeGain)
-    blowerAir.connect(blowerFilter).connect(blowerTrim).connect(mainframeGain)
-    mainframeGain.connect(master)
-    turbineRoot.start()
-    turbineHarm.start()
-    blowerAir.start()
-
-    // Immediate opening keyboard cue so switching on 80s Office gives instant audible feedback
-    const firstCueTimer = window.setTimeout(() => {
-      if (muted || !ambientOn) return
-      if (ambientMode === 'office' && ambientLayers.keyboards) playKeyboardBurst(ctx, master)
-    }, 350)
-
-    // Layer 3: Natural cubicle rhythm — mechanical keyboards, dot-matrix passes & distant phone rings
-    const eventTimer = window.setInterval(() => {
-      if (muted || !ambientOn || ambientMode !== 'office') return
-      const roll = Math.random()
-      if (roll < 0.62) playKeyboardBurst(ctx, master)
-      else if (roll < 0.9) playPrinterZip(ctx, master)
-      else playDistantDeskBell(ctx, master)
-    }, 2400)
-
-    ambientState = {
-      master,
-      compressor,
-      hvacGain,
-      fluorescentGain,
-      mainframeGain,
-      firstCueTimer,
-      eventTimer,
-      nodes: [
-        noiseSource,
-        airFilter,
-        hvacGain,
-        ballastLow,
-        ballastHigh,
-        ballastHighTrim,
-        fluorescentGain,
-        turbineRoot,
-        turbineHarm,
-        harmTrim,
-        blowerAir,
-        blowerFilter,
-        blowerTrim,
-        mainframeGain,
-      ],
-    }
-  } catch {
-    ambientState = null
-  }
+function playRecordedCue(kind) {
+  if (muted || typeof window === 'undefined' || typeof window.Audio !== 'function') return
+  const spec = CUE_TRACKS[kind] || CUE_TRACKS.typing
+  stopActiveCue()
+  const el = new window.Audio(spec.src)
+  el.volume = Math.max(0.25, Math.min(1, spec.weight * Math.max(0.55, ambientVolume)))
+  const timer = window.setTimeout(() => stopActiveCue(), spec.maxMs)
+  el.addEventListener?.('ended', () => {
+    if (activeCue?.el === el) stopActiveCue()
+  })
+  activeCue = { el, timer }
+  tryPlayAudioElement(el)
 }
 
 function tone(frequency, duration, { type = 'square', volume = 0.04, delay = 0 } = {}) {
@@ -472,15 +278,15 @@ export const sound = {
   unlock() {
     const ctx = audio()
     handleUserGestureResume()
-    if (ambientOn && !ambientState) syncAmbientAudio()
+    if (ambientOn && !ambientElements) syncAmbientAudio()
     notifyAmbience()
     return ctx
   },
   getAudioState() {
     if (muted) return 'muted'
     if (!ambientOn || ambientMode === 'off') return 'off'
-    if (!context) return 'idle'
-    return context.state === 'running' ? 'running' : 'suspended'
+    if (ambientBlocked) return 'suspended'
+    return 'running'
   },
   setMuted(value) {
     muted = value
@@ -515,6 +321,7 @@ export const sound = {
       ambientOn = true
     }
     stopAmbientNode()
+    ambientBlocked = false
     syncAmbientAudio()
     notifyAmbience()
   },
@@ -534,21 +341,7 @@ export const sound = {
     }
   },
   triggerOfficeCue(kind = 'typing') {
-    const ctx = audio()
-    if (!ctx) return
-    const dest = ambientState?.master || ctx.destination
-    if (kind === 'printer') {
-      playPrinterZip(ctx, dest)
-    } else if (kind === 'bell') {
-      playDistantDeskBell(ctx, dest)
-    } else {
-      const keys = 5 + Math.floor(Math.random() * 5)
-      let offset = 0
-      for (let i = 0; i < keys; i += 1) {
-        playSingleKeystroke(ctx, dest, ctx.currentTime + offset, i === keys - 1)
-        offset += 0.065 + Math.random() * 0.055
-      }
-    }
+    playRecordedCue(kind)
   },
   subscribeAmbience(listener) {
     ambientListeners.add(listener)

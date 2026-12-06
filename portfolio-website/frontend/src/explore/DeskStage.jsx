@@ -231,7 +231,7 @@ export function TouchHud({
   )
 }
 
-export default function DeskStage({ mode, beat, projects: allProjects, profile, resumeUrl, onEnterExplore, onExitExplore, onLogOff }) {
+export default function DeskStage({ mode, beat, projects: allProjects, profile, resumeUrl, onEnterExplore, onExitExplore, onOpenClassic, onLogOff }) {
   const projects = useMemo(() => allProjects.filter((project) => isFeatured(project.slug)), [allProjects])
   const [stack, dispatch] = useReducer(focusReducer, ['desk'])
   const [hovered, setHoveredState] = useState(null)
@@ -400,6 +400,11 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
               {stack.map((id) => <li key={id}>{SPOTS[id].label}</li>)}
             </ol>
             <div className="hud-right">
+              {onOpenClassic && (
+                <button type="button" className="hud-btn hud-view-switch" onClick={() => { sound.back(); onOpenClassic() }} aria-label="Switch to legacy view">
+                  ← Legacy view
+                </button>
+              )}
               <button type="button" className="hud-btn" onClick={back} disabled={stack.length < 2}>Back<span className="hud-btn-kbd"> · Esc</span></button>
               <button type="button" className="hud-btn" aria-pressed={!muted} onClick={desk.toggleMute}>{muted ? 'Sound off' : 'Sound on'}</button>
               <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={desk.toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
@@ -421,6 +426,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                     </li>
                   ))}
                   <li><a href={resumeUrl} download>Resume (PDF)<span>download</span></a></li>
+                  {onOpenClassic && <li><button type="button" onClick={() => { sound.back(); onOpenClassic() }}>Legacy view<span>classic page</span></button></li>}
                 </ul>
                 <p className="hud-index-foot">Or just click things on the desk.</p>
               </>

@@ -5,6 +5,14 @@ import Portfolio from './Portfolio.jsx'
 import RecoveryPage from './RecoveryPage.jsx'
 import { createContact, getGithubRepos, getProfile, getProject, getProjects, getSpotifyData } from './api.js'
 
+vi.mock('./explore/DeskStage.jsx', () => ({
+  default: ({ onOpenClassic }) => (
+    <div data-testid="mock-desk-stage">
+      <button type="button" onClick={onOpenClassic}>← Legacy view</button>
+    </div>
+  ),
+}))
+
 vi.mock('./api.js', () => ({
   apiBaseUrl: '/api',
   hasConfiguredApi: true,
@@ -365,5 +373,34 @@ describe('portfolio website', () => {
     await user.type(screen.getByRole('searchbox', { name: 'Filter quick jump commands' }), 'DevTrack')
     await user.click(await screen.findByRole('button', { name: /inspect devtrack/i }))
     expect(await screen.findByRole('heading', { name: 'DevTrack' })).toBeInTheDocument()
+  })
+
+  it('switches symmetrically between the new 3D desk view and legacy classic view', async () => {
+    const user = userEvent.setup()
+    const uaSpy = vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0')
+    const ctxSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({})
+    window.history.replaceState({}, '', '/')
+    try {
+      render(<Portfolio />)
+
+      // Starts on the new view log-on screen, can switch cleanly to legacy view.
+      await user.click(screen.getByRole('link', { name: /legacy view/i }))
+      expect(window.location.search).toContain('classic=1')
+      expect(await screen.findByRole('heading', { name: /selected work/i })).toBeInTheDocument()
+
+      // From legacy view, switches symmetrically right back to the new 3D view.
+      await user.click(screen.getByRole('button', { name: /switch to new 3d desk view/i }))
+      expect(window.location.search).not.toContain('classic')
+      expect(await screen.findByTestId('mock-desk-stage')).toBeInTheDocument()
+
+      // Inside the 3D desk view, the matching Legacy view button switches back again.
+      await user.click(screen.getByRole('button', { name: /legacy view/i }))
+      expect(window.location.search).toContain('classic=1')
+      expect(await screen.findByRole('heading', { name: /selected work/i })).toBeInTheDocument()
+    } finally {
+      window.history.replaceState({}, '', '/')
+      uaSpy.mockRestore()
+      ctxSpy.mockRestore()
+    }
   })
 })

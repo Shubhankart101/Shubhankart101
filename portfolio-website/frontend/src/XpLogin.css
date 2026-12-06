@@ -8,6 +8,8 @@
 .sw-power-on:hover span, .sw-power-on:focus-visible span { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(255, 211, 77, .22), 0 0 60px rgba(226, 49, 42, .8); }
 .sw-power-on:focus-visible { outline: 0; }
 .sw-power-screen p { margin: 0; font-size: 12px; }
+.sw-legacy-link { margin-top: 8px; padding: 6px 12px; border: 1px solid rgba(255, 211, 77, .35); border-radius: 3px; color: #ffe3c4; font-size: 12px; text-decoration: none; }
+.sw-legacy-link:hover, .sw-legacy-link:focus-visible { border-color: #ffd34d; color: #fff; outline: 0; }
 @keyframes sw-pulse { 50% { box-shadow: 0 0 0 10px rgba(255, 211, 77, .06), 0 0 50px rgba(226, 49, 42, .7); } }
 
 .xp-boot { display: grid; place-items: center; grid-template-rows: 1fr auto auto 1fr; background: #000; color: #fff; cursor: pointer; }

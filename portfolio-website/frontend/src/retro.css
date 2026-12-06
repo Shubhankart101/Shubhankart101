@@ -380,9 +380,10 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 .desk-loader-bar span { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--phosphor) 0 10px, transparent 10px 13px); animation: loader-fill 1.4s steps(12) infinite; }
 @keyframes loader-fill { from { width: 0; } to { width: 100%; } }
 .explore-cta { margin-top: 2px; }
-.explore-trigger { color: var(--win-paper); border-color: #000; background: var(--accent); font-family: var(--display); font-weight: 700; }
-.explore-trigger:hover { color: var(--win-ink); border-color: #000; background: var(--win-paper); }
-@media (max-width: 1280px) { .explore-trigger { display: none; } }
+.explore-trigger, .view-switch-btn { color: var(--win-paper); border-color: #000; background: var(--accent); box-shadow: 2px 2px 0 #000; font-family: var(--display); font-weight: 700; }
+.explore-trigger:hover, .view-switch-btn:hover { color: var(--win-ink); border-color: #000; background: var(--win-paper); }
+.footer-view-switch { padding: 0; border: 0; color: var(--accent-bright); background: none; cursor: pointer; }
+.footer-view-switch:hover { color: var(--on-room); }
 @container (max-width: 560px) {
   .screen-window:not(.screen-terminal) { left: calc(var(--u) * 1.2); width: calc(100% - var(--u) * 2.4); top: calc(var(--u) * 14); max-height: calc(100% - var(--u) * 15); }
   .desk-caption { right: 12px; left: 12px; bottom: 8px; padding: 4px 8px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -444,4 +445,7 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
   .project-dialog { --win-pad: 18px; padding: 38px 16px 20px; }
   .dialog-close { top: 28px; right: 10px; min-width: 36px; min-height: 36px; }
   .site-footer { padding-inline: 16px; }
+}
+@media (max-width: 520px) {
+  .brand-name { display: none; }
 }

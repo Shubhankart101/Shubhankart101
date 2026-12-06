@@ -67,6 +67,19 @@ describe('Soviet Windows log-on screen', () => {
     await user.click(screen.getByRole('button', { name: /skip/i }))
     expect(await screen.findByRole('button', { name: /guest/i })).toBeInTheDocument()
   })
+
+  it('switches to legacy view from both the power screen and Guest log-on screen', async () => {
+    const user = userEvent.setup()
+    const onClassic = vi.fn()
+    render(<XpLogin onLogin={vi.fn()} onClassic={onClassic} />)
+    await user.click(screen.getByRole('link', { name: /legacy view/i }))
+    expect(onClassic).toHaveBeenCalledTimes(1)
+
+    await user.click(screen.getByRole('button', { name: /power on/i }))
+    await user.click(screen.getByRole('button', { name: /skip/i }))
+    await user.click(screen.getByRole('link', { name: /open legacy view/i }))
+    expect(onClassic).toHaveBeenCalledTimes(2)
+  })
 })
 
 describe('GitHub app', () => {

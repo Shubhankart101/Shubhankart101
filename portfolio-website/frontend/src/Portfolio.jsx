@@ -151,10 +151,38 @@ export default function Portfolio() {
   const [exploring, setExploring] = useState(false)
   const [loggedIn, setLoggedIn] = useState(false)
   const [loggedOff, setLoggedOff] = useState(false)
+  const [classicMode, setClassicMode] = useState(() => (
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('classic')
+  ))
   const webgl = useMemo(supportsWebGL, [])
-  const deskOnly = webgl && !new URLSearchParams(window.location.search).has('classic')
+  const deskOnly = webgl && !classicMode
   const wideDesk = useMediaQuery('(min-width: 1101px)')
   const deferredQuery = useDeferredValue(query)
+
+  function switchView(toClassic) {
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href)
+      if (toClassic) url.searchParams.set('classic', '1')
+      else url.searchParams.delete('classic')
+      window.history.pushState({}, '', url)
+      window.scrollTo?.({ top: 0, behavior: 'auto' })
+    }
+    setClassicMode(toClassic)
+    setExploring(false)
+    if (!toClassic) {
+      setLoggedOff(false)
+      setLoggedIn(true)
+    }
+  }
+
+  useEffect(() => {
+    const syncFromUrl = () => {
+      setClassicMode(new URLSearchParams(window.location.search).has('classic'))
+      setExploring(false)
+    }
+    window.addEventListener('popstate', syncFromUrl)
+    return () => window.removeEventListener('popstate', syncFromUrl)
+  }, [])
 
   function showToast(message) {
     setToastMessage(message)
@@ -256,13 +284,13 @@ export default function Portfolio() {
   }
 
   if (deskOnly) {
-    if (!loggedIn) return <XpLogin key={loggedOff ? 'logoff' : 'boot'} loggingOff={loggedOff} onLogin={() => setLoggedIn(true)} onPrefetch={() => import('./explore/DeskStage.jsx')} />
+    if (!loggedIn) return <XpLogin key={loggedOff ? 'logoff' : 'boot'} loggingOff={loggedOff} onLogin={() => setLoggedIn(true)} onClassic={() => switchView(true)} onPrefetch={() => import('./explore/DeskStage.jsx')} />
     // The desk is the whole site: every section lives on a prop or a Mac app.
     return (
       <main className="desk-3d is-exploring" id="main" aria-label="Shubhankar Thapliyal's interactive desk">
         <h1 className="sr-only">Shubhankar Thapliyal — Azure DevOps engineer and technical lead</h1>
         <Suspense fallback={<DeskLoader />}>
-          <DeskStage mode="explore" beat="home" projects={deskProjects} profile={profile} resumeUrl={resumeUrl} onLogOff={() => { setLoggedOff(true); setLoggedIn(false) }} />
+          <DeskStage mode="explore" beat="home" projects={deskProjects} profile={profile} resumeUrl={resumeUrl} onOpenClassic={() => switchView(true)} onLogOff={() => { setLoggedOff(true); setLoggedIn(false) }} />
         </Suspense>
       </main>
     )
@@ -282,7 +310,7 @@ export default function Portfolio() {
           ))}
         </nav>
         <div className="header-tools">
-          {webgl && <button className="cmd-trigger explore-trigger" type="button" onClick={() => setExploring(true)}>Explore desk →</button>}
+          {webgl && <button className="cmd-trigger view-switch-btn" type="button" onClick={() => switchView(false)} aria-label="Switch to new 3D desk view">New view →</button>}
           <button className="cmd-trigger" type="button" onClick={() => setPaletteOpen(true)} aria-label="Open quick jump palette">
             Quick Jump <span className="cmd-kbd">Ctrl+K</span>
           </button>
@@ -298,7 +326,7 @@ export default function Portfolio() {
             <h1 id="hero-title">Shubhankar Thapliyal</h1>
             <p className="hero-summary">Azure DevOps engineer and technical lead. Complex cloud work, made dependable.</p>
             <div className="hero-actions">
-              {webgl && <button className="button button-dark" type="button" onClick={() => setExploring(true)}>Take the desk for a spin →</button>}
+              {webgl && <button className="button button-dark" type="button" onClick={() => switchView(false)}>Open new 3D desk →</button>}
               <a className={webgl ? 'button button-secondary' : 'button button-dark'} href="#work">See my work</a>
               {!webgl && <a className="button button-secondary" href={`mailto:${profile.email}`}>Let's talk</a>}
             </div>
@@ -415,12 +443,12 @@ export default function Portfolio() {
             className="button button-dark"
             type="button"
             onClick={() => {
-              if (webgl) { setExploring(true); return }
+              if (webgl) { switchView(false); return }
               setTerminalOpen(true)
               if (window.matchMedia?.('(max-width: 1100px)').matches) document.getElementById('desk')?.scrollIntoView?.({ behavior: 'smooth' })
             }}
           >
-            {webgl ? 'Take the desk for a spin' : 'Open MacTerminal'} <ArrowUpRight size={17} />
+            {webgl ? 'Open new 3D desk' : 'Open MacTerminal'} <ArrowUpRight size={17} />
           </button>
           <ul className="built-with" aria-label="Built with">
             {['React 19', 'Vite', 'three.js', 'React Three Fiber', 'Django REST', 'Netlify Functions', 'GitHub API', 'Spotify Web API', 'Vitest', 'IBM Plex Mono', 'Pixelify Sans'].map((item) => <li key={item}>{item}</li>)}
@@ -464,7 +492,7 @@ export default function Portfolio() {
 
       <footer className="site-footer">
         <a className="brand" href="#top"><span className="brand-mark">ST</span><span className="brand-name">SHUBHANKAR<br />THAPLIYAL</span></a>
-        <p>Cloud platforms, built to hold up.</p><div className="footer-links"><a className="back-top" href={staticPortfolioUrl} target="_blank" rel="noreferrer">Static site backup <ArrowUpRight size={15} /></a><a className="back-top" href={profileReadmeUrl} target="_blank" rel="noreferrer">README backup <ArrowUpRight size={15} /></a><a className="back-top" href="#top">Back to top <ArrowUpRight size={15} /></a></div>
+        <p>Cloud platforms, built to hold up.</p><div className="footer-links">{webgl && <button className="back-top footer-view-switch" type="button" onClick={() => switchView(false)}>New view <ArrowUpRight size={15} /></button>}<a className="back-top" href={staticPortfolioUrl} target="_blank" rel="noreferrer">Static site backup <ArrowUpRight size={15} /></a><a className="back-top" href={profileReadmeUrl} target="_blank" rel="noreferrer">README backup <ArrowUpRight size={15} /></a><a className="back-top" href="#top">Back to top <ArrowUpRight size={15} /></a></div>
       </footer>
       {activeProject && (
         <ProjectDialog
@@ -479,6 +507,7 @@ export default function Portfolio() {
         projects={projects}
         onOpenProject={(slug) => setActiveProject(slug)}
         onCopyEmail={() => copyToClipboard(profile.email, 'Email')}
+        onOpenNewView={webgl ? () => switchView(false) : undefined}
         resumeUrl={resumeUrl}
       />
       {toastMessage && <div className="copy-toast" aria-live="polite">{toastMessage}</div>}

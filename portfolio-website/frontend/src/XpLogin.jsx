@@ -30,7 +30,7 @@ function HammerSickle() {
   )
 }
 
-export default function XpLogin({ onLogin, onPrefetch, loggingOff = false }) {
+export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = false }) {
   const [phase, setPhase] = useState(loggingOff ? 'logoff' : 'off')
   const phaseRef = useRef(phase)
   phaseRef.current = phase
@@ -95,6 +95,17 @@ export default function XpLogin({ onLogin, onPrefetch, loggingOff = false }) {
           Power on
         </button>
         <p>Sound on for the full experience.</p>
+        <a
+          className="sw-legacy-link"
+          href="?classic=1"
+          onClick={(event) => {
+            if (!onClassic) return
+            event.preventDefault()
+            onClassic()
+          }}
+        >
+          Or switch to legacy view →
+        </a>
       </div>
     )
   }
@@ -166,7 +177,7 @@ export default function XpLogin({ onLogin, onPrefetch, loggingOff = false }) {
         {!welcome && !loggingOffNow && (
           <>
             <button type="button" className="xp-power" onClick={() => { stopMusic.current(); setPhase('shutdown') }}><i aria-hidden="true">⏻</i>Turn off computer</button>
-            <p>After you log on, click anything on the desk.<br />Prefer plain text? <a href="?classic">Open the classic page</a>.</p>
+            <p>After you log on, click anything on the desk.<br />Prefer plain text? <a href="?classic=1" onClick={(event) => { if (!onClassic) return; event.preventDefault(); stopMusic.current(0.2); onClassic() }}>Open legacy view</a>.</p>
           </>
         )}
       </footer>

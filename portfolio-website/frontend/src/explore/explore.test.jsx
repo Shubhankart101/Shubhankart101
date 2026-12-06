@@ -506,14 +506,17 @@ describe('System 7 desktop', () => {
     expect(focusReducer(['desk'], { type: 'focus', id: 'mainframe' })).toEqual(['desk', 'mainframe'])
 
     // Interactive 80s/90s office audio mixer presets & layers update cleanly.
+    sound.unlock()
     sound.setAmbienceMode('office')
     expect(sound.getAmbienceMode()).toBe('office')
+    expect(['idle', 'running', 'suspended', 'off', 'muted']).toContain(sound.getAudioState())
     sound.setAmbienceLayer('keyboards', false)
     expect(sound.getAmbienceLayers().keyboards).toBe(false)
     sound.setAmbienceVolume(0.45)
     expect(sound.getAmbienceVolume()).toBe(0.45)
     sound.triggerOfficeCue('typing')
     sound.triggerOfficeCue('printer')
+    sound.triggerOfficeCue('bell')
     sound.setAmbienceMode('off')
     expect(sound.isAmbienceOn()).toBe(false)
 
@@ -550,8 +553,10 @@ describe('System 7 desktop', () => {
     await user.click(screen.getByRole('button', { name: 'File' }))
     await user.click(screen.getByRole('button', { name: 'Office Audio Mixer' }))
     const audWin = screen.getByRole('region', { name: 'Office Audio Mixer' })
+    expect(audWin).toHaveTextContent(/Web Audio Engine:/i)
     await user.click(screen.getByRole('button', { name: '80s Office Loop' }))
     expect(sound.getAmbienceMode()).toBe('office')
+    await user.click(screen.getByRole('button', { name: 'Test Desk Phone' }))
     await user.click(screen.getByRole('button', { name: 'Audio Off' }))
     expect(sound.getAmbienceMode()).toBe('off')
     expect(audWin).toHaveTextContent('Interactive Cubicle Layers')

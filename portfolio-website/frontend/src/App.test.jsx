@@ -373,8 +373,8 @@ describe('portfolio website', () => {
     await user.click(screen.getByRole('button', { name: 'Next →' }))
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Make the change legible.')
 
-    await user.click(screen.getByRole('button', { name: /github copilot & terraform/i }))
-    expect(screen.getByText('GitHub Copilot Certification')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /github copilot.*terraform/i }))
+    expect(screen.getByText('Microsoft Certified: GitHub Copilot (GH-300)')).toBeInTheDocument()
     expect(screen.queryByText('Microsoft Certified: DevOps Engineer Expert')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /cloud & ai runbooks/i }))

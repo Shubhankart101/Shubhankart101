@@ -7,9 +7,9 @@
 
 # Shubhankar Thapliyal
 
-### Technical Lead | Azure DevOps &amp; Cloud Automation Engineer
+### Technical Lead | Microsoft Certified Forward Deployed Engineer | Azure DevOps
 
-*Microsoft Certified Trainer (5 yrs) · Building toward Microsoft Forward Deployment Engineering*
+*One of the first Microsoft Certified Forward Deployed Engineers at Wipro · Microsoft Certified Trainer (5 yrs) · GH-300: GitHub Copilot*
 
 New Delhi, India · +91 9760624933 · shubhankar.thapliyal@gmail.com · **8+ Years Experience**
 
@@ -43,7 +43,7 @@ New Delhi, India · +91 9760624933 · shubhankar.thapliyal@gmail.com · **8+ Yea
 
 ## PROFILE SUMMARY
 
-DevOps Engineer and Technical Lead with **8+ years of experience** designing, automating, and operating cloud-agnostic infrastructure and CI/CD delivery platforms across **Microsoft Azure** and **AWS**. Skilled in building enterprise CI/CD pipelines (**Azure DevOps, GitHub Actions, GitLab CI/CD**), automating infrastructure lifecycle and configuration management (**Terraform, Ansible, Docker, Kubernetes**), observability (**Azure Monitor, Application Insights, AWS CloudWatch, Grafana, Datadog**), and scripting (**Python, Bash, PowerShell**). Proven collaborator driving governance, security, and operational excellence—delivering **35% faster infrastructure deployments**, **25% faster L3 incident resolution**, and **60% reduced manual scripting effort** via **GenAI / LangGraph** automation—with **5 years as a Microsoft Certified Trainer** bridging cloud theory and customer production delivery.
+DevOps Engineer, Technical Lead, and one of the first **Microsoft Certified Forward Deployed Engineers** at **Wipro** (graduate of the **Microsoft Certified Forward Deployed Engineering Program**) with **8+ years of experience** designing, automating, and operating cloud-agnostic infrastructure, Agentic AI platforms, and CI/CD delivery systems across **Microsoft Azure** and **AWS**. Skilled in enterprise CI/CD (**Azure DevOps, GitHub Actions, GitHub Copilot / GH-300, GitLab CI/CD, Jenkins**), Infrastructure as Code &amp; containers (**Terraform, Ansible, Docker, Kubernetes**), observability (**Azure Monitor, Application Insights, AWS CloudWatch, Grafana, Datadog**), and scripting (**Python, Bash, PowerShell**). Proven collaborator delivering **35% faster infrastructure deployments**, **25% faster L3 incident resolution**, and **60% reduced manual scripting effort** via **GenAI / LangGraph** automation—backed by **5 years as a Microsoft Certified Trainer** bridging cloud theory and customer production delivery.
 
 ---
 
@@ -64,6 +64,7 @@ DevOps Engineer and Technical Lead with **8+ years of experience** designing, au
 ### Technical Lead — Wipro
 *August 2025 – Present*
 
+- Completed the **Microsoft Certified Forward Deployed Engineering Program**, becoming one of the first **Microsoft Certified Forward Deployed Engineers** for **Wipro**—embedding alongside enterprise stakeholders to turn complex Azure, IaC, and Agentic AI architectures into production workloads (including Healthcare &amp; Financial Services reference implementations).
 - Designed and engineered enterprise-grade **Ansible shared roles** to standardize configuration management across **AWS and Azure** cloud environments, ensuring consistency and scalability.
 - Managed end-to-end infrastructure lifecycle using **Terraform**, accelerating deployment speed by **35%** through modular Infrastructure as Code practices.
 - Implemented and optimized **GitLab CI/CD pipelines** to automate continuous testing and deployment of automation assets across hybrid cloud infrastructures, enhancing release cadence.
@@ -139,20 +140,22 @@ DevOps Engineer and Technical Lead with **8+ years of experience** designing, au
 - **[DevTrack](https://github.com/Shubhankart101/DevTrack):** Python &amp; Django issue-tracking API with automated test suites, GitHub Actions, Terraform-managed Azure infrastructure, and API console.
 - **[SubLedger](https://github.com/Shubhankart101/SubLedger) &amp; [WEB_API_L1–L3](https://github.com/Shubhankart101/WEB_API_L3):** FastAPI financial workflow service and tiered C# / .NET Web API engineering repositories.
 - **[India's Journey](https://github.com/Shubhankart101/India-s-Journey) ([Live](https://shubhankart101.github.io/India-s-Journey/)):** Public-data visualization platform with automated refresh workflows and endpoint monitoring.
+- **[msfde-uc004-healthcare-lab](https://github.com/Shubhankart101/msfde-uc004-healthcare-lab) &amp; [msfde-uc007-fs-lab](https://github.com/Shubhankart101/msfde-uc007-fs-lab):** Microsoft Forward Deployed Engineering customer reference architectures for Healthcare &amp; Financial Services cloud workloads.
 - **[Portfolio &amp; Interactive Spotify Player](https://shubhankart101.github.io/Shubhankart101/):** Self-hosted GitHub Actions stats SVGs, static GitHub Pages mirror, and React + Django full-stack showcase.
 
 ---
 
 ## CERTIFICATIONS
 
-### Role-Based Expert, Architect, Associate &amp; Copilot Credentials
+### Forward Deployed, Role-Based Expert, Architect &amp; Copilot Credentials
+- **Microsoft Certified Forward Deployed Engineer** *(Completed the Microsoft Certified Forward Deployed Engineering Program — Wipro Pioneer Cohort)*
 - **Microsoft Certified: DevOps Engineer Expert** *(valid through 2028)*
 - **Microsoft Certified: Azure Solutions Architect Expert** *(valid through 2028)*
 - **Microsoft Certified: Azure Administrator Associate** *(valid through 2028)*
 - **Microsoft Certified: Agentic AI Business Solutions Architect** *(valid through 2028)*
 - **Microsoft Certified: Azure AI Apps and Agents Developer Associate** *(valid through 2028)*
 - **Microsoft Certified: Machine Learning Operations Engineer Associate** *(valid through 2028)*
-- **GitHub Copilot** *(valid through August 2028)*
+- **Microsoft Certified: GitHub Copilot (GH-300)** *(valid through August 2028)*
 - **HashiCorp Certified: Terraform Associate (003)** *(valid through 2028)*
 
 ### Fundamentals &amp; Specialized Certifications
@@ -179,4 +182,4 @@ DevOps Engineer and Technical Lead with **8+ years of experience** designing, au
 
 - **Languages:** English, Hindi
 - **Interests:** Reading Technical Books, Horology, Motorcycle Restoration, Technical Blogging
-- **Target Roles:** Technical Lead (Cloud / DevOps / Platform Automation) · Microsoft Forward Deployment Engineer
+- **Core Focus:** Microsoft Certified Forward Deployed Engineer · Technical Lead (Azure DevOps / Cloud Automation / Agentic AI)

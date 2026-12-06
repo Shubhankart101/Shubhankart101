@@ -103,10 +103,17 @@ class IssueOpsReadmeTests(unittest.TestCase):
         self.assertIn("Total community votes recorded: **5**", updated_poll)
         self.assertIn("Azure OpenAI + Terraform Kit", poll_reply)
 
-        for svg_name in ("desk-map.svg", "desk-tour-preview.svg"):
+        for svg_name in ("desk-map.svg", "desk-tour-preview.svg", "gh-readme-header.svg"):
             svg_text = (ROOT / "assets" / svg_name).read_text(encoding="utf-8")
             tree = ET.fromstring(svg_text)
             self.assertTrue(tree.tag.endswith("svg"))
+
+        self.assertIn("Microsoft Certified Forward Deployed Engineer", readme)
+        self.assertIn("GH-300", readme)
+        resume_primary = ROOT / "RESUME.pdf"
+        resume_public = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME.pdf"
+        self.assertTrue(resume_primary.is_file() and resume_public.is_file())
+        self.assertEqual(resume_primary.read_bytes(), resume_public.read_bytes())
 
         live_reply = answer_concierge_issue("Ask: Terraform and Azure?", "Which repos cover Terraform?")
         self.assertIn("Terraform & IaC", live_reply)

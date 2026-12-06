@@ -50,7 +50,7 @@ export default function CredentialsAndLab({ onSelectSkill, onNotify }) {
           aria-pressed={activeMode === 'certs'}
           onClick={() => setActiveMode('certs')}
         >
-          <ShieldCheck size={14} /> Verified Certifications (16)
+          <ShieldCheck size={14} /> Verified Certifications (17)
         </button>
         <button
           type="button"
@@ -74,9 +74,9 @@ export default function CredentialsAndLab({ onSelectSkill, onNotify }) {
         <div>
           <div className="workbench-subfilters" role="group" aria-label="Certification category filter">
             {[
-              { id: 'all', label: 'All Credentials (16)' },
-              { id: 'expert', label: 'Microsoft Expert & Associate' },
-              { id: 'copilot', label: 'GitHub Copilot & Terraform' },
+              { id: 'all', label: 'All Credentials (17)' },
+              { id: 'expert', label: 'Microsoft FDE, Expert & Associate' },
+              { id: 'copilot', label: 'GitHub Copilot (GH-300) & Terraform' },
               { id: 'fund', label: 'Fundamentals & Core' },
             ].map((item) => (
               <button

@@ -63,6 +63,10 @@ export function stepCameraRig(camera, targetVec, goalPosition, goalTarget, spotI
     THREE.MathUtils.damp(targetVec.y, goalTarget.y, 3.6, delta),
     THREE.MathUtils.damp(targetVec.z, goalTarget.z, 3.6, delta),
   )
+  if (camera.position.distanceTo(goalPosition) <= 0.0015 && targetVec.distanceTo(goalTarget) <= 0.0015) {
+    camera.position.copy(goalPosition)
+    targetVec.copy(goalTarget)
+  }
   camera.lookAt(targetVec)
   return camera.position.distanceTo(goalPosition) > 0.001 || targetVec.distanceTo(goalTarget) > 0.001
 }

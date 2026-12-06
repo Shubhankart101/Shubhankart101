@@ -412,7 +412,7 @@ export default function Portfolio() {
     // The desk is the whole site: every section lives on a prop or a Mac app.
     return (
       <main className="desk-3d is-exploring" id="main" aria-label="Shubhankar Thapliyal's interactive desk">
-        <h1 className="sr-only">Shubhankar Thapliyal — Azure DevOps engineer and technical lead</h1>
+        <h1 className="sr-only">Shubhankar Thapliyal — Microsoft Certified Forward Deployed Engineer &amp; Azure DevOps Technical Lead</h1>
         <Suspense fallback={<DeskLoader />}>
           <DeskStage
             mode="explore"
@@ -461,9 +461,9 @@ export default function Portfolio() {
         <div className="desk-content">
         <section className="hero-band" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="hero-status"><span className="status-square" aria-hidden="true" />Open to platform, DevOps and cloud roles · New Delhi, India</p>
+            <p className="hero-status"><span className="status-square" aria-hidden="true" />Microsoft Certified Forward Deployed Engineer (Wipro) · New Delhi, India</p>
             <h1 id="hero-title">Shubhankar Thapliyal</h1>
-            <p className="hero-summary">Azure DevOps engineer and technical lead. Complex cloud work, made dependable.</p>
+            <p className="hero-summary">Microsoft Certified Forward Deployed Engineer, Technical Lead &amp; Azure DevOps specialist. Complex cloud and Agentic AI work, made dependable.</p>
             <div className="hero-actions">
               {webgl && <button className="button button-dark" type="button" onClick={() => switchView(false)}>Open new 3D desk →</button>}
               <a className={webgl ? 'button button-secondary' : 'button button-dark'} href="#work">See my work</a>
@@ -560,7 +560,7 @@ export default function Portfolio() {
               </div>
             </div>
             <ol className="career-list mac-window" data-title="experience.log" aria-label="Experience, newest first">
-              <li><span className="career-date">2025 - NOW</span><div><h3>Technical Lead</h3><p>Wipro / Enterprise Ansible roles, Terraform (35% faster), GitLab CI/CD &amp; GenAI generator</p></div><span className="career-arrow">01</span></li>
+              <li><span className="career-date">2025 - NOW</span><div><h3>Technical Lead · Microsoft Certified FDE</h3><p>Wipro / Pioneer Microsoft Certified FDE cohort, enterprise Ansible roles, Terraform (35% faster), GitLab CI/CD &amp; GenAI</p></div><span className="career-arrow">01</span></li>
               <li><span className="career-date">2021 - 2025</span><div><h3>DevOps Engineer</h3><p>AAPC / Azure DevOps, GitHub Actions, Terraform, Kubernetes &amp; cloud automation</p></div><span className="career-arrow">02</span></li>
               <li><span className="career-date">2018 - 2021</span><div><h3>Engineer</h3><p>Mindtree / ITIL cloud ops, ASI Data Bridge &amp; Data Lab, Python/Shell &amp; SQL/MongoDB</p></div><span className="career-arrow">03</span></li>
               <li><span className="career-date">EDUCATION &amp; INTERN</span><div><h3>M.A. (IGNOU 2025) · B.Tech (UPES 2017)</h3><p>Political Science &amp; Electronics foundations · Airtel 3G UMTS &amp; IDS internship</p></div><span className="career-arrow">04</span></li>

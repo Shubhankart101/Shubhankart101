@@ -288,6 +288,17 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     setAmbienceOn(val)
     setAmbienceMode(sound.getAmbienceMode?.() || (val ? 'office' : 'off'))
   }), [])
+  useEffect(() => {
+    if (mode !== 'explore') return undefined
+    try {
+      if (!sound.isMuted() && sound.getAmbienceMode?.() === 'off' && window.sessionStorage?.getItem('desk-ambience-off') !== '1') {
+        sound.setAmbienceMode?.('office')
+      }
+    } catch {
+      if (!sound.isMuted() && sound.getAmbienceMode?.() === 'off') sound.setAmbienceMode?.('office')
+    }
+    return undefined
+  }, [mode])
 
   useEffect(() => {
     if (mode !== 'explore') return undefined
@@ -377,6 +388,13 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
 
   const toggleAmbience = useCallback(() => {
     const next = sound.isAmbienceOn() ? 'off' : 'office'
+    try {
+      if (next === 'off') window.sessionStorage?.setItem('desk-ambience-off', '1')
+      else window.sessionStorage?.removeItem('desk-ambience-off')
+    } catch {
+      // Ignore restricted sessionStorage
+    }
+    sound.unlock?.()
     sound.setAmbienceMode?.(next)
   }, [])
 

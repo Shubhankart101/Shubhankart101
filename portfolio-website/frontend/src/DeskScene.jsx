@@ -83,12 +83,12 @@ function BeatContent({ beat, projects, profile }) {
     return (
       <ScreenWindow title="Certificates">
         <ul className="screen-list">
+          <li><PixelIcon kind="doc" />Microsoft Certified FDE</li>
           <li><PixelIcon kind="doc" />DevOps Engineer Expert</li>
-          <li><PixelIcon kind="doc" />Azure Solutions Architect</li>
-          <li><PixelIcon kind="doc" />Terraform Associate</li>
-          <li><PixelIcon kind="doc" />GitHub Copilot</li>
+          <li><PixelIcon kind="doc" />GH-300: GitHub Copilot</li>
+          <li><PixelIcon kind="doc" />Terraform Associate (003)</li>
         </ul>
-        <p className="screen-hint">+ more on file ↓</p>
+        <p className="screen-hint">+ 13 more on file ↓</p>
       </ScreenWindow>
     )
   }

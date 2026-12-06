@@ -73,6 +73,7 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
   }
 
   function skipBoot() {
+    sound.unlock?.()
     stopMusic.current(0.4)
     updatePhase('login')
   }
@@ -93,6 +94,7 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
   }
 
   function skipAnthem() {
+    sound.unlock?.()
     stopMusic.current(0.6)
     enterDesk()
   }

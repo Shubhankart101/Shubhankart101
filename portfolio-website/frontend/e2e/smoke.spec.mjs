@@ -63,6 +63,7 @@ test.describe('portfolio browser smoke tests', () => {
   })
 
   test('new 3D view boots cleanly, switches to legacy view, and fits mobile viewport without overflow', async ({ page }) => {
+    test.setTimeout(60_000)
     const errors = []
     page.on('pageerror', (err) => errors.push(err.message))
 
@@ -84,8 +85,15 @@ test.describe('portfolio browser smoke tests', () => {
     await page.getByRole('button', { name: /lamp on/i }).click()
     await expect(page.getByRole('button', { name: /desk secrets progress/i })).toContainText('★ 1/5')
 
-    // 80s Office background audio loop and Mainframe simulator work cleanly.
+    // 80s Office background audio loop, Web Audio engine unlock, and Mainframe simulator work cleanly.
     await expect(page.getByRole('button', { name: /80s office on/i })).toBeVisible()
+    await page.getByRole('button', { name: 'Open 80s office audio mixer' }).click()
+    const audWin = page.getByRole('region', { name: 'Office Audio Mixer' })
+    await expect(audWin).toBeVisible()
+    await expect(audWin.getByText(/Web Audio Engine:\s*RUNNING/i)).toBeVisible()
+    await page.waitForTimeout(900)
+    await audWin.getByRole('button', { name: 'Test Keyboard Clatter' }).click()
+    await audWin.getByRole('button', { name: 'Test Printer Zip' }).click()
     await page.getByRole('button', { name: 'Mainframe Drill' }).click()
     await expect(page.getByRole('button', { name: /active outage/i })).toBeVisible()
 

@@ -30,18 +30,18 @@
 
 # Hi, I'm Shubhankar 👋🏾 👨🏽‍💻
 
-I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, with **8+ years** of experience turning complex cloud delivery and operations problems into dependable production systems. Across **Azure** and **AWS**, I design repeatable **Terraform** and **Ansible** automation, build **CI/CD** pipelines, lead **Level 3** incident resolution, and engineer **Agentic AI / RAG** platforms. I also spent **5 years as a Microsoft Certified Trainer** helping engineers bridge cloud theory and production delivery — and I'm building toward **Microsoft Forward Deployment Engineering**.
+I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, with **8+ years** of experience turning complex cloud delivery and operations problems into dependable production systems. Across **Azure** and **AWS**, I design repeatable **Terraform** and **Ansible** automation, build **CI/CD** pipelines, lead **Level 3** incident resolution, and engineer **Agentic AI / RAG** platforms. I completed the **Microsoft Certified Forward Deployed Engineering Program** to become one of the first **Microsoft Certified Forward Deployed Engineers** for **Wipro**, building on **5 years as a Microsoft Certified Trainer** helping engineers bridge cloud theory and production delivery.
 
 <p>
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&duration=3000&pause=900&color=63B3ED&vCenter=true&width=720&height=30&lines=Cloud+delivery+that+works+in+the+real+world.;Infrastructure+as+Code+%7C+CI%2FCD+%7C+Agentic+AI+%26+MCP.;Building+toward+Microsoft+Forward+Deployment+Engineering." alt="Typing animation" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&duration=3000&pause=900&color=63B3ED&vCenter=true&width=720&height=30&lines=Cloud+delivery+that+works+in+the+real+world.;Infrastructure+as+Code+%7C+CI%2FCD+%7C+Agentic+AI+%26+MCP.;Microsoft+Certified+Forward+Deployed+Engineer+%40+Wipro." alt="Typing animation" />
 </p>
 
 **About me**
 
-- 💼 Technical Lead & Azure DevOps Engineer at **Wipro** *(previously **AAPC** and **Mindtree / Microsoft VSO Engineering Operations**)*
+- 💼 Technical Lead & **Microsoft Certified Forward Deployed Engineer** at **Wipro** *(previously **AAPC** and **Mindtree / Microsoft VSO Engineering Operations**)*
 - 📈 Improved infrastructure deployment speed by **35%**, reduced complex incident resolution time by **25%**, and cut manual scripting effort by **60%** via GenAI-powered Ansible tooling
 - 🤖 Building production **RAG**, **LangGraph**, **MCP**, **Django**, and **.NET** cloud-native systems with **Terraform** and **CI/CD** eval gates
-- 🎓 **Microsoft Certified Trainer (5 yrs)** · DevOps Engineer Expert · Azure Solutions Architect Expert · HashiCorp Terraform Associate (003)
+- 🎓 **Microsoft Certified Forward Deployed Engineer** *(Wipro Pioneer)* · **Microsoft Certified Trainer (5 yrs)** · **GH-300: GitHub Copilot** · DevOps Engineer Expert · Azure Solutions Architect Expert · Terraform Associate (003)
 - 💬 Ask me about **Azure, Terraform, Ansible, Kubernetes, CI/CD, or Agentic AI** — or read my [**ATS Resume**](RESUME.md) ([**PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf))
 
 <a href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab"><code><img height="22" alt="Microsoft Azure" title="Microsoft Azure — Open Healthcare Lab" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/azure/azure.png"></code></a>
@@ -546,16 +546,19 @@ flowchart LR
 ## 🎓 Certifications, Tutorials & Delivery Loop
 
 <details>
-<summary><strong>🏅 8 Cloud, DevOps, Terraform &amp; Agentic AI Certifications</strong></summary>
+<summary><strong>🏅 17 Verified Forward Deployed, Cloud, GitHub Copilot (GH-300), Terraform &amp; Agentic AI Credentials</strong></summary>
 
-- Microsoft Certified: DevOps Engineer Expert *(valid through 2027)*
-- Microsoft Certified: Azure Solutions Architect Expert *(valid through 2027)*
-- Microsoft Certified: Azure Administrator Associate *(valid through 2027)*
-- Microsoft Certified: Azure Fundamentals
-- Microsoft Certified: Machine Learning Operations Engineer Associate *(valid through 2027)*
-- HashiCorp Certified: Terraform Associate (003) *(valid through 2028)*
-- Microsoft Certified: Agentic AI Business Solutions Architect *(valid through 2027)*
-- Microsoft Certified: Azure AI Apps and Agents Developer Associate
+- **Microsoft Certified Forward Deployed Engineer** *(Completed the Microsoft Certified Forward Deployed Engineering Program — one of the first cohort for Wipro)*
+- **Microsoft Certified: DevOps Engineer Expert** *(valid through 2028)*
+- **Microsoft Certified: Azure Solutions Architect Expert** *(valid through 2028)*
+- **Microsoft Certified: Agentic AI Business Solutions Architect** *(valid through 2028)*
+- **Microsoft Certified: Azure Administrator Associate** *(valid through 2028)*
+- **Microsoft Certified: Azure AI Apps and Agents Developer Associate** *(valid through 2028)*
+- **Microsoft Certified: Machine Learning Operations Engineer Associate** *(valid through 2028)*
+- **Microsoft Certified: GitHub Copilot (GH-300)** *(valid through August 2028)*
+- **HashiCorp Certified: Terraform Associate (003)** *(valid through 2028)*
+- **Microsoft Certified Fundamentals (5):** Azure Fundamentals · Azure Data Fundamentals · Azure AI Fundamentals · Power Platform Fundamentals · Security, Compliance, and Identity Fundamentals
+- **Foundational Credentials (3):** Python For Everybody · GSM and Telecommunications · GSM and Communications
 
 </details>
 
@@ -577,7 +580,7 @@ flowchart LR
 <details>
 <summary><strong>🎯 Current Direction, Industry Focus &amp; DevOps Delivery Cycle</strong></summary>
 
-- **Direction:** Moving toward **Microsoft Forward Deployment Engineering** by combining Azure delivery expertise with customer-facing implementation, Level 3 troubleshooting, operational readiness, and practical technical problem solving.
+- **Forward Deployed Engineering Milestone:** Completed the **Microsoft Certified Forward Deployed Engineering Program**, becoming one of the first **Microsoft Certified Forward Deployed Engineers** at **Wipro**—pairing Azure &amp; Agentic AI / MCP engineering with customer-facing implementation, Level 3 troubleshooting, and operational readiness.
 - **Industries:** BFSI (Banking, Financial Services & Insurance), Healthcare, and Technology.
 
 <p align="center">

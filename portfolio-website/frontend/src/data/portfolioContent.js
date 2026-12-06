@@ -1,28 +1,29 @@
 export const about = {
   name: 'Shubhankar Thapliyal',
-  role: 'Azure DevOps engineer & technical lead',
+  role: 'Microsoft Certified Forward Deployed Engineer · Azure DevOps & Technical Lead',
   location: 'New Delhi, India',
   email: 'shubhankar.thapliyal@gmail.com',
   linkedin: 'https://www.linkedin.com/in/shubhankarthapliyal',
   github: 'https://github.com/Shubhankart101',
-  bio: 'I build cloud platforms, pipelines and automation that hold up in production, and I stay close to the people who depend on them. Eight years across engineering, cloud operations and delivery teams.',
+  bio: 'One of Wipro\'s first Microsoft Certified Forward Deployed Engineers (Microsoft Certified FDE Program) and 5-year Microsoft Certified Trainer. Eight years building cloud platforms, pipelines, and Agentic AI automation that hold up in production.',
 }
 
 export const career = [
-  { year: '2025', org: 'Wipro', role: 'Technical Lead', detail: 'Enterprise Ansible roles, Terraform modules (35% faster provisioning), GitLab CI/CD and a GenAI pipeline generator.' },
+  { year: '2025', org: 'Wipro', role: 'Technical Lead · Microsoft Certified FDE', detail: 'One of Wipro\'s first Microsoft Certified Forward Deployed Engineers; enterprise Ansible roles, Terraform (35% faster provisioning), GitLab CI/CD & GenAI automation.' },
   { year: '2021', org: 'AAPC', role: 'DevOps Engineer', detail: 'Azure DevOps and GitHub Actions pipelines, Terraform, Kubernetes and cloud automation.' },
   { year: '2018', org: 'Mindtree', role: 'Engineer', detail: 'ITIL cloud operations, ASI Data Bridge and Data Lab, Python/Shell automation, SQL and MongoDB.' },
   { year: '2017', org: 'UPES', role: 'B.Tech, Electronics', detail: 'Plus an M.A. in Political Science (IGNOU, 2025) and an Airtel 3G UMTS / IDS internship.' },
 ]
 
 export const certifications = [
+  { tier: 'Forward Deployed · Wipro Pioneer', name: 'Microsoft Certified Forward Deployed Engineer', valid: 'Completed Microsoft Certified FDE Program', cat: 'expert' },
   { tier: 'Expert / Architect', name: 'Microsoft Certified: DevOps Engineer Expert', valid: 'Valid through 2028', cat: 'expert' },
   { tier: 'Expert / Architect', name: 'Microsoft Certified: Azure Solutions Architect Expert', valid: 'Valid through 2028', cat: 'expert' },
   { tier: 'Expert / Architect', name: 'Microsoft Certified: Agentic AI Business Solutions Architect', valid: 'Valid through 2028', cat: 'expert' },
   { tier: 'Associate', name: 'Microsoft Certified: Azure Administrator Associate', valid: 'Valid through 2028', cat: 'expert' },
   { tier: 'Associate', name: 'Microsoft Certified: Azure AI Apps & Agents Developer', valid: 'Valid through 2028', cat: 'expert' },
   { tier: 'Associate', name: 'Microsoft Certified: MLOps Engineer Associate', valid: 'Valid through 2028', cat: 'expert' },
-  { tier: 'Copilot & IaC', name: 'GitHub Copilot Certification', valid: 'Valid Aug 2028', cat: 'copilot' },
+  { tier: 'GH-300 · Copilot & IaC', name: 'Microsoft Certified: GitHub Copilot (GH-300)', valid: 'Valid Aug 2028', cat: 'copilot' },
   { tier: 'Copilot & IaC', name: 'HashiCorp Certified: Terraform Associate (003)', valid: 'Valid through 2028', cat: 'copilot' },
   { tier: 'Fundamentals', name: 'Microsoft Certified: Azure, Data, AI, Power Platform & SCI (5)', valid: 'Verified Credentials', cat: 'fund' },
   { tier: 'Foundational', name: 'Python For Everybody · GSM & Telecommunications / Communications (3)', valid: 'Core Foundations', cat: 'fund' },

@@ -244,7 +244,7 @@ def answer_concierge_issue(title: str, body: str, projects: list[dict] | None = 
     else:
         lines.extend(
             [
-                "**Key Highlights:** 8+ yrs across Azure, Terraform (`35%` faster deploys), Ansible (`60%` less manual scripting), Kubernetes, Agentic RAG / MCP, Python (Django/FastAPI), and .NET.",
+                "**Key Highlights:** Microsoft Certified Forward Deployed Engineer (Wipro pioneer cohort), GH-300 GitHub Copilot, 8+ yrs across Azure, Terraform (`35%` faster deploys), Ansible (`60%` less manual scripting), Kubernetes, Agentic RAG / MCP, Python (Django/FastAPI), and .NET.",
                 "",
             ]
         )

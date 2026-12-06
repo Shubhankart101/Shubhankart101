@@ -518,14 +518,29 @@ export function MainframeApp({ incident, onTriggerIncident, onResolveIncident, o
 export function AudioMixerApp() {
   const [mode, setMode] = useState(() => sound.getAmbienceMode?.() || 'off')
   const [layers, setLayers] = useState(() => sound.getAmbienceLayers?.() || { hvac: true, mainframe: true, keyboards: true, printer: true })
-  const [volume, setVolume] = useState(() => sound.getAmbienceVolume?.() ?? 0.65)
+  const [volume, setVolume] = useState(() => sound.getAmbienceVolume?.() ?? 0.78)
+  const [audioState, setAudioState] = useState(() => sound.getAudioState?.() || 'idle')
+
+  useEffect(() => sound.subscribeAmbience(() => {
+    setMode(sound.getAmbienceMode?.() || 'off')
+    setAudioState(sound.getAudioState?.() || 'idle')
+  }), [])
 
   const syncMode = (nextMode) => {
+    sound.unlock?.()
+    try {
+      if (nextMode === 'off') window.sessionStorage?.setItem('desk-ambience-off', '1')
+      else window.sessionStorage?.removeItem('desk-ambience-off')
+    } catch {
+      // Ignore restricted sessionStorage
+    }
     sound.setAmbienceMode?.(nextMode)
     setMode(sound.getAmbienceMode?.() || nextMode)
+    setAudioState(sound.getAudioState?.() || 'running')
   }
 
   const toggleLayer = (key) => {
+    sound.unlock?.()
     const next = !layers[key]
     sound.setAmbienceLayer?.(key, next)
     setLayers(sound.getAmbienceLayers?.() || { ...layers, [key]: next })
@@ -534,7 +549,15 @@ export function AudioMixerApp() {
   return (
     <div className="s7-monitor">
       <div className="s7-mini-note">
-        <b>Late 80s / Early 90s Cubicle Soundscape:</b> Layered fluorescent HVAC hum, tape-drive fan, distant Model M typing &amp; dot-matrix bursts.
+        <b>Late 80s / Early 90s Cubicle Soundscape:</b> Warm fluorescent HVAC room tone, tape-drive blower, Model M keystrokes &amp; 9-pin printer bursts.
+      </div>
+      <div className="s7-mf-status" role="status">
+        <span><b>Web Audio Engine:</b> {audioState.toUpperCase()}</span>
+        {audioState === 'suspended' && (
+          <button type="button" className="s7-btn is-active" onClick={() => syncMode(mode === 'off' ? 'office' : mode)}>
+            Resume Sound
+          </button>
+        )}
       </div>
       <div className="s7-arch-tabs" role="group" aria-label="Office sound preset">
         {[
@@ -586,6 +609,7 @@ export function AudioMixerApp() {
           step="0.05"
           value={volume}
           onChange={(e) => {
+            sound.unlock?.()
             const v = Number(e.target.value)
             setVolume(v)
             sound.setAmbienceVolume?.(v)
@@ -594,8 +618,9 @@ export function AudioMixerApp() {
       </label>
 
       <div className="s7-paint-actions">
-        <button type="button" className="s7-btn" onClick={() => sound.triggerOfficeCue?.('typing')}>Test Keyboard Clatter</button>
-        <button type="button" className="s7-btn" onClick={() => sound.triggerOfficeCue?.('printer')}>Test Printer Zip</button>
+        <button type="button" className="s7-btn" onClick={() => { sound.unlock?.(); sound.triggerOfficeCue?.('typing') }}>Test Keyboard Clatter</button>
+        <button type="button" className="s7-btn" onClick={() => { sound.unlock?.(); sound.triggerOfficeCue?.('printer') }}>Test Printer Zip</button>
+        <button type="button" className="s7-btn" onClick={() => { sound.unlock?.(); sound.triggerOfficeCue?.('bell') }}>Test Desk Phone</button>
       </div>
     </div>
   )

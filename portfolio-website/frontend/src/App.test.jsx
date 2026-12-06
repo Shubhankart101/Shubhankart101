@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import Portfolio from './Portfolio.jsx'
 import RecoveryPage from './RecoveryPage.jsx'
-import { addGuestbookEntry, createContact, getGithubRepos, getGuestbook, getPlatformStatus, getProfile, getProject, getProjects, getSpotifyData } from './api.js'
+import { addGuestbookEntry, createContact, getContributions, getGithubRepos, getGuestbook, getPlatformStatus, getProfile, getProject, getProjects, getSpotifyData, getWorkflowHealth } from './api.js'
 
 vi.mock('./explore/DeskStage.jsx', () => ({
   default: ({ onOpenClassic }) => (
@@ -19,6 +19,7 @@ vi.mock('./api.js', () => ({
   hasContactEndpoint: true,
   addGuestbookEntry: vi.fn(),
   createContact: vi.fn(),
+  getContributions: vi.fn(),
   getGithubRepos: vi.fn(),
   getGuestbook: vi.fn(),
   getPlatformStatus: vi.fn(),
@@ -26,6 +27,7 @@ vi.mock('./api.js', () => ({
   getProject: vi.fn(),
   getProjects: vi.fn(),
   getSpotifyData: vi.fn(),
+  getWorkflowHealth: vi.fn(),
 }))
 
 const projects = [
@@ -84,6 +86,8 @@ describe('portfolio website', () => {
       { id: 'seed-1', author: 'Desk Monitor', badge: 'SYSTEM 7', note: 'Production is steady.' },
     ])
     getPlatformStatus.mockResolvedValue({ status: 'ONLINE', sha: 'abc1234', updatedAt: '' })
+    getWorkflowHealth.mockResolvedValue([{ id: 'r1', name: 'Deploy Azure SWA', conclusion: 'success', headBranch: 'main' }])
+    getContributions.mockResolvedValue({ totalContributions: 460, weeks: [[1, 2, 3, 4, 2, 1, 0]] })
   })
 
   it('keeps the README backup available from app error pages', () => {
@@ -543,5 +547,42 @@ describe('portfolio website', () => {
     await user.type(screen.getByLabelText('Guestbook note'), 'Great Terraform architecture overview!')
     await user.click(screen.getByRole('button', { name: /sign guestbook/i }))
     expect(await screen.findByText('Great Terraform architecture overview!')).toBeInTheDocument()
+  })
+
+  it('supports Trace Stepper in ProjectDialog, Interactive Outage Simulator, Meta-Ops Telemetry Drawer, and Role Spotlight deep link', async () => {
+    const user = userEvent.setup()
+    window.history.replaceState({}, '', '/?classic=1&role=fde')
+    try {
+      render(<Portfolio />)
+
+      // Role spotlight banner renders from URL parameter.
+      expect(await screen.findByText(/Tailored Spotlight: Forward Deployment Engineering/i)).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Clear spotlight' }))
+
+      // ProjectDialog renders interactive execution trace stepper.
+      await user.click(await screen.findByRole('button', { name: 'View details for DevTrack' }))
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByLabelText('Execution trace stepper')).toBeInTheDocument()
+      await user.click(within(dialog).getByRole('button', { name: 'Next step' }))
+      expect(within(dialog).getByText(/Executed core Python workflow/i)).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Close project details' }))
+
+      // Credentials & Lab outage drill progresses cleanly.
+      await user.click(screen.getByRole('button', { name: /cloud & ai runbooks/i }))
+      await user.click(screen.getByRole('button', { name: 'Simulate 3AM Outage' }))
+      expect(screen.getByRole('status')).toHaveTextContent(/keyvault-prod firewall drifted/i)
+      await user.click(screen.getByRole('button', { name: 'Inspect Logs / Diff' }))
+      expect(screen.getByRole('status')).toHaveTextContent(/Refreshing Terraform state/i)
+      await user.click(screen.getByRole('button', { name: 'Apply Remediation' }))
+      expect(screen.getByRole('status')).toHaveTextContent(/INCIDENT RESOLVED/i)
+
+      // Meta-Ops telemetry drawer opens from footer live status button.
+      await user.click(screen.getByRole('button', { name: /live platform deployment status/i }))
+      const opsDialog = await screen.findByRole('dialog')
+      expect(within(opsDialog).getByRole('heading', { name: /how this portfolio runs in production/i })).toBeInTheDocument()
+      expect(within(opsDialog).getByText('Deploy Azure SWA')).toBeInTheDocument()
+    } finally {
+      window.history.replaceState({}, '', '/')
+    }
   })
 })

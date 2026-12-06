@@ -8,13 +8,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.issueops_readme import (
     GUESTBOOK_END,
     GUESTBOOK_START,
+    POLL_END,
+    POLL_START,
     README_PATH,
     ROOT,
     answer_concierge_issue,
     build_guestbook_row,
     parse_form_fields,
+    parse_poll_choice,
     sanitize_cell,
     update_guestbook_markdown,
+    update_poll_markdown,
 )
 
 
@@ -83,6 +87,8 @@ class IssueOpsReadmeTests(unittest.TestCase):
             "<!-- FUN_CORNER_END -->",
             GUESTBOOK_START,
             GUESTBOOK_END,
+            POLL_START,
+            POLL_END,
         ):
             self.assertEqual(readme.count(marker), 1, f"Expected unique marker {marker}")
 
@@ -91,9 +97,16 @@ class IssueOpsReadmeTests(unittest.TestCase):
         self.assertIn("@smoke-tester", updated)
         self.assertIn("<!-- FUN_CORNER_START -->", updated)
 
-        svg_text = (ROOT / "assets" / "desk-map.svg").read_text(encoding="utf-8")
-        tree = ET.fromstring(svg_text)
-        self.assertTrue(tree.tag.endswith("svg"))
+        choice = parse_poll_choice("Vote: Azure OpenAI + Terraform Kit", "")
+        self.assertEqual(choice, "Azure OpenAI + Terraform Kit")
+        updated_poll, poll_reply = update_poll_markdown(readme, choice)
+        self.assertIn("Total community votes recorded: **5**", updated_poll)
+        self.assertIn("Azure OpenAI + Terraform Kit", poll_reply)
+
+        for svg_name in ("desk-map.svg", "desk-tour-preview.svg"):
+            svg_text = (ROOT / "assets" / svg_name).read_text(encoding="utf-8")
+            tree = ET.fromstring(svg_text)
+            self.assertTrue(tree.tag.endswith("svg"))
 
         live_reply = answer_concierge_issue("Ask: Terraform and Azure?", "Which repos cover Terraform?")
         self.assertIn("Terraform & IaC", live_reply)

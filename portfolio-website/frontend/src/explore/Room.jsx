@@ -8,6 +8,7 @@ import {
   useCanvasTexture,
   useDesk,
 } from './deskHooks.js'
+import { getContributions } from '../api.js'
 import { staticPortfolioUrl } from './content.js'
 import { LAMP_HITBOX } from './focus.js'
 import { Glow, Part, Prop } from './kit.jsx'
@@ -305,6 +306,77 @@ function Nameplate() {
   )
 }
 
+function drawCommitChart(ctx, w, h, data) {
+  ctx.fillStyle = '#0d1117'
+  ctx.fillRect(0, 0, w, h)
+  ctx.strokeStyle = '#30363d'
+  ctx.lineWidth = 6
+  ctx.strokeRect(4, 4, w - 8, h - 8)
+  ctx.fillStyle = '#58d1c5'
+  ctx.font = `700 22px ${PIXEL_FONT}`
+  ctx.fillText('GITHUB CADENCE · 2026', 24, 38)
+  ctx.fillStyle = '#9da7b3'
+  ctx.font = `600 13px ${MONO_FONT}`
+  ctx.fillText(`${data?.totalContributions || 460} contributions · click for stats`, 24, 60)
+
+  const weeks = data?.weeks || []
+  const palette = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353']
+  const cols = Math.min(26, weeks.length || 26)
+  const cell = 14
+  const gap = 4
+  const startX = 24
+  const startY = 82
+  for (let wIdx = 0; wIdx < cols; wIdx += 1) {
+    const days = weeks[wIdx] || []
+    for (let dIdx = 0; dIdx < 7; dIdx += 1) {
+      const count = days[dIdx] ?? ((wIdx * 3 + dIdx * 2) % 6)
+      const level = count === 0 ? 0 : count < 2 ? 1 : count < 4 ? 2 : count < 6 ? 3 : 4
+      ctx.fillStyle = palette[level]
+      ctx.fillRect(startX + wIdx * (cell + gap), startY + dIdx * (cell + gap), cell, cell)
+    }
+  }
+}
+
+function CommitChartPoster() {
+  const desk = useDesk()
+  const [contribData, setContribData] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getContributions?.({ signal: controller.signal })
+      ?.then((data) => {
+        if (data) setContribData(data)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
+
+  const texture = useCanvasTexture(
+    512,
+    240,
+    (ctx, w, h) => drawCommitChart(ctx, w, h, contribData),
+    [contribData],
+  )
+
+  return (
+    <Prop
+      id="commit-chart"
+      name="GitHub cadence heatmap · click for stats"
+      position={[1.824, 0.72, -0.05]}
+      rotation-y={-Math.PI / 2}
+      hit={[0.62, 0.3, 0.04]}
+      bubbleAt={[0, 0.2, 0.04]}
+      onSelect={() => desk.openApp('github')}
+    >
+      <Part position={[0, 0, -0.008]} geometry={<boxGeometry args={[0.62, 0.3, 0.014]} />} color="#1a1d24" roughness={0.6} />
+      <mesh>
+        <planeGeometry args={[0.58, 0.27]} />
+        <meshBasicMaterial map={texture} toneMapped={false} />
+      </mesh>
+    </Prop>
+  )
+}
+
 export function Room() {
   const fabric = useWrapped(useCanvasTexture(512, 512, drawFabric), 4, 3)
   const sideFabric = useWrapped(useCanvasTexture(512, 512, drawFabric), 2, 3)
@@ -374,6 +446,7 @@ export function Room() {
       <StickyNote id="sticky-ops" position={[-0.36, 0.72, -0.814]} notes={['call ops\nre: pager', 'check aks\nnodes!', 'zero\ndowntime']} color="#f7e463" rotation={0.06} />
       <StickyNote id="sticky-rollback" position={[0.33, 0.66, -0.814]} notes={['rollback\nplan!!', 'tf plan\nbefore!', '5 secrets\non desk?']} color="#ff9fc0" rotation={-0.05} />
       <StickyNote id="sticky-ext" position={[1.06, 0.74, -0.814]} notes={['ext. 4207', 'ask cmd\nin mac', 'guestbook\nin OS']} color="#a8e6a1" rotation={0.03} />
+      <CommitChartPoster />
     </group>
   )
 }
@@ -708,13 +781,16 @@ export function Phone() {
       handset.current.position.y = 0.082 + lift * 0.06
       handset.current.rotation.z = lift * 0.25
     }
-    if (lamp.current) lamp.current.emissiveIntensity = Math.floor(clock.elapsedTime * 1.5) % 2 ? 2.5 : 0.2
+    if (lamp.current) {
+      const rate = desk.incident?.active ? 6 : 1.5
+      lamp.current.emissiveIntensity = Math.floor(clock.elapsedTime * rate) % 2 ? (desk.incident?.active ? 4.2 : 2.5) : 0.2
+    }
   })
   const beige = '#d8ccb2'
   return (
     <Prop
       id="phone"
-      name="Desk phone · Line 1 Pager / Mail"
+      name={desk.incident?.active ? 'Desk phone · ACTIVE PAGER ALERT (answer -> MacTerminal)' : 'Desk phone · Line 1 Pager / Mail'}
       position={[-0.66, 0, 0.5]}
       rotation-y={0.35}
       hit={[0.22, 0.12, 0.2]}
@@ -724,7 +800,8 @@ export function Phone() {
         liftedAt.current = now()
         sound.ring()
         window.clearTimeout(openTimerRef.current)
-        openTimerRef.current = window.setTimeout(() => desk.openApp('mail'), 700)
+        const targetApp = desk.incident?.active ? 'terminal' : 'mail'
+        openTimerRef.current = window.setTimeout(() => desk.openApp(targetApp), 700)
       }}
     >
       <Part position={[0, 0.03, 0]} rotation-x={-0.18} geometry={<boxGeometry args={[0.2, 0.05, 0.18]} />} color={beige} roughness={0.5} />

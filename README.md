@@ -81,6 +81,20 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 
 <p align="center">
   <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/">
+    <img width="100%" src="assets/desk-tour-preview.svg" alt="Visual tour of 3D Cubicle, 3AM Outage Drill & Trace Stepper, and Legacy Topology" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&role=fde"><img src="https://img.shields.io/badge/Spotlight-Forward_Deployment_Eng-0078D4?style=flat-square" alt="Open FDE Role Spotlight" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&role=devops"><img src="https://img.shields.io/badge/Spotlight-Azure_DevOps_%26_IaC-326CE5?style=flat-square" alt="Open Azure DevOps Spotlight" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&role=ai"><img src="https://img.shields.io/badge/Spotlight-Agentic_AI_%26_MCP-7C3AED?style=flat-square" alt="Open Agentic AI & MCP Spotlight" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=terminal"><img src="https://img.shields.io/badge/Boot_Direct-MacTerminal.app-111111?style=flat-square" alt="Boot Macintosh directly into MacTerminal" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=telemetry"><img src="https://img.shields.io/badge/Under_the_Hood-Platform_Telemetry-0b6f6f?style=flat-square" alt="Boot straight into Platform Telemetry" /></a>
+</p>
+
+<p align="center">
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/">
     <img width="100%" src="assets/desk-map.svg" alt="Interactive map of clickable props and System 7 secrets inside the 3D portfolio" />
   </a>
 </p>
@@ -598,6 +612,21 @@ flowchart LR
 ---
 
 ## 💬 Guestbook & Connect
+
+### 🗳️ Community Poll: What Should I Open-Source / Deep-Dive Next?
+
+*Click **Vote** on any row to increment the tally live via **GitHub IssueOps**:*
+
+<!-- POLL_START -->
+| Topic Deep-Dive | Live Votes | Vote Link |
+| :-- | :-- | :-- |
+| **LangGraph Multi-Agent Evals** | `████████░░░░░░░░` **50%** (2) | [➕ Vote](https://github.com/Shubhankart101/Shubhankart101/issues/new?template=poll-vote.yml&title=Vote%3A+LangGraph+Multi-Agent+Evals) |
+| **Azure OpenAI + Terraform Kit** | `████░░░░░░░░░░░░` **25%** (1) | [➕ Vote](https://github.com/Shubhankart101/Shubhankart101/issues/new?template=poll-vote.yml&title=Vote%3A+Azure+OpenAI+%2B+Terraform+Kit) |
+| **Zero-Downtime AKS Blue/Green** | `████░░░░░░░░░░░░` **25%** (1) | [➕ Vote](https://github.com/Shubhankart101/Shubhankart101/issues/new?template=poll-vote.yml&title=Vote%3A+Zero-Downtime+AKS+Blue%2FGreen) |
+| **MCP Security & Policy Server** | `░░░░░░░░░░░░░░░░` **0%** (0) | [➕ Vote](https://github.com/Shubhankart101/Shubhankart101/issues/new?template=poll-vote.yml&title=Vote%3A+MCP+Security+%26+Policy+Server) |
+
+<sub>Total community votes recorded: **4** · powered by IssueOps</sub>
+<!-- POLL_END -->
 
 *Sign the README Visitor Wall directly via **GitHub IssueOps** (automatically sanitized, added below, and acknowledged by bot) — or try the [Live Web Guestbook](https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#guestbook):*
 

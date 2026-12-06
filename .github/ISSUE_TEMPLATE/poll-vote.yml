@@ -1,0 +1,17 @@
+name: Poll Vote — What Should I Build Next?
+description: Cast a 1-click vote for Shubhankar's next open-source deep dive on README.md.
+title: "Vote: "
+labels: ["poll-vote"]
+body:
+  - type: dropdown
+    id: option
+    attributes:
+      label: Vote Choice
+      description: Automated IssueOps updates the live vote tally in README.md and closes this issue.
+      options:
+        - LangGraph Multi-Agent Evals
+        - Azure OpenAI + Terraform Kit
+        - Zero-Downtime AKS Blue/Green
+        - MCP Security & Policy Server
+    validations:
+      required: true

@@ -292,3 +292,41 @@ export async function getPlatformStatus({ signal } = {}) {
   }
   return { status: 'ONLINE', sha: 'main', updatedAt: '' }
 }
+
+export async function getWorkflowHealth({ signal } = {}) {
+  try {
+    const response = await fetch('https://api.github.com/repos/Shubhankart101/Shubhankart101/actions/runs?per_page=5', {
+      signal,
+      headers: { Accept: 'application/vnd.github+json' },
+    })
+    if (response.ok) {
+      const payload = await response.json().catch(() => null)
+      if (Array.isArray(payload?.workflow_runs)) {
+        return payload.workflow_runs.slice(0, 5).map((run) => ({
+          id: String(run.id),
+          name: run.name,
+          status: run.status,
+          conclusion: run.conclusion || run.status,
+          headBranch: run.head_branch,
+          url: run.html_url,
+        }))
+      }
+    }
+  } catch (error) {
+    if (error?.name === 'AbortError') throw error
+  }
+  return []
+}
+
+export async function getContributions({ signal } = {}) {
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}contributions.json`, { signal })
+    if (response.ok) {
+      const data = await response.json().catch(() => null)
+      if (data && Array.isArray(data.weeks)) return data
+    }
+  } catch (error) {
+    if (error?.name === 'AbortError') throw error
+  }
+  return null
+}

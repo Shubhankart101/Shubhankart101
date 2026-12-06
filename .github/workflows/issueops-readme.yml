@@ -15,8 +15,10 @@ jobs:
       github.event.issue.pull_request == null &&
       (
         contains(github.event.issue.labels.*.name, 'guestbook') ||
+        contains(github.event.issue.labels.*.name, 'poll-vote') ||
         contains(github.event.issue.labels.*.name, 'ask-concierge') ||
         startsWith(github.event.issue.title, 'Guestbook:') ||
+        startsWith(github.event.issue.title, 'Vote:') ||
         startsWith(github.event.issue.title, 'Ask:')
       )
     steps:
@@ -30,6 +32,7 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_USER: ${{ github.event.issue.user.login }}
           IS_GUESTBOOK: ${{ contains(github.event.issue.labels.*.name, 'guestbook') || startsWith(github.event.issue.title, 'Guestbook:') }}
+          IS_POLL: ${{ contains(github.event.issue.labels.*.name, 'poll-vote') || startsWith(github.event.issue.title, 'Vote:') }}
         shell: python
         run: |
           import os
@@ -41,19 +44,27 @@ jobs:
               README_PATH,
               answer_concierge_issue,
               build_guestbook_row,
+              parse_poll_choice,
               update_guestbook_markdown,
+              update_poll_markdown,
           )
 
           title = os.environ.get("ISSUE_TITLE", "")
           body = os.environ.get("ISSUE_BODY", "")
           author = os.environ.get("ISSUE_USER", "visitor")
           is_guestbook = os.environ.get("IS_GUESTBOOK", "").lower() == "true"
+          is_poll = os.environ.get("IS_POLL", "").lower() == "true"
 
           if is_guestbook:
               row, reply = build_guestbook_row(author=author, body=body)
               updated = update_guestbook_markdown(README_PATH.read_text(encoding="utf-8"), row)
               README_PATH.write_text(updated, encoding="utf-8")
-              mode = "guestbook"
+              mode = "commit_close"
+          elif is_poll:
+              choice = parse_poll_choice(title, body)
+              updated, reply = update_poll_markdown(README_PATH.read_text(encoding="utf-8"), choice)
+              README_PATH.write_text(updated, encoding="utf-8")
+              mode = "commit_close"
           else:
               reply = answer_concierge_issue(title=title, body=body)
               mode = "concierge"
@@ -62,15 +73,15 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"mode={mode}\n")
 
-      - name: Commit Guestbook signature
-        if: steps.issueops.outputs.mode == 'guestbook'
+      - name: Commit README update
+        if: steps.issueops.outputs.mode == 'commit_close'
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add README.md
           git diff --cached --quiet && exit 0
-          git commit -m "chore(guestbook): add README visitor signature"
+          git commit -m "chore(issueops): update interactive README section"
           git push
 
       - name: Reply on issue
@@ -82,6 +93,6 @@ jobs:
         shell: bash
         run: |
           gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body-file /tmp/issueops_reply.md
-          if [ "$MODE" = "guestbook" ]; then
+          if [ "$MODE" = "commit_close" ]; then
             gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason completed
           fi

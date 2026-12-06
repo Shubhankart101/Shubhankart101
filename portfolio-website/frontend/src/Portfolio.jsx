@@ -14,8 +14,11 @@ import {
 } from 'lucide-react'
 import { apiBaseUrl, createContact, getPlatformStatus, getProfile, getProject, getProjects, hasConfiguredApi, hasContactEndpoint } from './api.js'
 import { about, buildCaseStudy, career, certifications } from './data/portfolioContent.js'
+import { parsePortfolioDeepLink, ROLE_SPOTLIGHTS } from './data/deepLinks.js'
 import { ArchitectureMap } from './components/ArchitectureMap.jsx'
 import { GuestbookSection } from './components/GuestbookSection.jsx'
+import { MetaOpsDrawer } from './components/MetaOpsDrawer.jsx'
+import { TraceStepper } from './components/TraceStepper.jsx'
 import CommandPalette from './CommandPalette.jsx'
 import CredentialsAndLab from './CredentialsAndLab.jsx'
 import DeliveryStory from './DeliveryStory.jsx'
@@ -125,6 +128,7 @@ function ProjectDialog({ slug, onClose, onCopyClone }) {
               <div><dt>Outcome</dt><dd>{study.outcome}</dd></div>
             </dl>
           )}
+          <TraceStepper key={project.slug} project={project} />
           <div className="dialog-actions">
             <a className="button button-dark" href={project.repo_url} target="_blank" rel="noreferrer">View repository <ArrowUpRight size={17} /></a>
             <button
@@ -190,15 +194,20 @@ function ResumeDialog({ profile, resumeUrl, onClose, onCopyEmail }) {
 }
 
 export default function Portfolio() {
+  const [deepLink] = useState(() => (
+    typeof window !== 'undefined' ? parsePortfolioDeepLink(window.location.search) : { spotlight: null, app: null, project: null, classic: false }
+  ))
+  const [spotlight, setSpotlight] = useState(() => deepLink.spotlight)
   const [profile, setProfile] = useState(fallbackProfile)
   const [projects, setProjects] = useState([])
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(() => deepLink.spotlight?.searchQuery || '')
   const [category, setCategory] = useState('All')
   const [activeSection, setActiveSection] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
   const [projectsLoading, setProjectsLoading] = useState(true)
   const [projectsError, setProjectsError] = useState('')
-  const [activeProject, setActiveProject] = useState(null)
+  const [activeProject, setActiveProject] = useState(() => deepLink.project || null)
+  const [metaOpsOpen, setMetaOpsOpen] = useState(false)
   const [resumeOpen, setResumeOpen] = useState(false)
   const [contactStatus, setContactStatus] = useState('idle')
   const [contactError, setContactError] = useState('')
@@ -404,6 +413,8 @@ export default function Portfolio() {
             projects={deskProjects}
             profile={profile}
             resumeUrl={resumeUrl}
+            initialApp={deepLink.app}
+            initialProject={deepLink.project}
             onOpenClassic={() => switchView(true)}
             onLogOff={() => {
               try { window.sessionStorage?.removeItem('desk-session-active') } catch { /* ignore */ }
@@ -450,6 +461,24 @@ export default function Portfolio() {
               <a className={webgl ? 'button button-secondary' : 'button button-dark'} href="#work">See my work</a>
               {!webgl && <a className="button button-secondary" href={`mailto:${profile.email}`}>Let's talk</a>}
             </div>
+            {spotlight && (
+              <div className="spotlight-bar" role="status">
+                <div>
+                  <strong>{spotlight.headline}</strong>
+                  <p>{spotlight.pitch}</p>
+                </div>
+                <button
+                  type="button"
+                  className="workbench-pill"
+                  onClick={() => {
+                    setSpotlight(null)
+                    applyProjectFilters('', 'All')
+                  }}
+                >
+                  Clear spotlight
+                </button>
+              </div>
+            )}
             <dl className="hero-stats" aria-label="Career highlights">
               <div><dt>Experience</dt><dd>{profile.years_experience}+ yrs</dd></div>
               <div><dt>Deployments</dt><dd>{profile.deployment_improvement}% faster</dd></div>
@@ -501,7 +530,12 @@ export default function Portfolio() {
 
         <DeliveryStory />
 
-        <ArchitectureMap projects={projects} onSelectProject={(slug) => setActiveProject(slug)} />
+        <ArchitectureMap
+          key={spotlight?.archPillar || 'default'}
+          initialPillar={spotlight?.archPillar || null}
+          projects={projects}
+          onSelectProject={(slug) => setActiveProject(slug)}
+        />
 
         <RepositoryStats />
 
@@ -625,7 +659,14 @@ export default function Portfolio() {
         <a className="brand" href="#top"><span className="brand-mark">ST</span><span className="brand-name">SHUBHANKAR<br />THAPLIYAL</span></a>
         <p>Cloud platforms, built to hold up.</p>
         <div className="footer-links">
-          <span className="status-pill" aria-label="Live platform deployment status"><i aria-hidden="true" />{platformStatus.status} · {platformStatus.sha}</span>
+          <button
+            type="button"
+            className="status-pill"
+            aria-label="Live platform deployment status"
+            onClick={() => setMetaOpsOpen(true)}
+          >
+            <i aria-hidden="true" />{platformStatus.status} · {platformStatus.sha}
+          </button>
           {webgl && <button className="back-top footer-view-switch" type="button" onClick={() => switchView(false)}>New view <ArrowUpRight size={15} /></button>}
           <a className="back-top" href={staticPortfolioUrl} target="_blank" rel="noreferrer">Static site backup <ArrowUpRight size={15} /></a>
           <a className="back-top" href={profileReadmeUrl} target="_blank" rel="noreferrer">README backup <ArrowUpRight size={15} /></a>
@@ -655,9 +696,19 @@ export default function Portfolio() {
         onOpenProject={(slug) => setActiveProject(slug)}
         onCopyEmail={() => copyToClipboard(profile.email, 'Email')}
         onOpenNewView={webgl ? () => switchView(false) : undefined}
+        onOpenMetaOps={() => setMetaOpsOpen(true)}
+        onSelectSpotlight={(key) => {
+          const picked = ROLE_SPOTLIGHTS[key] || null
+          setSpotlight(picked)
+          if (picked) {
+            applyProjectFilters(picked.searchQuery, 'All')
+            document.getElementById('work')?.scrollIntoView?.({ behavior: 'smooth' })
+          }
+        }}
         onPreviewResume={() => setResumeOpen(true)}
         resumeUrl={resumeUrl}
       />
+      <MetaOpsDrawer open={metaOpsOpen} onClose={() => setMetaOpsOpen(false)} />
       {toastMessage && <div className="copy-toast" aria-live="polite">{toastMessage}</div>}
     </div>
   )

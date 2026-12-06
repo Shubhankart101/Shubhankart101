@@ -1,5 +1,5 @@
 import { app } from '@azure/functions'
-import { handleGuestbookRequest } from '../../netlify/lib/guestbook-handler.mjs'
+import { handleGuestbookRequestAsync } from '../../netlify/lib/guestbook-handler.mjs'
 
 app.http('guestbook', {
   methods: ['GET', 'POST'],
@@ -9,7 +9,7 @@ app.http('guestbook', {
     const method = request.method.toUpperCase()
     const body = method === 'POST' ? await request.json().catch(() => null) : null
     const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-client-ip') || ''
-    const result = handleGuestbookRequest({ method, body, clientIp: ip })
+    const result = await handleGuestbookRequestAsync({ method, body, clientIp: ip })
     return {
       status: result.status,
       headers: { 'Content-Type': 'application/json' },

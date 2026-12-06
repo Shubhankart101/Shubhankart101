@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy, ShieldCheck, Terminal, Wrench } from 'lucide-react'
 import { certifications, runbooks, skillChips } from './data/portfolioContent.js'
+import { getIncidentScenario, runIncidentCommand } from './explore/incidents.js'
 
 export default function CredentialsAndLab({ onSelectSkill, onNotify }) {
   const [activeMode, setActiveMode] = useState('certs')
   const [certFilter, setCertFilter] = useState('all')
   const [activeRunbook, setActiveRunbook] = useState('drift')
   const [copiedCmd, setCopiedCmd] = useState('')
+  const [drillStage, setDrillStage] = useState('idle')
   const copyTimerRef = useRef(null)
 
   useEffect(() => () => window.clearTimeout(copyTimerRef.current), [])
@@ -149,6 +151,47 @@ export default function CredentialsAndLab({ onSelectSkill, onNotify }) {
               >
                 {copiedCmd === selectedRunbook.cmd ? <><Check size={13} /> Copied</> : <><Copy size={13} /> Copy command</>}
               </button>
+            </div>
+            <div className="runbook-drill-box">
+              <div className="runbook-drill-head">
+                <strong>Interactive Outage Simulator</strong>
+                <div className="trace-controls">
+                  {drillStage === 'idle' && (
+                    <button type="button" className="workbench-pill" onClick={() => setDrillStage('alert')}>
+                      Simulate 3AM Outage
+                    </button>
+                  )}
+                  {drillStage === 'alert' && (
+                    <button type="button" className="workbench-pill" onClick={() => setDrillStage('diagnosed')}>
+                      Inspect Logs / Diff
+                    </button>
+                  )}
+                  {(drillStage === 'alert' || drillStage === 'diagnosed') && (
+                    <button type="button" className="workbench-pill is-active" onClick={() => setDrillStage('resolved')}>
+                      Apply Remediation
+                    </button>
+                  )}
+                  {drillStage === 'resolved' && (
+                    <button type="button" className="workbench-pill" onClick={() => setDrillStage('idle')}>
+                      Reset Drill
+                    </button>
+                  )}
+                </div>
+              </div>
+              {drillStage !== 'idle' && (() => {
+                const scenarioId = selectedRunbook.id === 'drift' ? 'tf-drift' : 'aks-oom'
+                const scenario = getIncidentScenario(scenarioId)
+                const lines = drillStage === 'diagnosed'
+                  ? runIncidentCommand(scenarioId === 'tf-drift' ? 'terraform plan' : 'kubectl describe', scenarioId)?.lines
+                  : drillStage === 'resolved'
+                    ? [scenario.resolvedMessage]
+                    : [scenario.title, scenario.symptom]
+                return (
+                  <pre className="runbook-drill-log" role="status">
+                    <code>{(lines || []).join('\n')}</code>
+                  </pre>
+                )
+              })()}
             </div>
           </article>
         </div>

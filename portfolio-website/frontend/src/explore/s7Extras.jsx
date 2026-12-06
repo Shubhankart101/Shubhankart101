@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { addGuestbookEntry, getGuestbook } from '../api'
+import { addGuestbookEntry, getGuestbook, getWorkflowHealth } from '../api'
 import { buildArchitectureGraph } from '../data/concierge'
+import { getRuntimeSnapshot, PLATFORM_PIPELINES, TERRAFORM_RESOURCES } from '../data/telemetry'
 import { DESK_SECRETS } from './secrets'
 import { sound } from './sound'
 
@@ -213,7 +214,7 @@ const CLUSTER_PODS = [
   { name: 'guestbook-func-v2', cpu: 12, mem: '96Mi', role: 'Serverless' },
 ]
 
-export function ActivityMonitorApp({ secrets = [] }) {
+export function ActivityMonitorApp({ secrets = [], incident, onTriggerIncident, onResolveIncident }) {
   const [tick, setTick] = useState(0)
   const [chaos, setChaos] = useState(false)
 
@@ -223,19 +224,34 @@ export function ActivityMonitorApp({ secrets = [] }) {
   }, [])
 
   const unlockedSet = new Set(secrets)
+  const elevated = chaos || Boolean(incident?.active)
 
   return (
     <div className="s7-monitor">
       <div className="s7-monitor-head">
-        <span><b>Cluster:</b> prod-aks-platform</span>
-        <button type="button" className="s7-btn" onClick={() => setChaos((c) => !c)}>
-          {chaos ? 'Recover Pods' : 'Simulate Load'}
-        </button>
+        <span><b>Cluster:</b> prod-aks {incident?.active ? '(DEGRADED)' : '(HEALTHY)'}</span>
+        <div className="s7-paint-actions">
+          <button type="button" className="s7-btn" onClick={() => setChaos((c) => !c)}>
+            {chaos ? 'Recover Pods' : 'Simulate Load'}
+          </button>
+          <button
+            type="button"
+            className="s7-btn"
+            onClick={() => (incident?.active ? onResolveIncident?.() : onTriggerIncident?.())}
+          >
+            {incident?.active ? 'Clear Pager' : '3AM Drill'}
+          </button>
+        </div>
       </div>
+      {incident?.active && (
+        <div className="s7-error" role="status">
+          Active Alert: Line 1 Pager triggered — inspect in MacTerminal!
+        </div>
+      )}
       <ul className="s7-monitor-list">
         {CLUSTER_PODS.map((pod, idx) => {
           const jitter = ((tick + idx * 7) % 9) - 4
-          const cpu = Math.min(96, Math.max(8, pod.cpu + (chaos ? 34 : 0) + jitter))
+          const cpu = Math.min(96, Math.max(8, pod.cpu + (elevated ? 34 : 0) + jitter))
           return (
             <li key={pod.name} className="s7-pod-row">
               <div className="s7-pod-meta">
@@ -373,6 +389,48 @@ export function GuestbookApp() {
           <li key={entry.id}>
             <div className="s7-gb-meta"><b>{entry.author}</b> <span>[{entry.badge}]</span></div>
             <p>{entry.note}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export function TelemetryApp() {
+  const [runs, setRuns] = useState([])
+  const runtime = getRuntimeSnapshot()
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getWorkflowHealth?.({ signal: controller.signal })
+      ?.then((list) => {
+        if (Array.isArray(list)) setRuns(list)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
+
+  return (
+    <div className="s7-monitor">
+      <div className="s7-mini-note">
+        <b>Runtime:</b> {runtime.viewport} · WebGL: {runtime.webglRenderer}
+      </div>
+      <div className="s7-secrets-box">
+        <div className="s7-secrets-title">Terraform Infrastructure (infra/main.tf)</div>
+        <ul className="s7-secrets-list">
+          {TERRAFORM_RESOURCES.map((res) => (
+            <li key={`${res.type}.${res.name}`}>
+              <code>{res.type}</code>
+              <small>{res.name}</small>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <ul className="s7-list">
+        {(runs.length > 0 ? runs : PLATFORM_PIPELINES).map((item) => (
+          <li key={item.id}>
+            <b>{item.name || item.label}</b>
+            <span>{item.conclusion || item.status || 'ready'}</span>
           </li>
         ))}
       </ul>

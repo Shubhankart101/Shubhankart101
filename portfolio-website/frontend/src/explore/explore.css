@@ -259,3 +259,16 @@
 .s7-saver-sub { font: 12px var(--mono); color: #efeae0; opacity: .75; }
 @keyframes s7-float { from { transform: translate(-18px, -10px); } to { transform: translate(18px, 10px); } }
 
+.hud-btn.is-alert { background: #b3261e; color: #fff; border-color: #fff; }
+.terminal-alert { padding: 4px 8px; background: #8f1d18; color: #fff3b0; font: 700 11px var(--mono); border-bottom: 1px solid #ff6b6b; }
+.s7-trace { margin-top: 10px; padding: 8px; border: 1px solid #000; background: #fff; display: grid; gap: 6px; font-size: 11px; }
+.s7-trace .trace-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+.s7-trace .trace-kind { font: 700 10px var(--display); color: #007070; letter-spacing: .04em; }
+.s7-trace .trace-controls { display: flex; flex-wrap: wrap; gap: 4px; }
+.s7-trace .trace-pipeline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.s7-trace .trace-node { padding: 4px 6px; border: 1px solid #000; background: #f4f4f4; display: flex; align-items: center; gap: 5px; font-size: 10px; text-align: left; }
+.s7-trace .trace-node.is-active { background: #111; color: #fff; }
+.s7-trace .trace-node.is-done { background: #dff7f5; }
+.s7-trace .trace-readout p { margin: 2px 0 4px; }
+.s7-trace .trace-readout pre { margin: 0; padding: 5px; background: #111; color: #6fe65f; font-size: 10px; overflow: auto; }
+

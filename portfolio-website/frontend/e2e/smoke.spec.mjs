@@ -35,6 +35,15 @@ test.describe('portfolio browser smoke tests', () => {
     await expect(page.getByText('Verified Architecture Map and retro Guestbook in Playwright!')).toBeVisible()
     await expect(page.getByLabel('Live platform deployment status')).toContainText('ONLINE')
 
+    // Clicking live status opens Meta-Ops Telemetry modal cleanly.
+    await page.getByLabel('Live platform deployment status').click()
+    await expect(page.getByRole('heading', { name: /how this portfolio runs in production/i })).toBeVisible()
+    await page.getByRole('button', { name: /close telemetry panel/i }).click()
+
+    // Role spotlight deep link filters & highlights cleanly.
+    await page.goto('/?classic=1&role=fde')
+    await expect(page.getByText(/Tailored Spotlight: Forward Deployment Engineering/i)).toBeVisible()
+
     expect(errors).toEqual([])
   })
 
@@ -59,6 +68,8 @@ test.describe('portfolio browser smoke tests', () => {
     await expect(page.getByRole('button', { name: /desk secrets progress/i })).toContainText('★ 0/5')
     await page.getByRole('button', { name: /lamp on/i }).click()
     await expect(page.getByRole('button', { name: /desk secrets progress/i })).toContainText('★ 1/5')
+    await page.getByRole('button', { name: '3AM Drill' }).click()
+    await expect(page.getByRole('button', { name: /active outage/i })).toBeVisible()
     expect(errors).toEqual([])
   })
 })

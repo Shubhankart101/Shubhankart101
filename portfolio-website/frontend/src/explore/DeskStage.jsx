@@ -227,7 +227,7 @@ export function TouchHud({
   )
 }
 
-export default function DeskStage({ mode, beat, projects: allProjects, profile, resumeUrl, onEnterExplore, onExitExplore, onOpenClassic, onLogOff }) {
+export default function DeskStage({ mode, beat, projects: allProjects, profile, resumeUrl, initialApp = null, initialProject = null, onEnterExplore, onExitExplore, onOpenClassic, onLogOff }) {
   const [unlockedSecrets, setUnlockedSecrets] = useState(() => readUnlockedSecrets())
   const projects = useMemo(() => {
     const base = allProjects.filter((project) => isFeatured(project.slug))
@@ -236,15 +236,16 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     }
     return base
   }, [allProjects, unlockedSecrets])
-  const [stack, dispatch] = useReducer(focusReducer, ['desk'])
+  const [stack, dispatch] = useReducer(focusReducer, initialApp || initialProject ? ['desk', 'mac'] : ['desk'])
   const [hovered, setHoveredState] = useState(null)
   const [lampOn, setLampOn] = useState(true)
   const [muted, setMuted] = useState(sound.isMuted())
   const [ambienceOn, setAmbienceOn] = useState(sound.isAmbienceOn())
-  const [browserSlug, setBrowserSlug] = useState(null)
+  const [browserSlug, setBrowserSlug] = useState(() => initialProject || null)
   const [flying, setFlying] = useState(null)
   const [cart, setCart] = useState(null)
-  const [macRequest, setMacRequest] = useState(null)
+  const [macRequest, setMacRequest] = useState(() => (initialApp ? { id: initialApp, n: 1 } : null))
+  const [incident, setIncident] = useState({ active: false, scenarioId: 'aks-oom', resolvedCount: 0 })
   const [indexOpen, setIndexOpen] = useState(() => typeof window === 'undefined' || window.innerWidth > 760)
   const { hostRef: radioHostRef, ...radioState } = useSpotifyRadio()
   const [intro, setIntro] = useState(() => mode === 'explore')
@@ -253,7 +254,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const flyingRef = useRef(null)
   const escapeRef = useRef(() => false)
   const crtControlRef = useRef(null)
-  const requestSeqRef = useRef(0)
+  const requestSeqRef = useRef(initialApp ? 1 : 0)
   const timers = useRef([])
   const top = stack.at(-1)
   const spotId = mode === 'explore' ? top : (BEAT_SPOT[beat] ?? 'desk')
@@ -315,6 +316,20 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
 
   const handleUnlockSecret = useCallback((id) => {
     setUnlockedSecrets(unlockSecret(id))
+  }, [])
+
+  const triggerIncident = useCallback((scenarioId = 'aks-oom') => {
+    sound.ring()
+    setIncident((prev) => ({ ...prev, active: true, scenarioId: scenarioId || prev.scenarioId }))
+  }, [])
+
+  const resolveIncident = useCallback(() => {
+    sound.coin()
+    setIncident((prev) => ({
+      active: false,
+      scenarioId: prev.scenarioId === 'aks-oom' ? 'tf-drift' : 'aks-oom',
+      resolvedCount: prev.resolvedCount + 1,
+    }))
   }, [])
 
   const toggleLamp = useCallback(() => {
@@ -451,11 +466,15 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     setCrtControl,
     unlockedSecrets,
     unlockSecret: handleUnlockSecret,
+    incident,
+    triggerIncident,
+    resolveIncident,
   }), [
     mode, spotId, top, activeHovered, setHovered, clearHovered, back,
     lampOn, toggleLamp, muted, toggleMute, projects, profile, resumeUrl,
     browserSlug, flying, insertDisk, cart, insertCart, macRequest, openApp,
     radioState, setEscapeHandler, setCrtControl, unlockedSecrets, handleUnlockSecret,
+    incident, triggerIncident, resolveIncident,
   ])
 
   return (
@@ -502,6 +521,16 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
               <button type="button" className="hud-btn" aria-pressed={ambienceOn} onClick={toggleAmbience}>{ambienceOn ? 'Rain on' : 'Rain off'}</button>
               <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
               <button type="button" className="hud-btn" onClick={() => openApp('monitor')} aria-label="Desk secrets progress">★ {unlockedSecrets.length}/5</button>
+              <button
+                type="button"
+                className={`hud-btn${incident.active ? ' is-alert' : ''}`}
+                onClick={() => {
+                  if (!incident.active) triggerIncident()
+                  openApp('terminal')
+                }}
+              >
+                {incident.active ? '🔴 Active Outage' : '3AM Drill'}
+              </button>
               {onLogOff && <button type="button" className="hud-btn" onClick={() => { resetExploreActivity(); sound.back(); onLogOff() }}>Log off</button>}
             </div>
           </div>

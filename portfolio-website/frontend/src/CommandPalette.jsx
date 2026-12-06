@@ -9,6 +9,8 @@ export default function CommandPalette({
   onOpenProject,
   onCopyEmail,
   onOpenNewView,
+  onOpenMetaOps,
+  onSelectSpotlight,
   onPreviewResume,
   resumeUrl,
 }) {
@@ -49,6 +51,12 @@ export default function CommandPalette({
     ...(onPreviewResume ? [{ id: 'act-resume-preview', type: 'Action', title: 'Preview Inline Resume / CV', action: () => { handleClose(); onPreviewResume() } }] : []),
     { id: 'act-resume', type: 'Action', title: 'Download Updated Resume PDF', action: () => { window.open(resumeUrl, '_blank', 'noreferrer'); handleClose() } },
     ...(onOpenNewView ? [{ id: 'act-new-view', type: 'View', title: 'Switch to New 3D Desk View', action: () => { handleClose(); onOpenNewView() } }] : []),
+    ...(onOpenMetaOps ? [{ id: 'act-metaops', type: 'Telemetry', title: 'Under the Hood · Platform Telemetry & IaC', action: () => { handleClose(); onOpenMetaOps() } }] : []),
+    ...(onSelectSpotlight ? [
+      { id: 'role-fde', type: 'Spotlight', title: 'Role View: Forward Deployment Engineer', action: () => { handleClose(); onSelectSpotlight('fde') } },
+      { id: 'role-devops', type: 'Spotlight', title: 'Role View: Azure DevOps & Platform', action: () => { handleClose(); onSelectSpotlight('devops') } },
+      { id: 'role-ai', type: 'Spotlight', title: 'Role View: Agentic AI & MCP', action: () => { handleClose(); onSelectSpotlight('ai') } },
+    ] : []),
     ...projects.map((project) => ({
       id: `proj-${project.slug}`,
       type: `Project · ${project.category}`,

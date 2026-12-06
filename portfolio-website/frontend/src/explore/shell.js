@@ -1,5 +1,6 @@
 import { answerPortfolioQuestion } from '../data/concierge.js'
 import { about, career, credentials } from './content.js'
+import { getIncidentScenario, INCIDENT_SCENARIOS, runIncidentCommand } from './incidents.js'
 import { DESK_SECRETS, readUnlockedSecrets } from './secrets.js'
 
 // A small shell over a virtual file system for MacTerminal.
@@ -7,6 +8,7 @@ export const HOME = '/Users/shubhankar'
 
 const COMMAND_NAMES = [
   'ls', 'cd', 'pwd', 'cat', 'open', 'tree', 'man', 'ask', 'secrets', 'guestbook', 'status',
+  'drill', 'pager', 'resolve', 'rollback', 'telemetry',
   'whoami', 'uname', 'neofetch', 'date', 'echo', 'contact',
   'terraform', 'kubectl', 'az', 'gh', 'clear', 'exit',
 ]
@@ -22,6 +24,11 @@ const MAN_PAGES = {
   secrets: 'secrets — inspect unlocked 3D desk secrets checklist',
   guestbook: 'guestbook — open the retro Guestbook window',
   status: 'status — show live platform & catalog health summary',
+  drill: 'drill — simulate a 3:00 AM production outage alert to triage',
+  pager: 'pager — check active PagerDuty alert details',
+  resolve: 'resolve — apply remediation and close active outage drill',
+  rollback: 'rollback — roll back faulty change to clear active outage drill',
+  telemetry: 'telemetry — open Platform Telemetry (Terraform & runtime metrics)',
   terraform: 'terraform plan — preview IaC module & drift status',
   kubectl: 'kubectl get pods — inspect running workload pods',
   az: 'az account show — display Azure portfolio environment metadata',
@@ -121,20 +128,43 @@ export function completeShellInput(input, { cwd = HOME, projects = [] } = {}) {
   return { next: input, matches: candidates }
 }
 
-export function runShell(input, { cwd = HOME, projects = [], profile = {}, secrets } = {}) {
+export function runShell(input, { cwd = HOME, projects = [], profile = {}, secrets, incident } = {}) {
   const fs = buildFileSystem(projects)
   const line = input.trim().replace(/\s+/g, ' ')
   const [command = '', ...args] = line.split(' ')
   const result = (lines, extra = {}) => ({ cwd, lines, ...extra })
+
+  const activeScenarioId = incident?.scenarioId || INCIDENT_SCENARIOS[0].id
+  if (incident?.active || ['resolve', 'rollback', 'mitigate'].includes(command.toLowerCase())) {
+    const drillReply = runIncidentCommand(line, activeScenarioId)
+    if (drillReply) {
+      return result(
+        drillReply.lines,
+        drillReply.resolved ? { action: { type: 'resolveIncident' } } : {},
+      )
+    }
+  }
 
   switch (command.toLowerCase()) {
     case '':
       return result([])
     case 'help':
       return result([
-        'Commands: ls · cd · pwd · cat · open · tree · ask · secrets · guestbook · clear · exit',
-        'DevOps:   terraform plan · kubectl get pods · az account show · gh repo list · status',
+        'Commands: ls · cd · pwd · cat · open · ask · secrets · guestbook · telemetry · clear · exit',
+        'DevOps:   terraform plan · kubectl get pods · drill · resolve · status · az · gh',
       ])
+    case 'drill':
+    case 'pager': {
+      const scenario = getIncidentScenario(activeScenarioId)
+      return result([
+        scenario.title,
+        `Service: ${scenario.service}`,
+        scenario.symptom,
+        `Hint:    ${scenario.hint}`,
+      ], { action: { type: 'startIncident', id: scenario.id } })
+    }
+    case 'telemetry':
+      return result(['Opening Platform Telemetry ...'], { action: { type: 'openWindow', id: 'telemetry' } })
     case 'ask': {
       const query = args.join(' ').replace(/^["']|["']$/g, '').trim()
       if (!query) return result(['usage: ask "<question>" (e.g., ask "Which repos use LangGraph?")'])

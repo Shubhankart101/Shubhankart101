@@ -46,3 +46,15 @@ variable "spotify_refresh_token" {
   default   = ""
   sensitive = true
 }
+
+variable "enable_guestbook_storage" {
+  description = "Provision an Azure Storage Table for persistent web guestbook entries."
+  type        = bool
+  default     = true
+}
+
+variable "guestbook_storage_account_name" {
+  description = "Globally unique lowercase alphanumeric name for the guestbook Storage Account."
+  type        = string
+  default     = "swashubhankardeskgb"
+}

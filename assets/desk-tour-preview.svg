@@ -1,0 +1,64 @@
+<svg width="1120" height="220" viewBox="0 0 1120 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tour-title tour-desc">
+  <title id="tour-title">Interactive Portfolio Walkthrough Tour</title>
+  <desc id="tour-desc">Three-panel visual tour: 3D Cubicle with live skyline and secrets, System 7 OS with MacTerminal and execution trace stepper, and Legacy Engineering Architecture Map.</desc>
+  <defs>
+    <linearGradient id="tr-bg" x1="0" y1="0" x2="1120" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1016"/>
+      <stop offset="100%" stop-color="#131c26"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="1" y="1" width="1118" height="218" rx="14" fill="url(#tr-bg)" stroke="#30363d" stroke-width="1.2"/>
+
+  <!-- Scene 1 -->
+  <g transform="translate(24, 22)">
+    <rect width="340" height="176" rx="10" fill="#0d1720" stroke="#2d4560" stroke-width="1.2"/>
+    <rect x="14" y="14" width="312" height="22" rx="4" fill="#162231"/>
+    <circle cx="26" cy="25" r="4" fill="#58d1c5">
+      <animate attributeName="opacity" values="1;0.2;1" dur="2.1s" repeatCount="indefinite"/>
+    </circle>
+    <text x="38" y="29" fill="#79c0ff" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700">01 · 3D CUBICLE &amp; SECRETS</text>
+    <rect x="14" y="48" width="144" height="82" rx="6" fill="#081219" stroke="#58d1c5" stroke-width="1"/>
+    <rect x="24" y="58" width="124" height="54" rx="2" fill="#007878"/>
+    <text x="34" y="88" fill="#ffffff" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700">System 7.5.3</text>
+    <rect x="172" y="48" width="154" height="82" rx="6" fill="#161b22" stroke="#f0883e" stroke-width="1"/>
+    <text x="184" y="72" fill="#f6c344" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700">★ Golden Disk</text>
+    <text x="184" y="92" fill="#9da7b3" font-family="ui-monospace, Consolas, monospace" font-size="10">30 Floppies + CRT</text>
+    <text x="184" y="110" fill="#3fb950" font-family="ui-monospace, Consolas, monospace" font-size="10">Cadence Heatmap</text>
+    <text x="14" y="156" fill="#c9d1d9" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5">Fly disks into A:, sip coffee, toggle Rain Audio</text>
+  </g>
+
+  <!-- Scene 2 -->
+  <g transform="translate(390, 22)">
+    <rect width="340" height="176" rx="10" fill="#0d1720" stroke="#2d4560" stroke-width="1.2"/>
+    <rect x="14" y="14" width="312" height="22" rx="4" fill="#162231"/>
+    <circle cx="26" cy="25" r="4" fill="#3fb950">
+      <animate attributeName="opacity" values="0.2;1;0.2" dur="2.1s" repeatCount="indefinite"/>
+    </circle>
+    <text x="38" y="29" fill="#3fb950" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700">02 · OUTAGE DRILL &amp; TRACE</text>
+    <rect x="14" y="48" width="312" height="82" rx="6" fill="#090d12" stroke="#30363d" stroke-width="1"/>
+    <text x="24" y="68" fill="#ff7b72" font-family="ui-monospace, Consolas, monospace" font-size="11">$ drill -&gt; ALERT: Exit Code 137</text>
+    <text x="24" y="88" fill="#79c0ff" font-family="ui-monospace, Consolas, monospace" font-size="11">$ kubectl describe pod</text>
+    <text x="24" y="108" fill="#3fb950" font-family="ui-monospace, Consolas, monospace" font-size="11">$ resolve -&gt; [2/2 Ready · Fixed]</text>
+    <text x="14" y="156" fill="#c9d1d9" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5">Triage Line-1 alerts &amp; replay LangGraph traces</text>
+  </g>
+
+  <!-- Scene 3 -->
+  <g transform="translate(756, 22)">
+    <rect width="340" height="176" rx="10" fill="#0d1720" stroke="#2d4560" stroke-width="1.2"/>
+    <rect x="14" y="14" width="312" height="22" rx="4" fill="#162231"/>
+    <circle cx="26" cy="25" r="4" fill="#d2a8ff">
+      <animate attributeName="opacity" values="1;0.3;1" dur="2.4s" repeatCount="indefinite"/>
+    </circle>
+    <text x="38" y="29" fill="#d2a8ff" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700">03 · LEGACY TOPOLOGY &amp; OPS</text>
+    <rect x="14" y="48" width="96" height="36" rx="5" fill="#161b22" stroke="#58d1c5" stroke-width="1"/>
+    <text x="26" y="70" fill="#e6edf3" font-family="ui-monospace, Consolas, monospace" font-size="10">Azure / IaC</text>
+    <rect x="122" y="48" width="96" height="36" rx="5" fill="#161b22" stroke="#63b3ed" stroke-width="1"/>
+    <text x="132" y="70" fill="#e6edf3" font-family="ui-monospace, Consolas, monospace" font-size="10">RAG / MCP</text>
+    <rect x="230" y="48" width="96" height="36" rx="5" fill="#161b22" stroke="#3fb950" stroke-width="1"/>
+    <text x="242" y="70" fill="#e6edf3" font-family="ui-monospace, Consolas, monospace" font-size="10">.NET / DRF</text>
+    <rect x="14" y="94" width="312" height="36" rx="5" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <text x="24" y="116" fill="#58d1c5" font-family="ui-monospace, Consolas, monospace" font-size="10.5">Ctrl+K Concierge · Guestbook · Terraform Ops</text>
+    <text x="14" y="156" fill="#c9d1d9" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5">Click any panel to open the interactive experience →</text>
+  </g>
+</svg>

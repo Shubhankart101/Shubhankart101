@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { completeShellInput, HOME, prompt, runShell } from './shell.js'
 
-export default function MacTerminal({ projects, profile, secrets, onAction, autoFocus = true }) {
+export default function MacTerminal({ projects, profile, secrets, incident, onAction, autoFocus = true }) {
   const [cwd, setCwd] = useState(HOME)
-  const [lines, setLines] = useState(['MacTerminal 1.0 — type "help", ask "<q>", or press Tab.'])
+  const [lines, setLines] = useState(['MacTerminal 1.0 — type "help", "drill", ask "<q>", or press Tab.'])
   const [value, setValue] = useState('')
   const [history, setHistory] = useState([])
   const [historyIndex, setHistoryIndex] = useState(-1)
@@ -15,7 +15,7 @@ export default function MacTerminal({ projects, profile, secrets, onAction, auto
 
   function submit(event) {
     event.preventDefault()
-    const output = runShell(value, { cwd, projects, profile, secrets })
+    const output = runShell(value, { cwd, projects, profile, secrets, incident })
     if (value.trim()) setHistory((current) => [...current, value])
     setHistoryIndex(-1)
     setValue('')
@@ -49,6 +49,11 @@ export default function MacTerminal({ projects, profile, secrets, onAction, auto
 
   return (
     <div className="mac-terminal" onClick={() => inputRef.current?.focus({ preventScroll: true })}>
+      {incident?.active && (
+        <div className="terminal-alert" role="status">
+          PAGER ALERT: Run &quot;kubectl describe pod&quot; or &quot;terraform plan&quot;, then &quot;resolve&quot;
+        </div>
+      )}
       <div className="terminal-log" ref={logRef} aria-live="polite">
         {lines.map((line, index) => <p key={index}>{line || '\u00a0'}</p>)}
       </div>

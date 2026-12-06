@@ -14,7 +14,16 @@ PROJECTS_PATH = ROOT / "portfolio-website" / "frontend" / "public" / "projects.j
 
 GUESTBOOK_START = "<!-- GUESTBOOK_START -->"
 GUESTBOOK_END = "<!-- GUESTBOOK_END -->"
+POLL_START = "<!-- POLL_START -->"
+POLL_END = "<!-- POLL_END -->"
 MAX_GUESTBOOK_ROWS = 12
+
+POLL_OPTIONS = [
+    "LangGraph Multi-Agent Evals",
+    "Azure OpenAI + Terraform Kit",
+    "Zero-Downtime AKS Blue/Green",
+    "MCP Security & Policy Server",
+]
 
 TOPIC_HINTS = {
     "terraform": ("Terraform & IaC", ["terraform", "iac", "hcl", "ansible", "azure"]),
@@ -134,6 +143,58 @@ def update_guestbook_markdown(content: str, new_row: str, max_rows: int = MAX_GU
         ]
     )
     return content[:start_idx] + table + content[end_idx:]
+
+
+def parse_poll_choice(title: str, body: str) -> str:
+    """Resolve a poll vote choice from Issue Form fields or issue title."""
+    fields = parse_form_fields(body)
+    candidate = (fields.get("vote choice") or fields.get("option") or title or "").lower()
+    for option in POLL_OPTIONS:
+        if option.lower() in candidate or any(tok in candidate for tok in option.lower().split() if len(tok) > 3):
+            return option
+    return POLL_OPTIONS[0]
+
+
+def render_poll_bar(count: int, total: int, width: int = 16) -> str:
+    pct = int(round((count / total) * 100)) if total > 0 else 0
+    filled = int(round((count / total) * width)) if total > 0 else 0
+    return f"`{'█' * filled}{'░' * (width - filled)}` **{pct}%** ({count})"
+
+
+def update_poll_markdown(content: str, choice: str) -> tuple[str, str]:
+    """Increment the chosen option inside POLL markers and redraw live tally bars."""
+    if POLL_START not in content or POLL_END not in content:
+        raise ValueError("Missing POLL markers in README.")
+
+    start_idx = content.index(POLL_START) + len(POLL_START)
+    end_idx = content.index(POLL_END)
+    block = content[start_idx:end_idx]
+
+    counts = {opt: 0 for opt in POLL_OPTIONS}
+    for line in block.splitlines():
+        for opt in POLL_OPTIONS:
+            if f"| **{opt}**" in line:
+                match = re.search(r"\((\d+)\)\s*\|", line)
+                if match:
+                    counts[opt] = int(match.group(1))
+
+    if choice in counts:
+        counts[choice] += 1
+
+    total = sum(counts.values())
+    rows = [
+        "",
+        "| Topic Deep-Dive | Live Votes | Vote Link |",
+        "| :-- | :-- | :-- |",
+    ]
+    for opt in POLL_OPTIONS:
+        encoded = opt.replace(" ", "+").replace("/", "%2F")
+        link = f"[➕ Vote](https://github.com/Shubhankart101/Shubhankart101/issues/new?template=poll-vote.yml&title=Vote%3A+{encoded})"
+        rows.append(f"| **{opt}** | {render_poll_bar(counts[opt], total)} | {link} |")
+    rows.extend(["", f"<sub>Total community votes recorded: **{total}** · powered by IssueOps</sub>", ""])
+
+    reply = f"Vote recorded for **{choice}**! Updated poll tally on `README.md` (`{counts[choice]}` votes, `{total}` total)."
+    return content[:start_idx] + "\n".join(rows) + content[end_idx:], reply
 
 
 def answer_concierge_issue(title: str, body: str, projects: list[dict] | None = None) -> str:

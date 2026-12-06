@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { buildArchitectureGraph } from '../data/concierge'
 
-export function ArchitectureMap({ projects = [], onSelectProject }) {
+export function ArchitectureMap({ projects = [], initialPillar = null, onSelectProject }) {
   const graph = useMemo(() => buildArchitectureGraph(projects), [projects])
-  const [activeId, setActiveId] = useState(() => graph[0]?.id || 'iac')
+  const [activeId, setActiveId] = useState(() => initialPillar || graph[0]?.id || 'iac')
   const selected = graph.find((node) => node.id === activeId) || graph[0]
 
   return (

@@ -86,6 +86,11 @@ query($login: String!, $cursor: String) {
       restrictedContributionsCount
       contributionCalendar {
         totalContributions
+        weeks {
+          contributionDays {
+            contributionCount
+          }
+        }
       }
     }
   }
@@ -202,6 +207,10 @@ def fetch_github_insights(username, token, excluded_language_repos=None):
         "commitsThisYear": int(contributions.get("totalCommitContributions") or 0)
         + int(contributions.get("restrictedContributionsCount") or 0),
         "contributionsLastYear": int(calendar.get("totalContributions") or 0),
+        "calendarWeeks": [
+            [int(day.get("contributionCount") or 0) for day in (week.get("contributionDays") or [])]
+            for week in (calendar.get("weeks") or [])[-26:]
+        ],
         "pullRequests": int((user_meta.get("pullRequests") or {}).get("totalCount") or 0),
         "issues": int((user_meta.get("issues") or {}).get("totalCount") or 0),
         "languages": sorted_languages,
@@ -524,6 +533,18 @@ def update_profile_svg_cards(
             license_name=license_name,
         )
         if write_fn(assets_path / "pins" / filename, pin_svg):
+            updated_count += 1
+
+    if insights.get("calendarWeeks"):
+        contrib_path = Path(assets_path).parent / "portfolio-website" / "frontend" / "public" / "contributions.json"
+        contrib_payload = json.dumps(
+            {
+                "totalContributions": insights["contributionsLastYear"],
+                "weeks": insights["calendarWeeks"],
+            },
+            indent=2,
+        ) + "\n"
+        if write_fn(contrib_path, contrib_payload):
             updated_count += 1
 
     return updated_count

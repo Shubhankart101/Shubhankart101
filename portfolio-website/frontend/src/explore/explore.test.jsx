@@ -33,6 +33,8 @@ vi.mock('../api.js', () => ({
   createContact: vi.fn(),
   getGuestbook: vi.fn(async () => [{ id: 'gb-seed', author: 'Ops Bot', badge: 'SYSTEM 7', note: 'Ready on deck.' }]),
   getPlatformStatus: vi.fn(async () => ({ status: 'ONLINE', sha: 'main', updatedAt: '' })),
+  getWorkflowHealth: vi.fn(async () => []),
+  getContributions: vi.fn(async () => null),
   getSpotifyData: vi.fn(() => new Promise(() => {})),
   getGithubRepos: vi.fn(),
 }))
@@ -445,5 +447,46 @@ describe('System 7 desktop', () => {
     expect(saverBtn).toBeInTheDocument()
     await user.click(saverBtn)
     expect(screen.queryByRole('button', { name: /starfield screensaver/i })).not.toBeInTheDocument()
+  })
+
+  it('runs 3AM outage drill commands in MacTerminal and renders Platform Telemetry & TraceStepper in System 7', async () => {
+    const user = userEvent.setup()
+
+    // Shell 3AM drill flow: trigger -> inspect logs -> resolve.
+    const drillStart = runShell('drill', { projects })
+    expect(drillStart.action).toEqual({ type: 'startIncident', id: 'aks-oom' })
+    const logs = runShell('kubectl describe pod', { projects, incident: { active: true, scenarioId: 'aks-oom' } })
+    expect(logs.lines.join(' ')).toContain('Exit Code: 137')
+    const resolved = runShell('resolve', { projects, incident: { active: true, scenarioId: 'aks-oom' } })
+    expect(resolved.action).toEqual({ type: 'resolveIncident' })
+
+    const onTriggerIncident = vi.fn()
+    render(
+      <System7
+        projects={projects}
+        profile={profile}
+        resumeUrl="/RESUME.pdf"
+        browserSlug="DevTrack"
+        onTriggerIncident={onTriggerIncident}
+        onOpenProject={vi.fn()}
+      />,
+    )
+
+    // System 7 browser window shows TraceStepper controls and advances node steps.
+    const browserWin = screen.getByRole('region', { name: 'Project: DevTrack' })
+    expect(browserWin).toHaveTextContent('ingress.validate')
+    await user.click(browserWin.querySelector('.s7-trace button:nth-child(3)')) // Next step
+    expect(browserWin).toHaveTextContent('domain.execute')
+
+    // Platform Telemetry window opens via File menu.
+    await user.click(screen.getByRole('button', { name: 'File' }))
+    await user.click(screen.getByRole('button', { name: 'Platform Telemetry' }))
+    expect(screen.getByRole('region', { name: 'Platform Telemetry' })).toHaveTextContent('azurerm_static_web_app')
+
+    // 3AM Outage Drill triggers incident handler & opens MacTerminal.
+    await user.click(screen.getByRole('button', { name: 'File' }))
+    await user.click(screen.getByRole('button', { name: '3AM Outage Drill' }))
+    expect(onTriggerIncident).toHaveBeenCalledOnce()
+    expect(screen.getByRole('region', { name: 'MacTerminal' })).toBeInTheDocument()
   })
 })

@@ -58,6 +58,9 @@ export function Macintosh() {
               browserSlug={desk.browserSlug}
               request={desk.macRequest}
               secrets={desk.unlockedSecrets}
+              incident={desk.incident}
+              onTriggerIncident={desk.triggerIncident}
+              onResolveIncident={desk.resolveIncident}
               onUnlockSecret={desk.unlockSecret}
               onOpenProject={desk.insertDisk}
               onEject={desk.eject}

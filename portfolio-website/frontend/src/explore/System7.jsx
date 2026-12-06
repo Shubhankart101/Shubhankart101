@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { TraceStepper } from '../components/TraceStepper.jsx'
 import { ApproachApp, CredentialsApp, GitHubApp, MailApp, MusicApp, ProjectsApp } from './apps.jsx'
 import { about, buildCaseStudy, career } from './content.js'
 import MacTerminal from './MacTerminal.jsx'
-import { ActivityMonitorApp, ArchitectureApp, CalculatorApp, GuestbookApp, PaintApp } from './s7Extras.jsx'
+import { ActivityMonitorApp, ArchitectureApp, CalculatorApp, GuestbookApp, PaintApp, TelemetryApp } from './s7Extras.jsx'
 import { IconButton } from './s7kit.jsx'
 import { sound } from './sound.js'
 
@@ -36,7 +37,8 @@ const windowDefaults = {
   guestbook: { title: 'Desk Guestbook', w: 420, h: 320 },
   paint: { title: 'Pixel Paint', w: 310, h: 320 },
   calc: { title: 'Calculator', w: 220, h: 260 },
-  monitor: { title: 'Activity Monitor', w: 360, h: 330 },
+  monitor: { title: 'Activity Monitor', w: 380, h: 350 },
+  telemetry: { title: 'Platform Telemetry', w: 450, h: 330 },
   resume: { title: 'Resume', w: 340, h: 230 },
   credentials: { title: 'Credentials', w: 480, h: 330 },
   terminal: { title: 'MacTerminal', w: 470, h: 290 },
@@ -61,6 +63,9 @@ export default function System7({
   browserSlug,
   request,
   secrets = [],
+  incident,
+  onTriggerIncident,
+  onResolveIncident,
   onUnlockSecret,
   onOpenProject,
   onEject,
@@ -175,6 +180,8 @@ export default function System7({
     if (action.type === 'openResume') openWindow('resume')
     if (action.type === 'openWindow' && windowDefaults[action.id]) openWindow(action.id)
     if (action.type === 'secret') onUnlockSecret?.(action.id)
+    if (action.type === 'startIncident') onTriggerIncident?.(action.id)
+    if (action.type === 'resolveIncident') onResolveIncident?.()
   }
 
   function renderContent(win) {
@@ -228,8 +235,28 @@ export default function System7({
     if (kind === 'guestbook') return <GuestbookApp />
     if (kind === 'paint') return <PaintApp />
     if (kind === 'calc') return <CalculatorApp />
-    if (kind === 'monitor') return <ActivityMonitorApp secrets={secrets} />
-    if (kind === 'terminal') return <MacTerminal projects={projects} profile={profile} secrets={secrets} onAction={handleTerminalAction} />
+    if (kind === 'telemetry') return <TelemetryApp />
+    if (kind === 'monitor') {
+      return (
+        <ActivityMonitorApp
+          secrets={secrets}
+          incident={incident}
+          onTriggerIncident={onTriggerIncident}
+          onResolveIncident={onResolveIncident}
+        />
+      )
+    }
+    if (kind === 'terminal') {
+      return (
+        <MacTerminal
+          projects={projects}
+          profile={profile}
+          secrets={secrets}
+          incident={incident}
+          onAction={handleTerminalAction}
+        />
+      )
+    }
     if (kind === 'trash') {
       return (
         <div className="s7-doc">
@@ -272,6 +299,7 @@ export default function System7({
                 <div><dt>Outcome</dt><dd>{study.outcome}</dd></div>
               </dl>
             )}
+            <TraceStepper key={project.slug} project={project} compact />
             <p className="s7-actions">
               <a className="s7-button" href={project.repo_url} target="_blank" rel="noreferrer">Open repository ↗</a>
               <button className="s7-button" type="button" onClick={() => closeWindow('browser')}>Eject disk</button>
@@ -313,8 +341,10 @@ export default function System7({
               <button type="button" onClick={() => openWindow('terminal')}>New MacTerminal</button>
               <button type="button" onClick={() => openWindow('map')}>Architecture Map</button>
               <button type="button" onClick={() => openWindow('guestbook')}>Desk Guestbook</button>
+              <button type="button" onClick={() => openWindow('telemetry')}>Platform Telemetry</button>
               <button type="button" onClick={() => openWindow('paint')}>Pixel Paint</button>
               <button type="button" onClick={() => openWindow('calc')}>Calculator</button>
+              <button type="button" onClick={() => { onTriggerIncident?.(); openWindow('terminal') }}>3AM Outage Drill</button>
             </div>
           )}
         </div>

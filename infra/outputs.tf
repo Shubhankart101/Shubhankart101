@@ -15,3 +15,8 @@ output "deployment_token" {
   value       = azurerm_static_web_app.portfolio.api_key
   sensitive   = true
 }
+
+output "guestbook_storage_account" {
+  description = "Azure Storage Account hosting the persistent guestbook table."
+  value       = var.enable_guestbook_storage ? azurerm_storage_account.guestbook[0].name : null
+}

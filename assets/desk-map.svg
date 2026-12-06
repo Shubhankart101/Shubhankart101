@@ -1,0 +1,82 @@
+<svg width="1120" height="330" viewBox="0 0 1120 330" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="desk-map-title desk-map-desc">
+  <title id="desk-map-title">Interactive 3D Retro Desk Map &amp; Secrets Legend</title>
+  <desc id="desk-map-desc">Visual map of clickable 3D props in the Azure Static Web Apps portfolio: Macintosh System 7, 30 Floppy Disks, CRT Arcade, Radio, Coffee Mug, Phone, and 5 Secrets.</desc>
+  <defs>
+    <linearGradient id="dm-bg" x1="0" y1="0" x2="1120" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#131c28"/>
+    </linearGradient>
+    <pattern id="dm-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#26313f" stroke-width="0.6" stroke-opacity="0.4"/>
+    </pattern>
+  </defs>
+
+  <rect x="1" y="1" width="1118" height="328" rx="14" fill="url(#dm-bg)" stroke="#30363d" stroke-width="1.2"/>
+  <rect x="1" y="1" width="1118" height="328" rx="14" fill="url(#dm-grid)"/>
+  <rect x="1" y="1" width="1118" height="4" rx="2" fill="#58d1c5"/>
+
+  <text x="36" y="42" fill="#e6edf3" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700">3D Retro Cubicle &amp; System 7 Scavenger Map</text>
+  <text x="36" y="64" fill="#9da7b3" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5">Every object on the Azure Static Web Apps desk responds — find all 5 secrets to mint the Golden Release Disk.</text>
+
+  <!-- Node 1: Macintosh -->
+  <g transform="translate(36, 86)">
+    <rect width="330" height="104" rx="10" fill="#161b22" stroke="#58d1c5" stroke-width="1.2"/>
+    <circle cx="20" cy="24" r="5" fill="#58d1c5"/>
+    <text x="34" y="28" fill="#ffffff" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Macintosh + System 7 OS</text>
+    <text x="20" y="52" fill="#9da7b3" font-family="ui-monospace, Consolas, monospace" font-size="11.5">MacTerminal: neofetch, ask "&lt;q&gt;", secrets</text>
+    <text x="20" y="72" fill="#9da7b3" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Apps: Paint, Calc, Activity Monitor, Map</text>
+    <text x="20" y="92" fill="#f6c344" font-family="ui-monospace, Consolas, monospace" font-size="11">Secret #1: run sudo rm -rf /</text>
+  </g>
+
+  <!-- Node 2: Floppy Rack -->
+  <g transform="translate(394, 86)">
+    <rect width="330" height="104" rx="10" fill="#161b22" stroke="#f0883e" stroke-width="1.2"/>
+    <circle cx="20" cy="24" r="5" fill="#f0883e"/>
+    <text x="34" y="28" fill="#ffffff" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Orange Floppy Rack (29+1 Disks)</text>
+    <text x="20" y="52" fill="#9da7b3" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Click any 3.5" disk to fly into drive A:</text>
+    <text x="20" y="72" fill="#9da7b3" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Loads Problem / Arch / Outcome brief</text>
+    <text x="20" y="92" fill="#f6c344" font-family="ui-monospace, Consolas, monospace" font-size="11">5/5 Secrets -> Golden Disk unlocks</text>
+  </g>
+
+  <!-- Node 3: CRT Arcade + Radio -->
+  <g transform="translate(752, 86)">
+    <rect width="330" height="104" rx="10" fill="#161b22" stroke="#63b3ed" stroke-width="1.2"/>
+    <circle cx="20" cy="24" r="5" fill="#63b3ed"/>
+    <text x="34" y="28" fill="#ffffff" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700">CRT TV Arcade &amp; ST-FM Radio</text>
+    <text x="20" y="52" fill="#9da7b3" font-family="ui-monospace, Consolas, monospace" font-size="11.5">3 Carts: Snake, Bricks, Deploy Ops</text>
+    <text x="20" y="72" fill="#9da7b3" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Radio streams Spotify + nods Shelf Bot</text>
+    <text x="20" y="92" fill="#f6c344" font-family="ui-monospace, Consolas, monospace" font-size="11">Secret #2: start any CRT cartridge</text>
+  </g>
+
+  <!-- Node 4: Mug & Sticky Notes -->
+  <g transform="translate(36, 206)">
+    <rect width="330" height="98" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.2"/>
+    <circle cx="20" cy="24" r="5" fill="#3fb950"/>
+    <text x="34" y="28" fill="#ffffff" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700">/dev/coffee Mug &amp; Sticky Notes</text>
+    <text x="20" y="52" fill="#9da7b3" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Click mug to sip + burst rising steam</text>
+    <text x="20" y="70" fill="#9da7b3" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Click wall Post-its to flip ops notes</text>
+    <text x="20" y="88" fill="#f6c344" font-family="ui-monospace, Consolas, monospace" font-size="11">Secret #3: sip /dev/coffee</text>
+  </g>
+
+  <!-- Node 5: Desk Lamp & Window -->
+  <g transform="translate(394, 206)">
+    <rect width="330" height="98" rx="10" fill="#161b22" stroke="#d2a8ff" stroke-width="1.2"/>
+    <circle cx="20" cy="24" r="5" fill="#d2a8ff"/>
+    <text x="34" y="28" fill="#ffffff" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Desk Lamp &amp; Live Skyline</text>
+    <text x="20" y="52" fill="#9da7b3" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Skyline shifts morning / day / dusk / night</text>
+    <text x="20" y="70" fill="#9da7b3" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Lamp off boosts teal CRT monitor glow</text>
+    <text x="20" y="88" fill="#f6c344" font-family="ui-monospace, Consolas, monospace" font-size="11">Secret #4: toggle Lamp (or L key)</text>
+  </g>
+
+  <!-- Node 6: Bookshelf & Ambience -->
+  <g transform="translate(752, 206)">
+    <rect width="330" height="98" rx="10" fill="#161b22" stroke="#f778ba" stroke-width="1.2"/>
+    <circle cx="20" cy="24" r="5" fill="#f778ba">
+      <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="34" y="28" fill="#ffffff" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Shelf Props, Phone &amp; Rain Audio</text>
+    <text x="20" y="52" fill="#9da7b3" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Poke Rocket / Planet / Robot / Binders</text>
+    <text x="20" y="70" fill="#9da7b3" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Toggle Rain HUD for Web Audio ambience</text>
+    <text x="20" y="88" fill="#f6c344" font-family="ui-monospace, Consolas, monospace" font-size="11">Secret #5: poke any shelf toy</text>
+  </g>
+</svg>

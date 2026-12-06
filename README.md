@@ -5,16 +5,27 @@
 </p>
 
 <p align="center">
-  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net"><img src="https://img.shields.io/badge/Live_Site-Interactive_Retro_Desk-b3201b?style=for-the-badge&logo=microsoftazure&logoColor=white" alt="Open the live interactive retro desk portfolio on Azure" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/"><img src="https://img.shields.io/badge/🖥️_3D_Retro_Desk-Launch_System_7-b3201b?style=for-the-badge&logo=microsoftazure&logoColor=white" alt="Launch 3D Retro Desk & System 7 OS on Azure" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1"><img src="https://img.shields.io/badge/🌐_Legacy_View-Classic_Portfolio-0b6f6f?style=for-the-badge&logo=react&logoColor=white" alt="Open Legacy Portfolio View" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#architecture"><img src="https://img.shields.io/badge/🧩_Topology-Architecture_Map-1f6feb?style=for-the-badge" alt="Open Interactive Architecture Map" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#guestbook"><img src="https://img.shields.io/badge/💬_Guestbook-Sign_Live-2ea44f?style=for-the-badge" alt="Sign the Live Retro Guestbook" /></a>
 </p>
 
 <p align="center">
+  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/deploy-azure-static-web-app.yml"><img src="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/deploy-azure-static-web-app.yml/badge.svg" alt="Deploy portfolio to Azure Static Web Apps" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/e2e-smoke.yml"><img src="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/e2e-smoke.yml/badge.svg" alt="Portfolio Browser Smoke Tests" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-repository-stats.yml"><img src="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-repository-stats.yml/badge.svg" alt="Update Repository Stats" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-spotify.yml"><img src="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-spotify.yml/badge.svg" alt="Update Spotify Card" /></a>
+</p>
+
+<p align="center">
+  <a href="#-interactive-3d-desk--system-7-explorer"><img src="https://img.shields.io/badge/🕹️_3D_Desk_Guide-0d1117?style=flat-square" alt="Jump to 3D Desk Guide" /></a>
   <a href="#-github-snapshot"><img src="https://img.shields.io/badge/📊_Snapshot-0d1117?style=flat-square" alt="Jump to GitHub Snapshot" /></a>
   <a href="#-top-repositories"><img src="https://img.shields.io/badge/📌_Projects-0d1117?style=flat-square" alt="Jump to Top Repositories" /></a>
   <a href="#-interactive-architecture--ecosystem-map"><img src="https://img.shields.io/badge/🧩_Architecture-0d1117?style=flat-square" alt="Jump to Architecture Map" /></a>
-  <a href="#-cloud--ai-quick-quiz"><img src="https://img.shields.io/badge/⚡_Ops_Quiz-0d1117?style=flat-square" alt="Jump to Quick Quiz" /></a>
+  <a href="#-interactive-ops--ai-triage-simulator"><img src="https://img.shields.io/badge/⚡_Triage_Lab-0d1117?style=flat-square" alt="Jump to Interactive Ops & AI Triage Simulator" /></a>
   <a href="#-on-repeat"><img src="https://img.shields.io/badge/🎧_Spotify_Deck-1DB954?style=flat-square&logo=spotify&logoColor=white" alt="Jump to Spotify Deck" /></a>
-  <a href="#-guestbook--connect"><img src="https://img.shields.io/badge/💬_Guestbook-1f6feb?style=flat-square" alt="Jump to Guestbook" /></a>
+  <a href="#-guestbook--connect"><img src="https://img.shields.io/badge/💬_Visitor_Wall-1f6feb?style=flat-square" alt="Jump to Guestbook Visitor Wall" /></a>
 </p>
 
 # Hi, I'm Shubhankar 👋🏾 👨🏽‍💻
@@ -63,6 +74,53 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 - 🏍️ Outside work: technical blogging, horology, motorcycle restoration, adventure touring & exploring cuisines
 
 <br clear="both" />
+
+---
+
+## 🕹️ Interactive 3D Desk & System 7 Explorer
+
+<p align="center">
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/">
+    <img width="100%" src="assets/desk-map.svg" alt="Interactive map of clickable props and System 7 secrets inside the 3D portfolio" />
+  </a>
+</p>
+
+<details>
+<summary><strong>🕵️ 5 Desk Secrets &amp; Golden Floppy Scavenger Hunt (click to inspect spoiler hints)</strong></summary>
+
+1. **Night Shift (`lamp`)** — Toggle the beige desk lamp off/on (or press `L`) to see the teal monitor cast ambient glow into the dark cubicle.
+2. **Caffeine Fix (`coffee`)** — Click `/dev/coffee` on the left side of the desk blotter to sip and trigger rising steam puffs.
+3. **Zero Gravity (`shelf`)** — Click the Rocket, Planet, or Robot on the right wooden bookshelf (note: the Robot also nods when ST-FM Radio plays).
+4. **CRT Operator (`arcade`)** — Insert `Snake`, `Bricks`, or `Deploy Ops` into the console and press `Space` / Start on the CRT TV.
+5. **Brave Sysadmin (`terminal`)** — Open `MacTerminal` inside System 7 and dare to run `sudo rm -rf /`.
+
+> Unlock all **5/5** (`★ 5/5` HUD badge) to mint **`MinistryOfDevOpsGold`**, a metallic golden release disk on the floppy rack.
+
+</details>
+
+<details>
+<summary><strong>💻 MacTerminal.app CLI &amp; System 7 Desk Accessories Cheat-Sheet</strong></summary>
+
+Inside [System 7](https://mango-grass-0add8fa00.8.azurestaticapps.net/), open **MacTerminal** (with `Tab` autocomplete) or use **File / View / Help** menus:
+
+```bash
+# Portfolio Concierge & Live Telemetry
+ask "Which repositories use LangGraph or MCP?"
+secrets                  # check 5/5 desk scavenger hunt progress
+guestbook                # open Retro Guestbook window synced with Legacy view
+status                   # inspect platform & featured catalog telemetry
+
+# Virtual DevOps Environment
+neofetch                 # workstation & experience specs
+terraform plan           # preview portfolio IaC modules
+kubectl get pods         # inspect simulated workloads
+open DevTrack            # fly the floppy disk physically into drive A:
+```
+
+- **View Menu Themes:** Switch System 7 live between **Classic Teal**, **Green UNIX**, and **Amber CRT**, or launch the **Starfield Screensaver**.
+- **Built-in Apps:** **Pixel Paint** (16×16 sketchpad with PNG export), **Calculator**, **Activity Monitor**, **Architecture Map**, and **Trash** cleanup Easter egg.
+
+</details>
 
 ---
 
@@ -383,9 +441,9 @@ flowchart LR
 
 </details>
 
-## ⚡ Cloud & AI Quick Quiz
+## ⚡ Interactive Ops & AI Triage Simulator
 
-*Test your production instincts right here — expand each card to compare with my field playbook:*
+*Test your production instincts right here — expand each incident card to compare with my field playbook (or practice in the [Legacy View Runbooks](https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#credentials)):*
 
 <details>
 <summary><strong>1. Terraform State Drift: A resource was hotfixed manually in Azure Portal — how do you reconcile without recreating prod?</strong></summary>
@@ -411,6 +469,37 @@ flowchart LR
 1. Enforce bounded recursion/step budgets (`BoundedGraphRunner`), explicit tool output schemas, and timeout guards.
 2. Separate durable thread memory from retrieved evidence (`IsolatedThreadMemory` + `LocalTop-KRetriever`) with citation checks before final synthesis.
 3. Gate prompts and retrieval precision with automated eval suites on every CI run. *(See [production-rag-qa](https://github.com/Shubhankart101/production-rag-qa) &amp; [DiscoverAndUseLocalMCP](https://github.com/Shubhankart101/DiscoverAndUseLocalMCP))*
+
+</details>
+
+<details>
+<summary><strong>4. CI/CD Deployment Blocked by Secret Scanning &amp; Key Rotation: A legacy pipeline baked a connection string into build output. Fix?</strong></summary>
+
+1. Revoke/rotate the exposed credential immediately — deleting a commit alone never rotates leaked secrets.
+2. Move secrets to Azure Key Vault / OIDC workload federation so CI pipelines mint short-lived tokens instead of static keys.
+3. Enforce pre-commit + push-protection scanners across GitHub Actions / GitLab CI. *(See [GitlabForDevOpsRepoForNotes](https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes))*
+
+</details>
+
+<details>
+<summary><strong>5. High-Throughput API Latency Spike: `.NET` / Django endpoints timeout under burst load while DB CPU hovers at 15%. Root cause?</strong></summary>
+
+1. Check connection pool exhaustion and chatty N+1 queries (EF Core `.AsNoTracking()` + eager loading / Django `select_related` & `prefetch_related`).
+2. Add structured p95 telemetry + cancellation token propagation so upstream disconnects abort stale DB queries quickly.
+3. Introduce idempotent retries with backoff for downstream dependencies. *(See [WEB_API_L3](https://github.com/Shubhankart101/WEB_API_L3) &amp; [DevTrack](https://github.com/Shubhankart101/DevTrack))*
+
+</details>
+
+<details>
+<summary><strong>🧭 Stack Architecture Selector: Quick Reference Matrix</strong></summary>
+
+| Use Case | Primary Stack | Reference Repo |
+|:--|:--|:--|
+| Multi-environment Cloud Provisioning | Terraform · Azure · Workload Identity | [TerraformRepoForNotes](https://github.com/Shubhankart101/TerraformRepoForNotes) |
+| Configuration & Fleet Compliance | Ansible · GenAI Playbook Gen · PowerShell | [AnsibleForDevOpsRepoForNotes](https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes) |
+| Grounded Q&amp;A &amp; Evaluation Gates | LangGraph · RAG · Citation Metrics | [production-rag-qa](https://github.com/Shubhankart101/production-rag-qa) |
+| Local AI Tool Discovery &amp; Tracing | FastMCP · Stdio · Bounded Dispatch | [DiscoverAndUseLocalMCP](https://github.com/Shubhankart101/DiscoverAndUseLocalMCP) |
+| High-Integrity Core REST Services | .NET 8/9 Clean Arch · Django · FastAPI | [WEB_API_L3](https://github.com/Shubhankart101/WEB_API_L3) · [SubLedger](https://github.com/Shubhankart101/SubLedger) |
 
 </details>
 
@@ -509,15 +598,23 @@ flowchart LR
 
 ## 💬 Guestbook & Connect
 
-*Say hi, drop a topic you'd like to collaborate on, or ping me directly — each button pre-fills an interactive prompt:*
+*Sign the README Visitor Wall directly via **GitHub IssueOps** (automatically sanitized, added below, and acknowledged by bot) — or try the [Live Web Guestbook](https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#guestbook):*
 
 <p align="center">
-  <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?title=Guestbook%3A+Hi+Shubhankar!&body=**Name%20/%20Handle%3A**%20%0A**Where%20from%3A**%20%0A**Favorite%20project%20here%3A**%20%0A**Message%3A**%20"><img src="https://img.shields.io/badge/👋_Sign_Guestbook-Hello!-1DB954?style=for-the-badge&logo=github&logoColor=white" alt="Sign Guestbook via GitHub Issue" /></a>
-  <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?title=Ask%3A+Cloud+%2F+DevOps+%2F+Agentic+AI&body=**Topic%3A**%20(Azure%20%2F%20Terraform%20%2F%20Kubernetes%20%2F%20Agentic%20AI)%0A**Question%3A**%20"><img src="https://img.shields.io/badge/💡_Ask_Me-Cloud_%26_AI-1f6feb?style=for-the-badge&logo=github&logoColor=white" alt="Ask a Cloud or AI Question" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?template=guestbook.yml"><img src="https://img.shields.io/badge/👋_Sign_README_Guestbook-Bot_Adds_Below!-1DB954?style=for-the-badge&logo=github&logoColor=white" alt="Sign README Guestbook via IssueOps" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?template=ask-concierge.yml"><img src="https://img.shields.io/badge/🤖_Ask_Concierge-Auto_Reply-1f6feb?style=for-the-badge&logo=github&logoColor=white" alt="Ask Portfolio Concierge via IssueOps" /></a>
   <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?title=Collab%3A+Let%27s+Build+Something&body=**Area%3A**%20%0A**Idea%3A**%20"><img src="https://img.shields.io/badge/🤝_Collaborate-Open_Idea-8A2BE2?style=for-the-badge&logo=github&logoColor=white" alt="Propose Collaboration" /></a>
   <a href="https://github.com/Shubhankart101/Shubhankart101/stargazers"><img src="https://img.shields.io/badge/⭐_Star_Profile-Support-F59E0B?style=for-the-badge&logo=github&logoColor=white" alt="Star this GitHub profile repo" /></a>
   <a href="mailto:shubhankar.thapliyal@gmail.com?subject=Reaching%20out%20from%20your%20GitHub%20profile"><img src="https://img.shields.io/badge/✉️_Email_Direct-Connect-0A66C2?style=for-the-badge&logo=gmail&logoColor=white" alt="Send Email" /></a>
 </p>
+
+### ✍️ Visitor Wall *(live IssueOps feed — latest 12 signatures)*
+
+<!-- GUESTBOOK_START -->
+| Visitor | Tag | Message | Date |
+| :-- | :-- | :-- | :-- |
+| [@Shubhankart101](https://github.com/Shubhankart101) | `Author` | Welcome! Click "Sign README Guestbook" above to appear here automatically, or explore the 3D Mac desk. | 2026-12-07 |
+<!-- GUESTBOOK_END -->
 
 ---
 

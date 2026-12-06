@@ -1,0 +1,33 @@
+name: Guestbook Signature
+description: Sign the Visitor Wall on Shubhankar's GitHub profile README (automated via GitHub Actions).
+title: "Guestbook: Hi Shubhankar!"
+labels: ["guestbook"]
+body:
+  - type: dropdown
+    id: role
+    attributes:
+      label: Role or Tag
+      description: Optional tag shown next to your GitHub handle.
+      options:
+        - Engineer
+        - DevOps / SRE
+        - AI / ML Builder
+        - Recruiter / Hiring Lead
+        - Visitor
+    validations:
+      required: false
+  - type: input
+    id: favorite
+    attributes:
+      label: Favorite Project Here
+      placeholder: e.g. DevTrack, production-rag-qa, Retro 3D Desk
+    validations:
+      required: false
+  - type: textarea
+    id: message
+    attributes:
+      label: Message
+      description: Your short note will automatically be sanitized and appended to the Visitor Wall in README.md.
+      placeholder: Dropped by your retro 3D Macintosh portfolio — loved MacTerminal!
+    validations:
+      required: true

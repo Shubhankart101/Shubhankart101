@@ -1,0 +1,25 @@
+name: Ask Portfolio Concierge
+description: Ask about Shubhankar's Azure, Terraform, Kubernetes, .NET, or Agentic RAG/MCP projects.
+title: "Ask: "
+labels: ["ask-concierge"]
+body:
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options:
+        - Azure & Terraform IaC
+        - Kubernetes & CI/CD
+        - Agentic AI, RAG & MCP
+        - Python (Django / FastAPI) & .NET
+        - Forward Deployment Engineering
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: An automated workflow replies with matching repositories, stack details, and quick-clone commands.
+      placeholder: Which repositories demonstrate LangGraph state management or Terraform CI gates?
+    validations:
+      required: true

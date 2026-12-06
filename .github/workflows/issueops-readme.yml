@@ -1,0 +1,87 @@
+name: Interactive README IssueOps
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  handle-readme-issueops:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.issue.pull_request == null &&
+      (
+        contains(github.event.issue.labels.*.name, 'guestbook') ||
+        contains(github.event.issue.labels.*.name, 'ask-concierge') ||
+        startsWith(github.event.issue.title, 'Guestbook:') ||
+        startsWith(github.event.issue.title, 'Ask:')
+      )
+    steps:
+      - name: Checkout profile
+        uses: actions/checkout@v4
+
+      - name: Process IssueOps safely
+        id: issueops
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+          IS_GUESTBOOK: ${{ contains(github.event.issue.labels.*.name, 'guestbook') || startsWith(github.event.issue.title, 'Guestbook:') }}
+        shell: python
+        run: |
+          import os
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, ".")
+          from scripts.issueops_readme import (
+              README_PATH,
+              answer_concierge_issue,
+              build_guestbook_row,
+              update_guestbook_markdown,
+          )
+
+          title = os.environ.get("ISSUE_TITLE", "")
+          body = os.environ.get("ISSUE_BODY", "")
+          author = os.environ.get("ISSUE_USER", "visitor")
+          is_guestbook = os.environ.get("IS_GUESTBOOK", "").lower() == "true"
+
+          if is_guestbook:
+              row, reply = build_guestbook_row(author=author, body=body)
+              updated = update_guestbook_markdown(README_PATH.read_text(encoding="utf-8"), row)
+              README_PATH.write_text(updated, encoding="utf-8")
+              mode = "guestbook"
+          else:
+              reply = answer_concierge_issue(title=title, body=body)
+              mode = "concierge"
+
+          Path("/tmp/issueops_reply.md").write_text(reply, encoding="utf-8")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"mode={mode}\n")
+
+      - name: Commit Guestbook signature
+        if: steps.issueops.outputs.mode == 'guestbook'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(guestbook): add README visitor signature"
+          git push
+
+      - name: Reply on issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+          MODE: ${{ steps.issueops.outputs.mode }}
+        shell: bash
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body-file /tmp/issueops_reply.md
+          if [ "$MODE" = "guestbook" ]; then
+            gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason completed
+          fi

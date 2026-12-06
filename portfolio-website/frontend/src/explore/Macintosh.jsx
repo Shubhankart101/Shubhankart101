@@ -1,9 +1,8 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { htmlScreenEventHandlers } from './focus.js'
-import { MONO_FONT, Part, PIXEL_FONT, Prop, RoundPart, useCanvasReady, useCanvasTexture, useDesk } from './kit.jsx'
+import { DeskHtml, MONO_FONT, Part, PIXEL_FONT, Prop, RoundPart, useCanvasReady, useCanvasTexture, useDesk } from './kit.jsx'
 import System7, { SCREEN_W } from './System7.jsx'
 
 export const MAC_POSITION = new THREE.Vector3(0, 0, -0.18)
@@ -41,27 +40,27 @@ export function Macintosh() {
             <planeGeometry args={[SCREEN_WIDTH, SCREEN_WIDTH * 0.75]} />
             <meshBasicMaterial color="#0b6f6f" toneMapped={false} />
           </mesh>
-          {ready && <Html
+          {ready && <DeskHtml
             transform
             position={[0, 0, 0.007]}
             distanceFactor={(SCREEN_WIDTH * 400) / SCREEN_W}
             zIndexRange={[30, 10]}
             pointerEvents={focused ? 'auto' : 'none'}
             className="mac-screen-html"
+            visible={showScreen}
+            wrapperProps={{ inert: !focused, ...htmlScreenEventHandlers }}
           >
-            <div inert={!focused} style={{ visibility: showScreen ? 'visible' : 'hidden' }} {...htmlScreenEventHandlers}>
-              <System7
-                projects={desk.projects}
-                profile={desk.profile}
-                resumeUrl={desk.resumeUrl}
-                browserSlug={desk.browserSlug}
-                request={desk.macRequest}
-                onOpenProject={desk.insertDisk}
-                onEject={desk.eject}
-                onShutDown={desk.back}
-              />
-            </div>
-          </Html>}
+            <System7
+              projects={desk.projects}
+              profile={desk.profile}
+              resumeUrl={desk.resumeUrl}
+              browserSlug={desk.browserSlug}
+              request={desk.macRequest}
+              onOpenProject={desk.insertDisk}
+              onEject={desk.eject}
+              onShutDown={desk.back}
+            />
+          </DeskHtml>}
         </group>
         <Part position={[SLOT_OFFSET.x, SLOT_OFFSET.y, 0.241]} geometry={<boxGeometry args={[0.13, 0.012, 0.006]} />} color="#1e1b18" />
         <Part position={[-0.16, 0.14, 0.241]} geometry={<boxGeometry args={[0.03, 0.03, 0.004]} />} color="#008080" />

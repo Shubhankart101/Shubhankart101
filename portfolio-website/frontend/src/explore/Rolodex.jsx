@@ -1,6 +1,5 @@
-import { Html } from '@react-three/drei'
 import { htmlScreenEventHandlers } from './focus.js'
-import { Part, Prop, useCanvasReady, useDesk } from './kit.jsx'
+import { DeskHtml, Part, Prop, useCanvasReady, useDesk } from './kit.jsx'
 import RolodexCard from './RolodexCard.jsx'
 
 const CARD_PX = 360
@@ -32,9 +31,17 @@ export function Rolodex() {
             <planeGeometry args={[CARD_WIDTH, 0.165]} />
             <meshStandardMaterial color="#fbf7e8" />
           </mesh>
-          {ready && <Html transform position={[0, 0, 0.001]} distanceFactor={(CARD_WIDTH * 400) / CARD_PX} zIndexRange={[30, 10]} pointerEvents={focused ? 'auto' : 'none'}>
-            <div inert={!focused} style={{ visibility: showCard ? 'visible' : 'hidden' }} {...htmlScreenEventHandlers}><RolodexCard profile={desk.profile} resumeUrl={desk.resumeUrl} projectCount={desk.projects.length} /></div>
-          </Html>}
+          {ready && <DeskHtml
+            transform
+            position={[0, 0, 0.001]}
+            distanceFactor={(CARD_WIDTH * 400) / CARD_PX}
+            zIndexRange={[30, 10]}
+            pointerEvents={focused ? 'auto' : 'none'}
+            visible={showCard}
+            wrapperProps={{ inert: !focused, ...htmlScreenEventHandlers }}
+          >
+            <RolodexCard profile={desk.profile} resumeUrl={desk.resumeUrl} projectCount={desk.projects.length} />
+          </DeskHtml>}
         </group>
       </Prop>
     </group>

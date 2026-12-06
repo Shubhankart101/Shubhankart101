@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html, Outlines, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
@@ -115,4 +115,45 @@ export function useCanvasReady() {
     setReady(true)
   })
   return ready
+}
+
+function PortalCommitBridge({ invalidate, onCommit, children }) {
+  useLayoutEffect(() => {
+    invalidate()
+    onCommit()
+  }, [invalidate, onCommit])
+  return children
+}
+
+function AfterFrame({ onFrame }) {
+  const invalidate = useThree((state) => state.invalidate)
+  useLayoutEffect(() => { invalidate() }, [invalidate])
+  useFrame((state) => {
+    if (state.size.width > 0 && state.size.height > 0) onFrame()
+  })
+  return null
+}
+
+// In frameloop="demand", drei's <Html transform> mounts its portal asynchronously via createRoot,
+// so its transform refs can still be null during the initial frame. Keep the overlay hidden until
+// after the portal commits and one R3F frame computes its CSS 3D matrix.
+export function DeskHtml({ visible = true, children, wrapperStyle, wrapperProps, ...props }) {
+  const invalidate = useThree((state) => state.invalidate)
+  const [portalMounted, setPortalMounted] = useState(false)
+  const [transformed, setTransformed] = useState(false)
+  const handleCommit = useCallback(() => setPortalMounted(true), [])
+  const handleFrame = useCallback(() => setTransformed(true), [])
+
+  return (
+    <>
+      <Html {...props}>
+        <PortalCommitBridge invalidate={invalidate} onCommit={handleCommit}>
+          <div {...wrapperProps} style={{ ...wrapperStyle, visibility: visible && transformed ? 'visible' : 'hidden' }}>
+            {children}
+          </div>
+        </PortalCommitBridge>
+      </Html>
+      {portalMounted && !transformed && <AfterFrame onFrame={handleFrame} />}
+    </>
+  )
 }

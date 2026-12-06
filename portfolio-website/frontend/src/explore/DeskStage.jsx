@@ -9,9 +9,11 @@ import { FloppyRack, Keyboard, Macintosh, Mouse, RACK_SIZE } from './Macintosh.j
 import { Rolodex } from './Rolodex.jsx'
 import { Radio } from './Radio.jsx'
 import { useSpotifyRadio } from './useSpotifyRadio.js'
-import { Cube, Headphones, Lamp, Lights, Mug, Phone, Room, Shelf } from './Room.jsx'
+import { Cube, Headphones, Lamp, Lights, Mainframe, Mug, Phone, Room, Shelf } from './Room.jsx'
+import { getIncidentScenario, INCIDENT_SCENARIOS } from './incidents.js'
 import { GOLDEN_DISK_PROJECT, hasAllSecrets, readUnlockedSecrets, unlockSecret } from './secrets.js'
 import { sound } from './sound.js'
+import { SovietScreensaver } from './SovietScreensaver.jsx'
 import { about } from './content.js'
 import { isFeatured } from './featured.js'
 import './explore.css'
@@ -25,6 +27,7 @@ const KEYBOARD_SPOTS = {
   5: 'rolodex',
   6: 'radio',
   7: 'shelf',
+  8: 'mainframe',
 }
 
 // Everything on the old page has a home on the desk; the index makes each one discoverable.
@@ -33,6 +36,7 @@ const INDEX = [
   { label: 'Projects', hint: 'Floppy rack', spot: 'rack' },
   { label: 'All projects', hint: 'Mac', app: 'projects' },
   { label: 'Approach', hint: 'DevOps poster', app: 'approach' },
+  { label: 'Mainframe', hint: 'Outage simulator', spot: 'mainframe' },
   { label: 'GitHub stats', hint: 'Mac', app: 'github' },
   { label: 'Career', hint: 'Mac', app: 'career' },
   { label: 'Credentials', hint: 'Shelf binders', app: 'credentials' },
@@ -52,10 +56,11 @@ const CAPTIONS = {
   rolodex: 'Flip through the Rolodex',
   shelf: 'Desk toys: poke them',
   radio: 'Tuned in to my Spotify rotation',
+  mainframe: 'ES-1840 Mainframe · simulate live-site outages',
 }
 
 const HINTS = {
-  desk: 'Hover to look · 1–7 jump spots · M mute · L lamp · Esc backs out',
+  desk: 'Hover to look · 1–8 jump spots · M mute · L lamp · I Soviet screensaver · Esc backs out',
   mac: 'Click an icon to select, again to open · drag title bars · double-click a title bar to roll it up',
   rack: 'Hover a disk to lift it · click to load it into the Mac',
   games: 'Click a cartridge to put it in · click the CRT to play',
@@ -63,6 +68,7 @@ const HINTS = {
   rolodex: 'Click the tabs to flip cards',
   shelf: 'The rocket wiggles, the planet jumps, the robot is a doorway',
   radio: 'Press ▶ on the radio to listen · ◀◀ ▶▶ change station · it keeps playing while you explore',
+  mainframe: 'Click the front CRT screen to open the 6-scenario simulator or inject an outage below',
 }
 
 function CameraRig({ spotId, mode }) {
@@ -107,6 +113,7 @@ function Scene({ spotId, mode }) {
       <GameCorner />
       <Rolodex />
       <Radio />
+      <Mainframe />
     </>
   )
 }
@@ -241,6 +248,8 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const [lampOn, setLampOn] = useState(true)
   const [muted, setMuted] = useState(sound.isMuted())
   const [ambienceOn, setAmbienceOn] = useState(sound.isAmbienceOn())
+  const [ambienceMode, setAmbienceMode] = useState(() => sound.getAmbienceMode?.() || 'off')
+  const [idleSaver, setIdleSaver] = useState(false)
   const [browserSlug, setBrowserSlug] = useState(() => initialProject || null)
   const [flying, setFlying] = useState(null)
   const [cart, setCart] = useState(null)
@@ -275,7 +284,31 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   }, [])
   useEffect(() => clearTimers, [clearTimers])
   useEffect(() => sound.subscribe(setMuted), [])
-  useEffect(() => sound.subscribeAmbience(setAmbienceOn), [])
+  useEffect(() => sound.subscribeAmbience((val) => {
+    setAmbienceOn(val)
+    setAmbienceMode(sound.getAmbienceMode?.() || (val ? 'office' : 'off'))
+  }), [])
+
+  useEffect(() => {
+    if (mode !== 'explore') return undefined
+    let timer = 0
+    const arm = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setIdleSaver(true), 60000)
+    }
+    const activity = () => {
+      setIdleSaver(false)
+      arm()
+    }
+    arm()
+    window.addEventListener('pointerdown', activity, { passive: true })
+    window.addEventListener('keydown', activity)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('pointerdown', activity)
+      window.removeEventListener('keydown', activity)
+    }
+  }, [mode])
 
   const resetExploreActivity = useCallback(() => {
     clearTimers()
@@ -343,7 +376,8 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   }, [])
 
   const toggleAmbience = useCallback(() => {
-    sound.setAmbience(!sound.isAmbienceOn())
+    const next = sound.isAmbienceOn() ? 'off' : 'office'
+    sound.setAmbienceMode?.(next)
   }, [])
 
   useEffect(() => {
@@ -369,6 +403,9 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
       } else if (lower === 'l') {
         event.preventDefault()
         toggleLamp()
+      } else if (lower === 'i') {
+        event.preventDefault()
+        setIdleSaver(true)
       } else if (KEYBOARD_SPOTS[event.key]) {
         event.preventDefault()
         sound.click()
@@ -518,7 +555,10 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
               )}
               <button type="button" className="hud-btn" onClick={back} disabled={stack.length < 2}>Back<span className="hud-btn-kbd"> · Esc</span></button>
               <button type="button" className="hud-btn" aria-pressed={!muted} onClick={toggleMute}>{muted ? 'Sound off' : 'Sound on'}</button>
-              <button type="button" className="hud-btn" aria-pressed={ambienceOn} onClick={toggleAmbience}>{ambienceOn ? 'Rain on' : 'Rain off'}</button>
+              <button type="button" className="hud-btn" aria-pressed={ambienceOn} onClick={toggleAmbience}>
+                {ambienceOn ? (ambienceMode === 'rain' ? 'Rain on' : '80s Office on') : '80s Office off'}
+              </button>
+              <button type="button" className="hud-btn" onClick={() => openApp('audio')} aria-label="Open 80s office audio mixer">Mix</button>
               <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
               <button type="button" className="hud-btn" onClick={() => openApp('monitor')} aria-label="Desk secrets progress">★ {unlockedSecrets.length}/5</button>
               <button
@@ -526,10 +566,10 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                 className={`hud-btn${incident.active ? ' is-alert' : ''}`}
                 onClick={() => {
                   if (!incident.active) triggerIncident()
-                  openApp('terminal')
+                  openApp('mainframe')
                 }}
               >
-                {incident.active ? '🔴 Active Outage' : '3AM Drill'}
+                {incident.active ? '🔴 Active Outage' : 'Mainframe Drill'}
               </button>
               {onLogOff && <button type="button" className="hud-btn" onClick={() => { resetExploreActivity(); sound.back(); onLogOff() }}>Log off</button>}
             </div>
@@ -549,6 +589,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                     </li>
                   ))}
                   <li><a href={resumeUrl} download>Resume (PDF)<span>download</span></a></li>
+                  <li><button type="button" onClick={() => { sound.click(); setIdleSaver(true) }}>Soviet screensaver<span>idle CRT</span></button></li>
                   {onOpenClassic && <li><button type="button" onClick={() => { resetExploreActivity(); sound.back(); onOpenClassic() }}>Legacy view<span>classic page</span></button></li>}
                 </ul>
                 <p className="hud-index-foot">Or just click things on the desk.</p>
@@ -558,6 +599,26 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
           {intro && <p className="hud-intro">Hover anything, click to fly in, Esc to step back.</p>}
           {top === 'radio' && radioState.preview && (
             <button type="button" className="hud-btn hud-spotify" onClick={radioState.signIn}>Playing 30-second previews · Log in to Spotify for full songs ↗</button>
+          )}
+          {top === 'mainframe' && (
+            <div className="hud-touch-bar" role="group" aria-label="Mainframe quick scenarios">
+              {INCIDENT_SCENARIOS.slice(0, 4).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`hud-btn${incident.active && incident.scenarioId === item.id ? ' is-alert' : ''}`}
+                  onClick={() => triggerIncident(item.id)}
+                >
+                  [{item.severity}] {item.shortLabel}
+                </button>
+              ))}
+              {incident.active && (
+                <button type="button" className="hud-btn" onClick={resolveIncident}>
+                  Resolve ({getIncidentScenario(incident.scenarioId).shortLabel})
+                </button>
+              )}
+              <button type="button" className="hud-btn hud-btn-primary" onClick={() => openApp('mainframe')}>Open Mainframe Console →</button>
+            </div>
           )}
           <TouchHud
             top={top}
@@ -575,6 +636,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
           <p className="hud-hint">{HINTS[top]}</p>
         </div>
       )}
+      {mode === 'explore' && idleSaver && <SovietScreensaver fullScreen onWake={() => setIdleSaver(false)} />}
     </div>
   )
 }

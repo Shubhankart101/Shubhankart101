@@ -843,3 +843,139 @@ export function Headphones() {
     </Prop>
   )
 }
+
+function drawMainframeCrt(ctx, w, h, incident) {
+  ctx.fillStyle = '#090b08'
+  ctx.fillRect(0, 0, w, h)
+  ctx.strokeStyle = incident?.active ? '#ff4d40' : '#ffb84d'
+  ctx.lineWidth = 3
+  ctx.strokeRect(4, 4, w - 8, h - 8)
+  ctx.fillStyle = incident?.active ? '#ff6b5f' : '#ffb84d'
+  ctx.font = `700 18px ${PIXEL_FONT}`
+  ctx.fillText('IBM ES-1840 MAINFRAME', 14, 30)
+  ctx.fillStyle = incident?.active ? '#ffd6d2' : '#6fe65f'
+  ctx.font = `600 12px ${MONO_FONT}`
+  ctx.fillText(incident?.active ? `ALARM: ${incident.scenarioId.toUpperCase()}` : 'SYS: NOMINAL · 6 SCENARIOS', 14, 58)
+  ctx.fillText(`FIXED COUNT: ${incident?.resolvedCount || 0}`, 14, 80)
+  ctx.fillText(incident?.active ? 'CLICK TO INSPECT & MITIGATE' : 'CLICK TO SIMULATE OUTAGES', 14, 112)
+}
+
+export function Mainframe() {
+  const desk = useDesk()
+  const reelLeft = useRef()
+  const reelRight = useRef()
+  const alarmLed = useRef()
+  const focused = desk.mode === 'explore' && desk.top === 'mainframe'
+  const active = Boolean(desk.incident?.active)
+  const scenarioId = desk.incident?.scenarioId || 'aks-oom'
+  const resolvedCount = desk.incident?.resolvedCount || 0
+
+  const crtTexture = useCanvasTexture(
+    256,
+    132,
+    (ctx, w, h) => drawMainframeCrt(ctx, w, h, { active, scenarioId, resolvedCount }),
+    [active, scenarioId, resolvedCount],
+  )
+
+  useFrame(({ clock }, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05)
+    const speed = desk.incident?.active ? 3.8 : 1.15
+    if (reelLeft.current) reelLeft.current.rotation.z -= delta * speed
+    if (reelRight.current) reelRight.current.rotation.z -= delta * (speed * 0.92)
+    if (alarmLed.current) {
+      alarmLed.current.emissiveIntensity = desk.incident?.active
+        ? (Math.floor(clock.elapsedTime * 5) % 2 ? 4.5 : 0.4)
+        : 0.2
+    }
+  })
+
+  return (
+    <group position={[-1.66, 0, -0.34]} rotation-y={0.28}>
+      <Prop
+        id="mainframe"
+        name={active ? 'Mainframe ES-1840 · SEV-1 OUTAGE ACTIVE' : 'Mainframe ES-1840 · livesite outage simulator'}
+        enabled={!focused}
+        onSelect={() => desk.focus('mainframe')}
+        hit={[0.38, 0.62, 0.38]}
+        hitAt={[0, 0.31, 0]}
+        bubbleAt={[0, 0.68, 0]}
+      >
+        <Part position={[0, 0.29, 0]} geometry={<boxGeometry args={[0.34, 0.58, 0.32]} />} color="#cfc7b2" roughness={0.6} />
+        <Part position={[0, 0.29, 0.161]} geometry={<boxGeometry args={[0.31, 0.54, 0.012]} />} color="#26282b" roughness={0.5} />
+
+        {/* Dual magnetic 9-track tape reels */}
+        {[-0.072, 0.072].map((x, idx) => (
+          <group key={x} ref={idx === 0 ? reelLeft : reelRight} position={[x, 0.45, 0.172]}>
+            <mesh rotation-x={Math.PI / 2}>
+              <cylinderGeometry args={[0.055, 0.055, 0.016, 24]} />
+              <meshStandardMaterial color="#b9c0c8" metalness={0.45} roughness={0.35} />
+            </mesh>
+            <mesh rotation-x={Math.PI / 2} position={[0, 0, 0.004]}>
+              <cylinderGeometry args={[0.044, 0.044, 0.014, 24]} />
+              <meshStandardMaterial color="#18191b" roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 0.022, 0.01]}>
+              <boxGeometry args={[0.01, 0.036, 0.005]} />
+              <meshStandardMaterial color="#e0e6ec" />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Front LED diagnostic strip */}
+        {[-0.1, -0.06, -0.02, 0.02, 0.06, 0.1].map((x, idx) => (
+          <mesh key={x} position={[x, 0.355, 0.172]}>
+            <boxGeometry args={[0.022, 0.014, 0.008]} />
+            <meshStandardMaterial
+              ref={idx === 0 ? alarmLed : undefined}
+              color={idx < 2 ? '#e03b2c' : idx < 4 ? '#f3a33d' : '#4ec970'}
+              emissive={idx < 2 ? '#ff2a14' : idx < 4 ? '#ffa726' : '#3fb950'}
+              emissiveIntensity={idx >= 4 && !active ? 2 : 0.4}
+            />
+          </mesh>
+        ))}
+
+        {/* Front vent louvers */}
+        {[0.06, 0.09, 0.12].map((y) => (
+          <Part key={y} position={[0, y, 0.17]} geometry={<boxGeometry args={[0.26, 0.012, 0.006]} />} color="#141618" roughness={0.8} />
+        ))}
+      </Prop>
+
+      {/* Interactive CRT & Tape controls when focused on the Mainframe */}
+      <Prop
+        id="mainframe-console"
+        child
+        enabled={focused}
+        name="Operator Console · open 6-scenario simulator"
+        position={[0, 0.24, 0.171]}
+        hit={[0.26, 0.14, 0.03]}
+        bubbleAt={[0, 0.1, 0.03]}
+        onSelect={() => desk.openApp('mainframe')}
+      >
+        <mesh>
+          <planeGeometry args={[0.24, 0.12]} />
+          <meshBasicMaterial map={crtTexture} toneMapped={false} />
+        </mesh>
+      </Prop>
+
+      <Prop
+        id="mainframe-switch"
+        child
+        enabled={focused}
+        name={active ? 'Fault switch · active alert (click -> console)' : 'Fault switch · inject random SEV-1'}
+        position={[0.11, 0.355, 0.178]}
+        hit={[0.07, 0.06, 0.04]}
+        bubbleAt={[0, 0.08, 0.02]}
+        onSelect={() => {
+          sound.floppy()
+          if (!active) desk.triggerIncident?.('cert-expiry')
+          desk.openApp('mainframe')
+        }}
+      >
+        <mesh>
+          <boxGeometry args={[0.026, 0.03, 0.015]} />
+          <meshStandardMaterial color="#e2632b" roughness={0.4} />
+        </mesh>
+      </Prop>
+    </group>
+  )
+}

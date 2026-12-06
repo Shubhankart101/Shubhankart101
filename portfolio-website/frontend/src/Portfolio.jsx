@@ -242,6 +242,10 @@ export default function Portfolio() {
     setClassicMode(toClassic)
     setExploring(false)
     setLoggedOff(false)
+    import('./explore/sound.js').then(({ sound }) => {
+      if (toClassic) sound.setAmbience(false)
+      else if (!sound.isMuted() && sound.getAmbienceMode() === 'off') sound.setAmbienceMode('office')
+    }).catch(() => {})
     if (!toClassic) {
       try { window.sessionStorage?.setItem('desk-session-active', '1') } catch { /* ignore */ }
       setLoggedIn(true)
@@ -396,6 +400,9 @@ export default function Portfolio() {
             try { window.sessionStorage?.setItem('desk-session-active', '1') } catch { /* ignore */ }
             setLoggedOff(false)
             setLoggedIn(true)
+            import('./explore/sound.js').then(({ sound }) => {
+              if (!sound.isMuted() && sound.getAmbienceMode() === 'off') sound.setAmbienceMode('office')
+            }).catch(() => {})
           }}
           onClassic={() => switchView(true)}
           onPrefetch={() => import('./explore/DeskStage.jsx')}
@@ -418,6 +425,7 @@ export default function Portfolio() {
             onOpenClassic={() => switchView(true)}
             onLogOff={() => {
               try { window.sessionStorage?.removeItem('desk-session-active') } catch { /* ignore */ }
+              import('./explore/sound.js').then(({ sound }) => sound.setAmbience(false)).catch(() => {})
               setLoggedOff(true)
               setLoggedIn(false)
             }}

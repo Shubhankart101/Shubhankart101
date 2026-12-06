@@ -131,8 +131,10 @@ kubectl get pods         # inspect simulated workloads
 open DevTrack            # fly the floppy disk physically into drive A:
 ```
 
-- **View Menu Themes:** Switch System 7 live between **Classic Teal**, **Green UNIX**, and **Amber CRT**, or launch the **Starfield Screensaver**.
-- **Built-in Apps:** **Pixel Paint** (16×16 sketchpad with PNG export), **Calculator**, **Activity Monitor**, **Architecture Map**, **Platform Telemetry**, **Desk Guestbook**, **Execution Trace Stepper**, and **Trash** cleanup Easter egg.
+- **View Menu Themes & Soviet Screensaver:** Switch System 7 live between **Classic Teal**, **Green UNIX**, and **Amber CRT**, or press `I` / wait idle for the animated **ЭВМ «СОЮЗ-1989»** Soviet vector CRT screensaver.
+- **IBM ES-1840 Mainframe Server:** Physical 3D tower with spinning magnetic tape reels & live LEDs simulating **6 interactive livesite outage scenarios** (`AKS OOM`, `Terraform Drift`, `TLS Cert Expired`, `CoreDNS Loop`, `PG Pool Storm`, `RAG Loop Guard`).
+- **Late-80s / Early-90s Office Background Loop (`80s Office` / `Mix`):** Interactive Web Audio loop layering fluorescent HVAC hum, mainframe fan whir, distant mechanical keystrokes, and dot-matrix printer bursts.
+- **Built-in Apps:** **Mainframe ES-1840**, **Office Audio Mixer**, **Pixel Paint** (16×16 sketchpad with PNG export), **Calculator**, **Activity Monitor**, **Architecture Map**, **Platform Telemetry**, **Desk Guestbook**, **Execution Trace Stepper**, and **Trash** cleanup Easter egg.
 - **Legacy View (`?classic=1`):** Responsive **Interactive Architecture Map**, **Live Execution Trace Stepper**, **Outage Triage Simulator**, **`Ctrl+K` "Ask My Work" Concierge**, **Meta-Ops Telemetry**, and **Guestbook** (mobile & desktop verified via Playwright).
 
 </details>

@@ -8,7 +8,7 @@ export const HOME = '/Users/shubhankar'
 
 const COMMAND_NAMES = [
   'ls', 'cd', 'pwd', 'cat', 'open', 'tree', 'man', 'ask', 'secrets', 'guestbook', 'status',
-  'drill', 'pager', 'resolve', 'rollback', 'telemetry',
+  'drill', 'pager', 'inspect', 'metrics', 'drain', 'failover', 'resolve', 'rollback', 'telemetry', 'mainframe', 'screensaver',
   'whoami', 'uname', 'neofetch', 'date', 'echo', 'contact',
   'terraform', 'kubectl', 'az', 'gh', 'clear', 'exit',
 ]
@@ -24,11 +24,17 @@ const MAN_PAGES = {
   secrets: 'secrets — inspect unlocked 3D desk secrets checklist',
   guestbook: 'guestbook — open the retro Guestbook window',
   status: 'status — show live platform & catalog health summary',
-  drill: 'drill — simulate a 3:00 AM production outage alert to triage',
+  drill: 'drill [id] — simulate a live-site outage (aks-oom | tf-drift | cert-expiry | dns-split | db-deadlock | rag-loop)',
   pager: 'pager — check active PagerDuty alert details',
+  inspect: 'inspect — inspect logs / Terraform diff for active incident',
+  metrics: 'metrics — show live latency & resource telemetry for active incident',
+  drain: 'drain — drain unhealthy instances or free lock contention',
+  failover: 'failover — shift traffic to standby zone / certificate',
   resolve: 'resolve — apply remediation and close active outage drill',
   rollback: 'rollback — roll back faulty change to clear active outage drill',
   telemetry: 'telemetry — open Platform Telemetry (Terraform & runtime metrics)',
+  mainframe: 'mainframe — open the ES-1840 Mainframe Outage Simulator',
+  screensaver: 'screensaver — activate Soviet EVM 1989 CRT screensaver',
   terraform: 'terraform plan — preview IaC module & drift status',
   kubectl: 'kubectl get pods — inspect running workload pods',
   az: 'az account show — display Azure portfolio environment metadata',
@@ -135,7 +141,7 @@ export function runShell(input, { cwd = HOME, projects = [], profile = {}, secre
   const result = (lines, extra = {}) => ({ cwd, lines, ...extra })
 
   const activeScenarioId = incident?.scenarioId || INCIDENT_SCENARIOS[0].id
-  if (incident?.active || ['resolve', 'rollback', 'mitigate'].includes(command.toLowerCase())) {
+  if (incident?.active || ['resolve', 'rollback', 'mitigate', 'inspect', 'metrics', 'drain', 'failover'].includes(command.toLowerCase())) {
     const drillReply = runIncidentCommand(line, activeScenarioId)
     if (drillReply) {
       return result(
@@ -150,12 +156,13 @@ export function runShell(input, { cwd = HOME, projects = [], profile = {}, secre
       return result([])
     case 'help':
       return result([
-        'Commands: ls · cd · pwd · cat · open · ask · secrets · guestbook · telemetry · clear · exit',
-        'DevOps:   terraform plan · kubectl get pods · drill · resolve · status · az · gh',
+        'Commands: ls · cd · pwd · cat · open · ask · secrets · guestbook · mainframe · screensaver · clear',
+        'DevOps:   terraform plan · kubectl get pods · drill [id] · inspect · drain · resolve · status',
       ])
     case 'drill':
     case 'pager': {
-      const scenario = getIncidentScenario(activeScenarioId)
+      const requestedId = args[0] ? getIncidentScenario(args[0]).id : activeScenarioId
+      const scenario = getIncidentScenario(requestedId)
       return result([
         scenario.title,
         `Service: ${scenario.service}`,
@@ -163,6 +170,10 @@ export function runShell(input, { cwd = HOME, projects = [], profile = {}, secre
         `Hint:    ${scenario.hint}`,
       ], { action: { type: 'startIncident', id: scenario.id } })
     }
+    case 'mainframe':
+      return result(['Opening Mainframe Simulator ...'], { action: { type: 'openWindow', id: 'mainframe' } })
+    case 'screensaver':
+      return result(['Activating ЭВМ «СОЮЗ-1989» screensaver ...'], { action: { type: 'screensaver' } })
     case 'telemetry':
       return result(['Opening Platform Telemetry ...'], { action: { type: 'openWindow', id: 'telemetry' } })
     case 'ask': {

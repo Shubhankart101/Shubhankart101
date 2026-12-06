@@ -83,8 +83,18 @@ test.describe('portfolio browser smoke tests', () => {
     await expect(page.getByRole('button', { name: /desk secrets progress/i })).toContainText('★ 0/5')
     await page.getByRole('button', { name: /lamp on/i }).click()
     await expect(page.getByRole('button', { name: /desk secrets progress/i })).toContainText('★ 1/5')
-    await page.getByRole('button', { name: '3AM Drill' }).click()
+
+    // 80s Office background audio loop and Mainframe simulator work cleanly.
+    await expect(page.getByRole('button', { name: /80s office on/i })).toBeVisible()
+    await page.getByRole('button', { name: 'Mainframe Drill' }).click()
     await expect(page.getByRole('button', { name: /active outage/i })).toBeVisible()
+
+    // Soviet idle screensaver activates on hotkey I and dismisses cleanly on click.
+    await page.keyboard.press('i')
+    const saver = page.getByRole('button', { name: /soviet crt starfield screensaver/i })
+    await expect(saver).toBeVisible()
+    await saver.click()
+    await expect(saver).not.toBeVisible()
     expect(errors).toEqual([])
   })
 })

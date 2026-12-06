@@ -272,3 +272,14 @@
 .s7-trace .trace-readout p { margin: 2px 0 4px; }
 .s7-trace .trace-readout pre { margin: 0; padding: 5px; background: #111; color: #6fe65f; font-size: 10px; overflow: auto; }
 
+.soviet-saver { padding: 0; border: 0; background: #070907; display: grid; place-items: center; overflow: hidden; cursor: var(--hand); pointer-events: auto; }
+.soviet-saver.is-global { position: fixed; inset: 0; z-index: 2000; background: rgba(6, 8, 6, 0.96); pointer-events: auto; }
+.soviet-saver-canvas { width: 100%; height: 100%; max-width: 1120px; max-height: 780px; object-fit: contain; display: block; border: 1px solid #30363d; }
+
+.s7-mainframe { display: grid; gap: 7px; }
+.s7-mf-status { display: flex; justify-content: space-between; align-items: start; gap: 8px; padding: 6px 8px; border: 1px solid #000; background: #fbf7e8; font-size: 11px; }
+.s7-mf-status.is-crit { border-color: #b3261e; background: #fff1ef; }
+.s7-mf-badge { padding: 2px 6px; background: #b3261e; color: #fff; font: 700 10px var(--display); white-space: nowrap; }
+.s7-mf-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.s7-mf-log { margin: 0; padding: 7px 8px; max-height: 120px; overflow: auto; border: 1px solid #000; background: #0a0f0a; color: #6fe65f; font: 10.5px/1.4 var(--mono); white-space: pre-wrap; }
+

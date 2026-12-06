@@ -3,9 +3,10 @@ import { TraceStepper } from '../components/TraceStepper.jsx'
 import { ApproachApp, CredentialsApp, GitHubApp, MailApp, MusicApp, ProjectsApp } from './apps.jsx'
 import { about, buildCaseStudy, career } from './content.js'
 import MacTerminal from './MacTerminal.jsx'
-import { ActivityMonitorApp, ArchitectureApp, CalculatorApp, GuestbookApp, PaintApp, TelemetryApp } from './s7Extras.jsx'
+import { ActivityMonitorApp, ArchitectureApp, AudioMixerApp, CalculatorApp, GuestbookApp, MainframeApp, PaintApp, TelemetryApp } from './s7Extras.jsx'
 import { IconButton } from './s7kit.jsx'
 import { sound } from './sound.js'
+import { SovietScreensaver } from './SovietScreensaver.jsx'
 
 export const SCREEN_W = 640
 export const SCREEN_H = 480
@@ -39,6 +40,8 @@ const windowDefaults = {
   calc: { title: 'Calculator', w: 220, h: 260 },
   monitor: { title: 'Activity Monitor', w: 380, h: 350 },
   telemetry: { title: 'Platform Telemetry', w: 450, h: 330 },
+  mainframe: { title: 'Mainframe ES-1840', w: 490, h: 350 },
+  audio: { title: 'Office Audio Mixer', w: 410, h: 310 },
   resume: { title: 'Resume', w: 340, h: 230 },
   credentials: { title: 'Credentials', w: 480, h: 330 },
   terminal: { title: 'MacTerminal', w: 470, h: 290 },
@@ -182,6 +185,7 @@ export default function System7({
     if (action.type === 'secret') onUnlockSecret?.(action.id)
     if (action.type === 'startIncident') onTriggerIncident?.(action.id)
     if (action.type === 'resolveIncident') onResolveIncident?.()
+    if (action.type === 'screensaver') setSaver(true)
   }
 
   function renderContent(win) {
@@ -236,6 +240,17 @@ export default function System7({
     if (kind === 'paint') return <PaintApp />
     if (kind === 'calc') return <CalculatorApp />
     if (kind === 'telemetry') return <TelemetryApp />
+    if (kind === 'audio') return <AudioMixerApp />
+    if (kind === 'mainframe') {
+      return (
+        <MainframeApp
+          incident={incident}
+          onTriggerIncident={onTriggerIncident}
+          onResolveIncident={onResolveIncident}
+          onOpenTerminal={() => openWindow('terminal')}
+        />
+      )
+    }
     if (kind === 'monitor') {
       return (
         <ActivityMonitorApp
@@ -339,9 +354,11 @@ export default function System7({
           {menu === 'file' && (
             <div className="s7-dropdown">
               <button type="button" onClick={() => openWindow('terminal')}>New MacTerminal</button>
+              <button type="button" onClick={() => openWindow('mainframe')}>Mainframe ES-1840</button>
               <button type="button" onClick={() => openWindow('map')}>Architecture Map</button>
               <button type="button" onClick={() => openWindow('guestbook')}>Desk Guestbook</button>
               <button type="button" onClick={() => openWindow('telemetry')}>Platform Telemetry</button>
+              <button type="button" onClick={() => openWindow('audio')}>Office Audio Mixer</button>
               <button type="button" onClick={() => openWindow('paint')}>Pixel Paint</button>
               <button type="button" onClick={() => openWindow('calc')}>Calculator</button>
               <button type="button" onClick={() => { onTriggerIncident?.(); openWindow('terminal') }}>3AM Outage Drill</button>
@@ -364,7 +381,7 @@ export default function System7({
               <button type="button" onClick={() => { setTheme('teal'); setMenu(null) }}>Theme: Classic Teal</button>
               <button type="button" onClick={() => { setTheme('green'); setMenu(null) }}>Theme: Green UNIX</button>
               <button type="button" onClick={() => { setTheme('amber'); setMenu(null) }}>Theme: Amber CRT</button>
-              <button type="button" onClick={() => { setMenu(null); setSaver(true) }}>Start Screensaver</button>
+              <button type="button" onClick={() => { setMenu(null); setSaver(true) }}>Soviet CRT Screensaver</button>
             </div>
           )}
         </div>
@@ -411,17 +428,7 @@ export default function System7({
           {!win.rolled && <div className="s7-body">{renderContent(win)}</div>}
         </section>
       ))}
-      {saver && (
-        <button
-          type="button"
-          className="s7-screensaver"
-          aria-label="Starfield screensaver, click to wake"
-          onClick={() => resetIdle()}
-        >
-          <span className="s7-saver-title">SHUBHANKAR OS · IDLE</span>
-          <span className="s7-saver-sub">Click or move pointer to resume session</span>
-        </button>
-      )}
+      {saver && <SovietScreensaver onWake={() => resetIdle()} />}
     </div>
   )
 }

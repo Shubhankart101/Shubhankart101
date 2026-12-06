@@ -9,6 +9,7 @@ import { TouchHud } from './DeskStage.jsx'
 import { computeCameraFraming, focusReducer, htmlScreenEventHandlers, isPropInteractive, LAMP_HITBOX, PROP_HIT_SCALE, SPOTS } from './focus.js'
 import { buildFileSystem, completeShellInput, runShell } from './shell.js'
 import { CARTS, createOps, createSnake, stepOps, stepSnake, turnSnake } from './games.js'
+import { getIncidentActionOutput, INCIDENT_SCENARIOS } from './incidents.js'
 import { DESK_SECRETS, getSkyPalette, GOLDEN_DISK_PROJECT, hasAllSecrets, unlockSecret } from './secrets.js'
 import { sound } from './sound.js'
 import System7 from './System7.jsx'
@@ -442,11 +443,11 @@ describe('System 7 desktop', () => {
     expect(document.querySelector('.s7')).toHaveClass('s7-theme-green')
 
     await user.click(screen.getByRole('button', { name: 'View' }))
-    await user.click(screen.getByRole('button', { name: 'Start Screensaver' }))
-    const saverBtn = screen.getByRole('button', { name: /starfield screensaver/i })
+    await user.click(screen.getByRole('button', { name: 'Soviet CRT Screensaver' }))
+    const saverBtn = screen.getByRole('button', { name: /soviet crt starfield screensaver/i })
     expect(saverBtn).toBeInTheDocument()
     await user.click(saverBtn)
-    expect(screen.queryByRole('button', { name: /starfield screensaver/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /soviet crt starfield screensaver/i })).not.toBeInTheDocument()
   })
 
   it('runs 3AM outage drill commands in MacTerminal and renders Platform Telemetry & TraceStepper in System 7', async () => {
@@ -488,5 +489,71 @@ describe('System 7 desktop', () => {
     await user.click(screen.getByRole('button', { name: '3AM Outage Drill' }))
     expect(onTriggerIncident).toHaveBeenCalledOnce()
     expect(screen.getByRole('region', { name: 'MacTerminal' })).toBeInTheDocument()
+  })
+
+  it('simulates all 6 Mainframe livesite incidents, interactive 80s office sound mixer, and Soviet screensaver commands', async () => {
+    const user = userEvent.setup()
+
+    // All 6 scenarios have diagnostics, drain/failover, and resolution steps.
+    expect(INCIDENT_SCENARIOS).toHaveLength(6)
+    INCIDENT_SCENARIOS.forEach((sc) => {
+      expect(getIncidentActionOutput('inspect', sc.id).lines.length).toBeGreaterThan(0)
+      expect(getIncidentActionOutput('drain', sc.id).lines.length).toBeGreaterThan(0)
+      expect(getIncidentActionOutput('resolve', sc.id).resolved).toBe(true)
+    })
+
+    // Mainframe focus spot works cleanly.
+    expect(focusReducer(['desk'], { type: 'focus', id: 'mainframe' })).toEqual(['desk', 'mainframe'])
+
+    // Interactive 80s/90s office audio mixer presets & layers update cleanly.
+    sound.setAmbienceMode('office')
+    expect(sound.getAmbienceMode()).toBe('office')
+    sound.setAmbienceLayer('keyboards', false)
+    expect(sound.getAmbienceLayers().keyboards).toBe(false)
+    sound.setAmbienceVolume(0.45)
+    expect(sound.getAmbienceVolume()).toBe(0.45)
+    sound.triggerOfficeCue('typing')
+    sound.triggerOfficeCue('printer')
+    sound.setAmbienceMode('off')
+    expect(sound.isAmbienceOn()).toBe(false)
+
+    // MacTerminal commands for mainframe and screensaver return actions.
+    expect(runShell('mainframe', { projects }).action).toEqual({ type: 'openWindow', id: 'mainframe' })
+    expect(runShell('screensaver', { projects }).action).toEqual({ type: 'screensaver' })
+
+    const onTriggerIncident = vi.fn()
+    const onResolveIncident = vi.fn()
+    render(
+      <System7
+        projects={projects}
+        profile={profile}
+        resumeUrl="/RESUME.pdf"
+        onTriggerIncident={onTriggerIncident}
+        onResolveIncident={onResolveIncident}
+        onOpenProject={vi.fn()}
+      />,
+    )
+
+    // Mainframe ES-1840 Simulator Console opens and runs a multi-step outage triage.
+    await user.click(screen.getByRole('button', { name: 'File' }))
+    await user.click(screen.getByRole('button', { name: 'Mainframe ES-1840' }))
+    const mfWin = screen.getByRole('region', { name: 'Mainframe ES-1840' })
+    await user.click(mfWin.querySelector('button[aria-pressed] + button + button')) // 3rd scenario: TLS Cert Expired
+    await user.click(screen.getByRole('button', { name: 'Inject Outage' }))
+    expect(onTriggerIncident).toHaveBeenCalledWith('cert-expiry')
+    await user.click(screen.getByRole('button', { name: 'Inspect Logs' }))
+    expect(mfWin).toHaveTextContent('ACME TXT record timeout')
+    await user.click(screen.getByRole('button', { name: 'Resolve / Rollback' }))
+    expect(onResolveIncident).toHaveBeenCalledOnce()
+
+    // Office Audio Mixer opens and switches modes interactively.
+    await user.click(screen.getByRole('button', { name: 'File' }))
+    await user.click(screen.getByRole('button', { name: 'Office Audio Mixer' }))
+    const audWin = screen.getByRole('region', { name: 'Office Audio Mixer' })
+    await user.click(screen.getByRole('button', { name: '80s Office Loop' }))
+    expect(sound.getAmbienceMode()).toBe('office')
+    await user.click(screen.getByRole('button', { name: 'Audio Off' }))
+    expect(sound.getAmbienceMode()).toBe('off')
+    expect(audWin).toHaveTextContent('Interactive Cubicle Layers')
   })
 })

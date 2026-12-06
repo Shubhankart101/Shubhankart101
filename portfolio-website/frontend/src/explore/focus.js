@@ -9,6 +9,7 @@ export const SPOTS = {
   rolodex: { label: 'Rolodex', parent: 'desk', position: [0.79, 0.31, 0.6], target: [0.98, 0.15, 0.16] },
   radio: { label: 'Radio', parent: 'desk', position: [-0.98, 0.5, 0.04], target: [-0.98, 0.455, -0.39] },
   shelf: { label: 'The shelf', parent: 'desk', position: [1.0, 0.9, 0.72], target: [1.4, 0.72, -0.44] },
+  mainframe: { label: 'The Mainframe', parent: 'desk', position: [-1.02, 0.5, 0.36], target: [-1.66, 0.31, -0.34] },
 }
 
 // Site mode: the camera follows the section being read.
@@ -39,7 +40,7 @@ export function computeCameraFraming(spotId, aspect) {
 }
 
 export const PROP_HIT_SCALE = 1.25
-export const CONTAINER_SPOTS = ['mac', 'rack', 'games', 'crt', 'shelf', 'radio', 'rolodex']
+export const CONTAINER_SPOTS = ['mac', 'rack', 'games', 'crt', 'shelf', 'radio', 'rolodex', 'mainframe']
 
 export function isPropInteractive(mode, top, { enabled = true, child = false } = {}) {
   return mode === 'explore' && Boolean(enabled) && (Boolean(child) || !CONTAINER_SPOTS.includes(top))

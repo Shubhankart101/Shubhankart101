@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { addGuestbookEntry, getGuestbook, getWorkflowHealth } from '../api'
 import { buildArchitectureGraph } from '../data/concierge'
 import { getRuntimeSnapshot, PLATFORM_PIPELINES, TERRAFORM_RESOURCES } from '../data/telemetry'
+import { getIncidentActionOutput, getIncidentScenario, INCIDENT_SCENARIOS } from './incidents'
 import { DESK_SECRETS } from './secrets'
 import { sound } from './sound'
 
@@ -434,6 +435,168 @@ export function TelemetryApp() {
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+export function MainframeApp({ incident, onTriggerIncident, onResolveIncident, onOpenTerminal }) {
+  const [selectedId, setSelectedId] = useState(() => incident?.scenarioId || INCIDENT_SCENARIOS[0].id)
+  const [log, setLog] = useState(() => [
+    'MAINFRAME ES-1840 OPERATOR CONSOLE READY.',
+    'Select a live-site outage scenario and run diagnostics or mitigation.',
+  ])
+
+  const scenario = getIncidentScenario(selectedId)
+  const isCurrentActive = Boolean(incident?.active) && incident?.scenarioId === scenario.id
+
+  const runOp = (opName) => {
+    sound.blip(opName === 'resolve' ? 880 : 620)
+    const out = getIncidentActionOutput(opName, scenario.id)
+    if (!out) return
+    setLog((prev) => [...prev, `> ${opName.toUpperCase()} [${scenario.shortLabel}]`, ...out.lines].slice(-18))
+    if (out.resolved) onResolveIncident?.()
+  }
+
+  return (
+    <div className="s7-mainframe">
+      <div className="s7-arch-tabs" role="group" aria-label="Livesite incident scenarios">
+        {INCIDENT_SCENARIOS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`s7-btn ${selectedId === item.id ? 'is-active' : ''}`}
+            aria-pressed={selectedId === item.id}
+            onClick={() => {
+              sound.click()
+              setSelectedId(item.id)
+              setLog((prev) => [...prev, `Loaded scenario: ${item.title}`].slice(-18))
+            }}
+          >
+            [{item.severity}] {item.shortLabel}
+          </button>
+        ))}
+      </div>
+
+      <div className={`s7-mf-status ${isCurrentActive ? 'is-crit' : ''}`}>
+        <div>
+          <strong>{scenario.title}</strong>
+          <div className="s7-mini-note">{scenario.service} · {scenario.symptom}</div>
+        </div>
+        <div className="s7-paint-actions">
+          {!isCurrentActive ? (
+            <button
+              type="button"
+              className="s7-btn"
+              onClick={() => {
+                onTriggerIncident?.(scenario.id)
+                setLog((prev) => [...prev, `ALERT INJECTED: ${scenario.title}`, scenario.hint].slice(-18))
+              }}
+            >
+              Inject Outage
+            </button>
+          ) : (
+            <span className="s7-mf-badge">LIVE ALERT</span>
+          )}
+          <button type="button" className="s7-btn" onClick={onOpenTerminal}>MacTerminal →</button>
+        </div>
+      </div>
+
+      <div className="s7-mf-actions" role="group" aria-label="Incident operator actions">
+        <button type="button" className="s7-btn" onClick={() => runOp('inspect')}>Inspect Logs</button>
+        <button type="button" className="s7-btn" onClick={() => runOp('metrics')}>Check Telemetry</button>
+        <button type="button" className="s7-btn" onClick={() => runOp('drain')}>Drain / Failover</button>
+        <button type="button" className="s7-btn is-active" onClick={() => runOp('resolve')}>Resolve / Rollback</button>
+      </div>
+
+      <pre className="s7-mf-log" aria-live="polite">
+        <code>{log.join('\n')}</code>
+      </pre>
+    </div>
+  )
+}
+
+export function AudioMixerApp() {
+  const [mode, setMode] = useState(() => sound.getAmbienceMode?.() || 'off')
+  const [layers, setLayers] = useState(() => sound.getAmbienceLayers?.() || { hvac: true, mainframe: true, keyboards: true, printer: true })
+  const [volume, setVolume] = useState(() => sound.getAmbienceVolume?.() ?? 0.65)
+
+  const syncMode = (nextMode) => {
+    sound.setAmbienceMode?.(nextMode)
+    setMode(sound.getAmbienceMode?.() || nextMode)
+  }
+
+  const toggleLayer = (key) => {
+    const next = !layers[key]
+    sound.setAmbienceLayer?.(key, next)
+    setLayers(sound.getAmbienceLayers?.() || { ...layers, [key]: next })
+  }
+
+  return (
+    <div className="s7-monitor">
+      <div className="s7-mini-note">
+        <b>Late 80s / Early 90s Cubicle Soundscape:</b> Layered fluorescent HVAC hum, tape-drive fan, distant Model M typing &amp; dot-matrix bursts.
+      </div>
+      <div className="s7-arch-tabs" role="group" aria-label="Office sound preset">
+        {[
+          ['office', '80s Office Loop'],
+          ['rain', 'Night Rain'],
+          ['off', 'Audio Off'],
+        ].map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            className={`s7-btn ${mode === id ? 'is-active' : ''}`}
+            aria-pressed={mode === id}
+            onClick={() => syncMode(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="s7-secrets-box">
+        <div className="s7-secrets-title">Interactive Cubicle Layers</div>
+        <div className="s7-mf-actions">
+          {[
+            ['hvac', 'HVAC + Florescent'],
+            ['mainframe', 'Mainframe Fan'],
+            ['keyboards', 'Keystroke Bursts'],
+            ['printer', 'Dot-Matrix Zip'],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className={`s7-btn ${layers[key] ? 'is-active' : ''}`}
+              aria-pressed={Boolean(layers[key])}
+              onClick={() => toggleLayer(key)}
+            >
+              {layers[key] ? '✓ ' : ''}{label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <label className="s7-gb-inputs" htmlFor="s7-amb-vol">
+        <span>Ambience Volume ({Math.round(volume * 100)}%)</span>
+        <input
+          id="s7-amb-vol"
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          value={volume}
+          onChange={(e) => {
+            const v = Number(e.target.value)
+            setVolume(v)
+            sound.setAmbienceVolume?.(v)
+          }}
+        />
+      </label>
+
+      <div className="s7-paint-actions">
+        <button type="button" className="s7-btn" onClick={() => sound.triggerOfficeCue?.('typing')}>Test Keyboard Clatter</button>
+        <button type="button" className="s7-btn" onClick={() => sound.triggerOfficeCue?.('printer')}>Test Printer Zip</button>
+      </div>
     </div>
   )
 }

@@ -557,3 +557,4 @@ body::after { position: fixed; z-index: 901; inset: 0; pointer-events: none; con
   .evm-strip span:nth-child(3) { display: none; }
 }
 @media print { .evm-strip, body::before, body::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { .evm-strip-ok::before { animation: none; } }

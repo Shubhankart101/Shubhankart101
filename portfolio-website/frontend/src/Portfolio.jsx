@@ -32,6 +32,8 @@ import SpotifyPlayer from './SpotifyPlayer.jsx'
 import XpLogin from './XpLogin.jsx'
 import { getEnvironmentProfile, getIstClockParts, TIME_MODES, WEATHER_MODES } from './explore/secrets.js'
 import { sound } from './explore/sound.js'
+import { DeskBoundary, DeskLoader } from './explore/DeskBoundary.jsx'
+import { copySceneLink } from './explore/scenePrefs.js'
 import './Portfolio.css'
 import './retro.css'
 
@@ -59,10 +61,6 @@ function useMediaQuery(query) {
     return () => media.removeEventListener('change', update)
   }, [query])
   return matches
-}
-
-function DeskLoader() {
-  return <div className="desk-loader" role="status"><span>LOADING DESK</span><span className="desk-loader-bar"><span /></span></div>
 }
 
 const categories = ['All', 'API', 'Automation', 'Data', 'DevOps', 'Platform', 'Product']
@@ -351,6 +349,9 @@ export default function Portfolio() {
     toastTimerRef.current = window.setTimeout(() => setToastMessage(''), 2200)
   }
 
+  const showToastRef = useRef(showToast)
+  useEffect(() => { showToastRef.current = showToast })
+
   function applyProjectFilters(nextQuery, nextCategory) {
     if (nextQuery === query && nextCategory === category) return
     setQuery(nextQuery)
@@ -372,16 +373,46 @@ export default function Portfolio() {
     showToast(`${label} copied`)
   }
 
+  const switchViewRef = useRef(switchView)
+  useEffect(() => { switchViewRef.current = switchView })
+
   useEffect(() => {
+    function cycle(list, active) {
+      return list[(Math.max(0, list.indexOf(active)) + 1) % list.length]
+    }
     function handleKeyDown(event) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         setPaletteOpen((prev) => !prev)
+        return
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      const target = event.target
+      if (target instanceof HTMLElement && target.matches('input, textarea, select, [contenteditable="true"]')) return
+      if (document.querySelector('[role="dialog"], .desk-3d.is-exploring')) return
+      const key = event.key.toLowerCase()
+      const env = sound.getEnvironment?.()
+      if (key === 't') {
+        const next = cycle(TIME_MODES, env?.timeMode)
+        sound.setEnvironment?.({ timeMode: next })
+        showToastRef.current(`Shift switched to ${next.toUpperCase()}`)
+      } else if (key === 'w') {
+        const next = cycle(WEATHER_MODES, env?.weatherMode)
+        sound.setEnvironment?.({ weather: next })
+        showToastRef.current(`Weather switched to ${next.toUpperCase()}`)
+      } else if (key === 'm') {
+        sound.unlock?.()
+        sound.setMuted?.(!sound.isMuted())
+        showToastRef.current(sound.isMuted() ? 'Audio muted' : 'Audio unmuted')
+      } else if (key === 'c') {
+        copySceneLink({ classic: true }).then((result) => showToastRef.current(result.ok ? 'Scene link copied' : 'Could not copy the scene link'))
+      } else if (key === 'v' && webgl) {
+        switchViewRef.current(false)
       }
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  }, [webgl])
 
   const handleRepoSummaryChange = useCallback((summary) => {
     if (!summary || !summary.repositories) return
@@ -563,30 +594,32 @@ export default function Portfolio() {
     return (
       <main className="desk-3d is-exploring" id="main" aria-label="Shubhankar Thapliyal's interactive desk">
         <h1 className="sr-only">Shubhankar Thapliyal — Microsoft Certified Forward Deployed Engineer &amp; Azure DevOps Technical Lead</h1>
-        <Suspense fallback={<DeskLoader />}>
-          <DeskStage
-            mode="explore"
-            beat="home"
-            projects={deskProjects}
-            profile={profile}
-            resumeUrl={resumeUrl}
-            initialApp={deskPresetApp}
-            initialProject={deepLink.project}
-            onOpenClassic={() => switchView(true)}
-            onLogOff={() => {
-              try { window.sessionStorage?.removeItem('desk-session-active') } catch { /* ignore */ }
-              sound.setAmbience(false)
-              setLoginExitMode('logoff')
-              setLoggedIn(false)
-            }}
-            onShutDown={() => {
-              try { window.sessionStorage?.removeItem('desk-session-active') } catch { /* ignore */ }
-              sound.setAmbience(false)
-              setLoginExitMode('shutdown')
-              setLoggedIn(false)
-            }}
-          />
-        </Suspense>
+        <DeskBoundary onLegacy={() => switchView(true)}>
+          <Suspense fallback={<DeskLoader onLegacy={() => switchView(true)} />}>
+            <DeskStage
+              mode="explore"
+              beat="home"
+              projects={deskProjects}
+              profile={profile}
+              resumeUrl={resumeUrl}
+              initialApp={deskPresetApp}
+              initialProject={deepLink.project}
+              onOpenClassic={() => switchView(true)}
+              onLogOff={() => {
+                try { window.sessionStorage?.removeItem('desk-session-active') } catch { /* ignore */ }
+                sound.setAmbience(false)
+                setLoginExitMode('logoff')
+                setLoggedIn(false)
+              }}
+              onShutDown={() => {
+                try { window.sessionStorage?.removeItem('desk-session-active') } catch { /* ignore */ }
+                sound.setAmbience(false)
+                setLoginExitMode('shutdown')
+                setLoggedIn(false)
+              }}
+            />
+          </Suspense>
+        </DeskBoundary>
       </main>
     )
   }
@@ -833,6 +866,12 @@ export default function Portfolio() {
               </dl>
               <div className="studio-links" aria-label="Direct 3D scene deep links">
                 <span>1-Click 3D Links:</span>
+                <button type="button" className="studio-link-pill" onClick={async () => {
+                  const result = await copySceneLink({ classic: false })
+                  showToast(result.ok ? 'Scene link copied' : 'Could not copy the scene link')
+                }}>
+                  Copy scene link
+                </button>
                 {DESK_ATMOSPHERE_PRESETS.map((preset) => (
                   <a
                     key={preset.id}
@@ -844,6 +883,7 @@ export default function Portfolio() {
                   </a>
                 ))}
               </div>
+              <p className="studio-shortcuts">Shortcuts: <kbd>T</kbd> time · <kbd>W</kbd> weather · <kbd>M</kbd> mute · <kbd>C</kbd> copy link{webgl ? <> · <kbd>V</kbd> 3D view</> : null}</p>
             </section>
             <a className="scroll-cue" href="#work"><ArrowDown size={16} aria-hidden="true" /> Scroll to see the work</a>
           </div>
@@ -1057,17 +1097,19 @@ export default function Portfolio() {
 
         {webgl && wideDesk ? (
           <aside className={`desk-3d${exploring ? ' is-exploring' : ''}`} id="desk" aria-label="Interactive desk">
-            <Suspense fallback={<DeskLoader />}>
-              <DeskStage
-                mode={exploring ? 'explore' : 'site'}
-                beat={activeSection}
-                projects={deskProjects}
-                profile={profile}
-                resumeUrl={resumeUrl}
-                onEnterExplore={() => setExploring(true)}
-                onExitExplore={() => setExploring(false)}
-              />
-            </Suspense>
+            <DeskBoundary>
+              <Suspense fallback={<DeskLoader />}>
+                <DeskStage
+                  mode={exploring ? 'explore' : 'site'}
+                  beat={activeSection}
+                  projects={deskProjects}
+                  profile={profile}
+                  resumeUrl={resumeUrl}
+                  onEnterExplore={() => setExploring(true)}
+                  onExitExplore={() => setExploring(false)}
+                />
+              </Suspense>
+            </DeskBoundary>
           </aside>
         ) : (
           <DeskScene
@@ -1083,9 +1125,11 @@ export default function Portfolio() {
         )}
         {webgl && !wideDesk && exploring && (
           <div className="desk-3d is-exploring" aria-label="Interactive desk">
-            <Suspense fallback={<DeskLoader />}>
-              <DeskStage mode="explore" beat="home" projects={deskProjects} profile={profile} resumeUrl={resumeUrl} onExitExplore={() => setExploring(false)} />
-            </Suspense>
+            <DeskBoundary>
+              <Suspense fallback={<DeskLoader />}>
+                <DeskStage mode="explore" beat="home" projects={deskProjects} profile={profile} resumeUrl={resumeUrl} onExitExplore={() => setExploring(false)} />
+              </Suspense>
+            </DeskBoundary>
           </div>
         )}
       </main>
@@ -1147,7 +1191,7 @@ export default function Portfolio() {
         resumeUrl={resumeUrl}
       />
       <MetaOpsDrawer open={metaOpsOpen} onClose={() => setMetaOpsOpen(false)} />
-      {toastMessage && <div className="copy-toast" aria-live="polite">{toastMessage}</div>}
+      <div aria-live="polite">{toastMessage && <div className="copy-toast">{toastMessage}</div>}</div>
     </div>
   )
 }

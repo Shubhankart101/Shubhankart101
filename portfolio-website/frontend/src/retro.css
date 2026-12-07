@@ -493,3 +493,11 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 @media (max-width: 520px) {
   .brand-name { display: none; }
 }
+
+.studio-shortcuts { margin: 8px 0 0; font: 600 11px var(--mono); opacity: .8; }
+.studio-shortcuts kbd { padding: 1px 5px; border: 1px solid currentColor; border-radius: 3px; font: inherit; }
+.desk-loader-legacy { margin-top: 8px; }
+.desk-failed { gap: 14px; padding: 24px; }
+@media (prefers-reduced-motion: reduce) {
+  .desk-loader-bar span { animation: none; width: 60%; }
+}

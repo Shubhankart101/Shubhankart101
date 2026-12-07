@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import Portfolio from './Portfolio.jsx'
 import RecoveryPage from './RecoveryPage.jsx'
+import { sound } from './explore/sound.js'
 import { addGuestbookEntry, createContact, getContributions, getGithubRepos, getGuestbook, getPlatformStatus, getProfile, getProject, getProjects, getSpotifyData, getWorkflowHealth } from './api.js'
 
 vi.mock('./explore/DeskStage.jsx', () => ({
@@ -621,6 +622,40 @@ describe('portfolio website', () => {
       await user.click(within(screen.getByRole('group', { name: 'Legacy office audio' })).getByRole('button', { name: 'Audio Off' }))
       expect(screen.getByRole('button', { name: 'Toggle legacy office audio' })).toHaveAttribute('aria-pressed', 'false')
     } finally {
+      window.history.replaceState({}, '', '/')
+    }
+  })
+
+  it('drives the shared atmosphere from Legacy keyboard shortcuts and copies a scene link', async () => {
+    const user = userEvent.setup()
+    window.history.replaceState({}, '', '/?classic=1')
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    try {
+      sound.setEnvironment({ timeMode: 'auto', weather: 'auto' })
+      render(<Portfolio />)
+      const shell = document.querySelector('.site-shell')
+
+      await user.keyboard('t')
+      expect(sound.getEnvironment().timeMode).toBe('morning')
+      await user.keyboard('w')
+      expect(sound.getEnvironment().weatherMode).toBe('clear')
+      expect(within(screen.getByRole('group', { name: 'Legacy time of day' })).getByRole('button', { name: 'Morning' })).toHaveAttribute('aria-pressed', 'true')
+      expect(shell).toHaveAttribute('data-time-period', 'morning')
+
+      await user.keyboard('m')
+      expect(sound.isMuted()).toBe(true)
+      await user.keyboard('m')
+      expect(sound.isMuted()).toBe(false)
+
+      await user.click(screen.getByRole('button', { name: 'Copy scene link' }))
+      expect(writeText).toHaveBeenCalledTimes(1)
+      const copied = new URL(writeText.mock.calls[0][0])
+      expect(copied.searchParams.get('time')).toBe('morning')
+      expect(copied.searchParams.get('weather')).toBe('clear')
+      expect(await screen.findByText('Scene link copied')).toBeInTheDocument()
+    } finally {
+      sound.setEnvironment({ timeMode: 'auto', weather: 'auto' })
       window.history.replaceState({}, '', '/')
     }
   })

@@ -38,6 +38,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/update_repository_stats.py
+      - name: Verify README badges render
+        run: python scripts/check_badges.py README.md
       - name: Commit refreshed repository statistics
         shell: bash
         run: |

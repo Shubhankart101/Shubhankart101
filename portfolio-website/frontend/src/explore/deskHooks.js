@@ -40,7 +40,7 @@ export function markTextureDirty(texture) {
   if (texture) texture.needsUpdate = true
 }
 
-export function stepCameraRig(camera, targetVec, goalPosition, goalTarget, spotId, mode, aspect, pointer, delta, elapsedTime = 0) {
+export function stepCameraRig(camera, targetVec, goalPosition, goalTarget, spotId, mode, aspect, pointer, delta, elapsedTime = 0, calm = false) {
   const spot = SPOTS[spotId] ?? SPOTS.desk
   const { fov: targetFov, pullBack } = computeCameraFraming(spotId, aspect)
   if (Math.abs(camera.fov - targetFov) > 0.1) {
@@ -49,7 +49,7 @@ export function stepCameraRig(camera, targetVec, goalPosition, goalTarget, spotI
   }
   goalTarget.fromArray(spot.target)
   goalPosition.fromArray(spot.position).sub(goalTarget).multiplyScalar(pullBack).add(goalTarget)
-  const isDeskOverview = mode === 'explore' && spotId === 'desk'
+  const isDeskOverview = mode === 'explore' && spotId === 'desk' && !calm
   const isDesktopBreathing = isDeskOverview && aspect >= 0.9
   if (isDeskOverview) {
     goalPosition.x += pointer.x * 0.14

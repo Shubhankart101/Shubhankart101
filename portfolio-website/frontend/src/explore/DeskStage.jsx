@@ -13,6 +13,7 @@ import { Cube, DeskCalendarAndClock, Headphones, Lamp, Lights, Mainframe, Mug, P
 import { getIncidentScenario, getNextIncidentScenarioId, INCIDENT_SCENARIOS } from './incidents.js'
 import { GOLDEN_DISK_PROJECT, hasAllSecrets, readUnlockedSecrets, resolveTimePeriod, TIME_MODES, unlockSecret, WEATHER_MODES } from './secrets.js'
 import { sound } from './sound.js'
+import { copySceneLink, detectQualityTier, useReducedMotion } from './scenePrefs.js'
 import { SovietScreensaver } from './SovietScreensaver.jsx'
 import { about } from './content.js'
 import { isFeatured } from './featured.js'
@@ -95,7 +96,7 @@ function readInitialEnv() {
   }
 }
 
-function CameraRig({ spotId, mode }) {
+function CameraRig({ spotId, mode, calm }) {
   const { camera, size, invalidate, pointer } = useThree()
   const goalPosition = useMemo(() => new THREE.Vector3(), [])
   const goalTarget = useMemo(() => new THREE.Vector3(), [])
@@ -110,18 +111,35 @@ function CameraRig({ spotId, mode }) {
     const typingInDesk = size.width <= 768 && typeof document !== 'undefined' && document.activeElement?.matches?.('input, textarea, select')
     if (!typingInDesk || stableAspect.current === null) stableAspect.current = rawAspect
     const aspect = stableAspect.current
-    if (stepCameraRig(camera, target.current, goalPosition, goalTarget, spotId, mode, aspect, pointer, delta, clock.elapsedTime)) {
+    if (stepCameraRig(camera, target.current, goalPosition, goalTarget, spotId, mode, aspect, pointer, delta, clock.elapsedTime, calm)) {
       invalidate()
     }
   })
   return null
 }
 
-function Scene({ spotId, mode }) {
+// Drops to the low-quality tier when the first seconds of rendering stay below ~24 fps.
+function PerfGuard({ onSlow }) {
+  const sample = useRef({ frames: 0, start: 0 })
+  useFrame(({ clock }) => {
+    const current = sample.current
+    if (current.frames < 0) return
+    if (current.frames === 0) current.start = clock.elapsedTime
+    current.frames += 1
+    const elapsed = clock.elapsedTime - current.start
+    if (elapsed < 4) return
+    if (current.frames / elapsed < 24) onSlow()
+    current.frames = -1
+  })
+  return null
+}
+
+function Scene({ spotId, mode, calm, onSlow }) {
   return (
     <>
       <color attach="background" args={['#0f0e0d']} />
-      <CameraRig spotId={spotId} mode={mode} />
+      <CameraRig spotId={spotId} mode={mode} calm={calm} />
+      {onSlow && <PerfGuard onSlow={onSlow} />}
       <Lights />
       <Room />
       <Lamp />
@@ -287,6 +305,10 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const [ambienceOn, setAmbienceOn] = useState(sound.isAmbienceOn())
   const [ambienceMode, setAmbienceMode] = useState(() => sound.getAmbienceMode?.() || 'off')
   const [idleSaver, setIdleSaver] = useState(false)
+  const reducedMotion = useReducedMotion()
+  const [quality, setQuality] = useState(detectQualityTier)
+  const [announcement, setAnnouncement] = useState('')
+  const lowQuality = quality === 'low'
   const [browserSlug, setBrowserSlug] = useState(() => initialProject || null)
   const [flying, setFlying] = useState(null)
   const [cart, setCart] = useState(null)
@@ -435,11 +457,40 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const changeTimeMode = useCallback((nextTime) => {
     sound.click?.()
     sound.setEnvironment?.({ timeMode: nextTime })
+    setAnnouncement(`Time of day set to ${nextTime}`)
   }, [])
 
   const changeWeather = useCallback((nextWeather) => {
     sound.click?.()
     sound.setEnvironment?.({ weather: nextWeather })
+    setAnnouncement(`Weather set to ${nextWeather}`)
+  }, [])
+
+  const cycleEnv = useCallback((kind) => {
+    const list = kind === 'time' ? TIME_MODES : WEATHER_MODES
+    const current = sound.getEnvironment?.()
+    const active = kind === 'time' ? current?.timeMode : current?.weatherMode
+    const next = list[(Math.max(0, list.indexOf(active)) + 1) % list.length]
+    if (kind === 'time') changeTimeMode(next)
+    else changeWeather(next)
+  }, [changeTimeMode, changeWeather])
+
+  const copyLink = useCallback(async () => {
+    const result = await copySceneLink({ classic: false })
+    setAnnouncement(result.ok ? 'Scene link copied to clipboard' : `Copy failed. Link: ${result.link}`)
+  }, [])
+
+  const toggleQuality = useCallback(() => {
+    setQuality((current) => {
+      const next = current === 'low' ? 'high' : 'low'
+      setAnnouncement(next === 'low' ? 'Low power graphics enabled' : 'High quality graphics enabled')
+      return next
+    })
+  }, [])
+
+  const handleSlowFrames = useCallback(() => {
+    setQuality('low')
+    setAnnouncement('Low frame rate detected, switched to low power graphics')
   }, [])
 
   const toggleMute = useCallback(() => {
@@ -481,6 +532,20 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
       } else if (lower === 'l') {
         event.preventDefault()
         toggleLamp()
+      } else if (lower === 't') {
+        event.preventDefault()
+        cycleEnv('time')
+      } else if (lower === 'w') {
+        event.preventDefault()
+        cycleEnv('weather')
+      } else if (lower === 'c') {
+        event.preventDefault()
+        copyLink()
+      } else if (lower === 'v' && onOpenClassic) {
+        event.preventDefault()
+        resetExploreActivity()
+        sound.back()
+        onOpenClassic()
       } else if (lower === 'i') {
         event.preventDefault()
         setIdleSaver(true)
@@ -494,7 +559,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [mode, back, top, toggleMute, toggleLamp])
+  }, [mode, back, top, toggleMute, toggleLamp, cycleEnv, copyLink, onOpenClassic, resetExploreActivity])
 
   const insertDisk = useCallback((slug) => {
     if (flyingRef.current) return
@@ -615,17 +680,18 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
       onKeyDown={mode === 'site' ? (event) => (event.key === 'Enter' || event.key === ' ') && (event.preventDefault(), enterExplore()) : undefined}
     >
       <Canvas
-        shadows
-        dpr={[1, 1.75]}
+        shadows={!lowQuality}
+        dpr={lowQuality ? [1, 1] : [1, 1.75]}
         frameloop="always"
         camera={{ fov: 40, near: 0.02, far: 20, position: SPOTS.desk.position }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: !lowQuality, powerPreference: lowQuality ? 'low-power' : 'high-performance' }}
         onPointerMissed={() => { hoveredRef.current = null; setHoveredState(null) }}
       >
         <DeskContext.Provider value={desk}>
-          <Scene spotId={spotId} mode={mode} />
+          <Scene spotId={spotId} mode={mode} calm={reducedMotion} onSlow={mode === 'explore' && !lowQuality ? handleSlowFrames : null} />
         </DeskContext.Provider>
       </Canvas>
+      <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
 
       {mode === 'site' && <p className="stage-site-hint"><span aria-hidden="true" />The desk · click to take it for a spin</p>}
 
@@ -651,6 +717,8 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                   {ambienceOn ? (ambienceMode === 'rain' ? 'Rain on' : '80s Office on') : '80s Office off'}
                 </button>
                 <button type="button" className="hud-btn" onClick={() => openApp('audio')} aria-label="Open 80s office audio mixer">Mix</button>
+                <button type="button" className="hud-btn" onClick={copyLink} aria-label="Copy link to this scene">Copy link<span className="hud-btn-kbd"> · C</span></button>
+                <button type="button" className="hud-btn" aria-pressed={lowQuality} onClick={toggleQuality} aria-label="Low power graphics">{lowQuality ? 'Low FX' : 'High FX'}</button>
                 <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
                 <button type="button" className="hud-btn" onClick={() => openApp('monitor')} aria-label="Desk secrets progress">★ {unlockedSecrets.length}/5</button>
                 <button

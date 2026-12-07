@@ -3,6 +3,10 @@ import { createRoot } from 'react-dom/client'
 import './base.css'
 import App from './Portfolio.jsx'
 import RecoveryPage, { PortfolioErrorBoundary } from './RecoveryPage.jsx'
+import { persistScenePrefs, restoreScenePrefs } from './explore/scenePrefs.js'
+
+restoreScenePrefs()
+persistScenePrefs()
 
 const appPath = import.meta.env.BASE_URL.replace(/\/+$/, '')
 const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'

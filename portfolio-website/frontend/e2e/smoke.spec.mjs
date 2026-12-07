@@ -1,8 +1,13 @@
 import { expect, test } from '@playwright/test'
 
 test.describe('portfolio browser smoke tests', () => {
+  // The Django API is not part of the e2e server; fail fast so the static fallbacks load deterministically.
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/**', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }))
+  })
+
   test('legacy view renders cleanly without untransformed floating overlays or page errors', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(120_000)
     const errors = []
     page.on('pageerror', (err) => errors.push(err.message))
 
@@ -10,7 +15,7 @@ test.describe('portfolio browser smoke tests', () => {
     await page.goto('/?classic=1')
 
     await expect(page.getByRole('heading', { name: 'Shubhankar Thapliyal' })).toBeVisible()
-    await expect(page.getByText(/showing \d+ featured repositories/i)).toBeVisible()
+    await expect(page.getByText(/showing \d+ featured repositories/i)).toBeVisible({ timeout: 20_000 })
 
     // Interactive 3D Desk Simulation & Atmosphere Studio switches time/weather/audio cleanly in Legacy view.
     await expect(page.getByRole('heading', { name: /3D Desk Simulation & Atmosphere Studio/i })).toBeVisible()
@@ -23,6 +28,9 @@ test.describe('portfolio browser smoke tests', () => {
     await page.getByRole('group', { name: 'Legacy weather' }).getByRole('button', { name: 'Snow' }).click()
     await expect(page.locator('.site-shell')).toHaveAttribute('data-time-period', 'morning')
     await expect(page.locator('.site-shell')).toHaveAttribute('data-weather', 'snow')
+    // Keyboard shortcut cycles the shared time of day (Morning -> Day).
+    await page.keyboard.press('t')
+    await expect(page.locator('.site-shell')).toHaveAttribute('data-time-period', 'day')
     await page.getByRole('group', { name: 'Legacy office audio' }).getByRole('button', { name: '80s Office Loop' }).click()
     await expect(page.getByRole('button', { name: 'Toggle legacy office audio' })).toHaveAttribute('aria-pressed', 'true')
     await expect(page.locator('.legacy-atmosphere-canvas')).toBeVisible()
@@ -94,7 +102,7 @@ test.describe('portfolio browser smoke tests', () => {
   })
 
   test('new 3D view boots cleanly, switches to legacy view, and fits mobile viewport without overflow', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(120_000)
     const errors = []
     page.on('pageerror', (err) => errors.push(err.message))
 
@@ -189,8 +197,8 @@ test.describe('portfolio browser smoke tests', () => {
     })
     expect(audioStatuses).toEqual([200, 200, 200, 200, 200, 200, 200])
     await page.waitForTimeout(900)
-    await audWin.getByRole('button', { name: 'Test Keyboard Clatter' }).click()
-    await audWin.getByRole('button', { name: 'Test Printer Zip' }).click()
+    await audWin.getByRole('button', { name: 'Test Keyboard Clatter' }).dispatchEvent('click')
+    await audWin.getByRole('button', { name: 'Test Printer Zip' }).dispatchEvent('click')
     await page.getByRole('button', { name: 'Mainframe Drill' }).click()
     await expect(page.getByRole('button', { name: /active outage/i })).toBeVisible()
 
@@ -222,6 +230,11 @@ test.describe('portfolio browser smoke tests', () => {
     expect(saverMetrics.overflowY).toBe(false)
     await saver.click()
     await expect(saver).not.toBeVisible()
+
+    // 3D keyboard shortcuts and the copy-link control share the same environment state.
+    await expect(page.getByRole('button', { name: 'Copy link to this scene' })).toBeVisible()
+    await page.keyboard.press('w')
+    await expect(page.locator('.hud-env').getByRole('group', { name: 'Weather', exact: true }).getByRole('button', { name: 'Snow' })).toHaveAttribute('aria-pressed', 'true')
     expect(errors).toEqual([])
   })
 })

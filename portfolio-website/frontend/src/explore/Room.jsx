@@ -1775,8 +1775,12 @@ function drawPhoneLcd(ctx, w, h, incident, timeShort) {
 }
 
 // Matte-black multi-line enterprise VoIP telephone situated cleanly on the right side of the desk.
+export const PHONE_RING_EVENT = 'desk-phone-ring'
+
 export function Phone() {
   const desk = useDesk()
+  const ringUntil = useRef(0)
+  const body = useRef()
   const handset = useRef()
   const cord = useRef()
   const keyRefs = useRef([])
@@ -1786,11 +1790,14 @@ export function Phone() {
   const [istTime, setIstTime] = useState(() => getIstClockParts(new Date()).timeShort)
 
   useEffect(() => {
+    const onRing = () => { ringUntil.current = now() + 2.2 }
+    window.addEventListener(PHONE_RING_EVENT, onRing)
     const timer = window.setInterval(() => {
       const next = getIstClockParts(new Date()).timeShort
       setIstTime((prev) => (prev === next ? prev : next))
     }, 15000)
     return () => {
+      window.removeEventListener(PHONE_RING_EVENT, onRing)
       window.clearInterval(timer)
       window.clearTimeout(openTimerRef.current)
     }
@@ -1819,6 +1826,18 @@ export function Phone() {
       } else {
         handset.current.position.y = 0.088
         handset.current.rotation.z = 0
+      }
+    }
+    if (body.current) {
+      const left = ringUntil.current - now()
+      const ringing = left > 0
+      // Classic bell rhythm: two short bursts, then a pause.
+      const burst = ringing && (now() * 2.5) % 1 < 0.6
+      const shake = burst ? Math.sin(now() * 70) * 0.012 : 0
+      body.current.position.x = shake
+      body.current.rotation.z = shake * 1.5
+      if (ringing && handset.current && t > 1.55) {
+        handset.current.position.y = 0.088 + (burst ? Math.abs(Math.sin(now() * 35)) * 0.008 : 0)
       }
     }
     // Sequential backlit dialpad animation
@@ -1864,6 +1883,7 @@ export function Phone() {
         openTimerRef.current = window.setTimeout(() => desk.openApp(targetApp), 700)
       }}
     >
+      <group ref={body}>
       {/* Low-profile matte-black VoIP chassis */}
       <Part position={[0, 0.026, 0.01]} rotation-x={-0.2} geometry={<boxGeometry args={[0.23, 0.044, 0.19]} />} color={matteBlack} roughness={0.42} metalness={0.22} />
       <Part position={[0, 0.012, 0.01]} geometry={<boxGeometry args={[0.236, 0.02, 0.196]} />} color="#101216" roughness={0.55} />
@@ -1918,6 +1938,7 @@ export function Phone() {
         <torusKnotGeometry args={[0.013, 0.0032, 48, 6, 2, 9]} />
         <meshStandardMaterial color="#111317" roughness={0.55} />
       </mesh>
+      </group>
     </Prop>
   )
 }

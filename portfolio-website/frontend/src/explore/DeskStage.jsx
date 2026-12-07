@@ -9,7 +9,7 @@ import { FloppyRack, Keyboard, Macintosh, Mouse, RACK_SIZE } from './Macintosh.j
 import { Rolodex } from './Rolodex.jsx'
 import { Radio } from './Radio.jsx'
 import { useSpotifyRadio } from './useSpotifyRadio.js'
-import { Cube, DeskCalendarAndClock, Headphones, Lamp, Lights, Mainframe, Mug, Phone, Room, Shelf } from './Room.jsx'
+import { Cube, DeskCalendarAndClock, Headphones, Lamp, Lights, Mainframe, Mug, Phone, PHONE_RING_EVENT, Room, Shelf } from './Room.jsx'
 import { getIncidentScenario, getNextIncidentScenarioId, INCIDENT_SCENARIOS } from './incidents.js'
 import { GOLDEN_DISK_PROJECT, hasAllSecrets, readUnlockedSecrets, resolveTimePeriod, TIME_MODES, unlockSecret, WEATHER_MODES } from './secrets.js'
 import { sound } from './sound.js'
@@ -725,6 +725,18 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                 <button type="button" className="hud-btn" aria-pressed={lowQuality} onClick={toggleQuality} aria-label="Low power graphics">{lowQuality ? 'Low FX' : 'High FX'}</button>
                 <button type="button" className="hud-btn" aria-pressed={skylineFx} disabled={lowQuality} onClick={toggleSkylineFx} aria-label="Skyline effects">{skylineFx ? 'Skyline FX on' : 'Skyline FX off'}</button>
                 <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
+                <button
+                  type="button"
+                  className="hud-btn"
+                  onClick={() => {
+                    sound.unlock?.()
+                    sound.triggerOfficeCue?.('bell')
+                    window.dispatchEvent(new CustomEvent(PHONE_RING_EVENT))
+                  }}
+                  aria-label="Ring the desk phone"
+                >
+                  📞 Ring Phone
+                </button>
                 <button type="button" className="hud-btn" onClick={() => openApp('monitor')} aria-label="Desk secrets progress">★ {unlockedSecrets.length}/5</button>
                 <button
                   type="button"

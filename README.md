@@ -38,6 +38,21 @@ A:\> LOAD PROFILE.EXE
   <a href="#guestbook"><img src="https://img.shields.io/badge/F7-Guestbook-c77700?style=flat-square&labelColor=0a0c08" alt="Jump to the Guestbook" /></a>
 </p>
 
+<details open>
+<summary><strong>[ MENU ] Choose your path: click a door, it opens straight into the live 3D desk</strong></summary>
+
+| I am a... | Start here | What happens |
+| :--- | :--- | :--- |
+| **Recruiter** | [📄 Career timeline](https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=career) · [🏅 Credentials](https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=credentials) | The Mac boots straight into that System 7 window |
+| **Hiring manager** | [🧭 Approach poster](https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=approach) · [📂 All projects](https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=projects) | See how I work, then browse every shipped repo |
+| **Engineer** | [⌨️ MacTerminal](https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=terminal) · [🚨 Mainframe outage drill](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=storm&app=mainframe) | Type real shell commands, or triage a live incident |
+| **Just curious** | [🌧️ Rainy dusk](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=dusk&weather=rain) · [❄️ Snow night](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=snow) | Change the weather outside the office window |
+| **Want to talk** | [📞 Pick up the desk phone](https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=mail) | Opens the mail window; in the desk HUD use **📞 Ring Phone** to hear it ring |
+
+> **Keyboard cheat-sheet inside the desk:** `Esc` back · `C` copy link · `I` Soviet screensaver · `1`-`9` jump to a prop. Hit **📞 Ring Phone** in the top bar to make the phone shake and ring.
+
+</details>
+
 # `C:\> WHOAMI`
 
 **Technical Lead and Microsoft Certified Forward Deployed Engineer at Wipro**, one of the first in the cohort. Based in New Delhi, I have spent **8+ years** delivering cloud-agnostic DevOps on **Azure** and **AWS**: **Azure DevOps, GitHub Actions, GitLab CI/CD, Terraform, Ansible, Docker, Kubernetes, Azure Monitor/App Insights, CloudWatch, Bash, PowerShell and Python**.

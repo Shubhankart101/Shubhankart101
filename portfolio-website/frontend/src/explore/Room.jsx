@@ -290,19 +290,19 @@ function Poster({ id, name, x, draw, app, tilt = 0 }) {
   )
 }
 
-const PANEL_TOP = 1.42
+const PANEL_TOP = 1.30
 const TRIM = '#b8b6ae'
 
 // A fabric cubicle partition with an aluminium top cap, running along x (or z if `side`).
-function Partition({ length, position, rotationY = 0, fabric }) {
-  const height = PANEL_TOP + 0.95
+function Partition({ length, position, rotationY = 0, fabric, top = PANEL_TOP, tint = '#ffffff' }) {
+  const height = top + 0.95
   return (
     <group position={position} rotation-y={rotationY}>
       <mesh position={[0, height / 2 - 0.95, 0]} receiveShadow castShadow>
         <boxGeometry args={[length, height, 0.06]} />
-        <meshStandardMaterial map={fabric} roughness={1} />
+        <meshStandardMaterial map={fabric} color={tint} roughness={1} />
       </mesh>
-      <mesh position={[0, PANEL_TOP + 0.012, 0]} castShadow>
+      <mesh position={[0, top + 0.012, 0]} castShadow>
         <boxGeometry args={[length + 0.02, 0.024, 0.075]} />
         <meshStandardMaterial color={TRIM} metalness={0.55} roughness={0.35} />
       </mesh>
@@ -495,11 +495,11 @@ export function Room() {
         <meshStandardMaterial map={blotter} roughness={0.88} />
       </mesh>
 
-      <Partition length={3.9} position={[-0.1, 0, -0.85]} fabric={fabric} />
-      <Partition length={1.75} position={[1.86, 0, 0.0]} rotationY={Math.PI / 2} fabric={sideFabric} />
-      <Partition length={1.75} position={[-2.06, 0, 0.0]} rotationY={Math.PI / 2} fabric={sideFabric} />
-      <Partition length={3.4} position={[-1.2, 0, -2.4]} fabric={fabric} />
-      <Partition length={2.6} position={[2.4, 0, -2.0]} fabric={fabric} />
+      <Partition length={3.9} position={[-0.1, 0, -0.85]} fabric={fabric} tint={env.ambientTint} />
+      <Partition length={1.75} position={[1.86, 0, 0.0]} rotationY={Math.PI / 2} fabric={sideFabric} tint={env.ambientTint} />
+      <Partition length={1.75} position={[-2.06, 0, 0.0]} rotationY={Math.PI / 2} fabric={sideFabric} tint={env.ambientTint} />
+      <Partition length={3.4} position={[-1.2, 0, -2.4]} fabric={fabric} top={0.78} tint={env.ambientTint} />
+      <Partition length={2.6} position={[2.4, 0, -2.0]} fabric={fabric} top={0.78} tint={env.ambientTint} />
 
       <mesh position={[0, -0.95, 0.8]} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[14, 12]} />
@@ -509,7 +509,7 @@ export function Room() {
       {/* Drop ceiling with buzzing fluorescent troffers. */}
       <mesh position={[0, 2.7, 0.2]} rotation-x={Math.PI / 2}>
         <planeGeometry args={[14, 12]} />
-        <meshStandardMaterial map={ceiling} roughness={1} />
+        <meshStandardMaterial map={ceiling} color={env.ambientTint} roughness={1} />
       </mesh>
       {[[-1.4, -0.6], [1.2, -0.6], [-1.4, -2.4], [1.2, -2.4], [0, 1.1]].map(([x, z]) => (
         <mesh key={`${x}${z}`} position={[x, 2.69, z]} rotation-x={Math.PI / 2}>
@@ -519,17 +519,17 @@ export function Room() {
       ))}
 
       {/* Floor-to-ceiling office windows onto Manhattan skyline across shifts & weather. */}
-      <mesh position={[0, 1.9, -3.63]}>
+      <mesh position={[0, 1.72, -3.63]}>
         <planeGeometry args={[9, 2.6]} />
         <meshBasicMaterial map={skyline} toneMapped={false} />
       </mesh>
       {[-4, -2.4, -0.8, 0.8, 2.4, 4].map((x) => (
-        <mesh key={x} position={[x, 1.9, -3.58]}>
+        <mesh key={x} position={[x, 1.72, -3.58]}>
           <boxGeometry args={[0.07, 2.6, 0.05]} />
           <meshStandardMaterial color="#2e2e33" metalness={0.5} roughness={0.4} />
         </mesh>
       ))}
-      <mesh position={[0, 0.62, -3.58]}>
+      <mesh position={[0, 0.44, -3.58]}>
         <boxGeometry args={[9, 0.08, 0.1]} />
         <meshStandardMaterial color="#2e2e33" metalness={0.5} roughness={0.4} />
       </mesh>

@@ -16,20 +16,20 @@ function wrapAngle(angle) {
 }
 
 const CLOUD_CLUSTERS = [
-  { x: -3.2, y: 2.38, z: -3.6, scale: 1.05, speedMult: 0.9, puffs: [[0, 0, 0.42, 0.16], [-0.28, -0.04, 0.28, 0.12], [0.28, -0.03, 0.3, 0.13]] },
-  { x: -1.1, y: 2.18, z: -3.595, scale: 0.85, speedMult: 1.15, puffs: [[0, 0, 0.38, 0.14], [-0.24, -0.03, 0.24, 0.1], [0.24, -0.02, 0.25, 0.11]] },
-  { x: 0.85, y: 2.46, z: -3.602, scale: 1.18, speedMult: 0.78, puffs: [[0, 0, 0.48, 0.17], [-0.32, -0.04, 0.32, 0.13], [0.34, -0.03, 0.34, 0.12]] },
-  { x: 2.65, y: 2.08, z: -3.596, scale: 0.9, speedMult: 1.08, puffs: [[0, 0, 0.36, 0.14], [-0.22, -0.02, 0.24, 0.1], [0.22, -0.03, 0.24, 0.1]] },
-  { x: 4.1, y: 2.34, z: -3.6, scale: 0.95, speedMult: 0.95, puffs: [[0, 0, 0.4, 0.15], [-0.25, -0.03, 0.26, 0.11], [0.25, -0.02, 0.28, 0.11]] },
-  { x: -4.4, y: 1.96, z: -3.594, scale: 0.82, speedMult: 1.24, puffs: [[0, 0, 0.34, 0.13], [-0.2, -0.03, 0.22, 0.09], [0.22, -0.02, 0.23, 0.1]] },
+  { x: -3.2, y: 1.96, z: -3.6, scale: 1.05, speedMult: 0.9, puffs: [[0, 0, 0.42, 0.16], [-0.28, -0.04, 0.28, 0.12], [0.28, -0.03, 0.3, 0.13]] },
+  { x: -1.1, y: 1.76, z: -3.595, scale: 0.88, speedMult: 1.15, puffs: [[0, 0, 0.38, 0.14], [-0.24, -0.03, 0.24, 0.1], [0.24, -0.02, 0.25, 0.11]] },
+  { x: 0.85, y: 2.02, z: -3.602, scale: 1.16, speedMult: 0.78, puffs: [[0, 0, 0.48, 0.17], [-0.32, -0.04, 0.32, 0.13], [0.34, -0.03, 0.34, 0.12]] },
+  { x: 2.65, y: 1.70, z: -3.596, scale: 0.9, speedMult: 1.08, puffs: [[0, 0, 0.36, 0.14], [-0.22, -0.02, 0.24, 0.1], [0.22, -0.03, 0.24, 0.1]] },
+  { x: 4.1, y: 1.94, z: -3.6, scale: 0.95, speedMult: 0.95, puffs: [[0, 0, 0.4, 0.15], [-0.25, -0.03, 0.26, 0.11], [0.25, -0.02, 0.28, 0.11]] },
+  { x: -4.4, y: 1.62, z: -3.594, scale: 0.82, speedMult: 1.24, puffs: [[0, 0, 0.34, 0.13], [-0.2, -0.03, 0.22, 0.09], [0.22, -0.02, 0.23, 0.1]] },
 ]
 
 // Matches landmark Art Deco spire at x = (0.34 - 0.5) * 9 = -1.44 plus flanking skyscrapers.
 const BEACONS = [
-  [-1.44, 2.55, -3.592, 0],
-  [-2.88, 2.12, -3.592, 1.3],
-  [0.74, 2.26, -3.592, 2.4],
-  [2.56, 2.06, -3.592, 0.7],
+  [-1.44, 2.34, -3.592, 0],
+  [-2.88, 1.94, -3.592, 1.3],
+  [0.74, 2.08, -3.592, 2.4],
+  [2.56, 1.88, -3.592, 0.7],
 ]
 
 const MAX_RAIN = 420
@@ -74,11 +74,11 @@ function createSkySimData() {
     len: new Float32Array(MAX_RAIN),
   }
   for (let i = 0; i < MAX_RAIN; i += 1) {
-    rainData.x[i] = (randRain() - 0.5) * 8.8
-    rainData.y[i] = 0.66 + randRain() * 2.1
-    rainData.z[i] = -3.59 + randRain() * 0.022
+    rainData.x[i] = (randRain() - 0.5) * 8.2
+    rainData.y[i] = 0.85 + randRain() * 1.85
+    rainData.z[i] = i % 3 === 0 ? -2.85 + randRain() * 0.45 : -3.52 + randRain() * 0.12
     rainData.vy[i] = 3.8 + randRain() * 2.2
-    rainData.len[i] = 0.08 + randRain() * 0.09
+    rainData.len[i] = 0.09 + randRain() * 0.11
   }
 
   const randSnow = seededRand(333)
@@ -91,12 +91,12 @@ function createSkySimData() {
     size: new Float32Array(MAX_SNOW),
   }
   for (let i = 0; i < MAX_SNOW; i += 1) {
-    snowData.x[i] = (randSnow() - 0.5) * 8.8
-    snowData.y[i] = 0.66 + randSnow() * 2.1
-    snowData.z[i] = -3.588 + randSnow() * 0.02
-    snowData.vy[i] = 0.28 + randSnow() * 0.35
+    snowData.x[i] = (randSnow() - 0.5) * 8.2
+    snowData.y[i] = 0.85 + randSnow() * 1.85
+    snowData.z[i] = i % 3 === 0 ? -2.85 + randSnow() * 0.45 : -3.52 + randSnow() * 0.12
+    snowData.vy[i] = 0.30 + randSnow() * 0.38
     snowData.phase[i] = randSnow() * Math.PI * 2
-    snowData.size[i] = 0.012 + randSnow() * 0.014
+    snowData.size[i] = 0.015 + randSnow() * 0.017
   }
 
   const randMotes = seededRand(515)
@@ -295,7 +295,7 @@ function AnimatedSkyWindow({ env, weather }) {
   return (
     <group>
       {/* Distant lightning flash sheet */}
-      <mesh position={[0, 1.9, -3.622]} raycast={noRaycast}>
+      <mesh position={[0, 1.72, -3.622]} raycast={noRaycast}>
         <planeGeometry args={[9, 2.6]} />
         <meshBasicMaterial ref={lightningRef} color="#dcebff" transparent opacity={0} depthWrite={false} toneMapped={false} />
       </mesh>
@@ -362,18 +362,18 @@ function AnimatedSkyWindow({ env, weather }) {
 
       {/* 3D slanted falling rain streaks */}
       <instancedMesh ref={rainRef} args={[null, null, MAX_RAIN]} raycast={noRaycast} frustumCulled={false}>
-        <planeGeometry args={[0.0055, 0.015]} />
-        <meshBasicMaterial color="#cde2ff" transparent opacity={weather === 'storm' ? 0.56 : 0.42} depthWrite={false} toneMapped={false} />
+        <planeGeometry args={[0.011, 0.022]} />
+        <meshBasicMaterial color="#cde7ff" transparent opacity={weather === 'storm' ? 0.72 : 0.58} depthWrite={false} toneMapped={false} />
       </instancedMesh>
 
       {/* 3D drifting snow flakes */}
       <instancedMesh ref={snowRef} args={[null, null, MAX_SNOW]} raycast={noRaycast} frustumCulled={false}>
-        <planeGeometry args={[0.005, 0.005]} />
-        <meshBasicMaterial color="#f5f9ff" transparent opacity={0.86} depthWrite={false} toneMapped={false} />
+        <planeGeometry args={[0.01, 0.01]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.94} depthWrite={false} toneMapped={false} />
       </instancedMesh>
 
       {/* Wet window glass sheen */}
-      <mesh position={[0, 1.9, -3.582]} raycast={noRaycast}>
+      <mesh position={[0, 1.72, -3.582]} raycast={noRaycast}>
         <planeGeometry args={[9, 2.6]} />
         <meshBasicMaterial ref={wetGlassRef} color="#a4c2e6" transparent opacity={0} depthWrite={false} toneMapped={false} />
       </mesh>
@@ -529,35 +529,41 @@ function ArticulatedPerson({
   pantsColor,
   skinColor = '#d9a47e',
   hairColor = '#2b211a',
+  hairStyle = 'short', // 'short' | 'ponytail' | 'bob' | 'bun'
+  silhouette = 'standard', // 'standard' | 'feminine'
+  skirt = false,
   glasses = false,
   headset = false,
   propType = null, // 'mug' | 'clipboard' | 'phone'
   initialPosition = [0, FLOOR_Y, -2],
   seated = false,
 }) {
+  const isFem = silhouette === 'feminine'
+  const torsoWidth = isFem ? 0.39 : 0.46
+  const shoulderX = isFem ? 0.275 : 0.31
   return (
     <group ref={rootRef} position={initialPosition}>
       {/* Legs */}
       <group ref={leftLegRef} position={[-0.12, 1.18, 0]}>
         <mesh position={[0, -0.48, 0]} rotation-x={seated ? -1.35 : 0} castShadow raycast={noRaycast}>
-          <boxGeometry args={[0.16, 1.04, 0.17]} />
-          <meshStandardMaterial color={pantsColor} roughness={0.8} />
+          <boxGeometry args={[isFem ? 0.14 : 0.16, 1.04, isFem ? 0.15 : 0.17]} />
+          <meshStandardMaterial color={skirt ? skinColor : pantsColor} roughness={0.8} />
         </mesh>
         {!seated && (
           <mesh position={[0, -1.08, 0.04]} castShadow raycast={noRaycast}>
-            <boxGeometry args={[0.16, 0.11, 0.24]} />
+            <boxGeometry args={[0.15, 0.11, 0.23]} />
             <meshStandardMaterial color="#1f1e1c" roughness={0.7} />
           </mesh>
         )}
       </group>
       <group ref={rightLegRef} position={[0.12, 1.18, 0]}>
         <mesh position={[0, -0.48, 0]} rotation-x={seated ? -1.35 : 0} castShadow raycast={noRaycast}>
-          <boxGeometry args={[0.16, 1.04, 0.17]} />
-          <meshStandardMaterial color={pantsColor} roughness={0.8} />
+          <boxGeometry args={[isFem ? 0.14 : 0.16, 1.04, isFem ? 0.15 : 0.17]} />
+          <meshStandardMaterial color={skirt ? skinColor : pantsColor} roughness={0.8} />
         </mesh>
         {!seated && (
           <mesh position={[0, -1.08, 0.04]} castShadow raycast={noRaycast}>
-            <boxGeometry args={[0.16, 0.11, 0.24]} />
+            <boxGeometry args={[0.15, 0.11, 0.23]} />
             <meshStandardMaterial color="#1f1e1c" roughness={0.7} />
           </mesh>
         )}
@@ -566,33 +572,45 @@ function ArticulatedPerson({
       {/* Upper body */}
       <group ref={torsoRef} position={[0, 1.18, 0]}>
         <mesh position={[0, 0.46, 0]} castShadow raycast={noRaycast}>
-          <boxGeometry args={[0.46, 0.92, 0.25]} />
+          <boxGeometry args={[torsoWidth, 0.92, isFem ? 0.22 : 0.25]} />
           <meshStandardMaterial color={shirtColor} roughness={0.72} />
         </mesh>
-        {/* Collar / ID badge accent */}
-        <mesh position={[0.1, 0.56, 0.13]} raycast={noRaycast}>
+        {skirt && !seated && (
+          <mesh position={[0, -0.18, 0]} castShadow raycast={noRaycast}>
+            <cylinderGeometry args={[0.205, 0.255, 0.56, 14]} />
+            <meshStandardMaterial color={pantsColor} roughness={0.78} />
+          </mesh>
+        )}
+        {/* Collar / Blazer lapel or Scarf + ID badge accent */}
+        {isFem && (
+          <mesh position={[0, 0.78, 0.118]} raycast={noRaycast}>
+            <boxGeometry args={[0.14, 0.18, 0.015]} />
+            <meshStandardMaterial color="#f5efe6" roughness={0.6} />
+          </mesh>
+        )}
+        <mesh position={[0.095, 0.56, isFem ? 0.118 : 0.13]} raycast={noRaycast}>
           <boxGeometry args={[0.07, 0.1, 0.01]} />
           <meshStandardMaterial color="#f2ede0" roughness={0.5} />
         </mesh>
 
         {/* Left Arm */}
-        <group ref={leftArmRef} position={[-0.31, 0.84, 0]}>
+        <group ref={leftArmRef} position={[-shoulderX, 0.84, 0]}>
           <mesh position={[0, -0.22, 0]} castShadow raycast={noRaycast}>
-            <boxGeometry args={[0.13, 0.44, 0.13]} />
+            <boxGeometry args={[isFem ? 0.11 : 0.13, 0.44, isFem ? 0.11 : 0.13]} />
             <meshStandardMaterial color={shirtColor} roughness={0.72} />
           </mesh>
           <group ref={leftForearmRef} position={[0, -0.44, 0]}>
             <mesh position={[0, -0.2, 0]} castShadow raycast={noRaycast}>
-              <boxGeometry args={[0.11, 0.38, 0.11]} />
+              <boxGeometry args={[isFem ? 0.095 : 0.11, 0.38, isFem ? 0.095 : 0.11]} />
               <meshStandardMaterial color={skinColor} roughness={0.65} />
             </mesh>
           </group>
         </group>
 
         {/* Right Arm + optional handheld prop */}
-        <group ref={rightArmRef} position={[0.31, 0.84, 0]}>
+        <group ref={rightArmRef} position={[shoulderX, 0.84, 0]}>
           <mesh position={[0, -0.22, 0]} castShadow raycast={noRaycast}>
-            <boxGeometry args={[0.13, 0.44, 0.13]} />
+            <boxGeometry args={[isFem ? 0.11 : 0.13, 0.44, isFem ? 0.11 : 0.13]} />
             <meshStandardMaterial color={shirtColor} roughness={0.72} />
           </mesh>
           <group ref={rightForearmRef} position={[0, -0.44, 0]}>
@@ -637,7 +655,7 @@ function ArticulatedPerson({
             <boxGeometry args={[0.29, 0.33, 0.29]} />
             <meshStandardMaterial color={skinColor} roughness={0.62} />
           </mesh>
-          {/* Hair cap */}
+          {/* Hair styles */}
           <mesh position={[0, 0.14, -0.02]} raycast={noRaycast}>
             <boxGeometry args={[0.31, 0.13, 0.31]} />
             <meshStandardMaterial color={hairColor} roughness={0.85} />
@@ -646,6 +664,54 @@ function ArticulatedPerson({
             <boxGeometry args={[0.3, 0.22, 0.07]} />
             <meshStandardMaterial color={hairColor} roughness={0.85} />
           </mesh>
+          {hairStyle === 'ponytail' && (
+            <group>
+              <mesh position={[-0.145, -0.02, -0.05]} raycast={noRaycast}>
+                <boxGeometry args={[0.04, 0.24, 0.18]} />
+                <meshStandardMaterial color={hairColor} roughness={0.82} />
+              </mesh>
+              <mesh position={[0.145, -0.02, -0.05]} raycast={noRaycast}>
+                <boxGeometry args={[0.04, 0.24, 0.18]} />
+                <meshStandardMaterial color={hairColor} roughness={0.82} />
+              </mesh>
+              <mesh position={[0, -0.12, -0.19]} rotation-x={0.22} castShadow raycast={noRaycast}>
+                <boxGeometry args={[0.13, 0.38, 0.09]} />
+                <meshStandardMaterial color={hairColor} roughness={0.8} />
+              </mesh>
+            </group>
+          )}
+          {hairStyle === 'bob' && (
+            <group>
+              <mesh position={[-0.15, -0.05, -0.02]} raycast={noRaycast}>
+                <boxGeometry args={[0.045, 0.32, 0.24]} />
+                <meshStandardMaterial color={hairColor} roughness={0.82} />
+              </mesh>
+              <mesh position={[0.15, -0.05, -0.02]} raycast={noRaycast}>
+                <boxGeometry args={[0.045, 0.32, 0.24]} />
+                <meshStandardMaterial color={hairColor} roughness={0.82} />
+              </mesh>
+              <mesh position={[0, -0.08, -0.14]} raycast={noRaycast}>
+                <boxGeometry args={[0.32, 0.30, 0.08]} />
+                <meshStandardMaterial color={hairColor} roughness={0.82} />
+              </mesh>
+            </group>
+          )}
+          {hairStyle === 'bun' && (
+            <group>
+              <mesh position={[-0.14, 0.01, -0.04]} raycast={noRaycast}>
+                <boxGeometry args={[0.04, 0.18, 0.18]} />
+                <meshStandardMaterial color={hairColor} roughness={0.82} />
+              </mesh>
+              <mesh position={[0.14, 0.01, -0.04]} raycast={noRaycast}>
+                <boxGeometry args={[0.04, 0.18, 0.18]} />
+                <meshStandardMaterial color={hairColor} roughness={0.82} />
+              </mesh>
+              <mesh position={[0, 0.12, -0.20]} castShadow raycast={noRaycast}>
+                <sphereGeometry args={[0.095, 12, 12]} />
+                <meshStandardMaterial color={hairColor} roughness={0.82} />
+              </mesh>
+            </group>
+          )}
           {/* Eyes */}
           {[-0.065, 0.065].map((ex) => (
             <mesh key={ex} position={[ex, 0.02, 0.148]} raycast={noRaycast}>
@@ -687,6 +753,9 @@ function CorridorWalker({
   pantsColor,
   skinColor,
   hairColor,
+  hairStyle = 'short',
+  silhouette = 'standard',
+  skirt = false,
   glasses = false,
   propType = null,
   incidentActive = false,
@@ -803,6 +872,9 @@ function CorridorWalker({
       pantsColor={pantsColor}
       skinColor={skinColor}
       hairColor={hairColor}
+      hairStyle={hairStyle}
+      silhouette={silhouette}
+      skirt={skirt}
       glasses={glasses}
       propType={propType}
       initialPosition={[waypoints[startOffset % waypoints.length].x, FLOOR_Y, waypoints[startOffset % waypoints.length].z]}
@@ -908,6 +980,13 @@ const LATE_ENGINEER_PATH = [
   { x: 0.82, z: -3.05, pauseSec: 3.2, lookYaw: Math.PI * 0.88, action: 'window' },
 ]
 
+const LATE_ELENA_PATH = [
+  { x: 0.72, z: -2.05, pauseSec: 2.2, lookYaw: 0.2, action: 'clipboard' },
+  { x: 1.75, z: -2.55, pauseSec: 2.6, lookYaw: Math.PI / 2, action: 'printer' },
+  { x: 0.55, z: -2.85, pauseSec: 2.4, lookYaw: Math.PI, action: 'window' },
+  { x: -1.45, z: -1.95, pauseSec: 2.0, lookYaw: -Math.PI / 2, action: 'coffee' },
+]
+
 export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, lampOn: propLampOn }) {
   const desk = useDesk()
   const timePeriod = resolveTimePeriod(propTimePeriod ?? desk?.timePeriod ?? 'auto')
@@ -919,7 +998,7 @@ export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, l
   const occupancy = env.crowd.occupancy
 
   const showWalkerAlex = occupancy >= 3
-  const showWalkerMaya = occupancy >= 4
+  const showWalkerMaya = occupancy >= 3
   const showWalkerPriya = occupancy >= 4
   const showNeighbor = occupancy >= 2
   const showLateEngineer = timePeriod === 'dusk' || timePeriod === 'night'
@@ -942,6 +1021,8 @@ export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, l
           pantsColor="#2d323a"
           skinColor="#d49e78"
           hairColor="#231c18"
+          hairStyle="short"
+          silhouette="standard"
           glasses
           propType="clipboard"
           incidentActive={incidentActive}
@@ -957,6 +1038,9 @@ export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, l
           pantsColor="#243046"
           skinColor="#c6865c"
           hairColor="#1b1715"
+          hairStyle="ponytail"
+          silhouette="feminine"
+          skirt
           propType="mug"
           incidentActive={incidentActive}
         />
@@ -968,27 +1052,48 @@ export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, l
           speed={0.82}
           startOffset={2}
           shirtColor="#c25943"
-          pantsColor="#363940"
+          pantsColor="#2d333d"
           skinColor="#b87852"
           hairColor="#191618"
+          hairStyle="bob"
+          silhouette="feminine"
+          glasses
           propType="clipboard"
           incidentActive={incidentActive}
         />
       )}
 
       {showLateEngineer && (
-        <CorridorWalker
-          waypoints={LATE_ENGINEER_PATH}
-          speed={timePeriod === 'night' ? 0.54 : 0.68}
-          startOffset={0}
-          shirtColor="#2b3a55"
-          pantsColor="#1f232a"
-          skinColor="#dcb08e"
-          hairColor="#30241c"
-          glasses
-          propType="phone"
-          incidentActive={incidentActive}
-        />
+        <>
+          <CorridorWalker
+            waypoints={LATE_ENGINEER_PATH}
+            speed={timePeriod === 'night' ? 0.54 : 0.68}
+            startOffset={0}
+            shirtColor="#2b3a55"
+            pantsColor="#1f232a"
+            skinColor="#dcb08e"
+            hairColor="#30241c"
+            hairStyle="short"
+            silhouette="standard"
+            glasses
+            propType="phone"
+            incidentActive={incidentActive}
+          />
+          <CorridorWalker
+            waypoints={LATE_ELENA_PATH}
+            speed={timePeriod === 'night' ? 0.52 : 0.64}
+            startOffset={1}
+            shirtColor="#7b3e6b"
+            pantsColor="#1f232a"
+            skinColor="#e2b494"
+            hairColor="#2c1d18"
+            hairStyle="bun"
+            silhouette="feminine"
+            skirt
+            propType="mug"
+            incidentActive={incidentActive}
+          />
+        </>
       )}
     </group>
   )

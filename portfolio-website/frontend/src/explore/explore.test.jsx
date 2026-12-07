@@ -11,7 +11,7 @@ import { buildFileSystem, completeShellInput, runShell } from './shell.js'
 import { CARTS, createOps, createSnake, stepOps, stepSnake, turnSnake } from './games.js'
 import { getIncidentActionOutput, INCIDENT_SCENARIOS } from './incidents.js'
 import { buildArchitectureGraph } from '../data/concierge.js'
-import { DESK_SECRETS, getIstClockParts, getSkyPalette, GOLDEN_DISK_PROJECT, hasAllSecrets, mapWmoCodeToWeather, resolveWeather, SOVIET_TELEMETRY_NODES as TELEMETRY_NODES, unlockSecret } from './secrets.js'
+import { DESK_SECRETS, getEnvironmentProfile, getIstClockParts, getSkyPalette, GOLDEN_DISK_PROJECT, hasAllSecrets, mapWmoCodeToWeather, resolveWeather, SOVIET_TELEMETRY_NODES as TELEMETRY_NODES, unlockSecret } from './secrets.js'
 import { sound } from './sound.js'
 import System7 from './System7.jsx'
 import RolodexCard from './RolodexCard.jsx'
@@ -541,6 +541,12 @@ describe('System 7 desktop', () => {
     expect(isPropInteractive('explore', 'calendar', { child: false })).toBe(false)
     expect(SPOTS.wallclock.target[1]).toBeGreaterThan(1.0)
     expect(SPOTS.wallclock.position[1]).toBeGreaterThan(1.0)
+    // Night/Dusk/Morning/Day shifts expose >=2 mixed-gender coworkers and keep sun/moon inside window bay.
+    for (const shift of ['morning', 'day', 'dusk', 'night']) {
+      const envProf = getEnvironmentProfile(shift, 'clear')
+      expect(envProf.crowd.occupancy).toBeGreaterThanOrEqual(2)
+      expect(envProf.sky.celestPos[1]).toBeLessThanOrEqual(2.05)
+    }
 
     // Interactive 80s/90s office audio mixer presets & layers update cleanly.
     sound.unlock()

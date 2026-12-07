@@ -31,6 +31,7 @@ let envWeatherMeta = {
 }
 let envWeatherCoords = { ...DEFAULT_WEATHER_COORDS }
 let weatherTimer = 0
+let timeSyncTimer = 0
 let weatherStarted = false
 let typingActiveUntil = 0
 
@@ -520,10 +521,22 @@ export const sound = {
       weatherTimer = window.setInterval(() => {
         performWeatherFetch(envWeatherCoords)
       }, 5 * 60 * 1000)
+      timeSyncTimer = window.setInterval(() => {
+        if (envTimeMode !== 'auto') return
+        const nextPeriod = resolveTimePeriod('auto')
+        if (nextPeriod !== envTimePeriod) {
+          envTimePeriod = nextPeriod
+          if (ambientElements) applyAmbientLayerGains({ smooth: true })
+          else if (ambientOn && !muted && ambientMode !== 'off') syncAmbientAudio({ smooth: true })
+          notifyEnvironment()
+        }
+      }, 15 * 1000)
     }
     return () => {
       if (weatherTimer) window.clearInterval(weatherTimer)
+      if (timeSyncTimer) window.clearInterval(timeSyncTimer)
       weatherTimer = 0
+      timeSyncTimer = 0
       weatherStarted = false
     }
   },

@@ -606,6 +606,20 @@ describe('portfolio website', () => {
       const opsDialog = await screen.findByRole('dialog')
       expect(within(opsDialog).getByRole('heading', { name: /how this portfolio runs in production/i })).toBeInTheDocument()
       expect(within(opsDialog).getByText('Deploy Azure SWA')).toBeInTheDocument()
+      await user.click(within(opsDialog).getByRole('button', { name: /close telemetry panel/i }))
+
+      // Legacy View dynamically updates background shift & weather and controls office audio.
+      const shell = document.querySelector('.site-shell')
+      await user.click(within(screen.getByRole('group', { name: 'Legacy time of day' })).getByRole('button', { name: 'Dusk' }))
+      await user.click(within(screen.getByRole('group', { name: 'Legacy weather' })).getByRole('button', { name: 'Snow' }))
+      expect(shell).toHaveAttribute('data-time-period', 'dusk')
+      expect(shell).toHaveAttribute('data-weather', 'snow')
+      expect(shell.querySelector('.legacy-atmosphere-canvas')).toBeInTheDocument()
+
+      await user.click(within(screen.getByRole('group', { name: 'Legacy office audio' })).getByRole('button', { name: '80s Office Loop' }))
+      expect(screen.getByRole('button', { name: 'Toggle legacy office audio' })).toHaveAttribute('aria-pressed', 'true')
+      await user.click(within(screen.getByRole('group', { name: 'Legacy office audio' })).getByRole('button', { name: 'Audio Off' }))
+      expect(screen.getByRole('button', { name: 'Toggle legacy office audio' })).toHaveAttribute('aria-pressed', 'false')
     } finally {
       window.history.replaceState({}, '', '/')
     }

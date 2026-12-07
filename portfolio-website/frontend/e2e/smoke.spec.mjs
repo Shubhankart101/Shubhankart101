@@ -12,11 +12,20 @@ test.describe('portfolio browser smoke tests', () => {
     await expect(page.getByRole('heading', { name: 'Shubhankar Thapliyal' })).toBeVisible()
     await expect(page.getByText(/showing \d+ featured repositories/i)).toBeVisible()
 
-    // Interactive 3D Desk Simulation & Atmosphere Studio switches presets cleanly in Legacy view.
+    // Interactive 3D Desk Simulation & Atmosphere Studio switches time/weather/audio cleanly in Legacy view.
     await expect(page.getByRole('heading', { name: /3D Desk Simulation & Atmosphere Studio/i })).toBeVisible()
     const monsoonPreset = page.getByRole('button', { name: /Monsoon Night Shift/i })
     await monsoonPreset.click()
     await expect(monsoonPreset).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.site-shell')).toHaveAttribute('data-time-period', 'night')
+    await expect(page.locator('.site-shell')).toHaveAttribute('data-weather', 'storm')
+    await page.getByRole('group', { name: 'Legacy time of day' }).getByRole('button', { name: 'Morning' }).click()
+    await page.getByRole('group', { name: 'Legacy weather' }).getByRole('button', { name: 'Snow' }).click()
+    await expect(page.locator('.site-shell')).toHaveAttribute('data-time-period', 'morning')
+    await expect(page.locator('.site-shell')).toHaveAttribute('data-weather', 'snow')
+    await page.getByRole('group', { name: 'Legacy office audio' }).getByRole('button', { name: '80s Office Loop' }).click()
+    await expect(page.getByRole('button', { name: 'Toggle legacy office audio' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.legacy-atmosphere-canvas')).toBeVisible()
 
     // No oversized untransformed 640px System 7 overlay or Rolodex overlay may float visible at (0,0) in top-left of sidebar.
     await page.waitForSelector('aside.desk-3d canvas')
@@ -144,6 +153,20 @@ test.describe('portfolio browser smoke tests', () => {
     await stormBtn.click()
     await expect(stormBtn).toHaveAttribute('aria-pressed', 'true')
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true)
+
+    // Time and weather selections survive switching between the two views.
+    await page.getByRole('button', { name: 'Switch to legacy view' }).click()
+    await expect(page.locator('.site-shell')).toHaveAttribute('data-time-period', 'night')
+    await expect(page.locator('.site-shell')).toHaveAttribute('data-weather', 'storm')
+    const legacyAudioToggle = page.getByRole('button', { name: 'Toggle legacy office audio' })
+    if (await legacyAudioToggle.getAttribute('aria-pressed') === 'true') await legacyAudioToggle.click()
+    await page.getByRole('button', { name: /switch to new 3d desk view/i }).click()
+    await page.waitForSelector('main.desk-3d.is-exploring canvas')
+    await expect(page.getByRole('group', { name: 'Time of day' }).getByRole('button', { name: 'Night' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('group', { name: 'Weather' }).getByRole('button', { name: 'Storm' })).toHaveAttribute('aria-pressed', 'true')
+    const deskAudioToggle = page.getByRole('button', { name: '80s Office off' })
+    await expect(deskAudioToggle).toHaveAttribute('aria-pressed', 'false')
+    await deskAudioToggle.click()
 
     // 80s Office background audio loop, Web Audio engine unlock, and Mainframe simulator work cleanly.
     await expect(page.getByRole('button', { name: /80s office on/i })).toBeVisible()

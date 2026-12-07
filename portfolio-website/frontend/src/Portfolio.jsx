@@ -10,6 +10,8 @@ import {
   Download,
   Mail,
   Search,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react'
 import { apiBaseUrl, createContact, getContributions, getGithubRepos, getPlatformStatus, getProfile, getProject, getProjects, hasConfiguredApi, hasContactEndpoint, loadStaticGithubRepos, loadStaticProfile } from './api.js'
@@ -18,6 +20,7 @@ import { DESK_ATMOSPHERE_PRESETS, parsePortfolioDeepLink, ROLE_SPOTLIGHTS } from
 import { ArchitectureMap } from './components/ArchitectureMap.jsx'
 import { GuestbookSection } from './components/GuestbookSection.jsx'
 import InteractiveResume from './components/InteractiveResume.jsx'
+import LegacyAtmosphereBackdrop from './components/LegacyAtmosphereBackdrop.jsx'
 import { MetaOpsDrawer } from './components/MetaOpsDrawer.jsx'
 import { TraceStepper } from './components/TraceStepper.jsx'
 import CommandPalette from './CommandPalette.jsx'
@@ -27,7 +30,7 @@ import DeskScene from './DeskScene.jsx'
 import RepositoryStats from './RepositoryStats.jsx'
 import SpotifyPlayer from './SpotifyPlayer.jsx'
 import XpLogin from './XpLogin.jsx'
-import { getIstClockParts } from './explore/secrets.js'
+import { getEnvironmentProfile, getIstClockParts, TIME_MODES, WEATHER_MODES } from './explore/secrets.js'
 import { sound } from './explore/sound.js'
 import './Portfolio.css'
 import './retro.css'
@@ -221,6 +224,9 @@ export default function Portfolio() {
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [deskProjects, setDeskProjects] = useState([])
   const [liveEnv, setLiveEnv] = useState(() => sound.getEnvironment?.() || { timeMode: 'auto', timePeriod: 'day', weatherMode: 'auto', weather: 'clear', weatherMeta: {} })
+  const [ambienceMode, setAmbienceMode] = useState(() => sound.getAmbienceMode?.() || 'off')
+  const [audioMuted, setAudioMuted] = useState(() => Boolean(sound.isMuted?.()))
+  const [ambienceVolume, setAmbienceVolume] = useState(() => sound.getAmbienceVolume?.() ?? 0.78)
   const [platformStatus, setPlatformStatus] = useState({ status: 'ONLINE', sha: 'main', updatedAt: '' })
   const [exploring, setExploring] = useState(false)
   const [loggedIn, setLoggedIn] = useState(() => {
@@ -245,6 +251,9 @@ export default function Portfolio() {
   const canSubmitContact = hasContactEndpoint ?? hasConfiguredApi
 
   const activePreset = DESK_ATMOSPHERE_PRESETS.find((item) => item.id === selectedPresetId) || DESK_ATMOSPHERE_PRESETS[0]
+  const resolvedPeriod = liveEnv.timePeriod || 'day'
+  const resolvedWeather = liveEnv.weather || 'clear'
+  const envProfile = useMemo(() => getEnvironmentProfile(resolvedPeriod, resolvedWeather), [resolvedPeriod, resolvedWeather])
   const activeCase = enterpriseCaseStudies.find((item) => item.id === activeCaseId) || enterpriseCaseStudies[0]
 
   function switchView(toClassic, preset = null) {
@@ -254,12 +263,15 @@ export default function Portfolio() {
         url.searchParams.set('classic', '1')
       } else {
         url.searchParams.delete('classic')
-        if (preset) {
-          url.searchParams.set('time', preset.time)
-          url.searchParams.set('weather', preset.weather)
-          if (preset.app) url.searchParams.set('app', preset.app)
-          else url.searchParams.delete('app')
-        }
+      }
+      const currentEnv = sound.getEnvironment?.()
+      const nextTime = preset?.time || currentEnv?.timeMode
+      const nextWeather = preset?.weather || currentEnv?.weatherMode
+      if (nextTime) url.searchParams.set('time', nextTime)
+      if (nextWeather) url.searchParams.set('weather', nextWeather)
+      if (preset) {
+        if (preset.app) url.searchParams.set('app', preset.app)
+        else url.searchParams.delete('app')
       }
       window.history.pushState({}, '', url)
       window.scrollTo?.({ top: 0, behavior: 'auto' })
@@ -270,11 +282,11 @@ export default function Portfolio() {
     setClassicMode(toClassic)
     setExploring(false)
     setLoginExitMode('boot')
-    if (toClassic) {
-      sound.setAmbience(false)
-    } else {
+    if (!toClassic) {
       sound.unlock?.()
-      if (!sound.isMuted() && sound.getAmbienceMode() === 'off') sound.setAmbienceMode('office')
+      let ambienceOptedOut = false
+      try { ambienceOptedOut = window.sessionStorage?.getItem('desk-ambience-off') === '1' } catch { /* ignore */ }
+      if (!ambienceOptedOut && !sound.isMuted() && sound.getAmbienceMode() === 'off') sound.setAmbienceMode('office')
     }
     if (!toClassic) {
       try { window.sessionStorage?.setItem('desk-session-active', '1') } catch { /* ignore */ }
@@ -311,9 +323,23 @@ export default function Portfolio() {
   }, [])
 
   useEffect(() => {
+    const unsubEnv = sound.subscribeEnvironment?.((nextEnv) => setLiveEnv(nextEnv))
+    const unsubMute = sound.subscribe?.((val) => setAudioMuted(Boolean(val)))
+    const unsubAmb = sound.subscribeAmbience?.(() => {
+      setAmbienceMode(sound.getAmbienceMode?.() || 'off')
+      setAmbienceVolume(sound.getAmbienceVolume?.() ?? 0.78)
+    })
+    const initialEnv = {}
+    if (TIME_MODES.includes(deepLink.time)) initialEnv.timeMode = deepLink.time
+    if (WEATHER_MODES.includes(deepLink.weather)) initialEnv.weather = deepLink.weather
+    if (Object.keys(initialEnv).length > 0) sound.setEnvironment?.(initialEnv)
     sound.startLiveWeatherSync?.()
-    return sound.subscribeEnvironment?.((nextEnv) => setLiveEnv(nextEnv))
-  }, [])
+    return () => {
+      unsubEnv?.()
+      unsubMute?.()
+      unsubAmb?.()
+    }
+  }, [deepLink.time, deepLink.weather])
 
   const toastTimerRef = useRef(null)
 
@@ -565,8 +591,27 @@ export default function Portfolio() {
     )
   }
 
+  function selectLegacyAudioMode(nextMode) {
+    try {
+      if (nextMode === 'off') window.sessionStorage?.setItem('desk-ambience-off', '1')
+      else window.sessionStorage?.removeItem('desk-ambience-off')
+    } catch { /* ignore */ }
+    sound.unlock?.()
+    if (nextMode !== 'off' && audioMuted) sound.setMuted?.(false)
+    sound.setAmbienceMode?.(nextMode)
+    if (nextMode === 'office') sound.triggerOfficeCue?.('typing')
+    if (nextMode === 'rain') {
+      sound.setEnvironment?.({ weather: resolvedWeather === 'clear' ? 'rain' : resolvedWeather })
+    }
+  }
+
   return (
-    <div className="site-shell" id="top">
+    <div
+      className={`site-shell is-period-${resolvedPeriod} is-weather-${resolvedWeather}`}
+      id="top"
+      data-time-period={resolvedPeriod}
+      data-weather={resolvedWeather}
+    >
       <div className="scroll-progress" aria-hidden="true" />
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="site-header">
@@ -579,6 +624,16 @@ export default function Portfolio() {
           ))}
         </nav>
         <div className="header-tools">
+          <button
+            className="cmd-trigger"
+            type="button"
+            aria-pressed={ambienceMode !== 'off' && !audioMuted}
+            aria-label="Toggle legacy office audio"
+            onClick={() => selectLegacyAudioMode(ambienceMode !== 'off' && !audioMuted ? 'off' : (resolvedWeather === 'rain' || resolvedWeather === 'storm' ? 'rain' : 'office'))}
+          >
+            {ambienceMode !== 'off' && !audioMuted ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            <span>{ambienceMode === 'off' || audioMuted ? 'Audio Off' : (ambienceMode === 'rain' ? 'Rain Audio' : 'Office Audio')}</span>
+          </button>
           {webgl && <button className="cmd-trigger view-switch-btn" type="button" onClick={() => switchView(false)} aria-label="Switch to new 3D desk view">New view →</button>}
           <button className="cmd-trigger" type="button" onClick={() => setPaletteOpen(true)} aria-label="Open quick jump palette">
             Quick Jump <span className="cmd-kbd">Ctrl+K</span>
@@ -590,6 +645,7 @@ export default function Portfolio() {
       <main id="main" className="desk-layout">
         <div className="desk-content">
         <section className="hero-band" aria-labelledby="hero-title">
+          <LegacyAtmosphereBackdrop timePeriod={resolvedPeriod} weather={resolvedWeather} />
           <div className="hero-copy">
             <p className="hero-status"><span className="status-square" aria-hidden="true" />Microsoft Certified Forward Deployed Engineer (Wipro) · New Delhi, India</p>
             <h1 id="hero-title">Shubhankar Thapliyal</h1>
@@ -649,6 +705,99 @@ export default function Portfolio() {
                   Launch {activePreset.shortLabel} in 3D <ArrowUpRight size={15} />
                 </a>
               </div>
+              <div className="studio-controls-grid">
+                <div className="studio-control-row" role="group" aria-label="Legacy time of day">
+                  <span className="studio-control-label">Time</span>
+                  {TIME_MODES.map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`workbench-pill${(liveEnv.timeMode || 'auto') === id ? ' is-active' : ''}`}
+                      aria-pressed={(liveEnv.timeMode || 'auto') === id}
+                      onClick={() => {
+                        sound.setEnvironment?.({ timeMode: id })
+                        showToast(`Shift switched to ${id.toUpperCase()}`)
+                      }}
+                    >
+                      {id === 'auto' ? 'Auto' : id.charAt(0).toUpperCase() + id.slice(1)}
+                    </button>
+                  ))}
+                </div>
+                <div className="studio-control-row" role="group" aria-label="Legacy weather">
+                  <span className="studio-control-label">Weather</span>
+                  {WEATHER_MODES.map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`workbench-pill${(liveEnv.weatherMode || 'auto') === id ? ' is-active' : ''}`}
+                      aria-pressed={(liveEnv.weatherMode || 'auto') === id}
+                      onClick={() => {
+                        sound.setEnvironment?.({ weather: id })
+                        showToast(`Weather switched to ${id.toUpperCase()}`)
+                      }}
+                    >
+                      {id === 'auto' ? 'Auto' : id.charAt(0).toUpperCase() + id.slice(1)}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="workbench-pill"
+                    onClick={() => {
+                      sound.useLocalBrowserWeather?.()
+                      showToast('Updating live weather from browser location')
+                    }}
+                  >
+                    Use My City GPS
+                  </button>
+                </div>
+                <div className="studio-control-row" role="group" aria-label="Legacy office audio">
+                  <span className="studio-control-label">Audio</span>
+                  {[
+                    { id: 'office', label: '80s Office Loop' },
+                    { id: 'rain', label: 'Night Rain' },
+                    { id: 'off', label: 'Audio Off' },
+                  ].map((modeOpt) => (
+                    <button
+                      key={modeOpt.id}
+                      type="button"
+                      className={`workbench-pill${ambienceMode === modeOpt.id && !(audioMuted && modeOpt.id !== 'off') ? ' is-active' : ''}`}
+                      aria-pressed={ambienceMode === modeOpt.id && !(audioMuted && modeOpt.id !== 'off')}
+                      onClick={() => selectLegacyAudioMode(modeOpt.id)}
+                    >
+                      {modeOpt.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="workbench-pill"
+                    aria-pressed={audioMuted}
+                    onClick={() => {
+                      sound.unlock?.()
+                      sound.setMuted?.(!audioMuted)
+                    }}
+                  >
+                    {audioMuted ? 'Unmute' : 'Mute'}
+                  </button>
+                  <label className="studio-control-row" style={{ gap: '4px', fontSize: '11px' }}>
+                    <span>Vol</span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={Math.round(ambienceVolume * 100)}
+                      aria-label="Legacy audio volume"
+                      className="studio-volume-range"
+                      onChange={(e) => {
+                        sound.unlock?.()
+                        sound.setAmbienceVolume?.(Number(e.target.value) / 100)
+                      }}
+                    />
+                  </label>
+                  <button type="button" className="workbench-pill" onClick={() => { sound.unlock?.(); sound.triggerOfficeCue?.('bell') }}>
+                    Ring Phone
+                  </button>
+                </div>
+              </div>
               <div className="studio-presets" role="group" aria-label="3D simulation atmosphere presets">
                 <button
                   type="button"
@@ -656,20 +805,10 @@ export default function Portfolio() {
                   aria-pressed={liveEnv.weatherMode === 'auto' && liveEnv.timeMode === 'auto'}
                   onClick={() => {
                     sound.setEnvironment?.({ timeMode: 'auto', weather: 'auto' })
-                    showToast('Synced docked 3D desk to live real-time weather & clock')
+                    showToast('Synced docked 3D desk & backdrop to live real-time weather & clock')
                   }}
                 >
                   Live Weather (Auto)
-                </button>
-                <button
-                  type="button"
-                  className="workbench-pill"
-                  onClick={() => {
-                    sound.useLocalBrowserWeather?.()
-                    showToast('Updating live weather from browser location')
-                  }}
-                >
-                  Use My City GPS
                 </button>
                 {DESK_ATMOSPHERE_PRESETS.map((preset) => (
                   <button
@@ -687,10 +826,10 @@ export default function Portfolio() {
                 ))}
               </div>
               <dl className="studio-telemetry" aria-live="polite" aria-label="Selected 3D simulation state preview">
-                <div><dt>Shift Occupancy</dt><dd>{activePreset.occupancy}</dd></div>
-                <div><dt>Weather &amp; Audio Profile</dt><dd>{activePreset.audio}</dd></div>
-                <div><dt>Mainframe ES-1840</dt><dd>{activePreset.mainframe}</dd></div>
-                <div><dt>Lighting &amp; CRT Saver</dt><dd>{activePreset.lighting}</dd></div>
+                <div><dt>Active Shift &amp; Crew</dt><dd>{envProfile.crowd.shiftLabel} · Mixed-Gender Office Floor</dd></div>
+                <div><dt>Live Weather &amp; Temp</dt><dd>{resolvedWeather.toUpperCase()}{liveEnv.weatherMeta?.temperatureC !== null && liveEnv.weatherMeta?.temperatureC !== undefined ? ` · ${liveEnv.weatherMeta.temperatureC}°C (${liveEnv.weatherMeta.conditionLabel})` : ''}</dd></div>
+                <div><dt>Legacy &amp; 3D Audio</dt><dd>{audioMuted ? 'Muted' : ambienceMode === 'off' ? 'Audio Off (Click 80s Office Loop above)' : `${ambienceMode === 'rain' ? 'Night Rain CC0' : '80s Office CC0'} · ${Math.round(ambienceVolume * 100)}%`}</dd></div>
+                <div><dt>Backdrop &amp; Lighting</dt><dd>{resolvedPeriod.toUpperCase()} Sky · {activePreset.mainframe}</dd></div>
               </dl>
               <div className="studio-links" aria-label="Direct 3D scene deep links">
                 <span>1-Click 3D Links:</span>

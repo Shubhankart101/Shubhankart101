@@ -9,7 +9,9 @@ on:
     paths:
       - 'scripts/update_repository_stats.py'
       - 'scripts/profile_cards.py'
+      - 'scripts/generate_resume.py'
       - 'tests/test_update_repository_stats.py'
+      - 'tests/test_generate_resume.py'
       - '.github/workflows/update-repository-stats.yml'
       - 'README.md'
 

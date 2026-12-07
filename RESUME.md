@@ -1,12 +1,14 @@
 # SHUBHANKAR THAPLIYAL
 
+*Updated December 2026*
+
 **Technical Lead | Microsoft Certified Forward Deployed Engineer | Azure & AWS DevOps**
 
 *One of Wipro's First Microsoft Certified Forward Deployed Engineers (Microsoft Certified FDE Program) | Microsoft Certified: GitHub Copilot (GH-300)*
 
 New Delhi, India | +91 9760624933 | shubhankar.thapliyal@gmail.com | 8+ Years Experience
 
-[LinkedIn](https://www.linkedin.com/in/shubhankarthapliyal) | [GitHub](https://github.com/Shubhankart101) | [Portfolio](https://shubhankart101.github.io/Shubhankart101/) | [3D & Classic Portfolio](https://mango-grass-0add8fa00.8.azurestaticapps.net/) | [X](https://x.com/Shubhankar71721) | [ATS PDF — Shubhankar Thapliyal](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf)
+[LinkedIn](https://www.linkedin.com/in/shubhankarthapliyal) | [GitHub](https://github.com/Shubhankart101) | [Portfolio](https://shubhankart101.github.io/Shubhankart101/) | [3D & Classic Portfolio](https://mango-grass-0add8fa00.8.azurestaticapps.net/) | [X](https://x.com/Shubhankar71721) | [Two-page ATS PDF — Shubhankar Thapliyal](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf) | [One-page resume](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME-1PAGE.pdf)
 
 ---
 

@@ -6,6 +6,7 @@ and the candidate name as the first text in the PDF stream.
 """
 
 import json
+from datetime import datetime
 from pathlib import Path
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
@@ -30,7 +31,6 @@ PRIMARY_PDF = ROOT / "RESUME.pdf"
 FRONTEND_PUBLIC_PDF = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME.pdf"
 ONE_PAGE_PDF = ROOT / "RESUME-1PAGE.pdf"
 FRONTEND_PUBLIC_ONE_PAGE_PDF = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME-1PAGE.pdf"
-MAX_BULLETS = {"limit": None}
 PROFILE_JSON_PATH = ROOT / "portfolio-website" / "frontend" / "public" / "profile.json"
 
 RESUME_KEYWORDS = (
@@ -192,8 +192,7 @@ def entry_block(title: str, org: str, date_label: str, bullets: list[str], style
     if date_label:
         head = f'{head} <font color="#475569" name="{styles["bullet"].fontName}">| {date_label}</font>'
     items = [Paragraph(head, styles["entry"])]
-    limit = MAX_BULLETS["limit"]
-    items.extend(bullet(text, styles) for text in (bullets[:limit] if limit else bullets))
+    items.extend(bullet(text, styles) for text in bullets)
     return KeepTogether(items)
 
 
@@ -209,7 +208,7 @@ def draw_top_accent(canvas, doc):
     canvas.restoreState()
 
 
-def draw_page_footer(fonts: dict[str, str]):
+def draw_page_footer(fonts: dict[str, str], total_pages: int):
     """Render the footer after flowables so the page text stream starts with the candidate name."""
     def _draw(canvas, doc):
         canvas.saveState()
@@ -226,7 +225,7 @@ def draw_page_footer(fonts: dict[str, str]):
         )
         canvas.setFont(fonts["bold"], 7.6)
         canvas.setFillColor(INK)
-        canvas.drawRightString(LETTER[0] - MARGIN_X, 0.24 * inch, f"Page {page_num} of 2")
+        canvas.drawRightString(LETTER[0] - MARGIN_X, 0.24 * inch, f"Page {page_num} of {total_pages}")
         canvas.restoreState()
 
     return _draw
@@ -235,7 +234,7 @@ def draw_page_footer(fonts: dict[str, str]):
 class ResumeDocTemplate(BaseDocTemplate):
     """Single-frame template that records the vertical fill ratio of each page."""
 
-    def __init__(self, filename: str, fonts: dict[str, str], **kwargs):
+    def __init__(self, filename: str, fonts: dict[str, str], total_pages: int = 2, **kwargs):
         super().__init__(filename, **kwargs)
         frame = Frame(
             MARGIN_X,
@@ -254,7 +253,7 @@ class ResumeDocTemplate(BaseDocTemplate):
                     id="ResumePage",
                     frames=[frame],
                     onPage=draw_top_accent,
-                    onPageEnd=draw_page_footer(fonts),
+                    onPageEnd=draw_page_footer(fonts, total_pages),
                 )
             ]
         )
@@ -302,17 +301,108 @@ def build_header(styles: dict, metrics: dict) -> list:
         ),
         Paragraph(contact_1, styles["contact"]),
         Paragraph(contact_2, styles["contact"]),
+        Paragraph(f"Updated {datetime.now():%B %Y}", styles["tagline"]),
         HRFlowable(width="100%", thickness=0.6, color=SOFT_RULE, spaceBefore=3, spaceAfter=2),
     ]
 
 
-def build_story(styles: dict) -> list:
+def build_compact_story(styles: dict, metrics: dict) -> list:
+    """Build a recruiter-focused one-page version without shrinking the type."""
+    years = int(metrics.get("years_experience") or 8)
+    story = build_header(styles, metrics)
+    summary = (
+        f"Technical Lead and Microsoft Certified Forward Deployed Engineer with {years}+ years across Azure and AWS. "
+        "Delivers Terraform and Ansible automation, CI/CD, Kubernetes, and enterprise Agentic AI solutions."
+    )
+    story.extend(section_block("PROFESSIONAL SUMMARY", [Paragraph(summary, styles["body"])], styles))
+    skills = [
+        ("Cloud", "Microsoft Azure, AWS, Azure DevOps, AKS, App Services"),
+        ("Automation", "Terraform, Ansible, Docker, Kubernetes, CI/CD, GitHub Actions, GitLab, Jenkins"),
+        ("Engineering", "Python, PowerShell, Bash, LangGraph, MCP, Generative AI, SQL, MongoDB, Apache Airflow"),
+    ]
+    story.extend(section_block("TECHNICAL SKILLS", [skill_line(category, values, styles) for category, values in skills], styles))
+    impact = [
+        "Accelerated multi-cloud infrastructure deployments by <b>35%</b> using modular Terraform.",
+        "Reduced GenAI Ansible Generator scripting effort by <b>60%</b> and improved deployment accuracy by <b>45%</b>.",
+        "Reduced Level 3 incident resolution time by <b>25%</b> through automation and root-cause analysis.",
+    ]
+    story.extend(section_block("SELECTED IMPACT", [bullet(text, styles) for text in impact], styles))
+    experience = [
+        entry_block(
+            "Technical Lead · Microsoft Certified Forward Deployed Engineer",
+            "Wipro",
+            "Aug 2025 – Present",
+            [
+                "Completed the Microsoft Certified Forward Deployed Engineering Program as one of Wipro's first cohort; delivers embedded Azure, IaC, and Agentic AI/MCP solutions.",
+                "Architected shared Ansible roles and multi-cloud Terraform; supported GitLab CI/CD and enterprise GenAI automation.",
+            ],
+            styles,
+        ),
+        entry_block(
+            "DevOps Engineer",
+            "AAPC",
+            "May 2021 – Aug 2025",
+            [
+                "Built Azure DevOps and GitHub CI/CD workflows; automated Azure/AWS infrastructure using Terraform and Ansible.",
+                "Containerized applications with Docker and Kubernetes; developed Bash and PowerShell operations automation.",
+            ],
+            styles,
+        ),
+        entry_block(
+            "Engineer",
+            "Mindtree Limited",
+            "Apr 2018 – May 2021",
+            [
+                "Supported Azure DevOps engineering operations, ITIL incident/change management, and data platforms; automated tasks with Python and Shell.",
+            ],
+            styles,
+        ),
+    ]
+    story.extend(section_block("PROFESSIONAL EXPERIENCE", experience, styles))
+    story.extend(section_block(
+        "SELECTED ENTERPRISE PROJECTS",
+        [
+            Paragraph(
+                "<b>US Bank — Ansible Playbook Generator:</b> Python, LangGraph, Node.js, Generative AI, and GitLab CI/CD; "
+                "reduced manual scripting by 60% and improved accuracy by 45%.",
+                styles["skill"],
+            ),
+            Paragraph(
+                "<b>US Bank — Ansible Automation:</b> standardized shared roles for provisioning and configuration; "
+                "reduced manual effort by 40%.",
+                styles["skill"],
+            ),
+        ],
+        styles,
+    ))
+    credentials = int(metrics.get("credentials_count") or 17)
+    story.extend(section_block(
+        "CERTIFICATIONS & EDUCATION",
+        [
+            Paragraph(
+                f"<b>Certifications ({credentials}):</b> Microsoft Certified Forward Deployed Engineer; GH-300; "
+                "DevOps Engineer Expert; Azure Solutions Architect Expert; Terraform Associate (003).",
+                styles["skill"],
+            ),
+            Paragraph(
+                "<b>Education:</b> M.A. Political Science, IGNOU (2025); B.Tech/B.E. Electronics, UPES (2017).",
+                styles["skill"],
+            ),
+        ],
+        styles,
+    ))
+    return story
+
+
+def build_story(styles: dict, compact: bool = False) -> list:
     """Assemble the 2-page single-column ATS resume story."""
     metrics = load_resume_metrics()
     years = int(metrics.get("years_experience") or 8)
     certs = int(metrics.get("credentials_count") or 17)
     repos = int(metrics.get("public_repositories") or 55)
     orig = int(metrics.get("source_repositories") or 42)
+    if compact:
+        return build_compact_story(styles, metrics)
     story = build_header(styles, metrics)
 
     summary_text = (
@@ -333,8 +423,7 @@ def build_story(styles: dict) -> list:
         f"Earned <b>{certs} verified credentials</b> including Microsoft Certified FDE, GH-300 GitHub Copilot, and Terraform Associate (003); "
         f"maintain <b>{repos} public GitHub repositories ({orig} original)</b>.",
     ]
-    if not MAX_BULLETS["limit"]:
-        story.extend(section_block("KEY ACHIEVEMENTS", [bullet(text, styles) for text in achievements], styles))
+    story.extend(section_block("KEY ACHIEVEMENTS", [bullet(text, styles) for text in achievements], styles))
 
     skills = [
         ("Cloud &amp; Virtualization", "Microsoft Azure (App Services, Data Factory, AKS, Key Vault), AWS, Hybrid Cloud, Linux, Hyper-V, VMware"),
@@ -387,8 +476,7 @@ def build_story(styles: dict) -> list:
     ]
     story.extend(section_block("PROFESSIONAL EXPERIENCE", experience_blocks, styles))
 
-    if not MAX_BULLETS["limit"]:
-        story.append(PageBreak())
+    story.append(PageBreak())
 
     project_blocks = [
         entry_block(
@@ -467,8 +555,6 @@ def build_story(styles: dict) -> list:
             styles,
         ),
     ]
-    if MAX_BULLETS["limit"]:
-        project_blocks = project_blocks[:3]
     story.extend(section_block("PROJECTS", project_blocks, styles))
 
     cert_lines = [
@@ -518,31 +604,31 @@ def build_story(styles: dict) -> list:
     return story
 
 
-def generate_pdf(output_path: Path, scale: float = 1.0, max_bullets: int | None = None) -> dict:
-    """Build the 2-page ATS PDF resume at output_path and return page count & fill metrics."""
+def generate_pdf(output_path: Path, compact: bool = False, total_pages: int = 2) -> dict:
+    """Build an ATS PDF resume at output_path and return page count and fill metrics."""
     fonts = register_fonts()
     styles = build_styles(fonts)
-    if scale != 1.0:
-        for s in styles.values():
-            s.fontSize = round(s.fontSize * scale, 2)
-            s.leading = round(s.leading * scale, 2)
-            s.spaceBefore = s.spaceBefore * scale
-            s.spaceAfter = s.spaceAfter * scale
-    MAX_BULLETS["limit"] = max_bullets
+    if compact:
+        for style in styles.values():
+            style.fontSize = round(style.fontSize * 1.1, 2)
+            style.leading = round(style.leading * 1.1, 2)
+            style.spaceBefore *= 1.1
+            style.spaceAfter *= 1.1
     doc = ResumeDocTemplate(
         str(output_path),
         fonts=fonts,
         pagesize=LETTER,
-        leftMargin=MARGIN_X * scale,
-        rightMargin=MARGIN_X * scale,
-        topMargin=MARGIN_TOP * (scale if scale != 1.0 else 1),
-        bottomMargin=MARGIN_BOTTOM * (scale if scale != 1.0 else 1),
+        total_pages=total_pages,
+        leftMargin=MARGIN_X,
+        rightMargin=MARGIN_X,
+        topMargin=MARGIN_TOP,
+        bottomMargin=MARGIN_BOTTOM,
         title="Shubhankar Thapliyal - Technical Lead & Microsoft Certified Forward Deployed Engineer Resume",
         author="Shubhankar Thapliyal",
         subject="ATS-optimized resume: Azure, AWS, Terraform, Ansible, Kubernetes, CI/CD and Agentic AI",
         keywords=RESUME_KEYWORDS,
     )
-    story = build_story(styles)
+    story = build_story(styles, compact=compact)
     doc.build(story)
     return {
         "pages": len(doc.page_fill_ratios),
@@ -553,7 +639,7 @@ def generate_pdf(output_path: Path, scale: float = 1.0, max_bullets: int | None 
 def main():
     metrics = generate_pdf(PRIMARY_PDF)
     FRONTEND_PUBLIC_PDF.write_bytes(PRIMARY_PDF.read_bytes())
-    one = generate_pdf(ONE_PAGE_PDF, scale=0.83, max_bullets=2)
+    one = generate_pdf(ONE_PAGE_PDF, compact=True, total_pages=1)
     FRONTEND_PUBLIC_ONE_PAGE_PDF.write_bytes(ONE_PAGE_PDF.read_bytes())
     print(f"One-page resume: pages={one['pages']}, fill={one['fill_ratios']}")
     print(

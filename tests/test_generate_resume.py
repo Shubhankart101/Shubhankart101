@@ -13,6 +13,8 @@ HAS_REPORTLAB = importlib.util.find_spec("reportlab") is not None
 HAS_PDF_DEPS = HAS_PYPDF and HAS_REPORTLAB
 PRIMARY_PDF = ROOT / "RESUME.pdf"
 FRONTEND_PUBLIC_PDF = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME.pdf"
+ONE_PAGE_PDF = ROOT / "RESUME-1PAGE.pdf"
+FRONTEND_PUBLIC_ONE_PAGE_PDF = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME-1PAGE.pdf"
 
 if HAS_PYPDF:
     from pypdf import PdfReader
@@ -100,6 +102,34 @@ class GenerateResumeTests(unittest.TestCase):
             public_bytes,
             "RESUME.pdf and portfolio-website/frontend/public/RESUME.pdf must be byte-identical",
         )
+        self.assertEqual(ONE_PAGE_PDF.read_bytes(), FRONTEND_PUBLIC_ONE_PAGE_PDF.read_bytes())
+
+    @unittest.skipUnless(HAS_PDF_DEPS, "Requires reportlab and pypdf")
+    def test_one_page_resume_is_readable_ats_ordered_and_keeps_company_projects_unlinked(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            temp_pdf = Path(tmp_dir) / "RESUME-1PAGE.pdf"
+            metrics = gr.generate_pdf(temp_pdf, compact=True, total_pages=1)
+            self.assertEqual(metrics["pages"], 1)
+            self.assertGreaterEqual(metrics["fill_ratios"][0], 0.80)
+            self.assertLessEqual(metrics["fill_ratios"][0], 0.98)
+
+            reader = PdfReader(str(temp_pdf))
+            page = reader.pages[0]
+            text = page.extract_text()
+            first_line = next(line.strip() for line in text.splitlines() if line.strip())
+            self.assertEqual(first_line, "Shubhankar Thapliyal")
+            self.assertIn("SELECTED ENTERPRISE PROJECTS", text)
+            self.assertIn("US Bank", text)
+            self.assertTrue(text.strip().endswith("Page 1 of 1"))
+            self.assertEqual(len(page.images), 0)
+            links = [
+                annotation.get_object().get("/A", {}).get("/URI", "")
+                for annotation in page.get("/Annots", [])
+            ]
+            self.assertFalse(
+                any("usbank" in link.lower() or "wipro" in link.lower() for link in links),
+                f"Private company projects must not be assigned guessed URLs: {links}",
+            )
 
     @unittest.skipUnless(HAS_PDF_DEPS, "Requires reportlab and pypdf")
     def test_generate_pdf_produces_two_ats_ordered_image_free_pages(self):

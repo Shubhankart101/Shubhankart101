@@ -204,10 +204,12 @@
 }
 @media (max-width: 760px) {
   .hud-header { top: max(10px, env(safe-area-inset-top, 0px)); right: 10px; left: 10px; gap: 5px; }
-  .hud-top { flex-wrap: wrap; gap: 6px; }
-  .hud-right { flex-wrap: wrap; gap: 6px; }
-  .hud-env { align-self: stretch; justify-content: flex-start; gap: 5px; }
-  .hud-env-group { padding: 2px 5px; gap: 2px; }
+  .hud-top { flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .hud-right { flex-wrap: nowrap; gap: 6px; flex: 0 0 auto; }
+  .hud-top::-webkit-scrollbar, .hud-env::-webkit-scrollbar { display: none; }
+  .hud-top .hud-btn { flex: 0 0 auto; white-space: nowrap; }
+  .hud-env { align-self: stretch; justify-content: flex-start; flex-wrap: nowrap; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+  .hud-env-group { flex: 0 0 auto; padding: 2px 5px; gap: 2px; }
   .hud-env-pill { min-height: 26px; padding: 3px 6px; font-size: 10.5px; }
   .hud-btn { min-height: 36px; padding: 6px 9px; font-size: 12px; }
   .hud-btn-kbd { display: none; }

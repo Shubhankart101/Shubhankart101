@@ -952,14 +952,18 @@ export default function Portfolio() {
                 <button className="workbench-pill" type="button" onClick={() => setResumeOpen(true)}>Preview CV</button>
               </div>
               <div className="mac-window" data-title="credentials-and-education.txt" style={{ padding: '0.85rem 1rem', marginTop: '1rem', fontSize: '0.88rem', lineHeight: 1.5 }}>
-                <p style={{ margin: '0 0 0.45rem' }}>
-                  <strong>Internship:</strong> {internship.title} ({internship.duration}) — {internship.location}. {internship.summary}
+                <p style={{ margin: '0 0 0.6rem' }}>
+                  <strong>Internship:</strong> {internship.title} ({internship.duration}){internship.location ? ` — ${internship.location}` : ''}. {internship.summary}
                 </p>
-                <p style={{ margin: '0 0 0.45rem' }}>
-                  <strong>Education:</strong> {education.map((edu) => `${edu.degree}, ${edu.school} (${edu.year} · ${edu.score})`).join(' · ')}
-                </p>
+                <p style={{ margin: '0 0 0.25rem' }}><strong>Education:</strong></p>
+                <ul style={{ margin: '0 0 0.6rem', paddingLeft: '1.1rem', display: 'grid', gap: '0.2rem' }}>
+                  {education.map((edu) => (
+                    <li key={`${edu.degree}-${edu.year}`}>{edu.degree}, {edu.school} <span style={{ opacity: 0.75 }}>({edu.year} · {edu.score})</span></li>
+                  ))}
+                </ul>
                 <p style={{ margin: 0 }}>
-                  <strong>Languages:</strong> {about.languages.join(', ')} &nbsp;·&nbsp; <strong>Hobbies:</strong> {about.hobbies.join(', ')}
+                  <strong>Languages:</strong> {about.languages.join(', ')}<br />
+                  <strong>Hobbies:</strong> {about.hobbies.join(', ')}
                 </p>
               </div>
             </div>

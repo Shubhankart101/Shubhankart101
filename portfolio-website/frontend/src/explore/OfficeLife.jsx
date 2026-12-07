@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useDesk } from './deskHooks.js'
+import { arrivalFactor, blinkScale, breathe, gaitPose, keystroke } from './locomotion.js'
 import { getEnvironmentProfile, resolveTimePeriod } from './secrets.js'
 
 // Background coworkers & exterior sky effects never steal raycasts from desk props.
@@ -525,6 +526,9 @@ function ArticulatedPerson({
   rightForearmRef,
   leftLegRef,
   rightLegRef,
+  leftShinRef,
+  rightShinRef,
+  eyesRef,
   shirtColor,
   pantsColor,
   skinColor = '#d9a47e',
@@ -543,32 +547,37 @@ function ArticulatedPerson({
   const shoulderX = isFem ? 0.275 : 0.31
   return (
     <group ref={rootRef} position={initialPosition}>
-      {/* Legs */}
-      <group ref={leftLegRef} position={[-0.12, 1.18, 0]}>
-        <mesh position={[0, -0.48, 0]} rotation-x={seated ? -1.35 : 0} castShadow raycast={noRaycast}>
-          <boxGeometry args={[isFem ? 0.14 : 0.16, 1.04, isFem ? 0.15 : 0.17]} />
-          <meshStandardMaterial color={skirt ? skinColor : pantsColor} roughness={0.8} />
-        </mesh>
-        {!seated && (
-          <mesh position={[0, -1.08, 0.04]} castShadow raycast={noRaycast}>
-            <boxGeometry args={[0.15, 0.11, 0.23]} />
-            <meshStandardMaterial color="#1f1e1c" roughness={0.7} />
-          </mesh>
-        )}
-      </group>
-      <group ref={rightLegRef} position={[0.12, 1.18, 0]}>
-        <mesh position={[0, -0.48, 0]} rotation-x={seated ? -1.35 : 0} castShadow raycast={noRaycast}>
-          <boxGeometry args={[isFem ? 0.14 : 0.16, 1.04, isFem ? 0.15 : 0.17]} />
-          <meshStandardMaterial color={skirt ? skinColor : pantsColor} roughness={0.8} />
-        </mesh>
-        {!seated && (
-          <mesh position={[0, -1.08, 0.04]} castShadow raycast={noRaycast}>
-            <boxGeometry args={[0.15, 0.11, 0.23]} />
-            <meshStandardMaterial color="#1f1e1c" roughness={0.7} />
-          </mesh>
-        )}
-      </group>
-
+      {/* Legs: seated pose keeps one folded segment; standing legs have hip + knee joints */}
+      {[
+        ['left', -0.12, leftLegRef, leftShinRef],
+        ['right', 0.12, rightLegRef, rightShinRef],
+      ].map(([side, x, legRef, shinRef]) => (
+        <group key={side} ref={legRef} position={[x, 1.18, 0]}>
+          {seated ? (
+            <mesh position={[0, -0.48, 0]} rotation-x={-1.35} castShadow raycast={noRaycast}>
+              <boxGeometry args={[isFem ? 0.14 : 0.16, 1.04, isFem ? 0.15 : 0.17]} />
+              <meshStandardMaterial color={skirt ? skinColor : pantsColor} roughness={0.8} />
+            </mesh>
+          ) : (
+            <>
+              <mesh position={[0, -0.26, 0]} castShadow raycast={noRaycast}>
+                <boxGeometry args={[isFem ? 0.14 : 0.16, 0.54, isFem ? 0.15 : 0.17]} />
+                <meshStandardMaterial color={skirt ? skinColor : pantsColor} roughness={0.8} />
+              </mesh>
+              <group ref={shinRef} position={[0, -0.5, 0]}>
+                <mesh position={[0, -0.26, 0]} castShadow raycast={noRaycast}>
+                  <boxGeometry args={[isFem ? 0.125 : 0.145, 0.54, isFem ? 0.135 : 0.155]} />
+                  <meshStandardMaterial color={skirt ? skinColor : pantsColor} roughness={0.8} />
+                </mesh>
+                <mesh position={[0, -0.58, 0.04]} castShadow raycast={noRaycast}>
+                  <boxGeometry args={[0.15, 0.11, 0.23]} />
+                  <meshStandardMaterial color="#1f1e1c" roughness={0.7} />
+                </mesh>
+              </group>
+            </>
+          )}
+        </group>
+      ))}
       {/* Upper body */}
       <group ref={torsoRef} position={[0, 1.18, 0]}>
         <mesh position={[0, 0.46, 0]} castShadow raycast={noRaycast}>
@@ -713,12 +722,14 @@ function ArticulatedPerson({
             </group>
           )}
           {/* Eyes */}
-          {[-0.065, 0.065].map((ex) => (
-            <mesh key={ex} position={[ex, 0.02, 0.148]} raycast={noRaycast}>
-              <boxGeometry args={[0.035, 0.03, 0.01]} />
-              <meshStandardMaterial color="#181818" roughness={0.4} />
-            </mesh>
-          ))}
+          <group ref={eyesRef} position={[0, 0.02, 0]}>
+            {[-0.065, 0.065].map((ex) => (
+              <mesh key={ex} position={[ex, 0, 0.148]} raycast={noRaycast}>
+                <boxGeometry args={[0.035, 0.03, 0.01]} />
+                <meshStandardMaterial color="#181818" roughness={0.4} />
+              </mesh>
+            ))}
+          </group>
           {glasses && (
             <mesh position={[0, 0.02, 0.153]} raycast={noRaycast}>
               <boxGeometry args={[0.23, 0.055, 0.012]} />
@@ -769,6 +780,9 @@ function CorridorWalker({
   const rightForearmRef = useRef()
   const leftLegRef = useRef()
   const rightLegRef = useRef()
+  const leftShinRef = useRef()
+  const rightShinRef = useRef()
+  const eyesRef = useRef()
 
   const nav = useRef({
     index: startOffset % waypoints.length,
@@ -777,6 +791,9 @@ function CorridorWalker({
     yaw: waypoints[startOffset % waypoints.length].lookYaw ?? 0,
     pauseLeft: 0.8,
     stridePhase: 0,
+    speedNow: 0,
+    blend: 0,
+    yawRate: 0,
   })
 
   useFrame(({ clock }, rawDelta) => {
@@ -789,48 +806,65 @@ function CorridorWalker({
     const currentWp = waypoints[s.index]
     const nextIdx = (s.index + 1) % waypoints.length
     const targetWp = waypoints[nextIdx]
+    const prevYaw = s.yaw
 
     let walking = false
+    let targetSpeed = 0
     if (s.pauseLeft > 0) {
       s.pauseLeft -= delta
       const lookYaw = currentWp.lookYaw ?? s.yaw
-      s.yaw += wrapAngle(lookYaw - s.yaw) * Math.min(1, delta * 5)
+      s.yaw += wrapAngle(lookYaw - s.yaw) * Math.min(1, delta * 3.5)
     } else {
       const dx = targetWp.x - s.x
       const dz = targetWp.z - s.z
       const dist = Math.hypot(dx, dz)
-      const moveSpeed = speed * (incidentActive ? 1.28 : 1)
-      if (dist <= moveSpeed * delta + 0.02) {
+      const cruise = speed * (incidentActive ? 1.28 : 1)
+      const targetYaw = Math.atan2(dx, dz)
+      // Walk slower while still turning toward the next waypoint, and brake on arrival.
+      const turnLeft = Math.abs(wrapAngle(targetYaw - s.yaw))
+      targetSpeed = cruise * arrivalFactor(dist) * (turnLeft > 0.9 ? 0.45 : 1)
+      s.speedNow = THREE.MathUtils.damp(s.speedNow, targetSpeed, 4.5, delta)
+      const step = Math.max(0.05, s.speedNow) * delta
+      if (dist <= step + 0.02) {
         s.x = targetWp.x
         s.z = targetWp.z
         s.index = nextIdx
         s.pauseLeft = targetWp.pauseSec ?? 2.2
+        s.speedNow = 0
       } else {
         walking = true
-        const step = moveSpeed * delta
         s.x += (dx / dist) * step
         s.z += (dz / dist) * step
-        const targetYaw = Math.atan2(dx, dz)
-        s.yaw += wrapAngle(targetYaw - s.yaw) * Math.min(1, delta * 7.5)
-        s.stridePhase += delta * (moveSpeed * 6.4)
+        s.yaw += wrapAngle(targetYaw - s.yaw) * Math.min(1, delta * 5)
+        s.stridePhase += delta * (Math.max(0.2, s.speedNow) * 6.4)
       }
     }
+    if (!walking) s.speedNow = 0
+    s.blend = THREE.MathUtils.damp(s.blend, walking ? 1 : 0, 7, delta)
+    s.yawRate = THREE.MathUtils.damp(s.yawRate, wrapAngle(s.yaw - prevYaw) / Math.max(delta, 0.001), 6, delta)
 
-    const stride = walking ? Math.sin(s.stridePhase) : 0
-    const bob = walking ? Math.abs(Math.sin(s.stridePhase)) * 0.036 : Math.sin(t * 1.8) * 0.004
-    root.position.set(s.x, FLOOR_Y + bob, s.z)
-    root.rotation.y = s.yaw
+    const gait = gaitPose(s.stridePhase, s.blend)
+    root.position.set(s.x, FLOOR_Y + gait.bob + (1 - s.blend) * breathe(t, startOffset) * 0.003, s.z)
+    root.rotation.y = s.yaw + gait.sway
+    const damp = THREE.MathUtils.damp
+    const set = (ref, axis, goal, k = 14) => {
+      if (ref.current) ref.current.rotation[axis] = damp(ref.current.rotation[axis], goal, k, delta)
+    }
 
-    if (leftLegRef.current) leftLegRef.current.rotation.x = THREE.MathUtils.damp(leftLegRef.current.rotation.x, stride * 0.48, 12, delta)
-    if (rightLegRef.current) rightLegRef.current.rotation.x = THREE.MathUtils.damp(rightLegRef.current.rotation.x, -stride * 0.48, 12, delta)
-    if (torsoRef.current) torsoRef.current.rotation.x = THREE.MathUtils.damp(torsoRef.current.rotation.x, walking ? 0.045 : 0, 8, delta)
-
-    if (leftArmRef.current) leftArmRef.current.rotation.x = THREE.MathUtils.damp(leftArmRef.current.rotation.x, -stride * 0.42, 12, delta)
-    if (leftForearmRef.current) leftForearmRef.current.rotation.x = THREE.MathUtils.damp(leftForearmRef.current.rotation.x, walking ? -0.18 : -0.06, 10, delta)
+    set(leftLegRef, 'x', gait.hipL)
+    set(rightLegRef, 'x', gait.hipR)
+    set(leftShinRef, 'x', gait.kneeL)
+    set(rightShinRef, 'x', gait.kneeR)
+    set(torsoRef, 'x', 0.05 * s.blend, 8)
+    set(torsoRef, 'y', gait.twist, 10)
+    // Lean into corners like a real person.
+    set(torsoRef, 'z', gait.roll - THREE.MathUtils.clamp(s.yawRate, -2, 2) * 0.05 * s.blend, 8)
+    set(leftArmRef, 'x', gait.armL, 12)
 
     // Right arm carries prop gesture during pauses or swings during stride
-    let rArmGoal = stride * 0.42
-    let rForearmGoal = walking ? -0.2 : -0.1
+    let rArmGoal = gait.armR
+    let rForearmGoal = gait.elbowR
+    let lForearmGoal = gait.elbowL - 0.06 * (1 - s.blend)
     if (!walking && propType === 'mug') {
       const sip = Math.max(0, Math.sin(t * 1.4)) > 0.35
       rArmGoal = sip ? -0.68 : -0.35
@@ -845,18 +879,21 @@ function CorridorWalker({
       rArmGoal = -0.92
       rForearmGoal = -1.42
     }
-
-    if (rightArmRef.current) rightArmRef.current.rotation.x = THREE.MathUtils.damp(rightArmRef.current.rotation.x, rArmGoal, 8, delta)
-    if (rightForearmRef.current) rightForearmRef.current.rotation.x = THREE.MathUtils.damp(rightForearmRef.current.rotation.x, rForearmGoal, 8, delta)
+    set(leftForearmRef, 'x', lForearmGoal, 10)
+    set(rightArmRef, 'x', rArmGoal, 8)
+    set(rightForearmRef, 'x', rForearmGoal, 8)
 
     if (headRef.current) {
-      const glance = walking ? Math.sin(t * 1.3) * 0.08 : Math.sin(t * 0.95 + startOffset) * 0.26
-      const nod = !walking && propType === 'clipboard' ? 0.22 : !walking && propType === 'phone' ? Math.sin(t * 2.2) * 0.08 : 0
-      headRef.current.rotation.y = THREE.MathUtils.damp(headRef.current.rotation.y, glance, 6, delta)
-      headRef.current.rotation.x = THREE.MathUtils.damp(headRef.current.rotation.x, nod, 6, delta)
+      // Look where you are going while walking; glance around when standing.
+      const lookAhead = THREE.MathUtils.clamp(-s.yawRate * 0.18, -0.35, 0.35)
+      const glance = walking ? lookAhead + Math.sin(t * 1.3) * 0.05 : Math.sin(t * 0.95 + startOffset) * 0.26
+      const nod = !walking && propType === 'clipboard' ? 0.22 : !walking && propType === 'phone' ? Math.sin(t * 2.2) * 0.08 : -gait.bob * 0.6
+      set(headRef, 'y', glance, 6)
+      set(headRef, 'x', nod, 6)
+      set(headRef, 'z', -gait.roll * 0.5, 6)
     }
+    if (eyesRef.current) eyesRef.current.scale.y = blinkScale(t, startOffset + 1)
   })
-
   return (
     <ArticulatedPerson
       rootRef={rootRef}
@@ -867,6 +904,9 @@ function CorridorWalker({
       leftForearmRef={leftForearmRef}
       rightForearmRef={rightForearmRef}
       leftLegRef={leftLegRef}
+      leftShinRef={leftShinRef}
+      rightShinRef={rightShinRef}
+      eyesRef={eyesRef}
       rightLegRef={rightLegRef}
       shirtColor={shirtColor}
       pantsColor={pantsColor}
@@ -892,6 +932,9 @@ function DeskNeighbor() {
   const rightForearmRef = useRef()
   const leftLegRef = useRef()
   const rightLegRef = useRef()
+  const leftShinRef = useRef()
+  const rightShinRef = useRef()
+  const eyesRef = useRef()
 
   useFrame(({ clock }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05)
@@ -899,9 +942,13 @@ function DeskNeighbor() {
     const cycle = t % 9.0
     const isTyping = cycle < 4.8
     const isSipping = cycle >= 6.8 && cycle < 8.4
+    const breath = breathe(t, 2)
 
     if (torsoRef.current) {
-      torsoRef.current.rotation.x = THREE.MathUtils.damp(torsoRef.current.rotation.x, isTyping ? 0.1 : -0.04, 6, delta)
+      // Lean into the keyboard while typing, ease back and breathe while idle.
+      torsoRef.current.rotation.x = THREE.MathUtils.damp(torsoRef.current.rotation.x, (isTyping ? 0.1 : -0.04) + breath * 0.012, 5, delta)
+      torsoRef.current.position.y = 1.18 + breath * 0.004
+      torsoRef.current.rotation.z = Math.sin(t * 0.37) * 0.02
     }
     if (headRef.current) {
       const yaw = isTyping ? Math.sin(t * 1.9) * 0.1 : Math.sin(t * 0.85) * 0.34
@@ -910,22 +957,23 @@ function DeskNeighbor() {
       headRef.current.rotation.x = THREE.MathUtils.damp(headRef.current.rotation.x, pitch, 6, delta)
     }
     if (leftArmRef.current && leftForearmRef.current) {
-      const tapL = isTyping ? Math.sin(t * 21) * 0.12 : 0
+      const tapL = isTyping ? keystroke(t, 21, 0.4) * 0.14 : 0
       leftArmRef.current.rotation.x = THREE.MathUtils.damp(leftArmRef.current.rotation.x, -0.52 + tapL * 0.5, 16, delta)
       leftForearmRef.current.rotation.x = THREE.MathUtils.damp(leftForearmRef.current.rotation.x, -0.82 + tapL, 16, delta)
     }
     if (rightArmRef.current && rightForearmRef.current) {
-      const tapR = isTyping ? Math.cos(t * 23) * 0.12 : 0
+      const tapR = isTyping ? keystroke(t, 23, 1.9) * 0.14 : 0
       const goalArm = isSipping ? -0.85 : -0.52 + tapR * 0.5
       const goalFore = isSipping ? -1.35 : -0.82 + tapR
       rightArmRef.current.rotation.x = THREE.MathUtils.damp(rightArmRef.current.rotation.x, goalArm, 12, delta)
       rightForearmRef.current.rotation.x = THREE.MathUtils.damp(rightForearmRef.current.rotation.x, goalFore, 12, delta)
     }
     if (rootRef.current) {
-      rootRef.current.rotation.y = Math.PI + 0.22 + Math.sin(t * 0.5) * 0.04
+      // Slow chair swivel plus a small weight shift.
+      rootRef.current.rotation.y = Math.PI + 0.22 + Math.sin(t * 0.5) * 0.05 + Math.sin(t * 0.17) * 0.04
     }
+    if (eyesRef.current) eyesRef.current.scale.y = blinkScale(t, 5)
   })
-
   return (
     <ArticulatedPerson
       rootRef={rootRef}
@@ -936,6 +984,9 @@ function DeskNeighbor() {
       leftForearmRef={leftForearmRef}
       rightForearmRef={rightForearmRef}
       leftLegRef={leftLegRef}
+      leftShinRef={leftShinRef}
+      rightShinRef={rightShinRef}
+      eyesRef={eyesRef}
       rightLegRef={rightLegRef}
       shirtColor="#5c7659"
       pantsColor="#2d333d"

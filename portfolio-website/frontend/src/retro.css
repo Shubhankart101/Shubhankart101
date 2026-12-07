@@ -35,12 +35,16 @@
   --teal: var(--accent-bright);
   --blue: var(--accent-bright);
   --coral: var(--lamp);
-  --display: 'Pixelify Sans', 'IBM Plex Mono', monospace;
-  --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --display: 'Inter', 'Segoe UI', Calibri, Arial, sans-serif;
+  --mono: 'Inter', 'Segoe UI', Calibri, Arial, sans-serif;
+  --code: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
 
   color: var(--on-room);
   background: var(--room);
   font-family: var(--mono);
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 body { background: var(--room); }
 ::selection { color: var(--win-ink); background: var(--accent-bright); }
@@ -122,7 +126,7 @@ a, button, .button, .project-card { cursor: var(--hand); }
 .text-link:hover { color: var(--on-room); }
 .mac-window .text-link { color: var(--accent-ink); }
 .mac-window .text-link:hover { color: var(--win-ink); }
-code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosphor); background: #0a0f0a; font: 13px var(--mono); }
+code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosphor); background: #0a0f0a; font: 13px var(--code); }
 
 /* Section labels and headings: "■ 01 · Work" */
 .eyebrow { display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin: 0 0 14px; color: var(--teal); font: 500 12px var(--mono); letter-spacing: 0; text-transform: none; }
@@ -221,7 +225,7 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 .cert-card:nth-child(even) { transform: rotate(.5deg); }
 .cert-card strong { font-family: var(--display); font-size: 15px; }
 .runbook-panel { --win-pad: 18px; }
-.runbook-cmd { border-color: #000; color: var(--phosphor); background: #0a0f0a; font-family: var(--mono); }
+.runbook-cmd { border-color: #000; color: var(--phosphor); background: #0a0f0a; font-family: var(--code); }
 .workbench-pill { border-color: var(--room-line); border-radius: 0; background: var(--room-2); font: 600 13px var(--display); }
 .workbench-pill:hover, .workbench-pill.is-active { border-color: var(--accent-bright); color: var(--accent-bright); background: var(--room-2); }
 .mac-window .workbench-pill { border-color: #000; background: var(--win-paper-2); color: var(--win-ink); }
@@ -357,7 +361,7 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 .terminal-log p { margin: 0; font-size: calc(var(--u) * 1.3); white-space: pre-wrap; overflow-wrap: anywhere; text-shadow: 0 0 6px rgba(111, 230, 95, .35); }
 .terminal-input { display: flex; align-items: center; gap: calc(var(--u) * .6); padding: calc(var(--u) * .3) calc(var(--u) * 1) calc(var(--u) * .9); }
 .terminal-input .terminal-prompt { color: #e8b84a; }
-.terminal-input input { flex: 1 1 auto; min-width: 0; padding: 0; border: 0; outline: 0; color: var(--phosphor); background: transparent; caret-color: var(--phosphor); font: calc(var(--u) * 1.3) var(--mono); }
+.terminal-input input { flex: 1 1 auto; min-width: 0; padding: 0; border: 0; outline: 0; color: var(--phosphor); background: transparent; caret-color: var(--phosphor); font: calc(var(--u) * 1.3) var(--code); }
 
 .mac-chin { height: calc(var(--u) * 9); display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--u) * .8); }
 .mac-badge { color: #7b735f; font: 700 calc(var(--u) * 1.4) var(--display); }
@@ -417,7 +421,7 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 /* 3D desk host (Explore mode lives in a lazy chunk; these must exist before it loads) */
 .desk-3d { position: sticky; top: 64px; align-self: start; height: calc(100svh - 64px); overflow: hidden; background: #0f0e0d; }
 .desk-3d.is-exploring { position: fixed; z-index: 200; inset: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; }
-.desk-loader { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; color: var(--phosphor); background: radial-gradient(circle, #0d1f0b, #040c04 70%); font: 700 14px var(--mono); text-align: center; text-shadow: 0 0 8px rgba(111, 230, 95, .6); }
+.desk-loader { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; color: var(--phosphor); background: radial-gradient(circle, #0d1f0b, #040c04 70%); font: 700 14px var(--code); text-align: center; text-shadow: 0 0 8px rgba(111, 230, 95, .6); }
 .desk-loader-bar { width: 180px; height: 12px; padding: 2px; border: 1px solid rgba(111, 230, 95, .6); }
 .desk-loader-bar span { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--phosphor) 0 10px, transparent 10px 13px); animation: loader-fill 1.4s steps(12) infinite; }
 @keyframes loader-fill { from { width: 0; } to { width: 100%; } }

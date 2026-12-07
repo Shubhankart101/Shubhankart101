@@ -1,3 +1,5 @@
+import { resolveTimePeriod, TIME_MODES, WEATHER_MODES } from './secrets.js'
+
 // Tiny sound kit: UI blips use lightweight Web Audio cues;
 // office ambience, mainframe hum, rain & log-on tracks use real recorded CC0 audio assets.
 let context = null
@@ -7,11 +9,23 @@ let ambientMode = 'office' // 'office' | 'rain' | 'off'
 let ambientVolume = 0.78
 let ambientBlocked = false
 
+let envTimeMode = 'auto'
+let envTimePeriod = resolveTimePeriod('auto')
+let envWeather = 'clear'
+let typingActiveUntil = 0
+
 const ambientLayers = {
   hvac: true,
   mainframe: true,
   keyboards: true,
   printer: true,
+}
+
+const TIME_LAYER_WEIGHTS = {
+  morning: { hvac: 0.72, mainframe: 0.4, keyboards: 0.54, printer: 0.38 },
+  day: { hvac: 0.74, mainframe: 0.42, keyboards: 0.62, printer: 0.44 },
+  dusk: { hvac: 0.62, mainframe: 0.5, keyboards: 0.28, printer: 0.22 },
+  night: { hvac: 0.48, mainframe: 0.72, keyboards: 0.04, printer: 0.05 },
 }
 
 const AMBIENT_TRACKS = {
@@ -29,13 +43,21 @@ const CUE_TRACKS = {
 }
 
 let ambientElements = null // Map<key, HTMLAudioElement>
+let crossfadeTimer = 0
+const targetVolumes = new Map()
 let activeCue = null
 let gestureHooksAttached = false
 const listeners = new Set()
 const ambientListeners = new Set()
+const envListeners = new Set()
 
 function notifyAmbience() {
   ambientListeners.forEach((listener) => listener(ambientOn))
+}
+
+function notifyEnvironment() {
+  const snapshot = { timeMode: envTimeMode, timePeriod: envTimePeriod, weather: envWeather }
+  envListeners.forEach((listener) => listener(snapshot))
 }
 
 function stopActiveCue() {
@@ -109,7 +131,16 @@ function tryPlayAudioElement(el) {
   }
 }
 
+function stopCrossfade() {
+  if (crossfadeTimer && typeof window !== 'undefined') {
+    window.clearInterval(crossfadeTimer)
+  }
+  crossfadeTimer = 0
+}
+
 function stopAmbientNode() {
+  stopCrossfade()
+  targetVolumes.clear()
   if (!ambientElements) return
   ambientElements.forEach((el) => {
     try {
@@ -124,27 +155,79 @@ function stopAmbientNode() {
 }
 
 function computeLayerVolume(key, spec) {
-  if (muted || !ambientOn || ambientMode !== spec.mode) return 0
-  if (key !== 'rain' && !ambientLayers[key]) return 0
-  return Math.max(0, Math.min(1, spec.weight * ambientVolume))
+  if (muted || !ambientOn || ambientMode === 'off') return 0
+  if (ambientMode === 'rain') {
+    if (key !== 'rain') return 0
+    const rainWeight = envWeather === 'storm' ? 0.94 : spec.weight
+    return Math.max(0, Math.min(1, rainWeight * ambientVolume))
+  }
+  if (key === 'rain') {
+    if (envWeather !== 'rain' && envWeather !== 'storm') return 0
+    const rainMix = envWeather === 'storm' ? 0.78 : 0.52
+    return Math.max(0, Math.min(1, rainMix * ambientVolume))
+  }
+  if (!ambientLayers[key]) return 0
+  const periodWeights = TIME_LAYER_WEIGHTS[envTimePeriod] || TIME_LAYER_WEIGHTS.day
+  const weight = periodWeights[key] ?? spec.weight
+  return Math.max(0, Math.min(1, weight * ambientVolume))
 }
 
-function applyAmbientLayerGains() {
+function applyAmbientLayerGains({ smooth = false } = {}) {
   if (!ambientElements) return
+  if (!smooth || typeof window === 'undefined') {
+    stopCrossfade()
+    ambientElements.forEach((el, key) => {
+      const spec = AMBIENT_TRACKS[key]
+      if (!spec) return
+      const nextVol = computeLayerVolume(key, spec)
+      targetVolumes.set(key, nextVol)
+      el.volume = nextVol
+      if (nextVol > 0 && el.paused && !muted && ambientOn) {
+        tryPlayAudioElement(el)
+      } else if (nextVol === 0 && !el.paused) {
+        try { el.pause?.() } catch { /* ignore */ }
+      }
+    })
+    return
+  }
+
   ambientElements.forEach((el, key) => {
     const spec = AMBIENT_TRACKS[key]
     if (!spec) return
     const nextVol = computeLayerVolume(key, spec)
-    el.volume = nextVol
+    targetVolumes.set(key, nextVol)
     if (nextVol > 0 && el.paused && !muted && ambientOn) {
+      el.volume = Math.min(Number(el.volume) || 0, nextVol)
       tryPlayAudioElement(el)
-    } else if (nextVol === 0 && !el.paused) {
-      try { el.pause?.() } catch { /* ignore */ }
     }
   })
+
+  if (crossfadeTimer) return
+  crossfadeTimer = window.setInterval(() => {
+    if (!ambientElements) {
+      stopCrossfade()
+      return
+    }
+    let pending = false
+    ambientElements.forEach((el, key) => {
+      const goal = targetVolumes.get(key) ?? 0
+      const current = Number(el.volume) || 0
+      const diff = goal - current
+      if (Math.abs(diff) <= 0.03) {
+        el.volume = goal
+        if (goal === 0 && !el.paused) {
+          try { el.pause?.() } catch { /* ignore */ }
+        }
+      } else {
+        pending = true
+        el.volume = Math.max(0, Math.min(1, current + Math.sign(diff) * Math.min(Math.abs(diff), 0.05)))
+      }
+    })
+    if (!pending) stopCrossfade()
+  }, 50)
 }
 
-function syncAmbientAudio() {
+function syncAmbientAudio({ smooth = false } = {}) {
   if (muted || !ambientOn || ambientMode === 'off') {
     stopAmbientNode()
     stopActiveCue()
@@ -156,7 +239,6 @@ function syncAmbientAudio() {
   if (!ambientElements) {
     ambientElements = new Map()
     Object.entries(AMBIENT_TRACKS).forEach(([key, spec]) => {
-      if (spec.mode !== ambientMode) return
       const el = new window.Audio(spec.src)
       el.loop = true
       el.preload = 'auto'
@@ -164,10 +246,13 @@ function syncAmbientAudio() {
       ambientElements.set(key, el)
     })
   }
-  applyAmbientLayerGains()
+  applyAmbientLayerGains({ smooth })
 }
 
 function playRecordedCue(kind) {
+  if (kind === 'typing' && !muted) {
+    typingActiveUntil = Math.max(typingActiveUntil, Date.now() + (CUE_TRACKS.typing?.maxMs ?? 2600))
+  }
   if (muted || typeof window === 'undefined' || typeof window.Audio !== 'function') return
   const spec = CUE_TRACKS[kind] || CUE_TRACKS.typing
   stopActiveCue()
@@ -342,6 +427,50 @@ export const sound = {
   },
   triggerOfficeCue(kind = 'typing') {
     playRecordedCue(kind)
+  },
+  noteKeystroke(durationMs = 260) {
+    if (!muted) typingActiveUntil = Math.max(typingActiveUntil, Date.now() + durationMs)
+  },
+  isTypingActive() {
+    return !muted && Date.now() < typingActiveUntil
+  },
+  setEnvironment({ timeMode, timePeriod, weather } = {}) {
+    if (timeMode !== undefined) {
+      envTimeMode = TIME_MODES.includes(timeMode) ? timeMode : 'auto'
+      envTimePeriod = resolveTimePeriod(envTimeMode)
+    } else if (timePeriod !== undefined) {
+      if (timePeriod === 'auto') {
+        envTimeMode = 'auto'
+        envTimePeriod = resolveTimePeriod('auto')
+      } else {
+        envTimePeriod = resolveTimePeriod(timePeriod)
+        envTimeMode = envTimePeriod
+      }
+    }
+    if (weather !== undefined && WEATHER_MODES.includes(weather)) {
+      envWeather = weather
+    }
+    if (ambientElements) applyAmbientLayerGains({ smooth: true })
+    else if (ambientOn && !muted && ambientMode !== 'off') syncAmbientAudio({ smooth: true })
+    notifyEnvironment()
+    notifyAmbience()
+    return { timeMode: envTimeMode, timePeriod: envTimePeriod, weather: envWeather }
+  },
+  getEnvironment() {
+    return { timeMode: envTimeMode, timePeriod: envTimePeriod, weather: envWeather }
+  },
+  getLayerVolumes() {
+    return {
+      hvac: computeLayerVolume('hvac', AMBIENT_TRACKS.hvac),
+      mainframe: computeLayerVolume('mainframe', AMBIENT_TRACKS.mainframe),
+      keyboards: computeLayerVolume('keyboards', AMBIENT_TRACKS.keyboards),
+      printer: computeLayerVolume('printer', AMBIENT_TRACKS.printer),
+      rain: computeLayerVolume('rain', AMBIENT_TRACKS.rain),
+    }
+  },
+  subscribeEnvironment(listener) {
+    envListeners.add(listener)
+    return () => envListeners.delete(listener)
   },
   subscribeAmbience(listener) {
     ambientListeners.add(listener)

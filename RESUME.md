@@ -1,185 +1,141 @@
-<table>
-<tr>
-<td width="24%" align="center" valign="middle">
-<img src="profile_image.jpg" width="190" alt="Shubhankar Thapliyal profile photo">
-</td>
-<td width="76%" align="left" valign="middle">
+# SHUBHANKAR THAPLIYAL
 
-# Shubhankar Thapliyal
+**Technical Lead | Microsoft Certified Forward Deployed Engineer | Azure DevOps & Agentic AI**
 
-### Technical Lead | Microsoft Certified Forward Deployed Engineer | Azure DevOps
+*Pioneer Cohort: Microsoft Certified Forward Deployed Engineer at Wipro | Microsoft Certified Trainer (5 Years) | Microsoft Certified: GitHub Copilot (GH-300)*
 
-*One of the first Microsoft Certified Forward Deployed Engineers at Wipro · Microsoft Certified Trainer (5 yrs) · GH-300: GitHub Copilot*
+New Delhi, India | +91 9760624933 | shubhankar.thapliyal@gmail.com | 8+ Years Experience
 
-New Delhi, India · +91 9760624933 · shubhankar.thapliyal@gmail.com · **8+ Years Experience**
-
-[![Email](https://img.shields.io/badge/Email-Contact-D14836?style=flat-square&logo=gmail&logoColor=white)](mailto:shubhankar.thapliyal@gmail.com)
-[![Phone](https://img.shields.io/badge/Phone-%2B91%209760624933-2ea44f?style=flat-square&logo=phone&logoColor=white)](tel:+919760624933)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/shubhankarthapliyal)
-[![GitHub](https://img.shields.io/badge/GitHub-Shubhankart101-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Shubhankart101)
-[![Portfolio](https://img.shields.io/badge/Portfolio-Live-0f766e?style=flat-square&logo=githubpages&logoColor=white)](https://shubhankart101.github.io/Shubhankart101/)
-[![X](https://img.shields.io/badge/X-Follow-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/Shubhankar71721)
-[![Download ATS Resume PDF](https://img.shields.io/badge/Download_ATS_Resume_PDF-1f6feb?style=flat-square&logo=adobeacrobatreader&logoColor=white)](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf)
-
-</td>
-</tr>
-</table>
-
-<details open>
-<summary><strong>Resume contents</strong></summary>
-
-- [Profile Summary](#profile-summary)
-- [Core Skills](#core-skills)
-- [Work Experience](#work-experience)
-- [Training, Enablement & Industry Experience](#training-enablement--industry-experience)
-- [Projects & Public Repositories](#projects--public-repositories)
-- [Certifications](#certifications)
-- [Internships & Education](#internships--education)
-- [Additional Information](#additional-information)
-
-</details>
+[LinkedIn](https://www.linkedin.com/in/shubhankarthapliyal) | [GitHub](https://github.com/Shubhankart101) | [Portfolio](https://shubhankart101.github.io/Shubhankart101/) | [3D & Classic Portfolio](https://mango-grass-0add8fa00.8.azurestaticapps.net/) | [X](https://x.com/Shubhankar71721) | [ATS PDF — Shubhankar Thapliyal](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf)
 
 ---
 
-## PROFILE SUMMARY
+## PROFESSIONAL SUMMARY
 
-DevOps Engineer, Technical Lead, and one of the first **Microsoft Certified Forward Deployed Engineers** at **Wipro** (graduate of the **Microsoft Certified Forward Deployed Engineering Program**) with **8+ years of experience** designing, automating, and operating cloud-agnostic infrastructure, Agentic AI platforms, and CI/CD delivery systems across **Microsoft Azure** and **AWS**. Skilled in enterprise CI/CD (**Azure DevOps, GitHub Actions, GitHub Copilot / GH-300, GitLab CI/CD, Jenkins**), Infrastructure as Code &amp; containers (**Terraform, Ansible, Docker, Kubernetes**), observability (**Azure Monitor, Application Insights, AWS CloudWatch, Grafana, Datadog**), and scripting (**Python, Bash, PowerShell**). Proven collaborator delivering **35% faster infrastructure deployments**, **25% faster L3 incident resolution**, and **60% reduced manual scripting effort** via **GenAI / LangGraph** automation—backed by **5 years as a Microsoft Certified Trainer** bridging cloud theory and customer production delivery.
-
----
-
-## CORE SKILLS
-
-- **Cloud & Infrastructure Platforms:** Microsoft Azure, Amazon Web Services (AWS), Hybrid Cloud, Linux, Virtualization (Hyper-V, VMware), Cloud Migration & Operations
-- **CI/CD & Source Control:** Azure DevOps (YAML & Classic Pipelines, Repos, Agent Pools), GitHub, GitHub Actions, GitLab CI/CD, Jenkins, Cobertura
-- **Infrastructure as Code & Automation:** Terraform (Modular IaC, State Governance), Ansible (Enterprise Shared Roles & Playbooks), ARM Templates, AWS CloudFormation
-- **Containers & Orchestration:** Docker, Kubernetes (AKS / Cluster Operations, Load Balancing, High Availability)
-- **Programming, AI & Scripting:** Python, LangGraph, GenAI / Agentic AI, MCP, Bash, PowerShell, Shell, Django, FastAPI, C# / .NET, Node.js
-- **Monitoring, Security & Operations:** Azure Monitor, Application Insights, AWS CloudWatch, Grafana, Datadog, Azure Key Vault, AWS Secrets Manager, ITIL Incident & Change Management, Level 3 Escalation, Root Cause Analysis
-- **Data & Integration:** MySQL, Microsoft SQL Server, MongoDB, Apache Airflow, Azure Data Factory
+Technical Lead, Azure DevOps specialist, and **Microsoft Certified Forward Deployed Engineer** (graduate of the **Microsoft Certified Forward Deployed Engineering Program** — among **Wipro's pioneer cohort**) with **8+ years of experience** architecting, automating, and operating multi-cloud infrastructure, Agentic AI platforms, and enterprise CI/CD systems across **Microsoft Azure** and **AWS**. Combines embedded customer-facing solution engineering with deep live-site SRE rigor across **Infrastructure as Code (Terraform, Ansible)**, **containers and Kubernetes (Docker, AKS, Helm)**, **enterprise CI/CD (Azure DevOps, GitHub Actions, GitHub Copilot / GH-300, GitLab CI/CD, Jenkins)**, and **Agentic AI / MCP workflows (Python, LangGraph, RAG evaluation gates, FastMCP)**. Consistently delivered **35% faster infrastructure provisioning**, **25% faster Level 3 incident resolution**, **40%–60% reduction in manual automation effort**, and **45% higher deployment accuracy**, backed by **5 years as a Microsoft Certified Trainer** and **17 verified credentials**.
 
 ---
 
-## WORK EXPERIENCE
+## CORE TECHNICAL COMPETENCIES
 
-### Technical Lead — Wipro
+- **Cloud Platforms & Forward Deployed Architecture:** Microsoft Azure (AKS, Azure App Services, Azure Data Factory, Azure Key Vault, Azure Static Web Apps), Amazon Web Services (AWS), Hybrid Cloud Operations, Linux Administration, Virtualization (Hyper-V, VMware), Customer Production Implementation
+- **Infrastructure as Code & Configuration Management:** Terraform (Modular IaC, Remote State & Drift Governance), Ansible (Enterprise Shared Roles & Playbooks), Helm, ARM Templates, AWS CloudFormation
+- **CI/CD, Source Control & AI-Assisted Engineering:** Azure DevOps (YAML & Classic Pipelines, Azure Repos, Deployment Slots, Microsoft & Self-Hosted Agent Pools), GitHub, GitHub Actions, GitHub Copilot (GH-300), GitLab CI/CD, Jenkins, Cobertura
+- **Containers & Orchestration:** Docker, Kubernetes (AKS Cluster Operations, High Availability, Load Balancing, Resource Governance)
+- **Agentic AI, Programming & Scripting:** Python (Django, FastAPI), LangGraph, Generative AI / Agentic AI, Grounded RAG & CI Evaluation Gates, Model Context Protocol (MCP / FastMCP), C# (.NET 8 / .NET 9), TypeScript, JavaScript (React), Node.js, PowerShell, Bash, Shell
+- **Observability, Security & ITIL SRE Operations:** Azure Monitor, Application Insights, AWS CloudWatch, Grafana, Prometheus, Datadog, Azure Key Vault, AWS Secrets Manager, ITIL Incident/Change/Problem Management, Level 3 (L3) Escalation, Root Cause Analysis (RCA)
+- **Data Engineering & Persistence:** Microsoft SQL Server, PostgreSQL, MySQL, MongoDB, Apache Airflow, Azure Data Factory
+
+---
+
+## PROFESSIONAL EXPERIENCE
+
+### Technical Lead | Microsoft Certified Forward Deployed Engineer — Wipro
 *August 2025 – Present*
 
-- Completed the **Microsoft Certified Forward Deployed Engineering Program**, becoming one of the first **Microsoft Certified Forward Deployed Engineers** for **Wipro**—embedding alongside enterprise stakeholders to turn complex Azure, IaC, and Agentic AI architectures into production workloads (including Healthcare &amp; Financial Services reference implementations).
-- Designed and engineered enterprise-grade **Ansible shared roles** to standardize configuration management across **AWS and Azure** cloud environments, ensuring consistency and scalability.
-- Managed end-to-end infrastructure lifecycle using **Terraform**, accelerating deployment speed by **35%** through modular Infrastructure as Code practices.
-- Implemented and optimized **GitLab CI/CD pipelines** to automate continuous testing and deployment of automation assets across hybrid cloud infrastructures, enhancing release cadence.
-- Maintained and enhanced a **GenAI-powered Ansible Generator** platform utilized enterprise-wide to automate creation of Ansible playbooks and roles while enforcing organizational compliance standards.
-- Served as **Level 3 escalation point** for complex production issues, delivering expert troubleshooting and on-call support that reduced resolution time by **25%**.
+- Completed the **Microsoft Certified Forward Deployed Engineering Program** to become one of **Wipro's pioneer Microsoft Certified Forward Deployed Engineers**, embedding directly with enterprise stakeholders to convert complex Microsoft Azure, IaC, and Agentic AI architectures into production-ready workloads (including Healthcare and Financial Services reference architectures).
+- Architected modular **Terraform** infrastructure lifecycle governance across **Microsoft Azure and AWS**, accelerating multi-environment infrastructure provisioning by **35%** while strengthening state compliance and repeatability.
+- Engineered standardized enterprise **Ansible shared roles** across hybrid AWS and Azure estates, enforcing organizational configuration standards and eliminating cross-team configuration drift.
+- Led continuous enhancement of an enterprise **GenAI-powered Ansible Playbook Generator** (Python, LangGraph, Node.js), reducing manual playbook authoring effort by **60%** and improving deployment accuracy by **45%** while maintaining strict security compliance.
+- Designed and optimized **GitLab CI/CD pipelines** with automated linting, validation, and release gates for infrastructure automation assets, increasing deployment cadence across hybrid environments.
+- Served as **Level 3 (L3) escalation lead** for mission-critical production incidents, executing deep-dive troubleshooting, Root Cause Analysis (RCA), and on-call runbooks that cut incident resolution time by **25%**.
 
 ### DevOps Engineer — AAPC
 *May 2021 – August 2025*
 
-- Designed and implemented robust **CI/CD pipelines** using **Azure DevOps and GitHub**, significantly improving software release efficiency and deployment velocity.
-- Automated infrastructure provisioning with **Terraform** and managed configurations via **Ansible** across **Azure and AWS** cloud environments for repeatability and scale.
-- Deployed **Docker** containerization and orchestrated **Kubernetes** clusters to enable scalable, resilient, and automated application delivery.
-- Built secure, cost-effective, high-performance cloud environments across Microsoft Azure and AWS to optimize resource utilization.
-- Developed **Bash and PowerShell** automation scripts to eliminate manual interventions and streamline software delivery workflows.
-- Administered **Linux** systems, virtualization platforms, databases, and cloud infrastructure to maintain peak performance, stability, and availability.
-- Implemented proactive monitoring, load balancing, and performance tuning strategies, and collaborated with cross-functional teams to automate SDLC processes.
+- Designed, implemented, and governed multi-stage **CI/CD pipelines** using **Azure DevOps** and **GitHub Actions**, substantially increasing software release velocity and deployment reliability across healthcare production systems.
+- Automated multi-cloud infrastructure provisioning with **Terraform** and configuration management via **Ansible** across **Microsoft Azure and AWS**, ensuring repeatable and scalable environment delivery.
+- Containerized enterprise applications with **Docker** and orchestrated production **Kubernetes (AKS)** clusters with automated scaling and load balancing to sustain high availability.
+- Hardened security posture, IAM/network controls, and compute/storage utilization across Azure and AWS environments, delivering cost-effective, high-performance cloud operations.
+- Authored **Bash and PowerShell** automation scripts to eliminate manual operational bottlenecks across **Linux** servers, databases, virtualization platforms (Hyper-V, VMware), and SDLC release workflows.
+- Implemented proactive telemetry, load-balancing, and performance-tuning strategies in partnership with cross-functional engineering teams to protect production SLAs.
 
 ### Engineer — Mindtree Limited
 *April 2018 – May 2021*
 
-- Implemented **ITIL** best practices for incident, change, and service management, ensuring smooth operations across **Azure and AWS** cloud environments.
-- Enhanced **Azure DevOps Engineering Operations** by supporting ASI Azure projects including **Data Bridge**, **Data Lab**, and **FMC** environments for Aberdeen Standard Investments.
-- Developed and maintained automation scripts in **Python and Shell** to streamline operational workflows and improve efficiency.
-- Managed data integration and handling across **SQL and MongoDB**, improving data accuracy, reliability, and accessibility.
-- Analyzed system performance and operational processes, identifying bottlenecks and partnering with cross-functional teams to implement durable improvements.
+- Executed **ITIL-aligned incident, change, and problem management** across enterprise **Azure and AWS** cloud estates, maintaining consistent service continuity and SLA compliance.
+- Strengthened **Azure DevOps Engineering Operations** by delivering **24x7 live-site support** for Microsoft VSO/VSTS and supporting **Aberdeen Standard Investments (ASI)** cloud platforms including **Data Bridge**, **Data Lab**, and **FMC** across **24+ applications**.
+- Built **Python and Shell** automation scripts to streamline recurring operational workflows, diagnostics, and environment checks, improving team throughput.
+- Managed structured and NoSQL data integration workflows across **Microsoft SQL Server, MySQL, and MongoDB**, safeguarding data accuracy, reliability, and operational accessibility.
+- Analyzed production performance telemetry and incident patterns alongside cross-functional teams to eliminate systemic bottlenecks and implement durable architectural improvements.
 
 ---
 
-## TRAINING, ENABLEMENT & INDUSTRY EXPERIENCE
+## KEY ENTERPRISE & FORWARD DEPLOYED PROJECTS
 
-- **Microsoft Certified Trainer (5 Years):** Designed and delivered hands-on Azure, Azure DevOps, Terraform, Ansible, CI/CD, Docker/Kubernetes, scripting, and production incident labs tailored for beginner through expert engineers.
-- **Enterprise Domain Exposure:** **BFSI** (Banking, Financial Services & Insurance — U.S. Bank, Aberdeen Standard Investments), **Healthcare** (AAPC), and **Technology** (Microsoft VSO Engineering Operations).
-- **Technical Blogging & Knowledge Sharing:** Authored articles and open-source training banks (**150-question interview prep + tiered labs** across Terraform, Ansible, Kubernetes/Docker, GitLab, Python, PowerShell, and Shell).
+### Ansible Playbook Generator | U.S. Bank *(18 Months)*
+- Spearheaded architecture and delivery of an autonomous GenAI-powered Ansible Playbook Generator using **Python, LangGraph, Node.js, and Generative AI** to automate infrastructure provisioning and configuration management from engineering requirements.
+- Built a dynamic requirement-to-playbook engine governing role dependencies, automated validation checks, and resilient error handling, integrated with **GitLab CI/CD pipelines** and enterprise security protocols.
+- Reduced manual scripting effort by **60%**, improved deployment accuracy by **45%**, and accelerated infrastructure delivery cycles by **35%** via self-service enterprise templates and guided recommendations.
 
----
+### Enterprise Ansible Automation Standardization | U.S. Bank *(20 Months)*
+- Directed enterprise-wide automation standardization by designing and governing a centralized **Ansible shared-role repository** across multiple infrastructure and application teams.
+- Delivered reusable modular roles covering provisioning, OS patching, configuration, and deployment integrated with **GitLab CI/CD**, reducing manual operational effort by **40%** and accelerating deployment speed by **35%**.
 
-## PROJECTS & PUBLIC REPOSITORIES
+### Novel Approaches for Data Transmission in Financial Institutions | Enterprise BFSI *(24 Months)*
+- Architected a scalable cloud-native financial data transmission framework built on **Apache Airflow** and **Azure Data Factory** to standardize cross-system enterprise data movement.
+- Engineered automated pipelines governing secure ingestion, transformation, schema validation, dependency orchestration, scheduling, and end-to-end monitoring.
 
-### Enterprise Delivery Projects
+### ASI-CSP Azure T&M / ASI Data Bridge T&M / Azure Data Lab Support FMC | Aberdeen Standard Investments *(23 Months)*
+- Delivered cloud operations and platform engineering for the Central Services Platform (CSP) managing enterprise financial data pipelines across **Data Bridge**, **Data Lab**, and **FMC** environments.
+- Administered Microsoft Azure services, **Microsoft SQL Server** estates, and **Azure DevOps** release governance, performing proactive health assessments across **24+ applications** to mitigate operational risks.
 
-#### Ansible Playbook Generator | U.S. Bank *(18 Months)*
-- Led development of an AI-powered Ansible Playbook Generator using **Python, LangGraph, Node.js, and Generative AI** to automate infrastructure provisioning and configuration management.
-- Designed a dynamic requirement-to-playbook engine managing role dependencies, validations, and error handling autonomously.
-- Integrated with **GitLab CI/CD pipelines** and enterprise security protocols for automated testing, version control, and compliance governance.
-- **Reduced manual scripting effort by 60%**, **improved deployment accuracy by 45%**, and **accelerated delivery cycles by 35%**, introducing self-service templates and intelligent recommendations.
+### MS VSO 24x7 Engineering Operations | Microsoft *(10 Months)*
+- Delivered **24x7 live-site engineering support** for **Azure DevOps Services (VSTS/VSO)**, sustaining platform availability and rapid incident response.
+- Led high-severity incident bridge calls, Root Cause Analysis (RCA), problem management, post-incident reviews, stakeholder communications, and operational runbook documentation.
 
-#### Ansible Automation Team | U.S. Bank *(20 Months)*
-- Led enterprise automation initiatives to standardize infrastructure and application deployment across multiple engineering teams.
-- Designed and implemented a centralized **Ansible shared-role repository**, strengthening reusability, compliance governance, and configuration consistency.
-- Built modular roles for provisioning, patching, configuration, and deployment integrated into **GitLab CI/CD**, **reducing manual effort by 40%** and **accelerating deployment speed by 35%**.
+### CI/CD Pipeline Modernization Projects | Azure DevOps (Java & Python, 2 Months) & Jenkins/Docker (PHP, 1 Month)
+- Implemented end-to-end **Azure Repos** Classic and YAML CI/CD pipelines deploying Java and Python workloads to **Azure App Services** using deployment slots plus Microsoft-hosted and self-hosted agent pools.
+- Built automated **Jenkins** pipelines triggered on GitHub commits featuring validation, unit testing, artifact packaging, **Cobertura** code coverage reporting, and **Docker** container deployments.
 
-#### Novel Approaches for Data Transmission in Financial Institutions *(24 Months)*
-- Designed a scalable cloud-native financial data transmission framework built with **Apache Airflow** and **Azure Data Factory**.
-- Engineered automated pipelines for secure ingestion, transformation, validation, scheduling, dependency orchestration, and monitoring across enterprise platforms.
-
-#### ASI-CSP Azure T&M / ASI Data Bridge T&M / Azure Data Lab Support FMC | Aberdeen Standard Investments *(23 Months)*
-- Delivered cloud operations and platform support for the Central Services Platform managing enterprise-wide financial data movement.
-- Administered Azure services, **Microsoft SQL Server** environments, and **Azure DevOps** processes; conducted health assessments across **24+ applications** to proactively mitigate operational risks.
-
-#### MS VSO Engineering Operations | Microsoft *(10 Months)*
-- Delivered **24x7 operational support** for Azure DevOps Services (**VSTS/VSO**), ensuring continuous platform availability and rapid incident response.
-- Led critical incident bridge calls, root cause analysis (RCA), problem management, stakeholder communications, post-incident reviews, and service documentation.
-
-#### Implementing DevOps Pipelines on Azure DevOps for Java & Python Repositories *(2 Months)*
-- Built end-to-end CI/CD workflows using **Azure Repos**, **Classic & YAML pipelines**, **Azure App Services**, deployment slots, and Microsoft-hosted and self-hosted agent pools.
-
-#### CI/CD Automation for PHP Web Application Using Jenkins and Docker *(1 Month)*
-- Built automated Jenkins pipelines triggered via GitHub commits with validation, unit tests, artifact packaging, **Cobertura** code coverage reporting, and containerized **Docker** deployments.
-
-### Selected Public GitHub Work ([github.com/Shubhankart101](https://github.com/Shubhankart101))
-
-- **[production-rag-qa](https://github.com/Shubhankart101/production-rag-qa) &amp; [DiscoverAndUseLocalMCP](https://github.com/Shubhankart101/DiscoverAndUseLocalMCP):** Agentic AI, grounded RAG pipelines, Model Context Protocol (MCP) tool servers, and automated CI evaluation workflows.
-- **[DevTrack](https://github.com/Shubhankart101/DevTrack):** Python &amp; Django issue-tracking API with automated test suites, GitHub Actions, Terraform-managed Azure infrastructure, and API console.
-- **[SubLedger](https://github.com/Shubhankart101/SubLedger) &amp; [WEB_API_L1–L3](https://github.com/Shubhankart101/WEB_API_L3):** FastAPI financial workflow service and tiered C# / .NET Web API engineering repositories.
-- **[India's Journey](https://github.com/Shubhankart101/India-s-Journey) ([Live](https://shubhankart101.github.io/India-s-Journey/)):** Public-data visualization platform with automated refresh workflows and endpoint monitoring.
-- **[msfde-uc004-healthcare-lab](https://github.com/Shubhankart101/msfde-uc004-healthcare-lab) &amp; [msfde-uc007-fs-lab](https://github.com/Shubhankart101/msfde-uc007-fs-lab):** Microsoft Forward Deployed Engineering customer reference architectures for Healthcare &amp; Financial Services cloud workloads.
-- **[Portfolio &amp; Interactive Spotify Player](https://shubhankart101.github.io/Shubhankart101/):** Self-hosted GitHub Actions stats SVGs, static GitHub Pages mirror, and React + Django full-stack showcase.
+### Selected Open-Source & Forward Deployed Blueprints ([github.com/Shubhankart101](https://github.com/Shubhankart101))
+- **[msfde-uc004-healthcare-lab](https://github.com/Shubhankart101/msfde-uc004-healthcare-lab) & [msfde-uc007-fs-lab](https://github.com/Shubhankart101/msfde-uc007-fs-lab):** Microsoft Forward Deployed Engineering customer reference implementations for Healthcare and Financial Services cloud and AI architectures.
+- **[production-rag-qa](https://github.com/Shubhankart101/production-rag-qa) & [DiscoverAndUseLocalMCP](https://github.com/Shubhankart101/DiscoverAndUseLocalMCP):** Permission-aware grounded RAG Q&A platform (Azure Terraform IaC + CI evaluation gates) and local Model Context Protocol (MCP) host with stdio capability discovery and safe typed tool execution (alongside [ExposeThreeMCPPrimitives](https://github.com/Shubhankart101/ExposeThreeMCPPrimitives) and [BoundedParallelReviewRunner](https://github.com/Shubhankart101/BoundedParallelReviewRunner)).
+- **[DevTrack](https://github.com/Shubhankart101/DevTrack), [SubLedger](https://github.com/Shubhankart101/SubLedger) & [WEB_API_L1–L3](https://github.com/Shubhankart101/WEB_API_L3):** Python/Django issue-tracking API with GitHub Actions and Terraform Azure infra; FastAPI subscription billing ledger; and C# ASP.NET Core (.NET 8/9) Clean Architecture REST APIs backed by 23 passing xUnit tests.
+- **[India-s-Journey](https://github.com/Shubhankart101/India-s-Journey) & [Shubhankart101 Portfolio](https://github.com/Shubhankart101/Shubhankart101):** Automated public-data analytics dashboard ([Live](https://shubhankart101.github.io/India-s-Journey/)) and interactive 3D/Classic portfolio deployed on Azure Static Web Apps via Terraform.
 
 ---
 
-## CERTIFICATIONS
+## CERTIFICATIONS & CREDENTIALS (17 VERIFIED)
 
-### Forward Deployed, Role-Based Expert, Architect &amp; Copilot Credentials
-- **Microsoft Certified Forward Deployed Engineer** *(Completed the Microsoft Certified Forward Deployed Engineering Program — Wipro Pioneer Cohort)*
-- **Microsoft Certified: DevOps Engineer Expert** *(valid through 2028)*
-- **Microsoft Certified: Azure Solutions Architect Expert** *(valid through 2028)*
-- **Microsoft Certified: Azure Administrator Associate** *(valid through 2028)*
-- **Microsoft Certified: Agentic AI Business Solutions Architect** *(valid through 2028)*
-- **Microsoft Certified: Azure AI Apps and Agents Developer Associate** *(valid through 2028)*
-- **Microsoft Certified: Machine Learning Operations Engineer Associate** *(valid through 2028)*
-- **Microsoft Certified: GitHub Copilot (GH-300)** *(valid through August 2028)*
-- **HashiCorp Certified: Terraform Associate (003)** *(valid through 2028)*
+### Forward Deployed, Copilot & IaC Specialist Credentials
+- **Microsoft Certified Forward Deployed Engineer** — Completed the Microsoft Certified Forward Deployed Engineering Program *(Wipro Pioneer Cohort)*
+- **Microsoft Certified: GitHub Copilot (GH-300)** *(Valid through August 2028)*
+- **HashiCorp Certified: Terraform Associate (003)** *(Valid through 2028)*
 
-### Fundamentals &amp; Specialized Certifications
-- **Microsoft Certified:** Azure Fundamentals · Azure Data Fundamentals · Azure AI Fundamentals · Power Platform Fundamentals · Security, Compliance, and Identity Fundamentals
-- **Foundational Credentials:** Python For Everybody · GSM and Telecommunications · GSM and Communications
+### Microsoft Role-Based Expert, Architect & Associate Certifications (6 — Valid through 2028)
+- **Microsoft Certified: DevOps Engineer Expert**
+- **Microsoft Certified: Azure Solutions Architect Expert**
+- **Microsoft Certified: Agentic AI Business Solutions Architect**
+- **Microsoft Certified: Azure Administrator Associate**
+- **Microsoft Certified: Azure AI Apps and Agents Developer Associate**
+- **Microsoft Certified: Machine Learning Operations (MLOps) Engineer Associate**
+
+### Microsoft Fundamentals & Core Foundational Credentials (8)
+- **Microsoft Certified Fundamentals (5):** Azure Fundamentals (AZ-900) | Azure Data Fundamentals (DP-900) | Azure AI Fundamentals (AI-900) | Power Platform Fundamentals (PL-900) | Security, Compliance, and Identity Fundamentals (SC-900)
+- **Foundational Credentials (3):** Python For Everybody | GSM and Telecommunications | GSM and Communications
 
 ---
 
-## INTERNSHIPS &amp; EDUCATION
+## TECHNICAL ENABLEMENT & OPEN-SOURCE LEADERSHIP
 
-### Internship — GSM and Communication, Airtel *(3 Months)*
-- Monitored 3G UMTS FDD KPIs (**Throughput, BBH, NBH, Ec/Io Ratio, RSCP, RSSI**) across regional circles and completed field operations training at Airtel MSC (Vikaspuri, New Delhi) and UP East (Lucknow).
-- Evaluated data-mining classifiers across complete and selective attribute subsets on an Intrusion Detection System dataset.
+- **Microsoft Certified Trainer (5 Years):** Designed and delivered hands-on enterprise workshops and live-site production incident simulations across Microsoft Azure, Azure DevOps, Terraform, Ansible, CI/CD, Docker/Kubernetes, and automation scripting for beginner through expert engineers.
+- **Open-Source Interview & Lab Curricula (7 Flagship Repositories):** Authored 150-question interview banks paired with tiered Beginner, Intermediate, and Advanced code labs across **Terraform** ([TerraformRepoForNotes](https://github.com/Shubhankart101/TerraformRepoForNotes)), **Ansible** ([AnsibleForDevOpsRepoForNotes](https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes)), **Kubernetes & Docker** ([Kubernetes-DockerForDevOpsRepoForNotes](https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes)), **GitLab CI/CD** ([GitlabForDevOpsRepoForNotes](https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes)), **Python** ([PythonScriptingForDevOpsRepoForNotes](https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes)), **PowerShell** ([PowershellScriptingForDevOpsRepoForNotes](https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes)), and **Shell/Bash** ([ShellScriptingForDevOpsRepoForNotes](https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes)).
+- **Enterprise Domain Depth:** **BFSI** (Banking, Financial Services & Insurance — U.S. Bank, Aberdeen Standard Investments), **Healthcare** (AAPC), and **Cloud Platforms / Technology** (Microsoft VSO Engineering Operations).
 
-### Academic Education
-- **M.A. | Political Science** — Indira Gandhi National Open University (IGNOU), Delhi *(2025 · 61%)*
-- **B.Tech / B.E. | Electronics** — University of Petroleum and Energy Studies (UPES), Dehradun *(2017 · Pass)*
-- **12th Grade (CBSE, English)** — *(2013 · 82%)*
-- **10th Grade (CBSE, English)** — *(2011 · 82%)*
+---
+
+## EDUCATION & INTERNSHIP
+
+- **M.A. | Political Science** — Indira Gandhi National Open University (IGNOU), Delhi *(2025 | 61%)*
+- **B.Tech / B.E. | Electronics** — University of Petroleum and Energy Studies (UPES), Dehradun *(2017 | Pass)*
+- **12th Grade (CBSE, English)** *(2013 | 82%)* | **10th Grade (CBSE, English)** *(2011 | 82%)*
+- **Internship — GSM and Communication, Airtel** *(3 Months | Vikaspuri MSC, New Delhi & UP East, Lucknow)*: Monitored 3G UMTS FDD radio KPIs (**Throughput, BBH, NBH, Ec/Io Ratio, RSCP, RSSI**) across regional circles and evaluated data-mining classifiers across complete and selective attribute subsets on an Intrusion Detection System (IDS) dataset.
 
 ---
 
 ## ADDITIONAL INFORMATION
 
 - **Languages:** English, Hindi
-- **Interests:** Reading Technical Books, Horology, Motorcycle Restoration, Technical Blogging
-- **Core Focus:** Microsoft Certified Forward Deployed Engineer · Technical Lead (Azure DevOps / Cloud Automation / Agentic AI)
+- **Interests:** Technical Blogging, Horology, Motorcycle Restoration
+- **Core Focus:** Microsoft Certified Forward Deployed Engineer | Technical Lead (Azure DevOps, Multi-Cloud IaC Automation & Agentic AI / MCP)

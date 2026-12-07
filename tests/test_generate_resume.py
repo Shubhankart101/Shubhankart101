@@ -1,0 +1,175 @@
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from pypdf import PdfReader
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import scripts.generate_resume as gr
+
+REQUIRED_ATS_TOKENS = (
+    "Shubhankar Thapliyal",
+    "Microsoft Certified Forward Deployed Engineer",
+    "GH-300",
+    "Terraform",
+    "Ansible",
+    "Kubernetes",
+    "LangGraph",
+    "MCP",
+    "Wipro",
+    "AAPC",
+    "Mindtree",
+    "U.S. Bank",
+    "Aberdeen Standard Investments",
+    "Microsoft Certified Trainer",
+    "Terraform Associate (003)",
+    "IGNOU",
+    "UPES",
+    "Airtel",
+    "msfde-uc004-healthcare-lab",
+    "msfde-uc007-fs-lab",
+    "production-rag-qa",
+    "DiscoverAndUseLocalMCP",
+    "DevTrack",
+    "SubLedger",
+    "WEB_API_L1",
+)
+
+EXPECTED_MD_HEADINGS = (
+    "# SHUBHANKAR THAPLIYAL",
+    "## PROFESSIONAL SUMMARY",
+    "## CORE TECHNICAL COMPETENCIES",
+    "## PROFESSIONAL EXPERIENCE",
+    "## KEY ENTERPRISE & FORWARD DEPLOYED PROJECTS",
+    "## CERTIFICATIONS & CREDENTIALS (17 VERIFIED)",
+    "## TECHNICAL ENABLEMENT & OPEN-SOURCE LEADERSHIP",
+    "## EDUCATION & INTERNSHIP",
+    "## ADDITIONAL INFORMATION",
+)
+
+
+class GenerateResumeTests(unittest.TestCase):
+    def test_resume_markdown_is_pure_ats_clean_without_html_or_badges(self):
+        md_path = ROOT / "RESUME.md"
+        self.assertTrue(md_path.is_file(), "RESUME.md must exist")
+        content = md_path.read_text(encoding="utf-8")
+
+        html_tag_matches = re.findall(r"</?[a-zA-Z][^>]*>", content)
+        self.assertEqual(
+            html_tag_matches,
+            [],
+            f"RESUME.md must not contain HTML tags, found: {html_tag_matches}",
+        )
+        self.assertNotIn("img.shields.io", content, "RESUME.md must not embed badge images")
+        self.assertNotIn("&amp;", content, "RESUME.md must use plain Markdown '&' instead of HTML entities")
+
+        for heading in EXPECTED_MD_HEADINGS:
+            self.assertIn(heading, content, f"Missing expected ATS heading: {heading}")
+
+        for token in REQUIRED_ATS_TOKENS:
+            self.assertIn(token, content, f"RESUME.md missing required ATS token: {token}")
+
+    def test_synced_pdfs_exist_and_have_exact_byte_parity(self):
+        self.assertTrue(gr.PRIMARY_PDF.is_file(), "Root RESUME.pdf must exist")
+        self.assertTrue(gr.FRONTEND_PUBLIC_PDF.is_file(), "Frontend public RESUME.pdf must exist")
+        primary_bytes = gr.PRIMARY_PDF.read_bytes()
+        public_bytes = gr.FRONTEND_PUBLIC_PDF.read_bytes()
+        self.assertTrue(primary_bytes.startswith(b"%PDF-"))
+        self.assertEqual(
+            primary_bytes,
+            public_bytes,
+            "RESUME.pdf and portfolio-website/frontend/public/RESUME.pdf must be byte-identical",
+        )
+
+    def test_generate_pdf_produces_two_ats_ordered_image_free_pages(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            temp_pdf = Path(tmp_dir) / "RESUME.pdf"
+            metrics = gr.generate_pdf(temp_pdf)
+
+            self.assertEqual(metrics["pages"], 2, "Generated PDF must be strictly 2 pages")
+            for idx, ratio in enumerate(metrics["fill_ratios"], start=1):
+                self.assertGreaterEqual(ratio, 0.85, f"Page {idx} fill ratio too sparse: {ratio}")
+                self.assertLessEqual(ratio, 0.97, f"Page {idx} fill ratio too crowded: {ratio}")
+
+            reader = PdfReader(str(temp_pdf))
+            self.assertEqual(len(reader.pages), 2)
+
+            for page_idx, page in enumerate(reader.pages, start=1):
+                self.assertEqual(
+                    len(page.images),
+                    0,
+                    f"ATS PDF page {page_idx} must not embed profile photos or raster images",
+                )
+
+            page1_text = reader.pages[0].extract_text()
+            page2_text = reader.pages[1].extract_text()
+            normalized_full_text = re.sub(r"\s+", " ", f"{page1_text}\n{page2_text}")
+
+            first_line = next(line.strip() for line in page1_text.splitlines() if line.strip())
+            self.assertEqual(
+                first_line,
+                "Shubhankar Thapliyal",
+                f"Page 1 extracted stream must begin with candidate name, got: {first_line!r}",
+            )
+            self.assertTrue(
+                page1_text.strip().endswith("Page 1 of 2"),
+                "Page 1 footer must appear at the end of stream extraction",
+            )
+            self.assertTrue(
+                page2_text.strip().endswith("Page 2 of 2"),
+                "Page 2 footer must appear at the end of stream extraction",
+            )
+
+            # Verify logical top-to-bottom section sequence
+            p1_positions = [
+                page1_text.index("PROFESSIONAL SUMMARY"),
+                page1_text.index("CORE TECHNICAL COMPETENCIES"),
+                page1_text.index("PROFESSIONAL EXPERIENCE"),
+                page1_text.index("Technical Lead · Microsoft Certified Forward Deployed Engineer — Wipro"),
+                page1_text.index("DevOps Engineer — AAPC"),
+                page1_text.index("Engineer — Mindtree Limited"),
+            ]
+            self.assertEqual(p1_positions, sorted(p1_positions), "Page 1 sections must appear in logical order")
+
+            p2_positions = [
+                page2_text.index("KEY ENTERPRISE & FORWARD DEPLOYED PROJECTS"),
+                page2_text.index("CERTIFICATIONS & CREDENTIALS (17 VERIFIED)"),
+                page2_text.index("TECHNICAL ENABLEMENT & OPEN-SOURCE LEADERSHIP"),
+                page2_text.index("EDUCATION, INTERNSHIP & ADDITIONAL INFORMATION"),
+            ]
+            self.assertEqual(p2_positions, sorted(p2_positions), "Page 2 sections must appear in logical order")
+
+            for token in REQUIRED_ATS_TOKENS:
+                self.assertIn(token, normalized_full_text, f"RESUME.pdf missing required ATS token: {token}")
+
+    def test_committed_pdf_matches_expected_two_page_ats_content(self):
+        reader = PdfReader(str(gr.PRIMARY_PDF))
+        self.assertEqual(len(reader.pages), 2)
+        raw_combined = "\n".join(page.extract_text() for page in reader.pages)
+        normalized_combined = re.sub(r"\s+", " ", raw_combined)
+        for token in REQUIRED_ATS_TOKENS:
+            self.assertIn(token, normalized_combined, f"Committed RESUME.pdf missing ATS token: {token}")
+
+    def test_helvetica_fallback_preserves_two_page_layout(self):
+        orig_register = gr.register_fonts
+        try:
+            gr.register_fonts = lambda: {
+                "regular": "Helvetica",
+                "bold": "Helvetica-Bold",
+                "italic": "Helvetica-Oblique",
+            }
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                fallback_pdf = Path(tmp_dir) / "fallback.pdf"
+                metrics = gr.generate_pdf(fallback_pdf)
+                self.assertEqual(metrics["pages"], 2)
+                self.assertEqual(len(PdfReader(str(fallback_pdf)).pages), 2)
+        finally:
+            gr.register_fonts = orig_register
+
+
+if __name__ == "__main__":
+    unittest.main()

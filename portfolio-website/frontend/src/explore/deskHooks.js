@@ -40,7 +40,7 @@ export function markTextureDirty(texture) {
   if (texture) texture.needsUpdate = true
 }
 
-export function stepCameraRig(camera, targetVec, goalPosition, goalTarget, spotId, mode, aspect, pointer, delta) {
+export function stepCameraRig(camera, targetVec, goalPosition, goalTarget, spotId, mode, aspect, pointer, delta, elapsedTime = 0) {
   const spot = SPOTS[spotId] ?? SPOTS.desk
   const { fov: targetFov, pullBack } = computeCameraFraming(spotId, aspect)
   if (Math.abs(camera.fov - targetFov) > 0.1) {
@@ -49,9 +49,18 @@ export function stepCameraRig(camera, targetVec, goalPosition, goalTarget, spotI
   }
   goalTarget.fromArray(spot.target)
   goalPosition.fromArray(spot.position).sub(goalTarget).multiplyScalar(pullBack).add(goalTarget)
-  if (mode === 'explore' && spotId === 'desk') {
-    goalPosition.x += pointer.x * 0.12
-    goalPosition.y += pointer.y * 0.06
+  const isDeskOverview = mode === 'explore' && spotId === 'desk'
+  const isDesktopBreathing = isDeskOverview && aspect >= 0.9
+  if (isDeskOverview) {
+    goalPosition.x += pointer.x * 0.14
+    goalPosition.y += pointer.y * 0.07
+    goalTarget.x += pointer.x * 0.025
+    goalTarget.y += pointer.y * 0.012
+  }
+  if (isDesktopBreathing) {
+    goalPosition.x += Math.sin(elapsedTime * 0.45) * 0.014
+    goalPosition.y += Math.sin(elapsedTime * 0.72 + 0.85) * 0.009
+    goalTarget.y += Math.cos(elapsedTime * 0.54) * 0.004
   }
   camera.position.set(
     THREE.MathUtils.damp(camera.position.x, goalPosition.x, 3.2, delta),
@@ -63,12 +72,12 @@ export function stepCameraRig(camera, targetVec, goalPosition, goalTarget, spotI
     THREE.MathUtils.damp(targetVec.y, goalTarget.y, 3.6, delta),
     THREE.MathUtils.damp(targetVec.z, goalTarget.z, 3.6, delta),
   )
-  if (camera.position.distanceTo(goalPosition) <= 0.0015 && targetVec.distanceTo(goalTarget) <= 0.0015) {
+  if (!isDesktopBreathing && camera.position.distanceTo(goalPosition) <= 0.0015 && targetVec.distanceTo(goalTarget) <= 0.0015) {
     camera.position.copy(goalPosition)
     targetVec.copy(goalTarget)
   }
   camera.lookAt(targetVec)
-  return camera.position.distanceTo(goalPosition) > 0.001 || targetVec.distanceTo(goalTarget) > 0.001
+  return isDesktopBreathing || camera.position.distanceTo(goalPosition) > 0.001 || targetVec.distanceTo(goalTarget) > 0.001
 }
 
 export function useCanvasTexture(width, height, draw, deps = []) {

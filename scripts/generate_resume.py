@@ -1,4 +1,4 @@
-"""Generate an ATS-optimized, 2-page executive vector PDF resume from structured profile data."""
+"""Generate an ATS-optimized, 2-page executive vector PDF resume and sync to frontend public assets."""
 
 from pathlib import Path
 from reportlab.lib import colors
@@ -9,14 +9,13 @@ from reportlab.lib.units import inch
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
+    BaseDocTemplate,
+    Frame,
     HRFlowable,
-    Image,
     KeepTogether,
-    ListFlowable,
-    ListItem,
     PageBreak,
+    PageTemplate,
     Paragraph,
-    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
@@ -25,21 +24,24 @@ from reportlab.platypus import (
 ROOT = Path(__file__).resolve().parent.parent
 PRIMARY_PDF = ROOT / "RESUME.pdf"
 FRONTEND_PUBLIC_PDF = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME.pdf"
-PHOTO_PATH = ROOT / "profile_image.jpg"
 
 NAVY = colors.HexColor("#0B1F3A")
 ACCENT = colors.HexColor("#0078D4")
-ACCENT_DARK = colors.HexColor("#0F4C81")
 TEAL = colors.HexColor("#0F766E")
 SLATE = colors.HexColor("#1E293B")
 BODY = colors.HexColor("#334155")
-MUTED = colors.HexColor("#64748B")
+MUTED = colors.HexColor("#475569")
 BORDER = colors.HexColor("#CBD5E1")
-PANEL = colors.HexColor("#F8FAFC")
 TINT_BLUE = colors.HexColor("#EFF6FF")
+TINT_BORDER = colors.HexColor("#BFDBFE")
+
+MARGIN_X = 0.50 * inch
+MARGIN_TOP = 0.34 * inch
+MARGIN_BOTTOM = 0.44 * inch
+CONTENT_WIDTH = LETTER[0] - 2 * MARGIN_X
 
 
-def register_fonts():
+def register_fonts() -> dict[str, str]:
     """Use crisp Calibri system TTF fonts when available, falling back cleanly to Helvetica."""
     win_fonts = Path(r"C:\Windows\Fonts")
     candidates = {
@@ -70,7 +72,8 @@ def register_fonts():
     }
 
 
-def build_styles(fonts: dict):
+def build_styles(fonts: dict[str, str]) -> dict[str, ParagraphStyle]:
+    """Define consistent typographic styles with ATS-friendly font hierarchy."""
     base = getSampleStyleSheet()
     reg, bold, ital = fonts["regular"], fonts["bold"], fonts["italic"]
     return {
@@ -78,112 +81,98 @@ def build_styles(fonts: dict):
             "ResumeName",
             parent=base["Normal"],
             fontName=bold,
-            fontSize=22,
-            leading=24,
+            fontSize=21.5,
+            leading=24.0,
             textColor=NAVY,
-            spaceAfter=2,
+            spaceAfter=1.5,
         ),
         "role": ParagraphStyle(
             "ResumeRole",
             parent=base["Normal"],
             fontName=bold,
             fontSize=9.6,
-            leading=12.5,
+            leading=12.0,
             textColor=ACCENT,
-            spaceAfter=2,
+            spaceAfter=1.5,
         ),
         "tagline": ParagraphStyle(
             "ResumeTagline",
             parent=base["Normal"],
             fontName=ital,
-            fontSize=8.8,
-            leading=11.5,
+            fontSize=8.7,
+            leading=11.0,
             textColor=TEAL,
-            spaceAfter=4,
+            spaceAfter=3.0,
         ),
         "contact": ParagraphStyle(
             "ResumeContact",
             parent=base["Normal"],
             fontName=reg,
-            fontSize=8.6,
-            leading=11.8,
+            fontSize=8.5,
+            leading=11.4,
             textColor=BODY,
+            spaceAfter=4.0,
         ),
-        "kpi_val": ParagraphStyle(
-            "KpiVal",
-            parent=base["Normal"],
-            fontName=bold,
-            fontSize=11.5,
-            leading=13,
-            textColor=NAVY,
-            alignment=TA_CENTER,
-        ),
-        "kpi_lbl": ParagraphStyle(
-            "KpiLbl",
+        "kpi_strip": ParagraphStyle(
+            "KpiStrip",
             parent=base["Normal"],
             fontName=reg,
-            fontSize=7.6,
-            leading=9.6,
-            textColor=MUTED,
+            fontSize=8.05,
+            leading=10.8,
+            textColor=NAVY,
             alignment=TA_CENTER,
+            backColor=TINT_BLUE,
+            borderWidth=0.6,
+            borderColor=TINT_BORDER,
+            borderPadding=(4.5, 6, 4.5, 6),
+            spaceBefore=2,
+            spaceAfter=4,
         ),
         "section": ParagraphStyle(
             "ResumeSection",
             parent=base["Normal"],
             fontName=bold,
-            fontSize=10.2,
-            leading=12.5,
+            fontSize=10.1,
+            leading=12.4,
             textColor=NAVY,
-            spaceBefore=6,
-            spaceAfter=1,
+            spaceBefore=7.5,
+            spaceAfter=1.5,
         ),
         "body": ParagraphStyle(
             "ResumeBody",
             parent=base["Normal"],
             fontName=reg,
-            fontSize=8.9,
-            leading=12.2,
+            fontSize=8.7,
+            leading=12.0,
             textColor=BODY,
-            spaceAfter=2,
+            spaceAfter=2.8,
         ),
-        "skill_cat": ParagraphStyle(
-            "ResumeSkillCat",
-            parent=base["Normal"],
-            fontName=bold,
-            fontSize=8.4,
-            leading=11.2,
-            textColor=NAVY,
-        ),
-        "skill_val": ParagraphStyle(
-            "ResumeSkillVal",
+        "skill_row": ParagraphStyle(
+            "ResumeSkillRow",
             parent=base["Normal"],
             fontName=reg,
-            fontSize=8.4,
-            leading=11.2,
+            fontSize=8.5,
+            leading=11.5,
             textColor=BODY,
+            leftIndent=8,
+            firstLineIndent=-8,
+            spaceAfter=2.2,
         ),
         "entry_title": ParagraphStyle(
             "EntryTitle",
             parent=base["Normal"],
             fontName=bold,
-            fontSize=9.6,
-            leading=11.8,
+            fontSize=9.45,
+            leading=11.6,
             textColor=NAVY,
-        ),
-        "entry_org": ParagraphStyle(
-            "EntryOrg",
-            parent=base["Normal"],
-            fontName=bold,
-            fontSize=8.7,
-            leading=11.0,
-            textColor=ACCENT,
+            alignment=TA_LEFT,
         ),
         "entry_date": ParagraphStyle(
             "EntryDate",
             parent=base["Normal"],
             fontName=bold,
-            fontSize=8.3,
-            leading=11.2,
+            fontSize=8.25,
+            leading=11.4,
             textColor=MUTED,
             alignment=TA_RIGHT,
         ),
@@ -191,55 +180,57 @@ def build_styles(fonts: dict):
             "ResumeBullet",
             parent=base["Normal"],
             fontName=reg,
-            fontSize=8.65,
-            leading=11.6,
+            fontSize=8.5,
+            leading=11.55,
             textColor=BODY,
+            leftIndent=10,
+            firstLineIndent=-8,
+            spaceAfter=2.0,
         ),
         "meta_line": ParagraphStyle(
             "MetaLine",
             parent=base["Normal"],
             fontName=reg,
             fontSize=8.5,
-            leading=11.4,
+            leading=11.7,
             textColor=BODY,
-            spaceAfter=2,
+            spaceAfter=2.5,
         ),
     }
 
 
-def section_heading(title: str, styles: dict):
-    return [
+def section_block(title: str, first_flowables: list, styles: dict) -> list:
+    """Pair a section header and azure rule with its opening block to eliminate orphaned titles."""
+    header = [
         Paragraph(title, styles["section"]),
         HRFlowable(
             width="100%",
             thickness=1.0,
             color=ACCENT,
             spaceBefore=0,
-            spaceAfter=4,
+            spaceAfter=3.5,
         ),
     ]
+    if not first_flowables:
+        return header
+    first = first_flowables[0]
+    if isinstance(first, KeepTogether):
+        first_items = list(first._content)
+        return [KeepTogether(header + first_items)] + first_flowables[1:]
+    return [KeepTogether(header + [first])] + first_flowables[1:]
 
 
-def bullet_list(items: list[str], styles: dict, fonts: dict, compact: bool = False):
-    return ListFlowable(
-        [ListItem(Paragraph(item, styles["bullet"]), leftIndent=9) for item in items],
-        bulletType="bullet",
-        start="\u2022",
-        bulletFontName=fonts["bold"],
-        bulletFontSize=8.5,
-        bulletColor=ACCENT,
-        leftIndent=10,
-        bulletOffsetY=-0.5,
-        spaceBefore=1 if compact else 2,
-        spaceAfter=2 if compact else 4,
-    )
+def bullet_paragraph(text: str, styles: dict) -> Paragraph:
+    """Render a clean single-flow hanging-indent bullet without ListFlowable newline splits."""
+    return Paragraph(f'<font color="#0078D4"><b>&#8226;</b></font>&nbsp;&nbsp;{text}', styles["bullet"])
 
 
-def build_entry_header(title: str, subtitle: str, date_label: str, styles: dict):
-    header_text = title if not subtitle else f'{title} &nbsp;<font color="#0078D4">— {subtitle}</font>'
+def build_entry_header(title: str, org: str, date_label: str, styles: dict) -> Table:
+    """Create a strictly single-row Title-left / Date-right split preserving sequential stream order."""
+    left_html = title if not org else f'{title} <font color="#0078D4">&mdash; {org}</font>'
     tbl = Table(
-        [[Paragraph(header_text, styles["entry_title"]), Paragraph(date_label, styles["entry_date"])]],
-        colWidths=[5.45 * inch, 1.95 * inch],
+        [[Paragraph(left_html, styles["entry_title"]), Paragraph(date_label, styles["entry_date"])]],
+        colWidths=[CONTENT_WIDTH - 1.50 * inch, 1.50 * inch],
     )
     tbl.setStyle(
         TableStyle(
@@ -247,368 +238,376 @@ def build_entry_header(title: str, subtitle: str, date_label: str, styles: dict)
                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                 ("LEFTPADDING", (0, 0), (-1, -1), 0),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-                ("TOPPADDING", (0, 0), (-1, -1), 2),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
+                ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5),
             ]
         )
     )
     return tbl
 
 
-def add_page_chrome(fonts: dict):
+def build_entry_block(title: str, org: str, date_label: str, bullets: list[str], styles: dict) -> KeepTogether:
+    """Group an entry header with its bullets so roles and projects never split awkwardly."""
+    items = [build_entry_header(title, org, date_label, styles)]
+    items.extend(bullet_paragraph(text, styles) for text in bullets)
+    items.append(Spacer(1, 2.5))
+    return KeepTogether(items)
+
+
+def draw_top_accent(canvas, doc):
+    """Draw decorative top vector accent bar before page flowables (contains zero text)."""
+    canvas.saveState()
+    canvas.setFillColor(NAVY)
+    canvas.rect(0, LETTER[1] - 0.075 * inch, LETTER[0], 0.075 * inch, fill=1, stroke=0)
+    canvas.setFillColor(ACCENT)
+    canvas.rect(0, LETTER[1] - 0.075 * inch, 2.5 * inch, 0.075 * inch, fill=1, stroke=0)
+    canvas.restoreState()
+
+
+def draw_page_footer(fonts: dict[str, str]):
+    """Draw subtle footer text AFTER page flowables so PDF stream starts with candidate name."""
     def _draw(canvas, doc):
         canvas.saveState()
         page_num = canvas.getPageNumber()
-        # Clean top azure accent bar on every page
-        canvas.setFillColor(NAVY)
-        canvas.rect(0, LETTER[1] - 0.08 * inch, LETTER[0], 0.08 * inch, fill=1, stroke=0)
-        canvas.setFillColor(ACCENT)
-        canvas.rect(0, LETTER[1] - 0.08 * inch, 2.4 * inch, 0.08 * inch, fill=1, stroke=0)
-
-        # Clean bottom footer bar
         canvas.setStrokeColor(BORDER)
         canvas.setLineWidth(0.5)
-        canvas.line(0.55 * inch, 0.38 * inch, LETTER[0] - 0.55 * inch, 0.38 * inch)
-        canvas.setFont(fonts["regular"], 7.6)
+        canvas.line(MARGIN_X, 0.34 * inch, LETTER[0] - MARGIN_X, 0.34 * inch)
+        canvas.setFont(fonts["regular"], 7.5)
         canvas.setFillColor(MUTED)
         canvas.drawString(
-            0.55 * inch,
-            0.23 * inch,
+            MARGIN_X,
+            0.20 * inch,
             "Shubhankar Thapliyal · Microsoft Certified Forward Deployed Engineer & Technical Lead · github.com/Shubhankart101",
         )
-        canvas.drawRightString(LETTER[0] - 0.55 * inch, 0.23 * inch, f"Page {page_num} of 2")
+        canvas.drawRightString(LETTER[0] - MARGIN_X, 0.20 * inch, f"Page {page_num} of 2")
         canvas.restoreState()
 
     return _draw
 
 
-def build_header_block(styles: dict):
-    contact_html = (
-        'New Delhi, India &nbsp;|&nbsp; +91-9760624933 &nbsp;|&nbsp; '
-        '<a href="mailto:shubhankar.thapliyal@gmail.com" color="#0078D4"><u>shubhankar.thapliyal@gmail.com</u></a><br/>'
-        '<a href="https://github.com/Shubhankart101" color="#0078D4"><u>github.com/Shubhankart101</u></a> &nbsp;|&nbsp; '
-        '<a href="https://www.linkedin.com/in/shubhankarthapliyal" color="#0078D4"><u>linkedin.com/in/shubhankarthapliyal</u></a> &nbsp;|&nbsp; '
-        '<a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/" color="#0078D4"><u>Live 3D &amp; Classic Portfolio</u></a>'
+class ResumeDocTemplate(BaseDocTemplate):
+    """Track vertical fill ratios per page while enforcing top-to-bottom PDF stream order."""
+
+    def __init__(self, filename: str, fonts: dict[str, str], **kwargs):
+        super().__init__(filename, **kwargs)
+        frame = Frame(
+            MARGIN_X,
+            MARGIN_BOTTOM,
+            CONTENT_WIDTH,
+            LETTER[1] - MARGIN_TOP - MARGIN_BOTTOM,
+            leftPadding=0,
+            rightPadding=0,
+            topPadding=0,
+            bottomPadding=0,
+            id="single_column",
+        )
+        self.addPageTemplates(
+            [
+                PageTemplate(
+                    id="ResumePage",
+                    frames=[frame],
+                    onPage=draw_top_accent,
+                    onPageEnd=draw_page_footer(fonts),
+                )
+            ]
+        )
+        self.page_fill_ratios: list[float] = []
+
+    def afterPage(self):
+        frame = self.frame
+        top_y = frame._y2 - frame._topPadding
+        usable_h = top_y - frame._y1p
+        used = (top_y - frame._y) / usable_h if usable_h else 0.0
+        self.page_fill_ratios.append(round(used, 4))
+
+
+def link_html(url: str, label: str) -> str:
+    return f'<a href="{url}" color="#0078D4"><u>{label}</u></a>'
+
+
+def build_header_flowables(styles: dict) -> list:
+    """Build pure single-column header flowables with zero tables or embedded photo metadata."""
+    contact_line_1 = (
+        'New Delhi, India &nbsp;|&nbsp; +91 9760624933 &nbsp;|&nbsp; '
+        f'{link_html("mailto:shubhankar.thapliyal@gmail.com", "shubhankar.thapliyal@gmail.com")} '
+        '&nbsp;|&nbsp; <b>8+ Years Experience</b>'
     )
-    left_col = [
+    contact_line_2 = (
+        f'{link_html("https://www.linkedin.com/in/shubhankarthapliyal", "linkedin.com/in/shubhankarthapliyal")} &nbsp;|&nbsp; '
+        f'{link_html("https://github.com/Shubhankart101", "github.com/Shubhankart101")} &nbsp;|&nbsp; '
+        f'{link_html("https://shubhankart101.github.io/Shubhankart101/", "Portfolio")} &nbsp;|&nbsp; '
+        f'{link_html("https://mango-grass-0add8fa00.8.azurestaticapps.net/", "3D &amp; Classic Live Site")} &nbsp;|&nbsp; '
+        f'{link_html("https://x.com/Shubhankar71721", "x.com/Shubhankar71721")}'
+    )
+    kpi_text = (
+        "<b>8+ Years</b> Cloud &amp; DevOps &nbsp;&middot;&nbsp; "
+        "<b>Pioneer Cohort:</b> Microsoft Certified FDE @ Wipro &nbsp;&middot;&nbsp; "
+        "<b>35% Faster</b> IaC &nbsp;&middot;&nbsp; "
+        "<b>25% Lower</b> L3 MTTR &nbsp;&middot;&nbsp; "
+        "<b>60% Less</b> Scripting (GenAI)"
+    )
+    return [
         Paragraph("Shubhankar Thapliyal", styles["name"]),
         Paragraph(
-            "MICROSOFT CERTIFIED FORWARD DEPLOYED ENGINEER &nbsp;|&nbsp; TECHNICAL LEAD &nbsp;|&nbsp; AZURE DEVOPS",
+            "TECHNICAL LEAD &nbsp;|&nbsp; MICROSOFT CERTIFIED FORWARD DEPLOYED ENGINEER &nbsp;|&nbsp; AZURE DEVOPS &amp; AGENTIC AI",
             styles["role"],
         ),
         Paragraph(
-            "Wipro Pioneer Cohort: Microsoft Certified FDE · Microsoft Certified Trainer (5 yrs) · GH-300: GitHub Copilot",
+            "Wipro Pioneer Cohort: Microsoft Certified Forward Deployed Engineer · Microsoft Certified Trainer (5 Years) · GH-300: GitHub Copilot",
             styles["tagline"],
         ),
-        Paragraph(contact_html, styles["contact"]),
+        Paragraph(f"{contact_line_1}<br/>{contact_line_2}", styles["contact"]),
+        Paragraph(kpi_text, styles["kpi_strip"]),
     ]
 
-    if PHOTO_PATH.is_file():
-        img = Image(str(PHOTO_PATH), width=0.86 * inch, height=1.0 * inch, kind="proportional")
-        row = [[left_col, img]]
-        col_widths = [6.36 * inch, 1.04 * inch]
-    else:
-        row = [[left_col]]
-        col_widths = [7.4 * inch]
 
-    header_tbl = Table(row, colWidths=col_widths)
-    header_tbl.setStyle(
-        TableStyle(
+def build_story(styles: dict) -> list:
+    """Assemble the complete 2-page single-column ATS resume story."""
+    story = build_header_flowables(styles)
+
+    # Page 1: Summary, Competencies, and Professional Experience
+    story.extend(
+        section_block(
+            "PROFESSIONAL SUMMARY",
             [
-                ("BACKGROUND", (0, 0), (-1, -1), PANEL),
-                ("LINEABOVE", (0, 0), (-1, 0), 1.6, ACCENT),
-                ("BOX", (0, 0), (-1, -1), 0.6, BORDER),
-                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("ALIGN", (-1, 0), (-1, 0), "RIGHT"),
-                ("LEFTPADDING", (0, 0), (-1, -1), 10),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-                ("TOPPADDING", (0, 0), (-1, -1), 7),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
-            ]
+                Paragraph(
+                    "Technical Lead, Azure DevOps specialist, and <b>Microsoft Certified Forward Deployed Engineer</b> "
+                    "(graduate of the <b>Microsoft Certified Forward Deployed Engineering Program</b> — among <b>Wipro's pioneer cohort</b>) "
+                    "with <b>8+ years of experience</b> architecting, automating, and operating multi-cloud infrastructure, Agentic AI platforms, "
+                    "and enterprise CI/CD systems across <b>Microsoft Azure</b> and <b>AWS</b>. Combines embedded customer-facing solution engineering "
+                    "with live-site SRE rigor across <b>Terraform, Ansible, Docker, Kubernetes (AKS), GitHub Actions, GitLab CI/CD, LangGraph, and MCP</b>—"
+                    "delivering <b>35% faster provisioning</b>, <b>25% faster L3 incident resolution</b>, and <b>60% lower manual scripting effort</b>, "
+                    "backed by <b>5 years as a Microsoft Certified Trainer</b> and <b>17 verified credentials</b> including <b>GH-300: GitHub Copilot</b>.",
+                    styles["body"],
+                )
+            ],
+            styles,
         )
     )
-    return header_tbl
 
-
-def build_kpi_strip(styles: dict):
-    metrics = [
-        ("8+ Years", "Azure, AWS & DevOps Delivery"),
-        ("First Cohort", "Microsoft Certified FDE @ Wipro"),
-        ("35% / 25%", "Faster IaC Deploys / L3 MTTR"),
-        ("60% Faster", "GenAI Ansible & Copilot Workflows"),
+    skills_rows = [
+        ("Cloud Platforms & Forward Deployed", "Microsoft Azure (AKS, App Services, Data Factory, Key Vault, Static Web Apps), AWS, Hybrid Cloud, Linux, Hyper-V, VMware, Customer Production Delivery"),
+        ("IaC & Configuration Management", "Terraform (Modular IaC, State & Drift Governance), Ansible (Enterprise Shared Roles & Playbooks), Helm, ARM Templates, AWS CloudFormation"),
+        ("CI/CD & AI-Assisted Engineering", "Azure DevOps (YAML & Classic Pipelines, Repos, Deployment Slots, Agent Pools), GitHub Actions, GitHub Copilot (GH-300), GitLab CI/CD, Jenkins, Cobertura"),
+        ("Containers, AI & Programming", "Docker, Kubernetes (AKS), Python (Django, FastAPI), LangGraph, GenAI / Agentic AI, Grounded RAG & CI Evals, MCP (FastMCP), C# (.NET 8/9), TypeScript, React, Node.js, PowerShell, Bash/Shell"),
+        ("Observability, SRE & Data Stores", "Azure Monitor, Application Insights, AWS CloudWatch, Grafana, Prometheus, Datadog, Azure Key Vault, ITIL Incident/Change Mgmt, L3 RCA, MS SQL Server, PostgreSQL, MySQL, MongoDB, Airflow"),
     ]
-    cells = [[Paragraph(val, styles["kpi_val"]), Paragraph(lbl, styles["kpi_lbl"])] for val, lbl in metrics]
-    tbl = Table([cells], colWidths=[1.85 * inch] * 4)
-    tbl.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, -1), TINT_BLUE),
-                ("BOX", (0, 0), (-1, -1), 0.6, BORDER),
-                ("INNERGRID", (0, 0), (-1, -1), 0.5, BORDER),
-                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                ("LEFTPADDING", (0, 0), (-1, -1), 4),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-            ]
+    story.extend(
+        section_block(
+            "CORE TECHNICAL COMPETENCIES",
+            [Paragraph(f"<b>{cat}:</b> {vals}", styles["skill_row"]) for cat, vals in skills_rows],
+            styles,
         )
     )
-    return tbl
 
-
-def build_skills_matrix(styles: dict):
-    rows = [
-        ("Cloud & Forward Deployed", "Microsoft Azure (AKS, App Services, Key Vault, Data Factory), AWS, Hybrid Cloud, Linux, Hyper-V, VMware, Customer Production Architecture"),
-        ("IaC & Configuration", "Terraform (Modular Lifecycle & State Drift Governance), Ansible (Enterprise Shared Roles & Playbooks), Helm, ARM Templates, CloudFormation"),
-        ("CI/CD & AI Engineering", "Azure DevOps (YAML/Classic, Agent Pools), GitHub Actions, GitHub Copilot (GH-300), GitLab CI/CD, Jenkins, LangGraph, RAG Evals, FastMCP"),
-        ("Observability & SRE Ops", "Grafana, Prometheus, Datadog, Azure Monitor, Application Insights, AWS CloudWatch, ITIL Change/Incident Mgmt, L3 Escalation & RCA"),
-        ("Languages & Data Stores", "Python (Django, FastAPI), C# (.NET 8/9), TypeScript, JavaScript (React), PowerShell, Bash/Shell, PostgreSQL, MS SQL Server, MySQL, MongoDB, Airflow"),
+    experience_blocks = [
+        build_entry_block(
+            "Technical Lead · Microsoft Certified Forward Deployed Engineer",
+            "Wipro",
+            "Aug 2025 – Present",
+            [
+                "Completed the <b>Microsoft Certified Forward Deployed Engineering Program</b> to become one of <b>Wipro's pioneer Microsoft Certified Forward Deployed Engineers</b>, embedding with enterprise stakeholders to ship production Azure, IaC, and Agentic AI / MCP architectures.",
+                "Architected modular <b>Terraform</b> lifecycle governance and standardized enterprise <b>Ansible shared roles</b> across <b>Azure and AWS</b>, accelerating infrastructure provisioning by <b>35%</b> and eliminating configuration drift.",
+                "Led enhancement of an enterprise <b>GenAI-powered Ansible Playbook Generator</b> (Python, LangGraph, Node.js) integrated with <b>GitLab CI/CD</b> quality gates, reducing manual playbook authoring effort by <b>60%</b> and raising deployment accuracy by <b>45%</b>.",
+                "Engineered automated <b>GitLab CI/CD pipelines</b> for validation, compliance testing, and continuous delivery of hybrid cloud automation assets, while serving as <b>Level 3 escalation lead</b> and cutting complex incident MTTR by <b>25%</b>.",
+            ],
+            styles,
+        ),
+        build_entry_block(
+            "DevOps Engineer",
+            "AAPC",
+            "May 2021 – Aug 2025",
+            [
+                "Designed and governed multi-stage <b>CI/CD pipelines</b> in <b>Azure DevOps and GitHub Actions</b>, significantly increasing release velocity and deployment reliability across healthcare production applications.",
+                "Automated multi-cloud infrastructure provisioning via <b>Terraform</b> and configuration management via <b>Ansible</b> across <b>Azure and AWS</b> for deterministic, repeatable environment builds.",
+                "Containerized enterprise workloads with <b>Docker</b> and orchestrated production <b>Kubernetes (AKS)</b> clusters with load balancing and high availability while hardening IAM, network topology, and cloud spend.",
+                "Authored <b>PowerShell and Bash</b> automation tooling and proactive observability/load-balancing strategies across <b>Linux</b>, databases, and virtualization platforms (Hyper-V, VMware) to streamline SDLC operations.",
+            ],
+            styles,
+        ),
+        build_entry_block(
+            "Engineer",
+            "Mindtree Limited",
+            "Apr 2018 – May 2021",
+            [
+                "Executed <b>ITIL-aligned incident, change, and problem management</b> across enterprise <b>Azure and AWS</b> estates while upholding strict availability SLAs.",
+                "Delivered <b>24x7 Microsoft VSO / Azure DevOps Engineering Operations</b> and supported <b>Aberdeen Standard Investments (ASI)</b> platforms (<b>Data Bridge, Data Lab, FMC</b>), conducting health assessments across <b>24+ applications</b>.",
+                "Developed <b>Python and Shell</b> operational automation scripts and managed data integration workflows across <b>MS SQL Server, MySQL, and MongoDB</b>, partnering cross-functionally to resolve systemic bottlenecks.",
+            ],
+            styles,
+        ),
     ]
-    data = [[Paragraph(cat, styles["skill_cat"]), Paragraph(val, styles["skill_val"])] for cat, val in rows]
-    tbl = Table(data, colWidths=[1.68 * inch, 5.72 * inch])
-    tbl.setStyle(
-        TableStyle(
+    story.extend(section_block("PROFESSIONAL EXPERIENCE", experience_blocks, styles))
+
+    # Intentional clean break to Page 2
+    story.append(PageBreak())
+
+    # Page 2: Enterprise Projects, Open-Source Blueprints, Certifications, Enablement & Education
+    project_blocks = [
+        build_entry_block(
+            "Ansible Playbook Generator | U.S. Bank",
+            "GenAI & IaC",
+            "18 Months",
             [
-                ("LINEBELOW", (0, 0), (-1, -2), 0.35, BORDER),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ("LEFTPADDING", (0, 0), (-1, -1), 2),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 2),
-                ("TOPPADDING", (0, 0), (-1, -1), 2.5),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
-            ]
-        )
-    )
-    return tbl
+                "Led architecture of an autonomous GenAI-powered Ansible Playbook Generator using <b>Python, LangGraph, Node.js, and Generative AI</b> integrated with <b>GitLab CI/CD</b> quality gates, dynamically resolving role dependencies, validations, and error handling.",
+                "Reduced manual scripting effort by <b>60%</b>, improved deployment accuracy by <b>45%</b>, and accelerated delivery cycles by <b>35%</b> through self-service enterprise templates and compliance-checked recommendations.",
+            ],
+            styles,
+        ),
+        build_entry_block(
+            "Enterprise Ansible Automation Standardization | U.S. Bank",
+            "Platform Engineering",
+            "20 Months",
+            [
+                "Directed enterprise standardization across multiple engineering teams by designing a centralized <b>Ansible shared-role repository</b> for provisioning, OS patching, configuration, and deployment integrated with <b>GitLab CI/CD</b>—cutting manual ops effort by <b>40%</b> and accelerating deployments by <b>35%</b>.",
+            ],
+            styles,
+        ),
+        build_entry_block(
+            "Novel Approaches for Data Transmission in Financial Institutions | Enterprise BFSI",
+            "Data & Cloud",
+            "24 Months",
+            [
+                "Designed a scalable cloud-native financial data transmission framework built with <b>Apache Airflow</b> and <b>Azure Data Factory</b>, automating secure ingestion, schema validation, dependency orchestration, scheduling, and end-to-end monitoring.",
+            ],
+            styles,
+        ),
+        build_entry_block(
+            "ASI Central Services Platform (Data Bridge / Data Lab / FMC)",
+            "Aberdeen Standard Investments",
+            "23 Months · Azure",
+            [
+                "Delivered cloud operations for the Central Services Platform managing enterprise financial data pipelines, <b>Microsoft SQL Server</b> estates, and <b>Azure DevOps</b> processes; performed architecture health assessments across <b>24+ applications</b> to mitigate operational risk.",
+            ],
+            styles,
+        ),
+        build_entry_block(
+            "MS VSO 24x7 Engineering Operations",
+            "Microsoft",
+            "10 Months · SRE",
+            [
+                "Provided <b>24x7 live-site support</b> for <b>Azure DevOps Services (VSTS/VSO)</b>, leading critical incident bridge calls, Root Cause Analysis (RCA), problem management, post-incident reviews, and executive stakeholder communications.",
+            ],
+            styles,
+        ),
+        build_entry_block(
+            "CI/CD Modernization: Azure DevOps (Java & Python) & Jenkins/Docker (PHP)",
+            "Release Ops",
+            "3 Months · CI/CD",
+            [
+                "Built <b>Azure Repos</b> Classic & YAML pipelines deploying Java and Python apps to <b>Azure App Services</b> with deployment slots and self-hosted agent pools; implemented automated <b>Jenkins + Docker</b> pipelines with unit tests and <b>Cobertura</b> coverage gates.",
+            ],
+            styles,
+        ),
+        build_entry_block(
+            f'Forward Deployed, Agentic AI &amp; Full-Stack Blueprints ({link_html("https://github.com/Shubhankart101", "github.com/Shubhankart101")})',
+            "",
+            "Open Source",
+            [
+                f'{link_html("https://github.com/Shubhankart101/msfde-uc004-healthcare-lab", "msfde-uc004-healthcare-lab")} &amp; {link_html("https://github.com/Shubhankart101/msfde-uc007-fs-lab", "msfde-uc007-fs-lab")} (Microsoft FDE Healthcare &amp; Financial Services architectures); '
+                f'{link_html("https://github.com/Shubhankart101/production-rag-qa", "production-rag-qa")} &amp; {link_html("https://github.com/Shubhankart101/DiscoverAndUseLocalMCP", "DiscoverAndUseLocalMCP")} (LangGraph RAG evals &amp; stdio MCP host); '
+                f'{link_html("https://github.com/Shubhankart101/DevTrack", "DevTrack")} (Django + Terraform Azure), {link_html("https://github.com/Shubhankart101/SubLedger", "SubLedger")} (FastAPI), {link_html("https://github.com/Shubhankart101/WEB_API_L3", "WEB_API_L1–L3")} (.NET 8/9 Clean Arch, 23 xUnit tests), '
+                f'{link_html("https://github.com/Shubhankart101/India-s-Journey", "India-s-Journey")}, &amp; {link_html("https://github.com/Shubhankart101/Shubhankart101", "Shubhankart101")} (Azure Static Web Apps via Terraform).',
+            ],
+            styles,
+        ),
+    ]
+    story.extend(section_block("KEY ENTERPRISE & FORWARD DEPLOYED PROJECTS", project_blocks, styles))
+
+    cert_bullets = [
+        bullet_paragraph(
+            "<b>Forward Deployed Program (Wipro Pioneer Cohort):</b> <b>Microsoft Certified Forward Deployed Engineer</b> — Completed the Microsoft Certified Forward Deployed Engineering Program (among Wipro's pioneer cohort).",
+            styles,
+        ),
+        bullet_paragraph(
+            "<b>AI &amp; IaC Specialist:</b> <b>Microsoft Certified: GitHub Copilot (GH-300)</b> <i>(Valid Aug 2028)</i> · <b>HashiCorp Certified: Terraform Associate (003)</b> <i>(Valid 2028)</i>.",
+            styles,
+        ),
+        bullet_paragraph(
+            "<b>Microsoft Expert &amp; Architect (2028):</b> DevOps Engineer Expert · Azure Solutions Architect Expert · Agentic AI Business Solutions Architect.",
+            styles,
+        ),
+        bullet_paragraph(
+            "<b>Microsoft Role-Based Associate (Valid 2028):</b> Azure Administrator Associate · Azure AI Apps and Agents Developer Associate · Machine Learning Operations (MLOps) Engineer Associate.",
+            styles,
+        ),
+        bullet_paragraph(
+            "<b>Microsoft Certified Fundamentals (5) &amp; Core Foundational (3):</b> Azure Fundamentals (AZ-900) · Azure Data Fundamentals (DP-900) · Azure AI Fundamentals (AI-900) · Power Platform Fundamentals (PL-900) · Security, Compliance, and Identity Fundamentals (SC-900) · Python For Everybody · GSM and Telecommunications · GSM and Communications.",
+            styles,
+        ),
+    ]
+    story.extend(section_block("CERTIFICATIONS & CREDENTIALS (17 VERIFIED)", cert_bullets, styles))
+
+    enablement_bullets = [
+        bullet_paragraph(
+            "<b>Microsoft Certified Trainer (5 Years):</b> Designed and delivered enterprise workshops and production outage simulation labs across Azure, Azure DevOps, Terraform, Ansible, Kubernetes/Docker, scripting, and RCA across <b>BFSI</b>, <b>Healthcare</b>, and <b>Technology</b>.",
+            styles,
+        ),
+        bullet_paragraph(
+            "<b>7 Open-Source Interview &amp; Tiered Lab Curricula (150-Question Banks):</b> Authored beginner-to-advanced labs across Terraform, Ansible, Kubernetes/Docker, GitLab CI/CD, Python, PowerShell, and Shell/Bash.",
+            styles,
+        ),
+    ]
+    story.extend(section_block("TECHNICAL ENABLEMENT & OPEN-SOURCE LEADERSHIP", enablement_bullets, styles))
+
+    education_lines = [
+        Paragraph(
+            "<b>M.A. | Political Science</b> — Indira Gandhi National Open University (IGNOU), Delhi <i>(2025 · 61%)</i> &nbsp;|&nbsp; "
+            "<b>B.Tech / B.E. | Electronics</b> — UPES, Dehradun <i>(2017 · Pass)</i>",
+            styles["meta_line"],
+        ),
+        Paragraph(
+            "<b>Internship — GSM and Communication, Airtel</b> <i>(3 Months · Vikaspuri MSC, New Delhi &amp; UP East, Lucknow)</i>: "
+            "Monitored 3G UMTS FDD radio KPIs (Throughput, BBH, NBH, Ec/Io Ratio, RSCP, RSSI) and evaluated data-mining classifiers on an Intrusion Detection System (IDS) dataset.",
+            styles["meta_line"],
+        ),
+        Paragraph(
+            "<b>CBSE XII &amp; X (English):</b> 82% (2013, 2011) &nbsp;|&nbsp; "
+            "<b>Languages:</b> English, Hindi &nbsp;|&nbsp; <b>Interests:</b> Technical Blogging, Horology, Motorcycle Restoration",
+            styles["meta_line"],
+        ),
+        Paragraph(
+            "<b>Core Focus:</b> Microsoft Certified Forward Deployed Engineer · Technical Lead (Azure DevOps, Multi-Cloud IaC &amp; Agentic AI / MCP)",
+            styles["meta_line"],
+        ),
+    ]
+    story.extend(section_block("EDUCATION, INTERNSHIP & ADDITIONAL INFORMATION", education_lines, styles))
+
+    return story
 
 
-def generate_pdf(output_path: Path):
+def generate_pdf(output_path: Path) -> dict:
+    """Build the 2-page ATS PDF resume at output_path and return page count & fill metrics."""
     fonts = register_fonts()
     styles = build_styles(fonts)
-    doc = SimpleDocTemplate(
+    doc = ResumeDocTemplate(
         str(output_path),
+        fonts=fonts,
         pagesize=LETTER,
-        leftMargin=0.55 * inch,
-        rightMargin=0.55 * inch,
-        topMargin=0.38 * inch,
-        bottomMargin=0.45 * inch,
+        leftMargin=MARGIN_X,
+        rightMargin=MARGIN_X,
+        topMargin=MARGIN_TOP,
+        bottomMargin=MARGIN_BOTTOM,
         title="Shubhankar Thapliyal - Resume",
         author="Shubhankar Thapliyal",
         subject="Microsoft Certified Forward Deployed Engineer & Technical Lead Resume",
     )
-
-    story = [
-        build_header_block(styles),
-        Spacer(1, 5),
-        build_kpi_strip(styles),
-    ]
-
-    # Executive Summary
-    story.extend(section_heading("EXECUTIVE PROFILE", styles))
-    story.append(
-        Paragraph(
-            "<b>Microsoft Certified Forward Deployed Engineer</b> (among <b>Wipro's first FDE pioneer cohort</b>), "
-            "Technical Lead, and Azure DevOps specialist with <b>8+ years of experience</b> turning complex enterprise "
-            "cloud, Infrastructure as Code, and Agentic AI architectures into dependable production systems across "
-            "<b>Microsoft Azure</b> and <b>AWS</b>. Combines customer-facing solution design with deep operational "
-            "rigor—delivering <b>35% faster Terraform deployments</b>, <b>25% faster L3 incident resolution</b>, and "
-            "<b>60% lower manual scripting effort</b> via GenAI/LangGraph automation—backed by <b>5 years as a "
-            "Microsoft Certified Trainer</b> and <b>17 verified credentials</b> including <b>GH-300: GitHub Copilot</b>.",
-            styles["body"],
-        )
-    )
-
-    # Core Technical Skills Matrix
-    story.extend(section_heading("CORE TECHNICAL SKILLS", styles))
-    story.append(build_skills_matrix(styles))
-
-    # Work Experience
-    story.extend(section_heading("WORK EXPERIENCE", styles))
-
-    story.append(
-        KeepTogether(
-            [
-                build_entry_header(
-                    "Technical Lead · Microsoft Certified Forward Deployed Engineer",
-                    "Wipro",
-                    "Aug 2025 – Present",
-                    styles,
-                ),
-                bullet_list(
-                    [
-                        "Completed the <b>Microsoft Certified Forward Deployed Engineering Program</b> to become one of the first <b>Microsoft Certified Forward Deployed Engineers at Wipro</b>, partnering directly with enterprise stakeholders to ship production Azure, IaC, and Agentic AI architectures.",
-                        "Engineered modular <b>Terraform</b> lifecycle governance and enterprise <b>Ansible shared roles</b> across Azure and AWS, accelerating infrastructure provisioning by <b>35%</b> and strengthening compliance repeatability.",
-                        "Led architecture of an enterprise <b>GenAI-powered Ansible Generator</b> (Python, LangGraph, Node.js) integrated with <b>GitLab CI/CD</b> quality gates, reducing manual playbook authoring effort by <b>60%</b> and raising deployment accuracy by <b>45%</b>.",
-                        "Served as <b>Level 3 escalation lead</b> across mission-critical cloud estates, driving automated diagnostics and on-call RCA runbooks that cut complex incident resolution time by <b>25%</b>.",
-                    ],
-                    styles,
-                    fonts,
-                    compact=True,
-                ),
-            ]
-        )
-    )
-
-    story.append(
-        KeepTogether(
-            [
-                build_entry_header("DevOps Engineer", "AAPC", "May 2021 – Aug 2025", styles),
-                bullet_list(
-                    [
-                        "Built and governed multi-stage CI/CD pipelines in <b>Azure DevOps and GitHub Actions</b>, increasing release velocity and deployment reliability across healthcare production applications.",
-                        "Automated hybrid cloud provisioning with <b>Terraform and Ansible</b> and orchestrated containerized workloads on <b>Docker and Kubernetes (AKS)</b> for high availability.",
-                        "Hardened Azure and AWS security posture, network topology, and right-sized compute/storage spend across production and staging environments.",
-                        "Developed <b>PowerShell and Bash</b> automation tooling and proactive monitoring/load-balancing strategies across Linux, databases, and virtualization platforms.",
-                    ],
-                    styles,
-                    fonts,
-                    compact=True,
-                ),
-            ]
-        )
-    )
-
-    story.append(
-        KeepTogether(
-            [
-                build_entry_header("Engineer", "Mindtree Limited", "Apr 2018 – May 2021", styles),
-                bullet_list(
-                    [
-                        "Executed <b>ITIL</b> incident, change, and problem management across enterprise Azure and AWS production estates while upholding strict availability SLAs.",
-                        "Delivered <b>24x7 Microsoft VSO / Azure DevOps Engineering Operations</b> and supported Aberdeen Standard Investments (ASI Data Bridge, Data Lab, FMC) across <b>24+ applications</b>.",
-                        "Automated operational runbooks using <b>Python and Shell</b> and managed structured/NoSQL data integration workflows across <b>MS SQL Server and MongoDB</b>.",
-                    ],
-                    styles,
-                    fonts,
-                    compact=True,
-                ),
-            ]
-        )
-    )
-
-    # Clean intentional transition to Page 2
-    story.append(PageBreak())
-
-    # Page 2: Enterprise Case Studies & Selected Open-Source Systems
-    story.extend(section_heading("ENTERPRISE DELIVERY & FORWARD DEPLOYED PROJECTS", styles))
-
-    projects = [
-        (
-            "Ansible Playbook Generator | U.S. Bank",
-            "18 Months · GenAI & IaC",
-            [
-                "Led architecture of an autonomous GenAI-powered Ansible Playbook Generator using <b>Python, LangGraph, Node.js, and Generative AI</b> integrated with <b>GitLab CI/CD</b> quality gates, managing role dependencies, validations, and compliance checks.",
-                "Reduced manual scripting effort by <b>60%</b>, improved deployment accuracy by <b>45%</b>, and accelerated delivery cycles by <b>35%</b> through self-service enterprise templates.",
-            ],
-        ),
-        (
-            "Enterprise Ansible Automation Standardization | U.S. Bank",
-            "20 Months · Platform",
-            [
-                "Designed and governed a centralized <b>Ansible shared-role repository</b> for multi-team provisioning, patching, configuration, and release workflows backed by automated GitLab CI pipelines—cutting manual ops effort by <b>40%</b>.",
-            ],
-        ),
-        (
-            "Financial Data Transmission Framework | Enterprise BFSI",
-            "24 Months · Data & Cloud",
-            [
-                "Architected a scalable cloud-native data movement platform with <b>Apache Airflow</b> and <b>Azure Data Factory</b>, automating secure financial ingestion, transformation, dependency scheduling, and proactive telemetry.",
-            ],
-        ),
-        (
-            "ASI Central Services Platform (Data Bridge / Data Lab / FMC) | Aberdeen Standard Investments",
-            "23 Months · Azure Ops",
-            [
-                "Operated Azure services, <b>MS SQL Server</b> estates, and Azure DevOps delivery pipelines; conducted architecture health assessments across <b>24+ production applications</b> to proactively mitigate operational risk.",
-            ],
-        ),
-        (
-            "MS VSO 24x7 Engineering Operations | Microsoft",
-            "10 Months · Live-Site SRE",
-            [
-                "Delivered <b>24x7 operational support</b> for Azure DevOps Services (VSTS/VSO), leading high-severity incident bridge calls, root cause analysis (RCA), problem management, and stakeholder communications.",
-            ],
-        ),
-        (
-            'Forward Deployed AI, MCP & Cloud Blueprints (<a href="https://github.com/Shubhankart101" color="#0078D4"><u>github.com/Shubhankart101</u></a>)',
-            "Public Engineering",
-            [
-                '<a href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab" color="#0078D4"><u>msfde-uc004-healthcare-lab</u></a> &amp; <a href="https://github.com/Shubhankart101/msfde-uc007-fs-lab" color="#0078D4"><u>msfde-uc007-fs-lab</u></a> (Microsoft FDE Healthcare &amp; Financial Services architectures); '
-                '<a href="https://github.com/Shubhankart101/production-rag-qa" color="#0078D4"><u>production-rag-qa</u></a> &amp; <a href="https://github.com/Shubhankart101/DiscoverAndUseLocalMCP" color="#0078D4"><u>DiscoverAndUseLocalMCP</u></a> (LangGraph RAG evals &amp; MCP); '
-                '<a href="https://github.com/Shubhankart101/DevTrack" color="#0078D4"><u>DevTrack</u></a> (Django + Terraform Azure), <a href="https://github.com/Shubhankart101/SubLedger" color="#0078D4"><u>SubLedger</u></a> (FastAPI), and <a href="https://github.com/Shubhankart101/WEB_API_L3" color="#0078D4"><u>WEB_API_L1–L3</u></a> (.NET 8/9).',
-            ],
-        ),
-    ]
-
-    for proj_title, proj_dur, proj_bullets in projects:
-        story.append(
-            KeepTogether(
-                [
-                    build_entry_header(proj_title, "", proj_dur, styles),
-                    bullet_list(proj_bullets, styles, fonts, compact=True),
-                ]
-            )
-        )
-
-    # Certifications & Credentials
-    story.extend(section_heading("CERTIFICATIONS & CREDENTIALS (17 VERIFIED)", styles))
-    story.append(
-        bullet_list(
-            [
-                "<b>Flagship Program (Wipro Pioneer Cohort):</b> <b>Microsoft Certified Forward Deployed Engineer</b> — Completed the Microsoft Certified Forward Deployed Engineering Program (among the first cohort at Wipro).",
-                "<b>Microsoft Role-Based Expert &amp; Architect (Valid through 2028):</b> DevOps Engineer Expert · Azure Solutions Architect Expert · Agentic AI Business Solutions Architect.",
-                "<b>Microsoft Role-Based Associate (Valid through 2028):</b> Azure Administrator Associate · Azure AI Apps &amp; Agents Developer Associate · Machine Learning Operations (MLOps) Engineer Associate.",
-                "<b>AI Engineering &amp; Infrastructure Credentials:</b> <b>Microsoft Certified: GitHub Copilot (GH-300)</b> <i>(Valid Aug 2028)</i> · <b>HashiCorp Certified: Terraform Associate (003)</b> <i>(Valid through 2028)</i>.",
-                "<b>Microsoft Certified Fundamentals (5) &amp; Core (3):</b> Azure (AZ-900) · Data (DP-900) · AI (AI-900) · Power Platform (PL-900) · SCI (SC-900) · Python For Everybody · GSM &amp; Telecommunications.",
-            ],
-            styles,
-            fonts,
-            compact=True,
-        )
-    )
-
-    # Training, Enablement & Open Source
-    story.extend(section_heading("ENABLEMENT, TRAINING & DOMAIN LEADERSHIP", styles))
-    story.append(
-        bullet_list(
-            [
-                "<b>Microsoft Certified Trainer (5 Years):</b> Delivered enterprise workshops and production incident simulation labs across Azure, DevOps, Terraform, Ansible, Kubernetes, and scripting across <b>BFSI</b>, <b>Healthcare</b>, and <b>Technology</b>.",
-                "<b>Open-Source Interview &amp; Lab Curricula:</b> Authored 7 comprehensive 150-question + multi-tier code lab repositories covering Terraform, Ansible, Kubernetes/Docker, GitLab CI, Python, PowerShell, and Shell.",
-            ],
-            styles,
-            fonts,
-            compact=True,
-        )
-    )
-
-    # Education & Internship
-    story.extend(section_heading("EDUCATION & INTERNSHIP", styles))
-    story.append(
-        Paragraph(
-            "<b>M.A. | Political Science</b> — Indira Gandhi National Open University (IGNOU), Delhi <i>(2025 · 61%)</i> &nbsp;&nbsp;|&nbsp;&nbsp; "
-            "<b>B.Tech / B.E. | Electronics</b> — UPES, Dehradun <i>(2017 · Pass)</i>",
-            styles["meta_line"],
-        )
-    )
-    story.append(
-        Paragraph(
-            "<b>GSM &amp; Communication Intern</b> — Airtel <i>(3 Months · Vikaspuri MSC New Delhi &amp; UP East Lucknow)</i>: 3G UMTS FDD radio KPI analysis &amp; IDS classifier evaluation.",
-            styles["meta_line"],
-        )
-    )
-    story.append(
-        Paragraph(
-            "<b>Class XII &amp; X (CBSE, English):</b> 82% &nbsp;|&nbsp; <b>Languages:</b> English, Hindi &nbsp;|&nbsp; <b>Interests:</b> Technical Blogging, Horology, Motorcycle Restoration",
-            styles["meta_line"],
-        )
-    )
-
-    doc.build(story, onFirstPage=add_page_chrome(fonts), onLaterPages=add_page_chrome(fonts))
+    story = build_story(styles)
+    doc.build(story)
+    return {
+        "pages": len(doc.page_fill_ratios),
+        "fill_ratios": doc.page_fill_ratios,
+    }
 
 
 def main():
-    generate_pdf(PRIMARY_PDF)
+    metrics = generate_pdf(PRIMARY_PDF)
     FRONTEND_PUBLIC_PDF.write_bytes(PRIMARY_PDF.read_bytes())
-    print(f"Generated {PRIMARY_PDF} ({PRIMARY_PDF.stat().st_size} bytes) and synced {FRONTEND_PUBLIC_PDF}.")
+    print(
+        f"Generated {PRIMARY_PDF} ({PRIMARY_PDF.stat().st_size} bytes, "
+        f"pages={metrics['pages']}, fill={metrics['fill_ratios']}) "
+        f"and synced {FRONTEND_PUBLIC_PDF}."
+    )
 
 
 if __name__ == "__main__":

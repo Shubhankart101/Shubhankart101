@@ -4,13 +4,44 @@ import './XpLogin.css'
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
+const BOOT_POST_STAGES = [
+  { code: 'OK', text: 'CHECKING 640K EXTENDED MEMORY ... OK', delay: '0s' },
+  { code: 'RDY', text: 'MOUNTING TAPE ES-1840 ... READY', delay: '1.15s' },
+  { code: 'SYN', text: 'AZURE TELEMETRY LINK ... SYNCED', delay: '2.3s' },
+  { code: 'RUN', text: 'LOADING SOVIET WINDOWS KERNEL...', delay: '3.45s' },
+]
+
+const EQ_BARS = [
+  { id: 0, h: 0.48, d: 0 },
+  { id: 1, h: 0.82, d: 0.14 },
+  { id: 2, h: 0.64, d: 0.28 },
+  { id: 3, h: 0.96, d: 0.08 },
+  { id: 4, h: 0.56, d: 0.35 },
+  { id: 5, h: 0.88, d: 0.19 },
+  { id: 6, h: 0.72, d: 0.42 },
+  { id: 7, h: 0.98, d: 0.11 },
+  { id: 8, h: 0.62, d: 0.27 },
+  { id: 9, h: 0.85, d: 0.39 },
+  { id: 10, h: 0.52, d: 0.16 },
+  { id: 11, h: 0.76, d: 0.31 },
+]
+
 function Star({ size = 64 }) {
   return (
     <svg className="sw-star" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
-        <linearGradient id="sw-star-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff5a4a" /><stop offset="1" stopColor="#b3120f" /></linearGradient>
+        <linearGradient id="sw-star-fill" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ff5a4a" />
+          <stop offset="1" stopColor="#b3120f" />
+        </linearGradient>
       </defs>
-      <polygon points="32,3 39.5,24 61.5,24 43.5,37 50.5,59 32,45.5 13.5,59 20.5,37 2.5,24 24.5,24" fill="url(#sw-star-fill)" stroke="#ffd34d" strokeWidth="2.5" strokeLinejoin="round" />
+      <polygon
+        points="32,3 39.5,24 61.5,24 43.5,37 50.5,59 32,45.5 13.5,59 20.5,37 2.5,24 24.5,24"
+        fill="url(#sw-star-fill)"
+        stroke="#ffd34d"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }
@@ -19,7 +50,10 @@ function HammerSickle() {
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true">
       <defs>
-        <radialGradient id="sw-pic-bg" cx=".35" cy=".3" r=".9"><stop offset="0" stopColor="#e2312a" /><stop offset="1" stopColor="#8e0c0a" /></radialGradient>
+        <radialGradient id="sw-pic-bg" cx=".35" cy=".3" r=".9">
+          <stop offset="0" stopColor="#e2312a" />
+          <stop offset="1" stopColor="#8e0c0a" />
+        </radialGradient>
       </defs>
       <rect width="48" height="48" fill="url(#sw-pic-bg)" />
       <g fill="#ffd34d">
@@ -30,11 +64,50 @@ function HammerSickle() {
   )
 }
 
+function AcousticEqualizer({ active, muted, label, compact = false, onToggleMute }) {
+  const running = active && !muted
+  return (
+    <button
+      type="button"
+      className={`sw-eq${running ? ' is-playing' : ''}${muted ? ' is-muted' : ''}${compact ? ' is-compact' : ''}`}
+      onClick={(event) => {
+        event.stopPropagation()
+        onToggleMute?.()
+      }}
+      aria-pressed={!muted}
+      aria-label={muted ? 'Unmute system audio' : 'Mute system audio'}
+      title={muted ? 'Audio muted — click to unmute' : 'Audio active — click to mute'}
+    >
+      <span className="sw-tape-reels" aria-hidden="true">
+        <i className="sw-reel" />
+        <i className="sw-reel" />
+      </span>
+      <span className="sw-eq-meta" aria-hidden="true">
+        <span className="sw-eq-label">{muted ? 'AUDIO MUTED' : label}</span>
+      </span>
+      <span className="sw-eq-bars" aria-hidden="true">
+        {EQ_BARS.map((bar) => (
+          <i
+            key={bar.id}
+            style={{
+              '--eq-h': bar.h,
+              '--eq-delay': `${bar.d}s`,
+            }}
+          />
+        ))}
+      </span>
+    </button>
+  )
+}
+
 export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = false }) {
   const [phase, setPhase] = useState(loggingOff ? 'logoff' : 'off')
+  const [warmupKey, setWarmupKey] = useState(0)
+  const [muted, setMuted] = useState(() => Boolean(sound.isMuted?.()))
   const phaseRef = useRef(phase)
   const timers = useRef([])
   const stopMusic = useRef(() => {})
+
   const updatePhase = (next) => {
     setPhase((prev) => {
       const resolved = typeof next === 'function' ? next(prev) : next
@@ -42,21 +115,34 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
       return resolved
     })
   }
+
   const later = (fn, ms) => timers.current.push(window.setTimeout(fn, reducedMotion() ? Math.min(ms, 300) : ms))
 
   useEffect(() => {
     onPrefetch?.()
+    const unsubscribe = sound.subscribe?.((nextMuted) => setMuted(Boolean(nextMuted)))
     // Logging off: the anthem plays over "Logging off…", then the Guest log-on screen returns.
     if (phaseRef.current === 'logoff') {
       stopMusic.current = playAnthem(() => updatePhase((current) => (current === 'logoff' ? 'login' : current)))
     }
     const list = timers.current
     return () => {
+      unsubscribe?.()
       list.forEach((timer) => window.clearTimeout(timer))
       timers.current = []
       stopMusic.current()
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function toggleAudioMute() {
+    const next = !muted
+    sound.setMuted?.(next)
+    setMuted(next)
+    if (!next) {
+      sound.unlock?.()
+      sound.blip?.(780)
+    }
+  }
 
   function skipLogoff() {
     stopMusic.current(0.6)
@@ -68,6 +154,7 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
   function powerOn() {
     if (phase !== 'off') return
     sound.unlock?.()
+    if (!reducedMotion()) setWarmupKey((n) => n + 1)
     updatePhase('boot')
     stopMusic.current = playKalinka(() => updatePhase((current) => (current === 'boot' ? 'login' : current)))
   }
@@ -99,100 +186,202 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
     enterDesk()
   }
 
-  if (phase === 'off') {
-    return (
-      <div className="sw-power-screen">
-        <button type="button" className="sw-power-on" onClick={powerOn} autoFocus>
-          <span aria-hidden="true">⏻</span>
-          Power on
-        </button>
-        <p>Sound on for the full experience.</p>
-        <a
-          className="sw-legacy-link"
-          href="?classic=1"
-          onClick={(event) => {
-            if (!onClassic) return
-            event.preventDefault()
-            onClassic()
-          }}
-        >
-          Or switch to legacy view →
-        </a>
-      </div>
-    )
+  function powerBackOn() {
+    sound.unlock?.()
+    if (!reducedMotion()) setWarmupKey((n) => n + 1)
+    updatePhase('login')
   }
 
-  if (phase === 'boot') {
-    return (
-      <div className="xp-boot" role="status" aria-label="Starting up" onClick={skipBoot}>
-        <div className="xp-boot-brand">
-          <Star size={92} />
-          <p><span>Shubhankar</span><b>Soviet Windows</b></p>
-        </div>
-        <div className="xp-boot-bar" aria-hidden="true"><i /><i /><i /></div>
-        <div className="xp-boot-meta">
-          <small className="xp-boot-foot">© 1989–2026 Shubhankar Thapliyal · Ministry of Portfolios</small>
-          <button type="button" className="xp-boot-skip" onClick={(event) => { event.stopPropagation(); skipBoot() }}>Skip ▸</button>
-        </div>
-      </div>
-    )
-  }
-
-  if (phase === 'shutdown') {
-    return (
-      <button type="button" className="xp-off" onClick={() => updatePhase('login')}>
-        It is now safe to turn off your computer, comrade.
-        <small>(Click to turn it back on.)</small>
-      </button>
-    )
-  }
-
+  const powered = phase !== 'off' && phase !== 'shutdown'
   const welcome = phase === 'welcome' || phase === 'leaving'
   const loggingOffNow = phase === 'logoff'
+
+  const renderScreen = () => {
+    if (phase === 'off') {
+      return (
+        <div className="sw-power-screen">
+          <div className="sw-standby-head" aria-hidden="true">
+            <span>ЭВМ-1989 · SVGA CRT</span>
+            <span>STANDBY · 220V / 50HZ</span>
+          </div>
+          <button type="button" className="sw-power-on" onClick={powerOn} autoFocus>
+            <span aria-hidden="true">⏻</span>
+            Power on
+          </button>
+          <p>Sound on for the full experience.</p>
+          <a
+            className="sw-legacy-link"
+            href="?classic=1"
+            onClick={(event) => {
+              if (!onClassic) return
+              event.preventDefault()
+              onClassic()
+            }}
+          >
+            Or switch to legacy view →
+          </a>
+        </div>
+      )
+    }
+
+    if (phase === 'boot') {
+      return (
+        <div className="xp-boot" role="status" aria-label="Starting up" onClick={skipBoot}>
+          <div className="xp-boot-bios" aria-hidden="true">
+            <span>AMIBIOS-SU (C) 1989 ЭВМ-1989 · REV 4.02</span>
+            <span>CPU: K1810VM86 · SVGA 1024K</span>
+          </div>
+          <div className="xp-boot-main">
+            <div className="xp-boot-brand">
+              <Star size={92} />
+              <p><span>Shubhankar</span><b>Soviet Windows</b></p>
+            </div>
+            <div className="xp-boot-loader">
+              <div className="xp-boot-bar" aria-hidden="true">
+                <span className="xp-boot-track"><i /><i /><i /><i /></span>
+              </div>
+              <ul className="xp-boot-ticker" aria-label="Kernel boot diagnostics">
+                {BOOT_POST_STAGES.map((stage) => (
+                  <li key={stage.code} style={{ '--post-delay': stage.delay }}>
+                    <span className="xp-boot-badge" aria-hidden="true">{stage.code}</span>
+                    <span className="xp-boot-line">{stage.text}</span>
+                    <span className="xp-boot-cursor" aria-hidden="true" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="xp-boot-eq-wrap">
+              <AcousticEqualizer
+                active
+                muted={muted}
+                label="KALINKA.WAV · PCM AUDIO"
+                onToggleMute={toggleAudioMute}
+              />
+            </div>
+          </div>
+          <div className="xp-boot-meta">
+            <small className="xp-boot-foot">© 1989–2026 Shubhankar Thapliyal · Ministry of Portfolios</small>
+            <button type="button" className="xp-boot-skip" onClick={(event) => { event.stopPropagation(); skipBoot() }}>Skip ▸</button>
+          </div>
+        </div>
+      )
+    }
+
+    if (phase === 'shutdown') {
+      return (
+        <button type="button" className="xp-off" onClick={powerBackOn}>
+          <span className="sw-crt-collapse" aria-hidden="true">
+            <span className="sw-crt-collapse-raster" />
+            <span className="sw-crt-collapse-dot" />
+          </span>
+          <span className="xp-off-copy">
+            <span>It is now safe to turn off your computer, comrade.</span>
+            <small>(Click to turn it back on.)</small>
+          </span>
+        </button>
+      )
+    }
+
+    return (
+      <div className={`xp-login${welcome || loggingOffNow ? ' is-welcome' : ''}${phase === 'leaving' ? ' is-leaving' : ''}`}>
+        <div className="xp-login-sheen" aria-hidden="true" />
+        <header className="xp-top">
+          <span className="xp-top-badge" aria-hidden="true">ЭВМ-1989 · WORKSTATION OS</span>
+          <div className="xp-top-eq">
+            <AcousticEqualizer
+              active={welcome || loggingOffNow}
+              muted={muted}
+              compact
+              label={welcome || loggingOffNow ? 'ANTHEM.WAV' : 'TAPE DECK READY'}
+              onToggleMute={toggleAudioMute}
+            />
+          </div>
+        </header>
+        <main className="xp-middle">
+          {loggingOffNow ? (
+            <div className="xp-welcome sw-logoff" role="status" aria-label="Logging off">
+              <Star size={56} />
+              <p lang="ru">до свидания</p>
+              <small>logging off, comrade · saving your settings…</small>
+              <div className="xp-boot-bar" aria-hidden="true">
+                <span className="xp-boot-track"><i /><i /><i /><i /></span>
+              </div>
+              <AcousticEqualizer
+                active
+                muted={muted}
+                label="ANTHEM.WAV · SAVING TAPE"
+                onToggleMute={toggleAudioMute}
+              />
+              <button type="button" className="sw-skip" onClick={skipLogoff}>Skip ▸</button>
+            </div>
+          ) : welcome ? (
+            <div className="xp-welcome" role="status">
+              <p lang="ru">добро пожаловать</p>
+              <small>welcome, comrade · loading your personal settings…</small>
+              <div className="xp-boot-bar" aria-hidden="true">
+                <span className="xp-boot-track"><i /><i /><i /><i /></span>
+              </div>
+              <AcousticEqualizer
+                active={phase === 'welcome'}
+                muted={muted}
+                label="ANTHEM.WAV · TAPE DECK B"
+                onToggleMute={toggleAudioMute}
+              />
+              {phase === 'welcome' && <button type="button" className="sw-skip" onClick={skipAnthem}>Skip to the desk ▸</button>}
+            </div>
+          ) : (
+            <>
+              <section className="xp-left">
+                <Star size={80} />
+                <h1><span>Shubhankar</span> Soviet Windows</h1>
+                <p>To begin, click your user name</p>
+              </section>
+              <div className="xp-divider" aria-hidden="true" />
+              <section className="xp-right" aria-label="Users">
+                <div className="xp-starfield-shimmer" aria-hidden="true" />
+                <button type="button" className="xp-user" onClick={logIn} autoFocus>
+                  <span className="xp-user-pic"><HammerSickle /></span>
+                  <span className="xp-user-name">Guest<small lang="ru">Товарищ · Microsoft FDE Guest Desk</small></span>
+                </button>
+              </section>
+            </>
+          )}
+        </main>
+        <footer className="xp-bottom">
+          {!welcome && !loggingOffNow && (
+            <>
+              <button type="button" className="xp-power" onClick={() => { stopMusic.current(); updatePhase('shutdown') }}><i aria-hidden="true">⏻</i>Turn off computer</button>
+              <p>After you log on, click anything on the desk.<br />Prefer plain text? <a href="?classic=1" onClick={(event) => { if (!onClassic) return; event.preventDefault(); stopMusic.current(0.2); onClassic() }}>Open legacy view</a>.</p>
+            </>
+          )}
+        </footer>
+      </div>
+    )
+  }
+
   return (
-    <div className={`xp-login${welcome || loggingOffNow ? ' is-welcome' : ''}${phase === 'leaving' ? ' is-leaving' : ''}`}>
-      <header className="xp-top" />
-      <main className="xp-middle">
-        {loggingOffNow ? (
-          <div className="xp-welcome sw-logoff" role="status" aria-label="Logging off">
-            <Star size={56} />
-            <p lang="ru">до свидания</p>
-            <small>logging off, comrade · saving your settings…</small>
-            <div className="xp-boot-bar" aria-hidden="true"><i /><i /><i /></div>
-            <button type="button" className="sw-skip" onClick={skipLogoff}>Skip ▸</button>
-          </div>
-        ) : welcome ? (
-          <div className="xp-welcome" role="status">
-            <p lang="ru">добро пожаловать</p>
-            <small>welcome, comrade · loading your personal settings…</small>
-            <div className="xp-boot-bar" aria-hidden="true"><i /><i /><i /></div>
-            {phase === 'welcome' && <button type="button" className="sw-skip" onClick={skipAnthem}>Skip to the desk ▸</button>}
-          </div>
-        ) : (
-          <>
-            <section className="xp-left">
-              <Star size={80} />
-              <h1><span>Shubhankar</span> Soviet Windows</h1>
-              <p>To begin, click your user name</p>
-            </section>
-            <div className="xp-divider" aria-hidden="true" />
-            <section className="xp-right" aria-label="Users">
-              <button type="button" className="xp-user" onClick={logIn} autoFocus>
-                <span className="xp-user-pic"><HammerSickle /></span>
-                <span className="xp-user-name">Guest<small lang="ru">Товарищ · take a seat at the desk</small></span>
-              </button>
-            </section>
-          </>
-        )}
-      </main>
-      <footer className="xp-bottom">
-        {!welcome && !loggingOffNow && (
-          <>
-            <button type="button" className="xp-power" onClick={() => { stopMusic.current(); updatePhase('shutdown') }}><i aria-hidden="true">⏻</i>Turn off computer</button>
-            <p>After you log on, click anything on the desk.<br />Prefer plain text? <a href="?classic=1" onClick={(event) => { if (!onClassic) return; event.preventDefault(); stopMusic.current(0.2); onClassic() }}>Open legacy view</a>.</p>
-          </>
-        )}
-      </footer>
+    <div className="sw-crt-shell">
+      <div className="sw-crt-frame">
+        <div className={`sw-crt-glass${powered ? ' is-powered' : ' is-standby'}`}>
+          <div className="sw-crt-viewport">{renderScreen()}</div>
+          {warmupKey > 0 && <div key={warmupKey} className="sw-crt-warmup" aria-hidden="true" />}
+          <div className="sw-crt-grill" aria-hidden="true" />
+          <div className="sw-crt-vignette" aria-hidden="true" />
+        </div>
+      </div>
+      <div className="sw-crt-chin" aria-hidden="true">
+        <div className="sw-crt-vents">
+          <i /><i /><i /><i /><i /><i />
+        </div>
+        <div className="sw-crt-badge">ЭВМ-1989 / SVGA</div>
+        <div className="sw-crt-controls">
+          <span className="sw-crt-dial" />
+          <span className={`sw-crt-led${powered ? ' is-on' : ' is-standby'}${phase === 'boot' || welcome || loggingOffNow ? ' is-active' : ''}`}>
+            <i className="sw-crt-led-dot" />
+            <span>{powered ? 'ON' : 'STBY'}</span>
+          </span>
+        </div>
+      </div>
     </div>
   )
 }

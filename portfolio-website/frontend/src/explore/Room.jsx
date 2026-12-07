@@ -12,7 +12,8 @@ import { getContributions } from '../api.js'
 import { staticPortfolioUrl } from './content.js'
 import { LAMP_HITBOX } from './focus.js'
 import { Glow, Part, Prop } from './kit.jsx'
-import { getSkyPalette } from './secrets.js'
+import { OfficeLife } from './OfficeLife.jsx'
+import { getEnvironmentProfile, resolveTimePeriod } from './secrets.js'
 import { sound } from './sound.js'
 
 const WOOD = '#a8763f'
@@ -102,15 +103,17 @@ function drawCeiling(ctx, w, h) {
   for (let y = 0; y <= h; y += h / 4) ctx.fillRect(0, y - 2, w, 4)
 }
 
-function drawSkyline(ctx, w, h) {
-  const palette = getSkyPalette()
+function drawSkyline(ctx, w, h, timePeriod = 'auto', weather = 'clear') {
+  const env = getEnvironmentProfile(timePeriod, weather)
   const sky = ctx.createLinearGradient(0, 0, 0, h)
-  sky.addColorStop(0, palette.skyTop)
-  sky.addColorStop(0.65, palette.skyBottom)
-  sky.addColorStop(1, palette.period === 'day' ? '#c8e4f8' : palette.skyBottom)
+  sky.addColorStop(0, env.sky.top)
+  sky.addColorStop(0.55, env.sky.mid)
+  sky.addColorStop(0.88, env.sky.bottom)
+  sky.addColorStop(1, env.sky.horizonGlow)
   ctx.fillStyle = sky
   ctx.fillRect(0, 0, w, h)
   const rand = seeded(1989)
+  const litThreshold = 1 - env.skyline.windowGlowRatio
   const layer = (base, color, minH, maxH, lit) => {
     let x = -20
     while (x < w) {
@@ -122,23 +125,26 @@ function drawSkyline(ctx, w, h) {
       if (lit) {
         for (let wy = h - bh - base + 8; wy < h - 6; wy += 9) {
           for (let wx = x + 5; wx < x + bw - 5; wx += 7) {
-            if (rand() > 0.62) { ctx.fillStyle = rand() > 0.3 ? palette.windowLit : 'rgba(190,220,255,.7)'; ctx.fillRect(wx, wy, 3, 4) }
+            if (rand() > litThreshold) {
+              ctx.fillStyle = rand() > 0.28 ? env.skyline.windowLit : env.skyline.windowCool
+              ctx.fillRect(wx, wy, 3, 4)
+            }
           }
         }
       }
       x += bw + rand() * 6
     }
   }
-  layer(0, palette.period === 'day' ? '#6580a0' : '#3b3a5a', 120, 300, false)
+  layer(0, env.skyline.farColor, 120, 300, false)
   // A slim Art Deco spire tower, the skyline's landmark.
   const sx = w * 0.34
-  ctx.fillStyle = palette.period === 'day' ? '#495c78' : '#26253d'
+  ctx.fillStyle = env.skyline.spireColor
   ctx.fillRect(sx - 40, h - 330, 80, 330)
   ctx.fillRect(sx - 28, h - 380, 56, 50)
   ctx.fillRect(sx - 16, h - 420, 32, 40)
   ctx.fillRect(sx - 6, h - 470, 12, 50)
   ctx.fillRect(sx - 1.5, h - 520, 3, 50)
-  layer(0, palette.windowDark, 90, 320, true)
+  layer(0, env.skyline.nearColor, 90, 320, true)
 }
 
 function drawBlotter(ctx, w, h) {
@@ -378,11 +384,22 @@ function CommitChartPoster() {
 }
 
 export function Room() {
+  const desk = useDesk()
+  const timePeriod = resolveTimePeriod(desk?.timePeriod ?? 'auto')
+  const weather = desk?.weather ?? 'clear'
+  const lampOn = desk?.lampOn ?? true
+  const env = useMemo(() => getEnvironmentProfile(timePeriod, weather), [timePeriod, weather])
+
   const fabric = useWrapped(useCanvasTexture(512, 512, drawFabric), 4, 3)
   const sideFabric = useWrapped(useCanvasTexture(512, 512, drawFabric), 2, 3)
   const carpet = useWrapped(useCanvasTexture(512, 512, drawCarpet), 8, 6)
   const ceiling = useWrapped(useCanvasTexture(1024, 512, drawCeiling), 2, 3)
-  const skyline = useCanvasTexture(2048, 640, drawSkyline)
+  const skyline = useCanvasTexture(
+    2048,
+    640,
+    (ctx, w, h) => drawSkyline(ctx, w, h, timePeriod, weather),
+    [timePeriod, weather],
+  )
   const blotter = useCanvasTexture(1024, 560, drawBlotter)
   return (
     <group>
@@ -419,12 +436,12 @@ export function Room() {
       {[[-1.4, -0.6], [1.2, -0.6], [-1.4, -2.4], [1.2, -2.4], [0, 1.1]].map(([x, z]) => (
         <mesh key={`${x}${z}`} position={[x, 2.69, z]} rotation-x={Math.PI / 2}>
           <planeGeometry args={[1.2, 0.6]} />
-          <meshBasicMaterial color="#f4f8ff" toneMapped={false} />
+          <meshBasicMaterial color={env.lighting.fluorescentColor} toneMapped={false} />
         </mesh>
       ))}
 
-      {/* Floor-to-ceiling office windows onto Manhattan at dusk. */}
-      <mesh position={[0, 1.9, -3.6]}>
+      {/* Floor-to-ceiling office windows onto Manhattan skyline across shifts & weather. */}
+      <mesh position={[0, 1.9, -3.63]}>
         <planeGeometry args={[9, 2.6]} />
         <meshBasicMaterial map={skyline} toneMapped={false} />
       </mesh>
@@ -439,6 +456,8 @@ export function Room() {
         <meshStandardMaterial color="#2e2e33" metalness={0.5} roughness={0.4} />
       </mesh>
 
+      <OfficeLife timePeriod={timePeriod} weather={weather} lampOn={lampOn} />
+
       <Poster id="poster-loop" name="The DevOps loop · my approach" x={-0.68} draw={drawLoopPoster} app="approach" tilt={0.015} />
       <Poster id="poster-beck" name="First, make it work. · about me" x={0.02} draw={drawBeckPoster} app="about" tilt={-0.01} />
       <Poster id="poster-ship" name="Ship it. · everything I've shipped" x={0.72} draw={drawShipPoster} app="projects" tilt={0.02} />
@@ -452,17 +471,100 @@ export function Room() {
 }
 
 export function Lights() {
-  const { lampOn } = useDesk()
-  const skyTint = useMemo(() => getSkyPalette().ambientTint, [])
-  // Office fluorescents are always on; the desk lamp switches between "working late" and "after hours".
+  const desk = useDesk()
+  const lampOn = desk?.lampOn ?? true
+  const timePeriod = resolveTimePeriod(desk?.timePeriod ?? 'auto')
+  const weather = desk?.weather ?? 'clear'
+  const env = useMemo(() => getEnvironmentProfile(timePeriod, weather), [timePeriod, weather])
+
+  const ambientRef = useRef()
+  const hemiRef = useRef()
+  const dirRef = useRef()
+  const windowRef = useRef()
+  const screenRef = useRef()
+
+  const targetColors = useMemo(() => ({
+    ambient: new THREE.Color(),
+    hemiSky: new THREE.Color(),
+    hemiGround: new THREE.Color(),
+    dir: new THREE.Color(),
+    window: new THREE.Color(),
+    stormFlash: new THREE.Color('#d2e6ff'),
+  }), [])
+
+  const lightning = useRef({ timer: 0, nextAt: 6.2, pulse: 0 })
+
+  useFrame(({ clock }, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05)
+    const speed = 5.5
+
+    let flashBoost = 0
+    if (weather === 'storm') {
+      const s = lightning.current
+      s.timer += delta
+      if (s.timer >= s.nextAt) {
+        s.timer = 0
+        s.nextAt = 6.5 + ((Math.sin(clock.elapsedTime * 13.7) * 0.5 + 0.5) * 7)
+        s.pulse = 1
+      }
+      s.pulse = Math.max(0, s.pulse - delta * 2.8)
+      const doubleStrike = s.pulse > 0.45 && s.pulse < 0.68 ? 0.85 : s.pulse
+      flashBoost = doubleStrike
+    } else {
+      lightning.current.pulse = 0
+    }
+
+    targetColors.ambient.set(env.lighting.ambientColor)
+    targetColors.hemiSky.set(env.lighting.hemiSky)
+    targetColors.hemiGround.set(env.lighting.hemiGround)
+    targetColors.dir.set(env.lighting.dirColor)
+    targetColors.window.set(env.lighting.windowLightColor)
+    if (flashBoost > 0.01) {
+      targetColors.window.lerp(targetColors.stormFlash, Math.min(1, flashBoost * 0.85))
+    }
+
+    const ambGoal = (lampOn ? env.lighting.ambientIntensity : env.lighting.ambientDimIntensity) + flashBoost * 0.25
+    const hemiGoal = (lampOn ? env.lighting.hemiIntensity : env.lighting.hemiDimIntensity) + flashBoost * 0.22
+    const dirGoal = (lampOn ? env.lighting.dirIntensity : env.lighting.dirDimIntensity) + flashBoost * 0.2
+    const winGoal = env.lighting.windowLightIntensity + flashBoost * 1.4
+    const scrGoal = lampOn ? 0.3 : (timePeriod === 'night' ? 0.92 : 0.78)
+
+    if (ambientRef.current) {
+      ambientRef.current.color.lerp(targetColors.ambient, Math.min(1, delta * speed))
+      ambientRef.current.intensity = THREE.MathUtils.damp(ambientRef.current.intensity, ambGoal, speed, delta)
+    }
+    if (hemiRef.current) {
+      hemiRef.current.color.lerp(targetColors.hemiSky, Math.min(1, delta * speed))
+      hemiRef.current.groundColor.lerp(targetColors.hemiGround, Math.min(1, delta * speed))
+      hemiRef.current.intensity = THREE.MathUtils.damp(hemiRef.current.intensity, hemiGoal, speed, delta)
+    }
+    if (dirRef.current) {
+      dirRef.current.color.lerp(targetColors.dir, Math.min(1, delta * speed))
+      dirRef.current.intensity = THREE.MathUtils.damp(dirRef.current.intensity, dirGoal, speed, delta)
+      dirRef.current.position.x = THREE.MathUtils.damp(dirRef.current.position.x, env.lighting.dirPosition[0], speed, delta)
+      dirRef.current.position.y = THREE.MathUtils.damp(dirRef.current.position.y, env.lighting.dirPosition[1], speed, delta)
+      dirRef.current.position.z = THREE.MathUtils.damp(dirRef.current.position.z, env.lighting.dirPosition[2], speed, delta)
+    }
+    if (windowRef.current) {
+      windowRef.current.color.lerp(targetColors.window, Math.min(1, delta * (flashBoost > 0.05 ? 24 : speed)))
+      windowRef.current.intensity = THREE.MathUtils.damp(windowRef.current.intensity, winGoal, flashBoost > 0.05 ? 24 : speed, delta)
+    }
+    if (screenRef.current) {
+      screenRef.current.intensity = THREE.MathUtils.damp(screenRef.current.intensity, scrGoal, speed, delta)
+      screenRef.current.distance = THREE.MathUtils.damp(screenRef.current.distance, lampOn ? 1.4 : 2.2, speed, delta)
+    }
+  })
+
+  // Office fluorescents & exterior window spill react smoothly to shift & weather.
   return (
     <>
-      <ambientLight intensity={lampOn ? 0.42 : 0.16} color={skyTint} />
-      <hemisphereLight args={[skyTint, '#3a3530', lampOn ? 0.5 : 0.16]} />
+      <ambientLight ref={ambientRef} intensity={env.lighting.ambientIntensity} color={env.lighting.ambientColor} />
+      <hemisphereLight ref={hemiRef} args={[env.lighting.hemiSky, env.lighting.hemiGround, env.lighting.hemiIntensity]} />
       <directionalLight
-        position={[0.4, 2.6, 0.9]}
-        intensity={lampOn ? 0.85 : 0.35}
-        color="#f2f6ff"
+        ref={dirRef}
+        position={env.lighting.dirPosition}
+        intensity={env.lighting.dirIntensity}
+        color={env.lighting.dirColor}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0006}
@@ -471,7 +573,8 @@ export function Lights() {
         shadow-camera-top={2}
         shadow-camera-bottom={-1}
       />
-      <pointLight position={[0, 0.38, 0.15]} intensity={lampOn ? 0.3 : 0.78} distance={lampOn ? 1.4 : 2.1} color="#5fd0d0" />
+      <pointLight ref={windowRef} position={[0, 1.9, -2.5]} intensity={env.lighting.windowLightIntensity} distance={7.5} decay={1.3} color={env.lighting.windowLightColor} />
+      <pointLight ref={screenRef} position={[0, 0.38, 0.15]} intensity={lampOn ? 0.3 : 0.78} distance={lampOn ? 1.4 : 2.1} color="#5fd0d0" />
     </>
   )
 }
@@ -479,6 +582,38 @@ export function Lights() {
 export function Lamp() {
   const { lampOn, toggleLamp } = useDesk()
   const target = useMemo(() => new THREE.Object3D(), [])
+  const bulbMatRef = useRef()
+  const spotRef = useRef()
+  const bounceRef = useRef()
+  const stateRef = useRef({ prev: lampOn, toggledAt: -10 })
+
+  useEffect(() => {
+    if (stateRef.current.prev !== lampOn) {
+      stateRef.current.prev = lampOn
+      stateRef.current.toggledAt = now()
+    }
+  }, [lampOn])
+
+  useFrame((_, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05)
+    const age = now() - stateRef.current.toggledAt
+    let factor = lampOn ? 1 : 0
+    if (lampOn && age >= 0 && age < 0.45) {
+      // Warm tungsten filament surge & settle
+      factor = 1 + Math.sin((age / 0.45) * Math.PI) * 0.32 * Math.exp(-age * 4)
+    }
+    const speed = lampOn ? 16 : 12
+    if (bulbMatRef.current) {
+      bulbMatRef.current.emissiveIntensity = THREE.MathUtils.damp(bulbMatRef.current.emissiveIntensity, factor * 4, speed, delta)
+    }
+    if (spotRef.current) {
+      spotRef.current.intensity = THREE.MathUtils.damp(spotRef.current.intensity, factor * 7, speed, delta)
+    }
+    if (bounceRef.current) {
+      bounceRef.current.intensity = THREE.MathUtils.damp(bounceRef.current.intensity, factor * 1.1, speed, delta)
+    }
+  })
+
   return (
     <Prop id="lamp" name={lampOn ? 'Lamp · click to switch off' : 'Lamp · click to switch on'} onSelect={toggleLamp} {...LAMP_HITBOX}>
       <primitive object={target} position={[0.6, 0, 0.62]} />
@@ -490,9 +625,10 @@ export function Lamp() {
           <Part position={[0, -0.03, 0]} geometry={<coneGeometry args={[0.085, 0.13, 32, 1, true]} />} material={<meshStandardMaterial color="#1e1a17" side={THREE.DoubleSide} roughness={0.5} />} />
           <mesh position={[0, -0.085, 0]}>
             <sphereGeometry args={[0.034, 16, 16]} />
-            <meshStandardMaterial color="#fff3d6" emissive="#ffd98a" emissiveIntensity={lampOn ? 4 : 0} />
+            <meshStandardMaterial ref={bulbMatRef} color="#fff3d6" emissive="#ffd98a" emissiveIntensity={lampOn ? 4 : 0} />
           </mesh>
           <spotLight
+            ref={spotRef}
             position={[0, -0.08, 0]}
             target={target}
             intensity={lampOn ? 7 : 0}
@@ -505,7 +641,7 @@ export function Lamp() {
             shadow-mapSize={[1024, 1024]}
             shadow-bias={-0.0005}
           />
-          <pointLight position={[0, -0.05, 0.05]} intensity={lampOn ? 1.1 : 0} distance={2.6} color="#ffb877" />
+          <pointLight ref={bounceRef} position={[0, -0.05, 0.05]} intensity={lampOn ? 1.1 : 0} distance={2.6} color="#ffb877" />
         </group>
       </group>
     </Prop>
@@ -515,12 +651,30 @@ export function Lamp() {
 function Rocket({ active, ...props }) {
   const desk = useDesk()
   const ref = useRef()
+  const flameRef = useRef()
+  const flameMatRef = useRef()
   const start = useRef(-10)
-  useFrame(() => {
+  useFrame(({ clock }) => {
     const t = now() - start.current
-    if (!ref.current) return
-    ref.current.rotation.z = t < 1 ? Math.sin(t * 30) * 0.2 * (1 - t) : 0
-    ref.current.position.y = t < 1 ? Math.abs(Math.sin(t * 15)) * 0.03 * (1 - t) : 0
+    const activePulse = t >= 0 && t < 1.35
+    if (ref.current) {
+      const idleBob = Math.sin(clock.elapsedTime * 1.4) * 0.002
+      if (activePulse) {
+        const decay = Math.exp(-t * 2.3)
+        ref.current.rotation.z = Math.sin(t * 22) * 0.22 * decay
+        ref.current.position.y = Math.sin((t / 1.35) * Math.PI) * 0.045 * decay + Math.abs(Math.sin(t * 11)) * 0.014 * decay
+      } else {
+        ref.current.rotation.z = 0
+        ref.current.position.y = idleBob
+      }
+    }
+    if (flameRef.current && flameMatRef.current) {
+      const flare = activePulse ? Math.max(0, 1 - t / 1.1) : 0
+      flameRef.current.visible = flare > 0.02
+      flameRef.current.scale.set(1, 0.6 + Math.sin(t * 48) * 0.28 + flare * 0.6, 1)
+      flameMatRef.current.emissiveIntensity = flare * 3.8
+      flameMatRef.current.opacity = flare * 0.9
+    }
   })
   return (
     <group {...props}>
@@ -535,6 +689,10 @@ function Rocket({ active, ...props }) {
             </group>
           ))}
           <Part position={[0, 0.02, 0]} geometry={<cylinderGeometry args={[0.03, 0.022, 0.03, 18]} />} color="#2a2522" />
+          <mesh ref={flameRef} position={[0, -0.005, 0]} rotation-x={Math.PI} visible={false}>
+            <coneGeometry args={[0.02, 0.045, 14]} />
+            <meshStandardMaterial ref={flameMatRef} color="#ffae42" emissive="#ff7b1c" emissiveIntensity={0} transparent opacity={0} />
+          </mesh>
         </group>
       </Prop>
     </group>
@@ -675,18 +833,29 @@ export function Mug() {
   const desk = useDesk()
   const label = useCanvasTexture(256, 96, drawMugLabel)
   const [sips, setSips] = useState(0)
+  const cupRef = useRef()
   const steamRef = useRef()
   const steamBurstAt = useRef(-10)
   useFrame(({ clock }) => {
+    const t = clock.elapsedTime
+    const dt = now() - steamBurstAt.current
+    const boost = Math.max(0, 1 - dt / 1.8)
+    if (cupRef.current) {
+      cupRef.current.rotation.z = dt >= 0 && dt < 0.65 ? Math.sin(dt * 14) * 0.12 * Math.exp(-dt * 4.5) : 0
+      cupRef.current.position.y = dt >= 0 && dt < 0.45 ? Math.sin((dt / 0.45) * Math.PI) * 0.012 : 0
+    }
     const group = steamRef.current
     if (!group) return
-    const boost = Math.max(0, 1 - (now() - steamBurstAt.current) / 1.8)
     group.children.forEach((puff, index) => {
-      const phase = ((clock.elapsedTime * (0.45 + boost * 0.6) + index * 0.33) % 1)
-      puff.position.y = 0.105 + phase * (0.09 + boost * 0.06)
-      puff.position.x = Math.sin(clock.elapsedTime * 2 + index) * 0.012
-      const scale = 0.6 + Math.sin(phase * Math.PI) * (0.65 + boost * 0.45)
-      puff.scale.setScalar(scale)
+      const phase = (t * (0.42 + boost * 0.55) + index * 0.25) % 1
+      puff.position.y = 0.105 + phase * (0.11 + boost * 0.07)
+      puff.position.x = Math.sin(t * 1.9 + index * 1.7) * 0.013 + Math.cos(t * 3.1 + index) * 0.004
+      puff.position.z = Math.cos(t * 1.5 + index * 2.1) * 0.01
+      const scale = 0.55 + Math.sin(phase * Math.PI) * (0.72 + boost * 0.5)
+      puff.scale.set(scale, scale * 1.28, scale)
+      if (puff.material) {
+        puff.material.opacity = Math.sin(phase * Math.PI) * (0.24 + boost * 0.16)
+      }
     })
   })
   return (
@@ -704,18 +873,20 @@ export function Mug() {
         sound.blip(260)
       }}
     >
-      <Part position={[0, 0.05, 0]} geometry={<cylinderGeometry args={[0.042, 0.038, 0.1, 28]} />} color="#efe8d8" roughness={0.35} />
-      <mesh position={[0, 0.052, 0]}>
-        <cylinderGeometry args={[0.0425, 0.0395, 0.05, 28, 1, true, -0.75, 1.5]} />
-        <meshStandardMaterial map={label} transparent roughness={0.35} />
-      </mesh>
-      <Part position={[0.046, 0.052, 0]} geometry={<torusGeometry args={[0.025, 0.007, 10, 20]} />} color="#efe8d8" roughness={0.35} />
-      <mesh position={[0, 0.094, 0]} rotation-x={-Math.PI / 2}><circleGeometry args={[0.037, 24]} /><meshStandardMaterial color="#3b2416" roughness={0.2} /></mesh>
+      <group ref={cupRef}>
+        <Part position={[0, 0.05, 0]} geometry={<cylinderGeometry args={[0.042, 0.038, 0.1, 28]} />} color="#efe8d8" roughness={0.35} />
+        <mesh position={[0, 0.052, 0]}>
+          <cylinderGeometry args={[0.0425, 0.0395, 0.05, 28, 1, true, -0.75, 1.5]} />
+          <meshStandardMaterial map={label} transparent roughness={0.35} />
+        </mesh>
+        <Part position={[0.046, 0.052, 0]} geometry={<torusGeometry args={[0.025, 0.007, 10, 20]} />} color="#efe8d8" roughness={0.35} />
+        <mesh position={[0, 0.094, 0]} rotation-x={-Math.PI / 2}><circleGeometry args={[0.037, 24]} /><meshStandardMaterial color="#3b2416" roughness={0.2} /></mesh>
+      </group>
       <group ref={steamRef}>
-        {[0, 1, 2].map((index) => (
+        {[0, 1, 2, 3].map((index) => (
           <mesh key={index} position={[0, 0.11, 0]}>
-            <sphereGeometry args={[0.012, 8, 8]} />
-            <meshBasicMaterial color="#eef6ff" transparent opacity={0.28} />
+            <sphereGeometry args={[0.011, 8, 8]} />
+            <meshBasicMaterial color="#eef6ff" transparent opacity={0.24} depthWrite={false} />
           </mesh>
         ))}
       </group>
@@ -748,9 +919,10 @@ export function Cube() {
   }, [palette])
   useFrame(() => {
     if (!ref.current) return
-    const t = Math.min(1, (now() - spin.current.start) / 0.45)
-    const eased = 1 - (1 - t) ** 3
-    ref.current.rotation.y = spin.current.from + eased * (Math.PI / 2)
+    const t = Math.min(1, Math.max(0, (now() - spin.current.start) / 0.52))
+    const spring = t >= 1 ? 1 : 1 - Math.exp(-8.5 * t) * Math.cos(13 * t)
+    ref.current.rotation.y = spin.current.from + spring * (Math.PI / 2)
+    ref.current.position.y = t < 1 ? Math.sin(t * Math.PI) * 0.018 * (1 - t) : 0
   })
   return (
     <Prop
@@ -770,6 +942,7 @@ export function Cube() {
 export function Phone() {
   const desk = useDesk()
   const handset = useRef()
+  const cord = useRef()
   const liftedAt = useRef(-10)
   const lamp = useRef()
   const openTimerRef = useRef(0)
@@ -777,9 +950,25 @@ export function Phone() {
   useFrame(({ clock }) => {
     const t = now() - liftedAt.current
     if (handset.current) {
-      const lift = t < 1.2 ? Math.sin(Math.min(1, t / 0.25) * Math.PI / 2) * (t > 0.9 ? (1.2 - t) / 0.3 : 1) : 0
-      handset.current.position.y = 0.082 + lift * 0.06
-      handset.current.rotation.z = lift * 0.25
+      if (t >= 0 && t < 0.9) {
+        const up = Math.sin(Math.min(1, t / 0.22) * (Math.PI / 2))
+        handset.current.position.y = 0.082 + up * 0.062
+        handset.current.rotation.z = up * 0.26
+      } else if (t >= 0.9 && t < 1.55) {
+        const settleT = t - 0.9
+        const drop = Math.max(0, 1 - settleT / 0.22)
+        const bounce = settleT > 0.2 ? Math.abs(Math.sin((settleT - 0.2) * 26)) * Math.exp(-(settleT - 0.2) * 8) * 0.018 : 0
+        handset.current.position.y = 0.082 + drop * 0.062 + bounce
+        handset.current.rotation.z = drop * 0.26 + (settleT > 0.2 ? Math.sin((settleT - 0.2) * 22) * Math.exp(-(settleT - 0.2) * 7) * 0.08 : 0)
+      } else {
+        handset.current.position.y = 0.082
+        handset.current.rotation.z = 0
+      }
+    }
+    if (cord.current) {
+      const swayBoost = t >= 0 && t < 1.8 ? Math.exp(-t * 1.8) * 0.18 : 0
+      cord.current.rotation.x = Math.sin(clock.elapsedTime * 2.1) * (0.03 + swayBoost)
+      cord.current.rotation.y = Math.cos(clock.elapsedTime * 1.7) * (0.025 + swayBoost * 0.7)
     }
     if (lamp.current) {
       const rate = desk.incident?.active ? 6 : 1.5
@@ -821,7 +1010,7 @@ export function Phone() {
         <Part geometry={<boxGeometry args={[0.2, 0.026, 0.05]} />} color={beige} roughness={0.5} />
         {[-0.085, 0.085].map((x) => <Part key={x} position={[x, -0.012, 0]} geometry={<cylinderGeometry args={[0.022, 0.022, 0.02, 18]} />} color={beige} roughness={0.5} />)}
       </group>
-      <mesh position={[-0.12, 0.02, -0.04]} rotation-z={Math.PI / 2}>
+      <mesh ref={cord} position={[-0.12, 0.02, -0.04]} rotation-z={Math.PI / 2}>
         <torusKnotGeometry args={[0.012, 0.003, 48, 6, 2, 9]} />
         <meshStandardMaterial color="#d8ccb2" roughness={0.6} />
       </mesh>

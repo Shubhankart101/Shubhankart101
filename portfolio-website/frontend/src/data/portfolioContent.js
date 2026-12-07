@@ -5,14 +5,97 @@ export const about = {
   email: 'shubhankar.thapliyal@gmail.com',
   linkedin: 'https://www.linkedin.com/in/shubhankarthapliyal',
   github: 'https://github.com/Shubhankart101',
-  bio: 'One of Wipro\'s first Microsoft Certified Forward Deployed Engineers (Microsoft Certified FDE Program) and 5-year Microsoft Certified Trainer. Eight years building cloud platforms, pipelines, and Agentic AI automation that hold up in production.',
+  bio: 'One of Wipro\'s first Microsoft Certified Forward Deployed Engineers (Microsoft Certified FDE Program) and 5-year Microsoft Certified Trainer. Eight years across BFSI, Healthcare & Tech building Terraform IaC (35% faster), GenAI Ansible automation (60% less scripting), L3 incident ops (25% faster), and Agentic AI platforms.',
+  highlights: [
+    { label: 'Experience', value: '8+ yrs' },
+    { label: 'Deployments', value: '35% faster' },
+    { label: 'Incidents', value: '25% faster' },
+    { label: 'GenAI Scripting', value: '60% less scripting' },
+    { label: 'Credentials', value: '17 credentials' },
+  ],
 }
 
 export const career = [
-  { year: '2025', org: 'Wipro', role: 'Technical Lead · Microsoft Certified FDE', detail: 'One of Wipro\'s first Microsoft Certified Forward Deployed Engineers; enterprise Ansible roles, Terraform (35% faster provisioning), GitLab CI/CD & GenAI automation.' },
-  { year: '2021', org: 'AAPC', role: 'DevOps Engineer', detail: 'Azure DevOps and GitHub Actions pipelines, Terraform, Kubernetes and cloud automation.' },
-  { year: '2018', org: 'Mindtree', role: 'Engineer', detail: 'ITIL cloud operations, ASI Data Bridge and Data Lab, Python/Shell automation, SQL and MongoDB.' },
-  { year: '2017', org: 'UPES', role: 'B.Tech, Electronics', detail: 'Plus an M.A. in Political Science (IGNOU, 2025) and an Airtel 3G UMTS / IDS internship.' },
+  {
+    year: '2025',
+    period: 'AUG 2025 - NOW',
+    org: 'Wipro',
+    role: 'Technical Lead · Microsoft Certified FDE',
+    detail: 'One of Wipro\'s first Microsoft Certified Forward Deployed Engineers (MSFDE Program); enterprise Ansible shared roles across AWS & Azure, Terraform IaC (35% faster provisioning), GitLab CI/CD, GenAI Ansible Playbook Generator (60% less scripting), and L3 incident resolution (25% faster).',
+    metrics: ['Microsoft Certified FDE', '35% faster', '60% less scripting'],
+  },
+  {
+    year: '2021',
+    period: 'MAY 2021 - AUG 2025',
+    org: 'AAPC',
+    role: 'DevOps Engineer',
+    detail: 'Azure DevOps & GitHub Actions pipelines, modular Terraform & Ansible provisioning, Docker & Kubernetes orchestration, and Healthcare cloud automation.',
+    metrics: ['Azure DevOps & GitHub', 'Terraform & K8s', 'Healthcare Cloud'],
+  },
+  {
+    year: '2018',
+    period: 'APR 2018 - MAY 2021',
+    org: 'Mindtree Limited',
+    role: 'Engineer',
+    detail: 'ITIL cloud operations supporting Aberdeen Standard Investments (ASI-CSP, Data Bridge & Data Lab across 24+ apps) and Microsoft VSO 24x7 Engineering Ops; Python/Shell automation, SQL & MongoDB.',
+    metrics: ['24+ apps audited', 'MS VSO 24x7 Ops', 'ITIL & SQL/MongoDB'],
+  },
+  {
+    year: '2017',
+    period: 'EDUCATION & INTERN',
+    org: 'IGNOU · UPES · Airtel',
+    role: 'M.A. (2025) · B.Tech (2017) · Telecom Intern',
+    detail: 'M.A. Political Science (IGNOU Delhi, 2025 · 61%), B.Tech Electronics (UPES Dehradun, 2017), 5-year Microsoft Certified Trainer, and Airtel 3G UMTS / IDS internship.',
+    metrics: ['5 yrs MCT', '17 credentials', '3G UMTS / IDS'],
+  },
+]
+
+export const enterpriseCaseStudies = [
+  {
+    id: 'usbank-gen',
+    tabLabel: 'U.S. Bank GenAI (18m)',
+    title: 'U.S. Bank GenAI Ansible Generator',
+    duration: '18 Months · BFSI Automation',
+    summary: 'Led an AI-powered Ansible Playbook Generator using Python, LangGraph, Node.js, and GitLab CI/CD to convert requirements into compliance-validated playbooks and roles automatically.',
+    metrics: ['60% less scripting', '+45% deployment accuracy', '35% faster delivery'],
+    repos: ['AnsibleForDevOpsRepoForNotes'],
+  },
+  {
+    id: 'usbank-roles',
+    tabLabel: 'U.S. Bank Roles (20m)',
+    title: 'U.S. Bank Ansible Shared Roles',
+    duration: '20 Months · Multi-Cloud IaC',
+    summary: 'Engineered a centralized enterprise Ansible shared-role repository across AWS and Azure with modular provisioning, patching, and compliance gates wired into GitLab CI/CD pipelines.',
+    metrics: ['-40% manual effort', '35% faster provisioning', 'Enterprise shared roles'],
+    repos: ['GitlabForDevOpsRepoForNotes', 'TerraformRepoForNotes'],
+  },
+  {
+    id: 'aberdeen',
+    tabLabel: 'Aberdeen (24+ apps)',
+    title: 'Aberdeen Standard Investments 24+ apps',
+    duration: '23 Months · ASI Data Bridge & Data Lab',
+    summary: 'Managed Azure cloud operations, Microsoft SQL Server platforms, and Azure DevOps delivery across ASI-CSP, Data Bridge, Data Lab, and FMC—completing health audits across 24+ applications.',
+    metrics: ['24+ app health audits', 'Azure & SQL Server', 'Proactive risk reduction'],
+    repos: ['DevTrack'],
+  },
+  {
+    id: 'msvso',
+    tabLabel: 'Microsoft VSO (24x7)',
+    title: 'Microsoft VSO 24x7 Engineering Ops',
+    duration: '10 Months · Azure DevOps Services',
+    summary: 'Delivered 24x7 engineering operations for Microsoft Visual Studio Online (VSTS/VSO), leading critical incident bridges, root cause analysis (RCA), problem management, and service playbooks.',
+    metrics: ['24x7 SLA operations', 'Critical incident bridges', '25% faster resolution'],
+    repos: ['DatadagLogTraceAgent'],
+  },
+  {
+    id: 'msfde-labs',
+    tabLabel: 'Microsoft FDE Labs',
+    title: 'Microsoft Certified FDE Reference Labs',
+    duration: 'Wipro Pioneer Cohort · Azure & Agentic AI',
+    summary: 'Graduated from the Microsoft Certified Forward Deployed Engineering Program in Wipro\'s pioneer cohort, shipping Healthcare and Financial Services Azure + Agentic AI reference architectures.',
+    metrics: ['Healthcare & FS blueprints', '17 credentials', '8+ yrs field delivery'],
+    repos: ['msfde-uc004-healthcare-lab', 'msfde-uc007-fs-lab'],
+  },
 ]
 
 export const certifications = [
@@ -136,6 +219,16 @@ const flagshipStudies = {
     problem: 'Concurrent marketplace bidding requires atomic wallet reservations and guaranteed settlement at expiry.',
     architecture: 'ASP.NET Core (.NET 8) Clean Architecture with EF Core, JWT auth, wallet balance locking, and Swagger OpenAPI.',
     outcome: 'Safe race-free bidding transactions and automated expiry settlement backed by layered integration tests.',
+  },
+  'msfde-uc004-healthcare-lab': {
+    problem: 'Regulated healthcare teams needed compliant, auditable Azure cloud landing zones for clinical AI triage and data pipelines.',
+    architecture: 'Microsoft Certified FDE Healthcare reference lab pairing modular Azure Terraform IaC, Key Vault & RBAC isolation, and grounded RAG workflows.',
+    outcome: 'Accelerated clinical proof-to-production delivery with repeatable compliance guardrails and trace observability.',
+  },
+  'msfde-uc007-fs-lab': {
+    problem: 'Financial services organizations required zero-trust Azure governance combined with deterministic Agentic AI and CI/CD release gates.',
+    architecture: 'Microsoft Certified FDE Financial Services blueprint integrating private VNet isolation, Terraform compliance policies, and LangGraph orchestration.',
+    outcome: 'Production-hardened BFSI cloud reference implementation cutting provisioning friction and audit preparation overhead.',
   },
 }
 

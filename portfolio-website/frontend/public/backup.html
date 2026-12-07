@@ -153,6 +153,24 @@
     .spotify-item-dur{color:var(--muted);font:600 11px var(--display);font-variant-numeric:tabular-nums}
     @media(max-width:900px){.spotify-grid{grid-template-columns:1fr}}
     @media(max-width:600px){.spotify-current{grid-template-columns:56px minmax(0,1fr)}.spotify-cover{width:56px;height:56px}.spotify-ext{grid-column:1/-1}}
+    .hero-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 24px;max-width:860px}
+    .hero-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid var(--line);background:rgba(17,29,39,.9);color:var(--teal);font:700 10px var(--display);letter-spacing:.06em;text-transform:uppercase}
+    .facts{width:min(980px,100%);grid-template-columns:repeat(5,minmax(0,1fr))}
+    .studio-card{width:min(980px,100%);margin:28px auto 0;padding:20px;border:1px solid var(--line);background:rgba(17,29,39,.94);text-align:left;display:grid;gap:14px}
+    .studio-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+    .studio-top h2{margin:4px 0 0;font:700 20px/1.2 var(--display)}
+    .studio-telemetry{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .studio-telemetry div{padding:10px 12px;border:1px solid var(--line);background:#09121a;display:grid;gap:3px}
+    .studio-telemetry dt{color:var(--teal);font:700 9px var(--display);letter-spacing:.08em;text-transform:uppercase}
+    .studio-telemetry dd{margin:0;font-size:12px;line-height:1.45;color:var(--text)}
+    .studio-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+    .studio-link-pill{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid var(--line);background:#0d1821;color:var(--lime);font-size:11px;font-weight:700;text-decoration:none}
+    .studio-link-pill:hover{border-color:var(--lime)}
+    .cert-banner{margin-bottom:14px;padding:13px 15px;border:1px solid var(--line);background:#0d1821;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+    .cert-banner strong{display:block;font:700 13px var(--display);color:var(--lime)}
+    .cert-banner span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+    @media(max-width:900px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div{border-bottom:1px solid var(--line)}.studio-telemetry{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.studio-telemetry{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -171,9 +189,44 @@
       <div>
         <p class="eyebrow">MICROSOFT CERTIFIED FDE @ WIPRO · TECHNICAL LEAD · NEW DELHI, INDIA</p>
         <h1>Complex cloud work.<br><span>Made dependable.</span></h1>
-        <p class="intro">One of Wipro's first Microsoft Certified Forward Deployed Engineers (Microsoft Certified FDE Program) and 5-year Microsoft Certified Trainer — building reliable cloud platforms, IaC automation, and Agentic AI systems.</p>
-        <div class="actions"><a class="button" href="#projects">Explore the work</a><a class="button secondary" href="RESUME.pdf">Download resume</a></div>
-        <div class="facts"><div><b>8+</b><span>years engineering</span></div><div><b>35%</b><span>faster deployments</span></div><div><b>25%</b><span>faster resolution</span></div></div>
+        <p class="intro">One of Wipro's first Microsoft Certified Forward Deployed Engineers (Microsoft Certified FDE Program) and 5-year Microsoft Certified Trainer — building Terraform IaC (35% faster), GenAI Ansible automation (60% less scripting), L3 ops (25% faster), and Agentic AI systems.</p>
+        <div class="hero-badges" aria-label="Verified role badges">
+          <span class="hero-badge">Microsoft Certified FDE (Wipro Pioneer)</span>
+          <span class="hero-badge">GH-300: GitHub Copilot</span>
+          <span class="hero-badge">5-Yr Microsoft Certified Trainer</span>
+          <span class="hero-badge">17 Verified Credentials</span>
+        </div>
+        <div class="actions"><a class="button" href="https://mango-grass-0add8fa00.8.azurestaticapps.net/" target="_blank" rel="noreferrer">Launch 3D Retro Desk ↗</a><a class="button secondary" href="#projects">Explore the work</a><a class="button secondary" href="RESUME.pdf">Download resume</a></div>
+        <div class="facts"><div><b>8+</b><span>years engineering</span></div><div><b>35%</b><span>faster deployments</span></div><div><b>25%</b><span>faster L3 resolution</span></div><div><b>60%</b><span>less scripting</span></div><div><b>17</b><span>verified credentials</span></div></div>
+        <section class="studio-card" id="studio" aria-labelledby="studio-title">
+          <div class="studio-top">
+            <div>
+              <p class="eyebrow" style="margin:0;justify-content:flex-start">INTERACTIVE 3D REALISM · SIMULATION STUDIO</p>
+              <h2 id="studio-title">3D Desk Simulation &amp; Atmosphere Studio</h2>
+            </div>
+            <a class="button" id="studio-launch-btn" href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=day&amp;weather=clear" target="_blank" rel="noreferrer">Launch Clear Day in 3D ↗</a>
+          </div>
+          <div class="pill-row" id="studio-presets" role="group" aria-label="3D simulation presets" style="margin:0">
+            <button class="pill-btn is-active" type="button" data-preset="day-clear" aria-pressed="true">Daytime Bustling Office (Clear Day)</button>
+            <button class="pill-btn" type="button" data-preset="night-storm" aria-pressed="false">Monsoon Night Shift (Night Storm)</button>
+            <button class="pill-btn" type="button" data-preset="dusk-rain" aria-pressed="false">Rainy Evening Dusk (Dusk Rain)</button>
+            <button class="pill-btn" type="button" data-preset="night-snow-mainframe" aria-pressed="false">Winter CRT Alert (Night Snow + Outage Drill)</button>
+          </div>
+          <dl class="studio-telemetry" aria-live="polite">
+            <div><dt>Shift Occupancy</dt><dd id="studio-occ">Full Floor · Animated 3D Coworkers</dd></div>
+            <div><dt>Weather &amp; Audio</dt><dd id="studio-aud">80s Office CC0 Loop · Typing, Fan &amp; Printer</dd></div>
+            <div><dt>Mainframe ES-1840</dt><dd id="studio-mf">ES-1840 Nominal · 6 Live Drills Ready</dd></div>
+            <div><dt>Lighting &amp; CRT</dt><dd id="studio-lit">Crisp Daylight Skyline · Fluorescent Glow</dd></div>
+          </dl>
+          <div class="studio-links">
+            <span>1-Click Azure 3D Links:</span>
+            <a class="studio-link-pill" href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=day&amp;weather=clear" target="_blank" rel="noreferrer">Clear Day ↗</a>
+            <a class="studio-link-pill" href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&amp;weather=storm" target="_blank" rel="noreferrer">Night Storm ↗</a>
+            <a class="studio-link-pill" href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=dusk&amp;weather=rain" target="_blank" rel="noreferrer">Dusk Rain ↗</a>
+            <a class="studio-link-pill" href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&amp;weather=snow&amp;app=mainframe" target="_blank" rel="noreferrer">Night Snow + Outage Drill ↗</a>
+            <a class="studio-link-pill" href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&amp;role=fde" target="_blank" rel="noreferrer">FDE Role Spotlight ↗</a>
+          </div>
+        </section>
       </div>
       <div class="portrait"><img src="profile-image.jpg" alt="Portrait of Shubhankar Thapliyal"></div>
     </div>
@@ -244,19 +297,20 @@
         <div class="case-tabs" id="case-tabs" role="tablist" aria-label="Enterprise case studies">
           <button class="pill-btn is-active" type="button" role="tab" aria-selected="true" data-case="usbank-gen">U.S. Bank GenAI (18m)</button>
           <button class="pill-btn" type="button" role="tab" aria-selected="false" data-case="usbank-team">U.S. Bank Ansible (20m)</button>
-          <button class="pill-btn" type="button" role="tab" aria-selected="false" data-case="asi">Aberdeen (23m)</button>
-          <button class="pill-btn" type="button" role="tab" aria-selected="false" data-case="msvso">Microsoft VSO (10m)</button>
+          <button class="pill-btn" type="button" role="tab" aria-selected="false" data-case="asi">Aberdeen (24+ apps)</button>
+          <button class="pill-btn" type="button" role="tab" aria-selected="false" data-case="msvso">Microsoft VSO (24x7)</button>
+          <button class="pill-btn" type="button" role="tab" aria-selected="false" data-case="ms-fde-labs">Microsoft FDE Labs</button>
         </div>
         <div class="case-panel" id="case-panel" role="tabpanel" aria-live="polite">
-          <h3 id="case-title">Ansible Playbook Generator | U.S. Bank</h3>
+          <h3 id="case-title">U.S. Bank GenAI Ansible Generator | 18 Months</h3>
           <p id="case-desc">Led an AI-powered Ansible Playbook Generator using Python, LangGraph, Node.js, and GitLab CI/CD to validate roles and automate enterprise infrastructure compliance.</p>
-          <div class="case-metrics" id="case-metrics"><span class="case-metric">-60% Manual Scripting</span><span class="case-metric">+45% Deployment Accuracy</span><span class="case-metric">+35% Delivery Speed</span></div>
+          <div class="case-metrics" id="case-metrics"><span class="case-metric">60% less scripting</span><span class="case-metric">+45% Deployment Accuracy</span><span class="case-metric">35% faster delivery</span></div>
         </div>
       </div>
       <div class="history">
-        <details open><summary><strong>Technical Lead · Microsoft Certified FDE / Wipro</strong><span>AUG 2025 - NOW</span></summary><p>Completed Microsoft Certified Forward Deployed Engineering Program (pioneer Wipro cohort); enterprise Ansible shared roles across AWS &amp; Azure, Terraform IaC lifecycle (35% faster deploys), GitLab CI/CD automation, GenAI Ansible Generator, and L3 incident escalation (25% faster resolution).</p></details>
-        <details><summary><strong>DevOps Engineer / AAPC</strong><span>MAY 2021 - AUG 2025</span></summary><p>Azure DevOps &amp; GitHub CI/CD, Terraform &amp; Ansible provisioning, Docker &amp; Kubernetes clusters, Bash &amp; PowerShell scripts, Linux/database admin, monitoring &amp; SDLC automation.</p></details>
-        <details><summary><strong>Engineer / Mindtree Limited</strong><span>APR 2018 - MAY 2021</span></summary><p>ITIL incident/change ops across Azure &amp; AWS, Azure DevOps Engineering Ops supporting ASI Data Bridge, Data Lab &amp; FMC, Python/Shell scripting, SQL &amp; MongoDB.</p></details>
+        <details open><summary><strong>Technical Lead · Microsoft Certified FDE / Wipro</strong><span>AUG 2025 - NOW</span></summary><p>One of Wipro's first Microsoft Certified Forward Deployed Engineers (MSFDE Program); enterprise Ansible shared roles across AWS &amp; Azure, Terraform IaC lifecycle (35% faster deploys), GitLab CI/CD automation, GenAI Ansible Generator (60% less scripting), and L3 incident escalation (25% faster resolution).</p></details>
+        <details><summary><strong>DevOps Engineer / AAPC</strong><span>MAY 2021 - AUG 2025</span></summary><p>Azure DevOps &amp; GitHub CI/CD, Terraform &amp; Ansible provisioning, Docker &amp; Kubernetes clusters, Bash &amp; PowerShell scripts, Linux/database admin, monitoring &amp; Healthcare SDLC automation.</p></details>
+        <details><summary><strong>Engineer / Mindtree Limited</strong><span>APR 2018 - MAY 2021</span></summary><p>ITIL incident/change ops across Azure &amp; AWS, Aberdeen Standard Investments (ASI-CSP, Data Bridge &amp; Data Lab across 24+ apps), Microsoft VSO 24x7 Engineering Ops, Python/Shell scripting, SQL &amp; MongoDB.</p></details>
         <details><summary><strong>GSM &amp; Communication Intern / Airtel</strong><span>3 MONTHS</span></summary><p>3G UMTS FDD KPI monitoring (Throughput, BBH, NBH, Ec/Io, RSCP, RSSI), IDS data-mining classifier evaluation, and Airtel MSC field operations.</p></details>
         <details><summary><strong>M.A. Political Science (IGNOU) &amp; B.Tech Electronics (UPES)</strong><span>2025 · 2017</span></summary><p>M.A. Political Science (IGNOU Delhi, 2025 · 61%) · B.Tech/B.E. Electronics (UPES Dehradun, 2017) · CBSE Class XII &amp; X (82%).</p></details>
       </div>
@@ -337,7 +391,7 @@
         <div class="contact-links">
           <a href="mailto:shubhankar.thapliyal@gmail.com">shubhankar.thapliyal@gmail.com</a>
           <a href="https://www.linkedin.com/in/shubhankarthapliyal" target="_blank" rel="noreferrer">Connect on LinkedIn ↗</a>
-          <a href="https://github.com/Shubhankart101" target="_blank" rel="noreferrer">GitHub profile (54 public repos) ↗</a>
+          <a href="https://github.com/Shubhankart101" target="_blank" rel="noreferrer">GitHub profile (55+ public repos) ↗</a>
           <a href="RESUME.pdf" target="_blank" rel="noreferrer">Download Updated Resume PDF ↗</a>
         </div>
       </div>
@@ -889,26 +943,83 @@
     projectModal.addEventListener('mousedown', (e) => { if (e.target === projectModal) projectModal.hidden = true; });
     document.querySelector('#modal-copy-clone').addEventListener('click', () => copyText(modalCloneCmd, 'Clone command'));
 
+    const studioPresets = {
+      'day-clear': {
+        label: 'Clear Day',
+        url: 'https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=day&weather=clear',
+        occ: 'Full Floor · Animated 3D Coworkers',
+        aud: '80s Office CC0 Loop · Typing, Fan & Printer',
+        mf: 'ES-1840 Nominal · 6 Live Drills Ready',
+        lit: 'Crisp Daylight Skyline · Fluorescent Glow'
+      },
+      'night-storm': {
+        label: 'Night Storm',
+        url: 'https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=storm',
+        occ: 'Night Shift · On-Call Desk Lamp',
+        aud: 'Adaptive Rain + Storm Rumble (CC0)',
+        mf: 'ES-1840 Tape Spin · Watchdog Armed',
+        lit: 'Dark Cubicle · Lightning & Monitor Glow'
+      },
+      'dusk-rain': {
+        label: 'Dusk Rain',
+        url: 'https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=dusk&weather=rain',
+        occ: 'Shift Handoff · Evening Wrap-Up',
+        aud: 'Recorded Rain Loop + Mainframe Hum',
+        mf: 'ES-1840 Standby · Drift Audit Clean',
+        lit: 'Crimson Dusk Skyline · Warm Desk Lamp'
+      },
+      'night-snow-mainframe': {
+        label: 'Night Snow + Outage Drill',
+        url: 'https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=snow&app=mainframe',
+        occ: 'SEV-1 Bridge · Solo SRE Escalation',
+        aud: 'Mainframe Cooling + Mechanical Clatter',
+        mf: 'ES-1840 ACTIVE OUTAGE · Console Booted',
+        lit: 'Midnight Snowfall · Soviet CRT & Alert LEDs'
+      }
+    };
+    document.querySelector('#studio-presets').addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-preset]');
+      if (!btn) return;
+      const preset = studioPresets[btn.dataset.preset];
+      if (!preset) return;
+      document.querySelectorAll('#studio-presets [data-preset]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      document.querySelector('#studio-launch-btn').href = preset.url;
+      document.querySelector('#studio-launch-btn').textContent = `Launch ${preset.label} in 3D ↗`;
+      document.querySelector('#studio-occ').textContent = preset.occ;
+      document.querySelector('#studio-aud').textContent = preset.aud;
+      document.querySelector('#studio-mf').textContent = preset.mf;
+      document.querySelector('#studio-lit').textContent = preset.lit;
+    });
+
     const caseStudies = {
       'usbank-gen': {
-        title: 'Ansible Playbook Generator | U.S. Bank (18 Months)',
+        title: 'U.S. Bank GenAI Ansible Generator | 18 Months',
         desc: 'Led an AI-powered Ansible Playbook Generator using Python, LangGraph, Node.js, and GitLab CI/CD to translate requirements into validated playbooks with enterprise compliance governance.',
-        metrics: ['-60% Manual Scripting', '+45% Deployment Accuracy', '+35% Delivery Cycles']
+        metrics: ['60% less scripting', '+45% Deployment Accuracy', '35% faster delivery']
       },
       'usbank-team': {
-        title: 'Ansible Automation Team | U.S. Bank (20 Months)',
-        desc: 'Designed a centralized Ansible shared-role repository with modular provisioning, patching, and deployment roles integrated into GitLab CI/CD pipelines.',
-        metrics: ['-40% Manual Effort', '+35% Deployment Speed', 'Enterprise Shared Roles']
+        title: 'U.S. Bank Ansible Shared Roles | 20 Months',
+        desc: 'Designed a centralized Ansible shared-role repository with modular provisioning, patching, and deployment roles integrated into GitLab CI/CD pipelines across AWS and Azure.',
+        metrics: ['-40% Manual Effort', '35% faster provisioning', 'Enterprise Shared Roles']
       },
       'asi': {
-        title: 'ASI-CSP / Data Bridge / Data Lab | Aberdeen Standard (23 Months)',
-        desc: 'Managed Azure cloud operations, Microsoft SQL Server platforms, and Azure DevOps delivery across Central Services data pipelines.',
+        title: 'Aberdeen Standard Investments (24+ apps) | 23 Months',
+        desc: 'Managed Azure cloud operations, Microsoft SQL Server platforms, and Azure DevOps delivery across ASI-CSP, Data Bridge, Data Lab, and FMC—conducting health audits across 24+ applications.',
         metrics: ['24+ App Health Audits', 'SQL Server + Azure', 'Proactive Risk Reduction']
       },
       'msvso': {
-        title: 'MS VSO Engineering Operations | Microsoft (10 Months)',
-        desc: 'Delivered 24x7 Azure DevOps Services (VSTS/VSO) production operations, leading critical incident bridges, root cause analysis, and post-incident reviews.',
-        metrics: ['24x7 SLA Operations', 'Critical Incident Bridges', 'RCA & Problem Mgmt']
+        title: 'Microsoft VSO 24x7 Engineering Ops | 10 Months',
+        desc: 'Delivered 24x7 Azure DevOps Services (VSTS/VSO) production operations, leading critical incident bridges, root cause analysis (RCA), and post-incident reviews.',
+        metrics: ['24x7 SLA Operations', 'Critical Incident Bridges', '25% faster resolution']
+      },
+      'ms-fde-labs': {
+        title: 'Microsoft Certified FDE Reference Labs | Wipro Pioneer Cohort',
+        desc: 'Graduated from the Microsoft Certified Forward Deployed Engineering Program in Wipro\'s pioneer cohort, delivering Healthcare (msfde-uc004-healthcare-lab) and Financial Services (msfde-uc007-fs-lab) Azure + Agentic AI blueprints.',
+        metrics: ['Healthcare & FS Labs', '17 Verified Credentials', '5 Yrs MCT Enablement']
       }
     };
     document.querySelector('#case-tabs').addEventListener('click', (event) => {
@@ -974,6 +1085,16 @@
             <button class="pill-btn ${activeCertFilter === 'copilot' ? 'is-active' : ''}" type="button" data-cert-cat="copilot">GitHub Copilot (GH-300) &amp; Terraform</button>
             <button class="pill-btn ${activeCertFilter === 'fund' ? 'is-active' : ''}" type="button" data-cert-cat="fund">Fundamentals &amp; Core</button>
           </div>
+          <div class="cert-banner">
+            <div>
+              <strong>Wipro Pioneer Cohort · Microsoft Certified FDE · GH-300: GitHub Copilot · 5-Yr MCT</strong>
+              <span>17 Verified Credentials · Valid Through 2028 · Healthcare &amp; Financial Services Blueprints</span>
+            </div>
+            <div class="contact-row">
+              <a class="project-detail-btn" href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab" target="_blank" rel="noreferrer">Healthcare Lab ↗</a>
+              <a class="project-detail-btn" href="https://github.com/Shubhankart101/msfde-uc007-fs-lab" target="_blank" rel="noreferrer">Financial Services Lab ↗</a>
+            </div>
+          </div>
           <div class="cert-grid">${filtered.map((c) => `<article class="cert-card"><span class="cert-tier">${escapeHtml(c.tier)}</span><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(c.valid)}</span></article>`).join('')}</div>`;
       } else if (activeWbTab === 'skills') {
         wbHost.innerHTML = `
@@ -1036,12 +1157,17 @@
     const cmdResults = document.querySelector('#cmd-results');
     function getCommandItems() {
       const base = [
+        { type: 'Section', title: '3D Desk Simulation & Atmosphere Studio', run: () => document.querySelector('#studio').scrollIntoView() },
         { type: 'Section', title: 'Explore Selected Work', run: () => document.querySelector('#projects').scrollIntoView() },
         { type: 'Section', title: 'Delivery Loop & Stage Switcher', run: () => document.querySelector('#approach').scrollIntoView() },
         { type: 'Section', title: 'Experience & Enterprise Case Studies', run: () => document.querySelector('#journey').scrollIntoView() },
         { type: 'Section', title: 'Verified Credentials, Skills & Runbooks', run: () => document.querySelector('#credentials').scrollIntoView() },
         { type: 'Section', title: 'Live GitHub Repository Stats', run: () => document.querySelector('#github').scrollIntoView() },
         { type: 'Section', title: 'Interactive Spotify Deck', run: () => document.querySelector('#spotify').scrollIntoView() },
+        { type: '3D Preset', title: '3D Desk: Daytime Bustling Office (Clear Day)', run: () => window.open(studioPresets['day-clear'].url, '_blank') },
+        { type: '3D Preset', title: '3D Desk: Monsoon Night Shift (Night Storm)', run: () => window.open(studioPresets['night-storm'].url, '_blank') },
+        { type: '3D Preset', title: '3D Desk: Rainy Evening Dusk (Dusk Rain)', run: () => window.open(studioPresets['dusk-rain'].url, '_blank') },
+        { type: '3D Preset', title: '3D Desk: Winter CRT Alert (Night Snow + Outage Drill)', run: () => window.open(studioPresets['night-snow-mainframe'].url, '_blank') },
         { type: 'Action', title: 'Copy Email (shubhankar.thapliyal@gmail.com)', run: () => copyText('shubhankar.thapliyal@gmail.com', 'Email') },
         { type: 'Action', title: 'Download Updated Resume PDF', run: () => window.open('RESUME.pdf', '_blank') },
         { type: 'Action', title: 'Open Standalone GitHub-Themed Spotify Player', run: () => window.open('player.html', '_blank') },

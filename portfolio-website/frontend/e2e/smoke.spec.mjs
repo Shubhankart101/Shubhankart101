@@ -12,6 +12,12 @@ test.describe('portfolio browser smoke tests', () => {
     await expect(page.getByRole('heading', { name: 'Shubhankar Thapliyal' })).toBeVisible()
     await expect(page.getByText(/showing \d+ featured repositories/i)).toBeVisible()
 
+    // Interactive 3D Desk Simulation & Atmosphere Studio switches presets cleanly in Legacy view.
+    await expect(page.getByRole('heading', { name: /3D Desk Simulation & Atmosphere Studio/i })).toBeVisible()
+    const monsoonPreset = page.getByRole('button', { name: /Monsoon Night Shift/i })
+    await monsoonPreset.click()
+    await expect(monsoonPreset).toHaveAttribute('aria-pressed', 'true')
+
     // No oversized untransformed 640px System 7 overlay or Rolodex overlay may float visible at (0,0) in top-left of sidebar.
     await page.waitForSelector('aside.desk-3d canvas')
     await page.waitForTimeout(800)
@@ -96,6 +102,15 @@ test.describe('portfolio browser smoke tests', () => {
     await expect(page.getByRole('button', { name: /desk secrets progress/i })).toContainText('★ 0/5')
     await page.getByRole('button', { name: /lamp on/i }).click()
     await expect(page.getByRole('button', { name: /desk secrets progress/i })).toContainText('★ 1/5')
+
+    // Interactive Time-of-Day & Weather HUD controls update live without mobile overflow.
+    const nightBtn = page.getByRole('group', { name: 'Time of day' }).getByRole('button', { name: 'Night' })
+    const stormBtn = page.getByRole('group', { name: 'Weather' }).getByRole('button', { name: 'Storm' })
+    await nightBtn.click()
+    await expect(nightBtn).toHaveAttribute('aria-pressed', 'true')
+    await stormBtn.click()
+    await expect(stormBtn).toHaveAttribute('aria-pressed', 'true')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true)
 
     // 80s Office background audio loop, Web Audio engine unlock, and Mainframe simulator work cleanly.
     await expect(page.getByRole('button', { name: /80s office on/i })).toBeVisible()

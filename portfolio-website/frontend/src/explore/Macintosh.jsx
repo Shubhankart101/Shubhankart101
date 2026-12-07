@@ -1,9 +1,10 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { MONO_FONT, PIXEL_FONT, useCanvasReady, useCanvasTexture, useDesk } from './deskHooks.js'
 import { htmlScreenEventHandlers } from './focus.js'
 import { DeskHtml, Part, Prop, RoundPart } from './kit.jsx'
+import { sound } from './sound.js'
 import System7, { SCREEN_W } from './System7.jsx'
 
 export const MAC_POSITION = new THREE.Vector3(0, 0, -0.18)
@@ -22,6 +23,30 @@ export function Macintosh() {
   // HTML is a DOM layer over the canvas, so it cannot be hidden by props in front of it.
   // Only show it from viewpoints where nothing can overlap the screen.
   const showScreen = ['desk', 'mac'].includes(desk.spot)
+  const driveLedRef = useRef()
+  const diskPulseUntil = useRef(-10)
+
+  useEffect(() => {
+    if (desk.browserSlug) diskPulseUntil.current = now() + 0.85
+  }, [desk.browserSlug])
+
+  useFrame(({ clock }) => {
+    if (!driveLedRef.current) return
+    const t = clock.elapsedTime
+    const flying = Boolean(desk.flying)
+    const reading = now() < diskPulseUntil.current
+    if (flying) {
+      const flightAge = now() - desk.flying.start
+      // Seek/head click rhythm once floppy approaches & seats into drive
+      const pulse = flightAge > 0.55 ? (Math.sin(t * 38) > 0 ? 4.2 : 0.4) : 1.4
+      driveLedRef.current.emissiveIntensity = pulse
+    } else if (reading) {
+      driveLedRef.current.emissiveIntensity = Math.sin(t * 28) > -0.2 ? 3.4 : 0.3
+    } else {
+      driveLedRef.current.emissiveIntensity = 0.15
+    }
+  })
+
   return (
     <Prop id="mac" name="My Macintosh" enabled={!focused} onSelect={() => desk.focus('mac')} position={MAC_POSITION.toArray()} hit={[0.48, 0.62, 0.5]} hitAt={[0, 0.31, 0]} bubbleAt={[0, 0.68, 0]}>
       <group
@@ -69,6 +94,11 @@ export function Macintosh() {
           </DeskHtml>}
         </group>
         <Part position={[SLOT_OFFSET.x, SLOT_OFFSET.y, 0.241]} geometry={<boxGeometry args={[0.13, 0.012, 0.006]} />} color="#1e1b18" />
+        {/* Floppy drive access LED */}
+        <mesh position={[SLOT_OFFSET.x + 0.052, SLOT_OFFSET.y - 0.016, 0.242]}>
+          <boxGeometry args={[0.018, 0.006, 0.004]} />
+          <meshStandardMaterial ref={driveLedRef} color="#46b84e" emissive="#5ef568" emissiveIntensity={0.15} roughness={0.35} />
+        </mesh>
         <Part position={[-0.16, 0.14, 0.241]} geometry={<boxGeometry args={[0.03, 0.03, 0.004]} />} color="#008080" />
         {[-0.1, -0.06, -0.02, 0.02, 0.06, 0.1].map((x) => (
           <mesh key={x} position={[x, 0.598, -0.05]}><boxGeometry args={[0.012, 0.004, 0.18]} /><meshStandardMaterial color="#bfb398" /></mesh>
@@ -78,6 +108,8 @@ export function Macintosh() {
   )
 }
 
+const HOME_ROW_INDICES = [17, 19, 21, 24, 32, 35, 38]
+
 export function Keyboard() {
   const desk = useDesk()
   const keys = useMemo(() => {
@@ -86,16 +118,84 @@ export function Keyboard() {
     return list
   }, [])
   const keysRef = useRef()
-  const dummy = useMemo(() => new THREE.Object3D(), [])
-  useFrame(() => {
-    if (!keysRef.current || keysRef.current.userData.ready) return
-    keys.forEach(([x, z], index) => {
-      dummy.position.set(x, 0.03, z)
-      dummy.updateMatrix()
-      keysRef.current.setMatrixAt(index, dummy.matrix)
-    })
-    keysRef.current.instanceMatrix.needsUpdate = true
-    keysRef.current.userData.ready = true
+  const spaceRef = useRef()
+  const keyAnimRef = useRef(null)
+  const lastLiveKeyAt = useRef(0)
+
+  useEffect(() => {
+    if (desk.mode !== 'explore' || desk.top !== 'mac') return undefined
+    const onKeyDown = (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      sound.noteKeystroke?.(240)
+      lastLiveKeyAt.current = now()
+      if (!keyAnimRef.current) {
+        keyAnimRef.current = {
+          offsets: new Float32Array(keys.length),
+          targets: new Float32Array(keys.length),
+          dummy: new THREE.Object3D(),
+        }
+      }
+      const idx = (event.key.charCodeAt(0) * 7 + (event.code?.length || 1) * 3) % keys.length
+      keyAnimRef.current.targets[idx] = -0.0075
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [desk.mode, desk.top, keys.length])
+
+  useFrame(({ clock }, rawDelta) => {
+    if (!keysRef.current) return
+    if (!keyAnimRef.current) {
+      keyAnimRef.current = {
+        offsets: new Float32Array(keys.length),
+        targets: new Float32Array(keys.length),
+        dummy: new THREE.Object3D(),
+      }
+    }
+    const { offsets: keyOffsets, targets: keyTargets, dummy } = keyAnimRef.current
+    const delta = Math.min(rawDelta, 0.05)
+    const t = clock.elapsedTime
+    const typingAudio = sound.isTypingActive?.()
+    const liveRecent = now() - lastLiveKeyAt.current < 0.28
+
+    // Gentle rhythmic travel on a couple of keys while terminal/typing audio is active
+    if (typingAudio && !liveRecent) {
+      const slot = Math.floor(t * 9.5)
+      const activeA = HOME_ROW_INDICES[slot % HOME_ROW_INDICES.length]
+      const activeB = HOME_ROW_INDICES[(slot + 3) % HOME_ROW_INDICES.length]
+      const pulse = Math.max(0, Math.sin(t * 9.5 * Math.PI))
+      for (let i = 0; i < HOME_ROW_INDICES.length; i += 1) {
+        const kIdx = HOME_ROW_INDICES[i]
+        keyTargets[kIdx] = (kIdx === activeA || kIdx === activeB) ? -0.0068 * pulse : 0
+      }
+    }
+
+    let dirty = !keysRef.current.userData.ready
+    for (let i = 0; i < keys.length; i += 1) {
+      const goal = keyTargets[i]
+      if (goal < 0 && !typingAudio) {
+        // Spring back after real keystroke
+        keyTargets[i] = Math.min(0, goal + delta * 0.055)
+      }
+      const next = THREE.MathUtils.damp(keyOffsets[i], goal, 26, delta)
+      if (Math.abs(next - keyOffsets[i]) > 0.0001 || !keysRef.current.userData.ready) {
+        keyOffsets[i] = Math.abs(next) < 0.0001 && goal === 0 ? 0 : next
+        dirty = true
+      }
+      if (dirty) {
+        const [x, z] = keys[i]
+        dummy.position.set(x, 0.03 + keyOffsets[i], z)
+        dummy.updateMatrix()
+        keysRef.current.setMatrixAt(i, dummy.matrix)
+      }
+    }
+    if (dirty) {
+      keysRef.current.instanceMatrix.needsUpdate = true
+      keysRef.current.userData.ready = true
+    }
+    if (spaceRef.current) {
+      const spaceGoal = typingAudio && Math.floor(t * 4.75) % 4 === 0 ? 0.025 : 0.03
+      spaceRef.current.position.y = THREE.MathUtils.damp(spaceRef.current.position.y, spaceGoal, 24, delta)
+    }
   })
   return (
     <Prop id="keyboard" name="Keyboard · opens the Mac" position={[0, 0.0, 0.2]} rotation-x={0.04} onSelect={() => desk.focus('mac')} hit={[0.62, 0.06, 0.22]} hitAt={[0, 0.025, 0]} bubbleAt={[0, 0.1, 0]}>
@@ -104,7 +204,7 @@ export function Keyboard() {
         <boxGeometry args={[0.031, 0.016, 0.031]} />
         <meshStandardMaterial color="#bdb196" roughness={0.6} />
       </instancedMesh>
-      <mesh position={[0, 0.03, 0.093]} castShadow><boxGeometry args={[0.22, 0.016, 0.03]} /><meshStandardMaterial color="#bdb196" /></mesh>
+      <mesh ref={spaceRef} position={[0, 0.03, 0.093]} castShadow><boxGeometry args={[0.22, 0.016, 0.03]} /><meshStandardMaterial color="#bdb196" /></mesh>
     </Prop>
   )
 }
@@ -167,32 +267,43 @@ function Floppy({ project, index, count }) {
   const isFlying = desk.flying?.slug === project.slug
   const inserted = desk.browserSlug === project.slug
 
-  useFrame((_, delta) => {
+  useFrame((_, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05)
     const group = ref.current
     if (!group) return
     if (isFlying) {
-      const t = Math.min(1, (now() - desk.flying.start) / 1.1)
+      const t = Math.min(1, Math.max(0, (now() - desk.flying.start) / 1.15))
       group.visible = t < 1
-      if (t < 0.72) {
-        const k = t / 0.72
-        const eased = k * k * (3 - 2 * k)
-        group.position.lerpVectors(home, front, eased)
-        group.position.y += Math.sin(Math.PI * eased) * 0.24
-        group.rotation.set(0, -0.6 * eased, (Math.PI / 2) * eased)
+      if (t < 0.68) {
+        const k = t / 0.68
+        // Smooth eased spring arc with subtle overshoot before aligning to bezel
+        const eased = 1 - Math.pow(1 - k, 3) * (1 - 0.12 * Math.sin(k * Math.PI))
+        group.position.lerpVectors(home, front, Math.min(1.02, eased))
+        group.position.y += Math.sin(Math.PI * Math.min(1, k)) * 0.25
+        group.rotation.set(
+          Math.sin(Math.PI * k) * 0.16,
+          -0.65 * (1 - Math.pow(1 - k, 2)),
+          (Math.PI / 2) * eased,
+        )
       } else {
-        group.position.lerpVectors(front, inside, (t - 0.72) / 0.28)
+        const ins = (t - 0.68) / 0.32
+        // Tactile mechanical shutter catch & snap-in
+        const latch = ins < 0.25 ? Math.sin((ins / 0.25) * Math.PI) * 0.008 : 0
+        const slide = Math.min(1, ins * ins * (3 - 2 * ins))
+        group.position.lerpVectors(front, inside, slide)
+        group.position.z += latch
         group.rotation.set(0, 0, Math.PI / 2)
       }
       return
     }
     group.visible = !inserted
     const hovered = desk.hovered?.id === id
-    group.position.x = THREE.MathUtils.damp(group.position.x, home.x, 10, delta)
-    group.position.z = THREE.MathUtils.damp(group.position.z, home.z, 10, delta)
-    group.position.y = THREE.MathUtils.damp(group.position.y, home.y + (hovered ? 0.12 : 0), 12, delta)
+    group.position.x = THREE.MathUtils.damp(group.position.x, home.x, 12, delta)
+    group.position.z = THREE.MathUtils.damp(group.position.z, home.z, 12, delta)
+    group.position.y = THREE.MathUtils.damp(group.position.y, home.y + (hovered ? 0.125 : 0), 14, delta)
     group.rotation.x = 0
-    group.rotation.z = THREE.MathUtils.damp(group.rotation.z, 0, 12, delta)
-    group.rotation.y = THREE.MathUtils.damp(group.rotation.y, hovered ? 0.65 : 0, 12, delta)
+    group.rotation.z = THREE.MathUtils.damp(group.rotation.z, 0, 14, delta)
+    group.rotation.y = THREE.MathUtils.damp(group.rotation.y, hovered ? 0.65 : 0, 14, delta)
   })
 
   return (

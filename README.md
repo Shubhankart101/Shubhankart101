@@ -36,6 +36,13 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&duration=3000&pause=900&color=63B3ED&vCenter=true&width=720&height=30&lines=Cloud+delivery+that+works+in+the+real+world.;Infrastructure+as+Code+%7C+CI%2FCD+%7C+Agentic+AI+%26+MCP.;Microsoft+Certified+Forward+Deployed+Engineer+%40+Wipro." alt="Typing animation" />
 </p>
 
+<p align="center">
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&role=fde"><img src="https://img.shields.io/badge/Microsoft_Certified_FDE-Wipro_Pioneer_Cohort-0078D4?style=flat-square&logo=microsoft&logoColor=white" alt="Microsoft Certified Forward Deployed Engineer — Wipro Pioneer Cohort" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#credentials"><img src="https://img.shields.io/badge/GH--300-GitHub_Copilot_Certified-1f6feb?style=flat-square&logo=githubcopilot&logoColor=white" alt="Microsoft Certified: GitHub Copilot (GH-300)" /></a>
+  <a href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab"><img src="https://img.shields.io/badge/FDE_Lab-Healthcare_Cloud_%26_AI-0f766e?style=flat-square&logo=microsoftazure&logoColor=white" alt="MSFDE Healthcare Reference Lab" /></a>
+  <a href="https://github.com/Shubhankart101/msfde-uc007-fs-lab"><img src="https://img.shields.io/badge/FDE_Lab-Financial_Services_Zero--Trust-7C3AED?style=flat-square&logo=terraform&logoColor=white" alt="MSFDE Financial Services Reference Lab" /></a>
+</p>
+
 **About me**
 
 - 💼 Technical Lead & **Microsoft Certified Forward Deployed Engineer** at **Wipro** *(previously **AAPC** and **Mindtree / Microsoft VSO Engineering Operations**)*
@@ -113,6 +120,19 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
   <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=telemetry"><img src="https://img.shields.io/badge/Under_the_Hood-Platform_Telemetry-0b6f6f?style=flat-square" alt="Boot straight into Platform Telemetry" /></a>
 </p>
 
+### 🌦️ Live 3D Scene Presets (Time of Day × Weather × Audio)
+
+*Jump straight into any real-time 3D desk atmosphere, animated office shift, weather system, or Legacy Studio state in one click:*
+
+| Scene Preset | Time &amp; Weather | Shift, Lighting &amp; CC0 Audio | 1-Click Launch |
+| :--- | :--- | :--- | :--- |
+| **Daytime Bustling Office** | `Day` · `Clear` | Animated 3D office coworkers, crisp daylight skyline, 80s Office CC0 floor/typing/printer audio | [![Launch Day Office](https://img.shields.io/badge/☀️_Day_Office-Clear_Day-0078D4?style=for-the-badge)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=day&weather=clear) |
+| **Rainy Evening Dusk** | `Dusk` · `Rain` | Crimson Manhattan sunset, warm desk lamp, recorded CC0 rain ambience + mainframe hum | [![Launch Dusk Rain](https://img.shields.io/badge/🌆_Dusk_Rain-Evening_Shift-7C3AED?style=for-the-badge)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=dusk&weather=rain) |
+| **Monsoon Night Shift + Outage** | `Night` · `Storm` | Late-night lightning flashes, storm rain audio, IBM ES-1840 Mainframe outage drill console booted | [![Launch Night Storm + ES-1840 Drill](https://img.shields.io/badge/⛈️_Night_Storm-ES--1840_Drill-b3201b?style=for-the-badge)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=storm&app=mainframe) |
+| **Winter Snow + Sputnik CRT** | `Night` · `Snow` | Sub-zero snowfall outside the glass + press `I` for 3D wireframe Sputnik **ЭВМ «СОЮЗ-1989»** screensaver | [![Launch Winter Snow + Screensaver](https://img.shields.io/badge/❄️_Winter_Snow-Sputnik_CRT-0b6f6f?style=for-the-badge)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=snow) |
+| **Real-World CC0 Audio Mixer** | `Any` · `Studio` | Multi-layer mixer for real recorded CC0 HVAC, mainframe fan, keyboards, printer &amp; night rain | [![Launch Real Audio Mixer](https://img.shields.io/badge/🎧_Real_Audio-CC0_Mixer-1DB954?style=for-the-badge)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=audio) |
+| **Forward Deployed Spotlight** | `Legacy` · `Studio` | Legacy Atmosphere Studio, 5 Enterprise Case Studies, FDE Reference Labs &amp; 17 credentials | [![Launch FDE Spotlight](https://img.shields.io/badge/🚀_FDE_Spotlight-Wipro_Pioneer-1f6feb?style=for-the-badge)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&role=fde) |
+
 <p align="center">
   <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/">
     <img width="100%" src="assets/desk-map.svg" alt="Interactive map of clickable props and System 7 secrets inside the 3D portfolio" />
@@ -151,11 +171,13 @@ kubectl get pods         # inspect simulated workloads
 open DevTrack            # fly the floppy disk physically into drive A:
 ```
 
-- **View Menu Themes & Soviet Screensaver:** Switch System 7 live between **Classic Teal**, **Green UNIX**, and **Amber CRT**, or press `I` / wait idle for the animated **ЭВМ «СОЮЗ-1989»** Soviet vector CRT screensaver.
-- **IBM ES-1840 Mainframe Server:** Physical 3D tower with spinning magnetic tape reels & live LEDs simulating **6 interactive livesite outage scenarios** (`AKS OOM`, `Terraform Drift`, `TLS Cert Expired`, `CoreDNS Loop`, `PG Pool Storm`, `RAG Loop Guard`).
-- **Late-80s / Early-90s Office Background Loop (`80s Office` / `Mix`):** Interactive multi-layer field-recorded audio engine blending real office ambience loops, vintage mainframe fan hum, mechanical typing, and paper printer feeds (plus Night Rain).
+- **Upgraded Soviet CRT Boot, POST & Logoff Sequence:** Full CRT hardware POST diagnostics on startup, *Kalinka* boot &amp; *Anthem* logoff sequence with accessible `Skip` controls before entering the 3D cubicle.
+- **3D Wireframe Sputnik Screensaver & Themes:** Switch System 7 live between **Classic Teal**, **Green UNIX**, and **Amber CRT**, or press `I` / wait idle for the animated **ЭВМ «СОЮЗ-1989»** 3D wireframe Sputnik orbit &amp; constructivist telemetry CRT screensaver.
+- **Animated 3D Office Coworkers & Dynamic Day / Dusk / Night Lighting:** Watch animated 3D office coworkers across the floor outside the cubicle while skyline lighting shifts dynamically across **Day**, **Dusk**, and **Night** (with desk lamp &amp; monitor contrast, overrideable via `?time=day|dusk|night`).
+- **Live Weather (`Rain`, `Storm`, `Snow`) + Adaptive CC0 Field-Recorded Audio:** Window weather visuals (`?weather=clear|rain|storm|snow`) paired with an interactive multi-layer **Office Audio Mixer (`80s Office` / `Mix`)** blending real CC0 field-recorded office ambience, mainframe fan hum, mechanical typing, paper printer feeds, and night rain.
+- **IBM ES-1840 Mainframe Server:** Physical 3D tower with spinning magnetic tape reels &amp; live LEDs simulating **6 interactive livesite outage scenarios** (`AKS OOM`, `Terraform Drift`, `TLS Cert Expired`, `CoreDNS Loop`, `PG Pool Storm`, `RAG Loop Guard`).
 - **Built-in Apps:** **Mainframe ES-1840**, **Office Audio Mixer**, **Pixel Paint** (16×16 sketchpad with PNG export), **Calculator**, **Activity Monitor**, **Architecture Map**, **Platform Telemetry**, **Desk Guestbook**, **Execution Trace Stepper**, and **Trash** cleanup Easter egg.
-- **Legacy View (`?classic=1`):** Responsive **Interactive Architecture Map**, **Live Execution Trace Stepper**, **Outage Triage Simulator**, **`Ctrl+K` "Ask My Work" Concierge**, **Meta-Ops Telemetry**, and **Guestbook** (mobile & desktop verified via Playwright).
+- **Legacy View (`?classic=1`):** Features the **3D Desk Simulation &amp; Atmosphere Studio** inline previewer, **5 Enterprise Case Studies** (*U.S. Bank GenAI Ansible Generator*, *U.S. Bank Ansible Shared Roles*, *Aberdeen Standard 24+ apps*, *Microsoft VSO 24x7 Ops*, and *Microsoft Certified FDE Reference Labs*), **Interactive Architecture Map**, **Execution Trace Stepper**, **Outage Triage Simulator**, **`Ctrl+K` "Ask My Work" Concierge**, **Meta-Ops Telemetry**, and **Guestbook** (mobile &amp; desktop verified via Playwright).
 
 </details>
 
@@ -580,7 +602,8 @@ flowchart LR
 <details>
 <summary><strong>🎯 Current Direction, Industry Focus &amp; DevOps Delivery Cycle</strong></summary>
 
-- **Forward Deployed Engineering Milestone:** Completed the **Microsoft Certified Forward Deployed Engineering Program**, becoming one of the first **Microsoft Certified Forward Deployed Engineers** at **Wipro**—pairing Azure &amp; Agentic AI / MCP engineering with customer-facing implementation, Level 3 troubleshooting, and operational readiness.
+- **Forward Deployed Engineering Milestone:** Completed the **Microsoft Certified Forward Deployed Engineering Program**, becoming one of the first **Microsoft Certified Forward Deployed Engineers** at **Wipro**—pairing Azure, **GH-300: GitHub Copilot**, &amp; Agentic AI / MCP engineering ([`msfde-uc004-healthcare-lab`](https://github.com/Shubhankart101/msfde-uc004-healthcare-lab) · [`msfde-uc007-fs-lab`](https://github.com/Shubhankart101/msfde-uc007-fs-lab)) with customer-facing implementation, Level 3 troubleshooting (`25%` faster resolution), and GenAI Ansible automation (`60%` less manual scripting).
+- **Enterprise Delivery Scope:** *U.S. Bank GenAI Ansible Generator (18m)* · *U.S. Bank Ansible Shared Roles (20m)* · *Aberdeen Standard Investments (24+ apps)* · *Microsoft VSO 24x7 Engineering Ops* · *Microsoft Certified FDE Reference Labs*.
 - **Industries:** BFSI (Banking, Financial Services & Insurance), Healthcare, and Technology.
 
 <p align="center">

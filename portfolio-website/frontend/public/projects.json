@@ -220,6 +220,28 @@
     "demo_url": ""
   },
   {
+    "title": "msfde-uc004-healthcare-lab",
+    "slug": "msfde-uc004-healthcare-lab",
+    "category": "Platform",
+    "summary": "Microsoft Certified FDE Healthcare cloud & Agentic AI reference architecture lab.",
+    "description": "Microsoft Forward Deployed Engineering (MSFDE) customer reference implementation for regulated healthcare cloud workloads on Azure, pairing modular Terraform landing zones, Key Vault & RBAC isolation, and grounded Agentic AI triage workflows.",
+    "stack": ["Azure", "Microsoft FDE", "Terraform", "Agentic AI", "RAG"],
+    "repo_url": "https://github.com/Shubhankart101/msfde-uc004-healthcare-lab",
+    "demo_url": "",
+    "featured_order": 38
+  },
+  {
+    "title": "msfde-uc007-fs-lab",
+    "slug": "msfde-uc007-fs-lab",
+    "category": "DevOps",
+    "summary": "Microsoft Certified FDE Financial Services zero-trust Azure & GenAI reference lab.",
+    "description": "Microsoft Forward Deployed Engineering (MSFDE) BFSI reference architecture pairing zero-trust Azure networking, Terraform compliance guardrails, CI/CD evaluation gates, and bounded multi-agent orchestration.",
+    "stack": ["Azure", "Microsoft FDE", "Terraform", "CI/CD", "LangGraph"],
+    "repo_url": "https://github.com/Shubhankart101/msfde-uc007-fs-lab",
+    "demo_url": "",
+    "featured_order": 39
+  },
+  {
     "title": "NovaNotebook",
     "slug": "NovaNotebook",
     "category": "Product",

@@ -11,7 +11,7 @@ import { Radio } from './Radio.jsx'
 import { useSpotifyRadio } from './useSpotifyRadio.js'
 import { Cube, Headphones, Lamp, Lights, Mainframe, Mug, Phone, Room, Shelf } from './Room.jsx'
 import { getIncidentScenario, INCIDENT_SCENARIOS } from './incidents.js'
-import { GOLDEN_DISK_PROJECT, hasAllSecrets, readUnlockedSecrets, unlockSecret } from './secrets.js'
+import { GOLDEN_DISK_PROJECT, hasAllSecrets, readUnlockedSecrets, resolveTimePeriod, TIME_MODES, unlockSecret, WEATHER_MODES } from './secrets.js'
 import { sound } from './sound.js'
 import { SovietScreensaver } from './SovietScreensaver.jsx'
 import { about } from './content.js'
@@ -71,6 +71,23 @@ const HINTS = {
   mainframe: 'Click the front CRT screen to open the 6-scenario simulator or inject an outage below',
 }
 
+function readInitialEnv() {
+  const fallback = sound.getEnvironment?.() || { timeMode: 'auto', weather: 'clear' }
+  if (typeof window === 'undefined') {
+    return { timeMode: fallback.timeMode || 'auto', weather: fallback.weather || 'clear' }
+  }
+  try {
+    const params = new URLSearchParams(window.location.search)
+    const rawTime = params.get('time')?.toLowerCase()
+    const rawWeather = params.get('weather')?.toLowerCase()
+    const timeMode = rawTime && TIME_MODES.includes(rawTime) ? rawTime : (fallback.timeMode || 'auto')
+    const weather = rawWeather && WEATHER_MODES.includes(rawWeather) ? rawWeather : (fallback.weather || 'clear')
+    return { timeMode, weather }
+  } catch {
+    return { timeMode: fallback.timeMode || 'auto', weather: fallback.weather || 'clear' }
+  }
+}
+
 function CameraRig({ spotId, mode }) {
   const { camera, size, invalidate, pointer } = useThree()
   const goalPosition = useMemo(() => new THREE.Vector3(), [])
@@ -80,13 +97,13 @@ function CameraRig({ spotId, mode }) {
 
   useEffect(() => { invalidate() }, [spotId, size.width, size.height, invalidate])
 
-  useFrame((_, rawDelta) => {
+  useFrame(({ clock }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05)
     const rawAspect = size.width / Math.max(1, size.height)
     const typingInDesk = size.width <= 768 && typeof document !== 'undefined' && document.activeElement?.matches?.('input, textarea, select')
     if (!typingInDesk || stableAspect.current === null) stableAspect.current = rawAspect
     const aspect = stableAspect.current
-    if (stepCameraRig(camera, target.current, goalPosition, goalTarget, spotId, mode, aspect, pointer, delta)) {
+    if (stepCameraRig(camera, target.current, goalPosition, goalTarget, spotId, mode, aspect, pointer, delta, clock.elapsedTime)) {
       invalidate()
     }
   })
@@ -246,6 +263,10 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const [stack, dispatch] = useReducer(focusReducer, initialApp || initialProject ? ['desk', 'mac'] : ['desk'])
   const [hovered, setHoveredState] = useState(null)
   const [lampOn, setLampOn] = useState(true)
+  const [env, setEnv] = useState(() => {
+    const init = readInitialEnv()
+    return { timeMode: init.timeMode, timePeriod: resolveTimePeriod(init.timeMode), weather: init.weather }
+  })
   const [muted, setMuted] = useState(sound.isMuted())
   const [ambienceOn, setAmbienceOn] = useState(sound.isAmbienceOn())
   const [ambienceMode, setAmbienceMode] = useState(() => sound.getAmbienceMode?.() || 'off')
@@ -284,6 +305,18 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   }, [])
   useEffect(() => clearTimers, [clearTimers])
   useEffect(() => sound.subscribe(setMuted), [])
+  useEffect(() => {
+    const init = readInitialEnv()
+    sound.setEnvironment?.({ timeMode: init.timeMode, weather: init.weather })
+    return sound.subscribeEnvironment?.((nextEnv) => setEnv(nextEnv))
+  }, [])
+  useEffect(() => {
+    if (env.timeMode !== 'auto') return undefined
+    const timer = window.setInterval(() => {
+      sound.setEnvironment?.({ timeMode: 'auto' })
+    }, 60000)
+    return () => window.clearInterval(timer)
+  }, [env.timeMode])
   useEffect(() => sound.subscribeAmbience((val) => {
     setAmbienceOn(val)
     setAmbienceMode(sound.getAmbienceMode?.() || (val ? 'office' : 'off'))
@@ -381,6 +414,16 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     setLampOn((value) => !value)
     handleUnlockSecret('lamp')
   }, [handleUnlockSecret])
+
+  const changeTimeMode = useCallback((nextTime) => {
+    sound.click?.()
+    sound.setEnvironment?.({ timeMode: nextTime })
+  }, [])
+
+  const changeWeather = useCallback((nextWeather) => {
+    sound.click?.()
+    sound.setEnvironment?.({ weather: nextWeather })
+  }, [])
 
   const toggleMute = useCallback(() => {
     sound.setMuted(!sound.isMuted())
@@ -503,6 +546,11 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     back,
     lampOn,
     toggleLamp,
+    timeMode: env.timeMode,
+    timePeriod: env.timePeriod,
+    weather: env.weather,
+    setTimeMode: changeTimeMode,
+    setWeather: changeWeather,
     muted,
     toggleMute,
     projects,
@@ -526,7 +574,8 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     resolveIncident,
   }), [
     mode, spotId, top, activeHovered, setHovered, clearHovered, back,
-    lampOn, toggleLamp, muted, toggleMute, projects, profile, resumeUrl,
+    lampOn, toggleLamp, env.timeMode, env.timePeriod, env.weather, changeTimeMode, changeWeather,
+    muted, toggleMute, projects, profile, resumeUrl,
     browserSlug, flying, insertDisk, cart, insertCart, macRequest, openApp,
     radioState, setEscapeHandler, setCrtControl, unlockedSecrets, handleUnlockSecret,
     incident, triggerIncident, resolveIncident,
@@ -560,36 +609,68 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
 
       {mode === 'explore' && (
         <div className="hud">
-          <div className="hud-top">
-            {onExitExplore && <button type="button" className="hud-btn" onClick={exitExplore}>← Back to site</button>}
-            <ol className="hud-crumbs" aria-label="Where you are">
-              {stack.map((id) => <li key={id}>{SPOTS[id].label}</li>)}
-            </ol>
-            <div className="hud-right">
-              {onOpenClassic && (
-                <button type="button" className="hud-btn hud-view-switch" onClick={() => { resetExploreActivity(); sound.back(); onOpenClassic() }} aria-label="Switch to legacy view">
-                  ← Legacy view
+          <div className="hud-header">
+            <div className="hud-top">
+              {onExitExplore && <button type="button" className="hud-btn" onClick={exitExplore}>← Back to site</button>}
+              <ol className="hud-crumbs" aria-label="Where you are">
+                {stack.map((id) => <li key={id}>{SPOTS[id].label}</li>)}
+              </ol>
+              <div className="hud-right">
+                {onOpenClassic && (
+                  <button type="button" className="hud-btn hud-view-switch" onClick={() => { resetExploreActivity(); sound.back(); onOpenClassic() }} aria-label="Switch to legacy view">
+                    ← Legacy view
+                  </button>
+                )}
+                <button type="button" className="hud-btn" onClick={back} disabled={stack.length < 2}>Back<span className="hud-btn-kbd"> · Esc</span></button>
+                <button type="button" className="hud-btn" aria-pressed={!muted} onClick={toggleMute}>{muted ? 'Sound off' : 'Sound on'}</button>
+                <button type="button" className="hud-btn" aria-pressed={ambienceOn} onClick={toggleAmbience}>
+                  {ambienceOn ? (ambienceMode === 'rain' ? 'Rain on' : '80s Office on') : '80s Office off'}
                 </button>
-              )}
-              <button type="button" className="hud-btn" onClick={back} disabled={stack.length < 2}>Back<span className="hud-btn-kbd"> · Esc</span></button>
-              <button type="button" className="hud-btn" aria-pressed={!muted} onClick={toggleMute}>{muted ? 'Sound off' : 'Sound on'}</button>
-              <button type="button" className="hud-btn" aria-pressed={ambienceOn} onClick={toggleAmbience}>
-                {ambienceOn ? (ambienceMode === 'rain' ? 'Rain on' : '80s Office on') : '80s Office off'}
-              </button>
-              <button type="button" className="hud-btn" onClick={() => openApp('audio')} aria-label="Open 80s office audio mixer">Mix</button>
-              <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
-              <button type="button" className="hud-btn" onClick={() => openApp('monitor')} aria-label="Desk secrets progress">★ {unlockedSecrets.length}/5</button>
-              <button
-                type="button"
-                className={`hud-btn${incident.active ? ' is-alert' : ''}`}
-                onClick={() => {
-                  if (!incident.active) triggerIncident()
-                  openApp('mainframe')
-                }}
-              >
-                {incident.active ? '🔴 Active Outage' : 'Mainframe Drill'}
-              </button>
-              {onLogOff && <button type="button" className="hud-btn" onClick={() => { resetExploreActivity(); sound.back(); onLogOff() }}>Log off</button>}
+                <button type="button" className="hud-btn" onClick={() => openApp('audio')} aria-label="Open 80s office audio mixer">Mix</button>
+                <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
+                <button type="button" className="hud-btn" onClick={() => openApp('monitor')} aria-label="Desk secrets progress">★ {unlockedSecrets.length}/5</button>
+                <button
+                  type="button"
+                  className={`hud-btn${incident.active ? ' is-alert' : ''}`}
+                  onClick={() => {
+                    if (!incident.active) triggerIncident()
+                    openApp('mainframe')
+                  }}
+                >
+                  {incident.active ? '🔴 Active Outage' : 'Mainframe Drill'}
+                </button>
+                {onLogOff && <button type="button" className="hud-btn" onClick={() => { resetExploreActivity(); sound.back(); onLogOff() }}>Log off</button>}
+              </div>
+            </div>
+            <div className="hud-env" role="region" aria-label="Office time and weather">
+              <div className="hud-env-group" role="group" aria-label="Time of day">
+                <span className="hud-env-label">Time</span>
+                {TIME_MODES.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`hud-env-pill${env.timeMode === id ? ' is-active' : ''}`}
+                    aria-pressed={env.timeMode === id}
+                    onClick={() => changeTimeMode(id)}
+                  >
+                    {id === 'auto' ? 'Auto' : id.charAt(0).toUpperCase() + id.slice(1)}
+                  </button>
+                ))}
+              </div>
+              <div className="hud-env-group" role="group" aria-label="Weather">
+                <span className="hud-env-label">Weather</span>
+                {WEATHER_MODES.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`hud-env-pill${env.weather === id ? ' is-active' : ''}`}
+                    aria-pressed={env.weather === id}
+                    onClick={() => changeWeather(id)}
+                  >
+                    {id.charAt(0).toUpperCase() + id.slice(1)}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
           <nav className={`hud-index${isIndexOpen ? ' is-open' : ''}`} aria-label="Desk index">

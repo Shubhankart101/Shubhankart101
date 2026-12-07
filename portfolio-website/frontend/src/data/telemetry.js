@@ -7,10 +7,18 @@ export const TERRAFORM_RESOURCES = [
 
 export const PLATFORM_PIPELINES = [
   { id: 'swa', label: 'Azure SWA Deploy', file: 'deploy-azure-static-web-app.yml', summary: 'Vitest + Vite bundle + Functions sync -> Azure Edge' },
-  { id: 'e2e', label: 'Playwright Smoke E2E', file: 'e2e-smoke.yml', summary: 'Headless Chromium + SwiftShader WebGL mobile & desktop assertions' },
+  { id: 'e2e', label: 'Playwright Smoke E2E', file: 'e2e-smoke.yml', summary: 'Headless Chromium + SwiftShader WebGL 3D desk, audio & Legacy view assertions' },
   { id: 'stats', label: 'Repo Stats & SVG Sync', file: 'update-repository-stats.yml', summary: 'Refreshes README tables, SVG insight cards & contributions.json' },
   { id: 'issueops', label: 'README IssueOps Bot', file: 'issueops-readme.yml', summary: 'Auto-updates Guestbook Wall, Poll tally & Concierge replies' },
 ]
+
+export const DESK_REALISM_CAPABILITIES = {
+  lightingModes: ['day', 'dusk', 'night'],
+  weatherStates: ['clear', 'rain', 'storm', 'snow'],
+  audioAssets: 7,
+  mainframeScenarios: 6,
+  screensaver: 'ЭВМ «СОЮЗ-1989» 3D Sputnik CRT',
+}
 
 export function getRuntimeSnapshot() {
   if (typeof window === 'undefined' || typeof performance === 'undefined') {

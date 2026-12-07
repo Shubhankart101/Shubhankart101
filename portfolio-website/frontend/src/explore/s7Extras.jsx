@@ -3,7 +3,7 @@ import { addGuestbookEntry, getGuestbook, getWorkflowHealth } from '../api'
 import { buildArchitectureGraph } from '../data/concierge'
 import { getRuntimeSnapshot, PLATFORM_PIPELINES, TERRAFORM_RESOURCES } from '../data/telemetry'
 import { getIncidentActionOutput, getIncidentScenario, INCIDENT_SCENARIOS } from './incidents'
-import { DESK_SECRETS } from './secrets'
+import { DESK_SECRETS, getEnvironmentProfile, TIME_MODES, WEATHER_MODES } from './secrets'
 import { sound } from './sound'
 
 const PAINT_PALETTE = ['#111111', '#ffffff', '#1d9b93', '#e2632b', '#ffd500', '#3b82f6', '#c8402f', '#5fb8b8']
@@ -520,10 +520,15 @@ export function AudioMixerApp() {
   const [layers, setLayers] = useState(() => sound.getAmbienceLayers?.() || { hvac: true, mainframe: true, keyboards: true, printer: true })
   const [volume, setVolume] = useState(() => sound.getAmbienceVolume?.() ?? 0.78)
   const [audioState, setAudioState] = useState(() => sound.getAudioState?.() || 'idle')
+  const [env, setEnv] = useState(() => sound.getEnvironment?.() || { timeMode: 'auto', timePeriod: 'day', weather: 'clear' })
 
   useEffect(() => sound.subscribeAmbience(() => {
     setMode(sound.getAmbienceMode?.() || 'off')
     setAudioState(sound.getAudioState?.() || 'idle')
+  }), [])
+
+  useEffect(() => sound.subscribeEnvironment?.((nextEnv) => {
+    setEnv(nextEnv)
   }), [])
 
   const syncMode = (nextMode) => {
@@ -545,6 +550,20 @@ export function AudioMixerApp() {
     sound.setAmbienceLayer?.(key, next)
     setLayers(sound.getAmbienceLayers?.() || { ...layers, [key]: next })
   }
+
+  const setTimeMode = (nextTime) => {
+    sound.unlock?.()
+    const next = sound.setEnvironment?.({ timeMode: nextTime })
+    if (next) setEnv(next)
+  }
+
+  const setWeather = (nextWeather) => {
+    sound.unlock?.()
+    const next = sound.setEnvironment?.({ weather: nextWeather })
+    if (next) setEnv(next)
+  }
+
+  const profile = getEnvironmentProfile(env.timePeriod, env.weather)
 
   return (
     <div className="s7-monitor">
@@ -575,6 +594,36 @@ export function AudioMixerApp() {
             {label}
           </button>
         ))}
+      </div>
+
+      <div className="s7-secrets-box">
+        <div className="s7-secrets-title">Shift &amp; Weather Atmosphere ({profile.crowd.shiftLabel})</div>
+        <div className="s7-mf-actions" role="group" aria-label="Shift time selector">
+          {TIME_MODES.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={`s7-btn ${env.timeMode === id ? 'is-active' : ''}`}
+              aria-pressed={env.timeMode === id}
+              onClick={() => setTimeMode(id)}
+            >
+              {id === 'auto' ? 'Auto' : id.charAt(0).toUpperCase() + id.slice(1)}
+            </button>
+          ))}
+        </div>
+        <div className="s7-mf-actions" style={{ marginTop: 4 }} role="group" aria-label="Weather selector">
+          {WEATHER_MODES.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={`s7-btn ${env.weather === id ? 'is-active' : ''}`}
+              aria-pressed={env.weather === id}
+              onClick={() => setWeather(id)}
+            >
+              {id.charAt(0).toUpperCase() + id.slice(1)}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="s7-secrets-box">

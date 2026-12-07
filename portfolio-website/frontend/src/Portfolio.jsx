@@ -13,8 +13,8 @@ import {
   X,
 } from 'lucide-react'
 import { apiBaseUrl, createContact, getPlatformStatus, getProfile, getProject, getProjects, hasConfiguredApi, hasContactEndpoint } from './api.js'
-import { about, buildCaseStudy, career, certifications } from './data/portfolioContent.js'
-import { parsePortfolioDeepLink, ROLE_SPOTLIGHTS } from './data/deepLinks.js'
+import { about, buildCaseStudy, career, certifications, enterpriseCaseStudies } from './data/portfolioContent.js'
+import { DESK_ATMOSPHERE_PRESETS, parsePortfolioDeepLink, ROLE_SPOTLIGHTS } from './data/deepLinks.js'
 import { ArchitectureMap } from './components/ArchitectureMap.jsx'
 import { GuestbookSection } from './components/GuestbookSection.jsx'
 import { MetaOpsDrawer } from './components/MetaOpsDrawer.jsx'
@@ -170,14 +170,22 @@ function ResumeDialog({ profile, resumeUrl, onClose, onCopyEmail }) {
             <h3>Experience</h3>
             <ul>
               {career.map((item) => (
-                <li key={item.year}><strong>{item.year} · {item.role} ({item.org}):</strong> {item.detail}</li>
+                <li key={item.year}><strong>{item.period || item.year} · {item.role} ({item.org}):</strong> {item.detail}</li>
               ))}
             </ul>
           </div>
           <div>
-            <h3>Selected Certifications</h3>
+            <h3>Enterprise Case Studies</h3>
             <ul>
-              {certifications.slice(0, 6).map((cert) => (
+              {enterpriseCaseStudies.map((cs) => (
+                <li key={cs.id}><strong>{cs.title} ({cs.duration}):</strong> {cs.metrics.join(' · ')}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3>Selected Certifications (17 Verified)</h3>
+            <ul>
+              {certifications.slice(0, 9).map((cert) => (
                 <li key={cert.name}>{cert.name} <span className="optional-label">{cert.valid}</span></li>
               ))}
             </ul>
@@ -196,9 +204,19 @@ function ResumeDialog({ profile, resumeUrl, onClose, onCopyEmail }) {
 
 export default function Portfolio() {
   const [deepLink] = useState(() => (
-    typeof window !== 'undefined' ? parsePortfolioDeepLink(window.location.search) : { spotlight: null, app: null, project: null, classic: false }
+    typeof window !== 'undefined'
+      ? parsePortfolioDeepLink(window.location.search)
+      : { spotlight: null, app: null, project: null, time: null, weather: null, classic: false }
   ))
   const [spotlight, setSpotlight] = useState(() => deepLink.spotlight)
+  const [deskPresetApp, setDeskPresetApp] = useState(() => deepLink.app)
+  const [selectedPresetId, setSelectedPresetId] = useState(() => {
+    const matched = DESK_ATMOSPHERE_PRESETS.find(
+      (item) => item.time === deepLink.time && item.weather === deepLink.weather,
+    )
+    return matched?.id || DESK_ATMOSPHERE_PRESETS[0].id
+  })
+  const [activeCaseId, setActiveCaseId] = useState(() => enterpriseCaseStudies[0].id)
   const [profile, setProfile] = useState(fallbackProfile)
   const [projects, setProjects] = useState([])
   const [query, setQuery] = useState(() => deepLink.spotlight?.searchQuery || '')
@@ -232,13 +250,28 @@ export default function Portfolio() {
   const deferredQuery = useDeferredValue(query)
   const canSubmitContact = hasContactEndpoint ?? hasConfiguredApi
 
-  function switchView(toClassic) {
+  const activePreset = DESK_ATMOSPHERE_PRESETS.find((item) => item.id === selectedPresetId) || DESK_ATMOSPHERE_PRESETS[0]
+  const activeCase = enterpriseCaseStudies.find((item) => item.id === activeCaseId) || enterpriseCaseStudies[0]
+
+  function switchView(toClassic, preset = null) {
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href)
-      if (toClassic) url.searchParams.set('classic', '1')
-      else url.searchParams.delete('classic')
+      if (toClassic) {
+        url.searchParams.set('classic', '1')
+      } else {
+        url.searchParams.delete('classic')
+        if (preset) {
+          url.searchParams.set('time', preset.time)
+          url.searchParams.set('weather', preset.weather)
+          if (preset.app) url.searchParams.set('app', preset.app)
+          else url.searchParams.delete('app')
+        }
+      }
       window.history.pushState({}, '', url)
       window.scrollTo?.({ top: 0, behavior: 'auto' })
+    }
+    if (!toClassic && preset) {
+      setDeskPresetApp(preset.app || null)
     }
     setClassicMode(toClassic)
     setExploring(false)
@@ -252,6 +285,14 @@ export default function Portfolio() {
     if (!toClassic) {
       try { window.sessionStorage?.setItem('desk-session-active', '1') } catch { /* ignore */ }
       setLoggedIn(true)
+    }
+  }
+
+  function launchDeskPreset(event, preset) {
+    setSelectedPresetId(preset.id)
+    if (webgl) {
+      event?.preventDefault?.()
+      switchView(false, preset)
     }
   }
 
@@ -422,7 +463,7 @@ export default function Portfolio() {
             projects={deskProjects}
             profile={profile}
             resumeUrl={resumeUrl}
-            initialApp={deepLink.app}
+            initialApp={deskPresetApp}
             initialProject={deepLink.project}
             onOpenClassic={() => switchView(true)}
             onLogOff={() => {
@@ -493,7 +534,56 @@ export default function Portfolio() {
               <div><dt>Experience</dt><dd>{profile.years_experience}+ yrs</dd></div>
               <div><dt>Deployments</dt><dd>{profile.deployment_improvement}% faster</dd></div>
               <div><dt>Incidents</dt><dd>{profile.incident_resolution_improvement}% faster</dd></div>
+              <div><dt>GenAI Scripting</dt><dd>60% less scripting</dd></div>
+              <div><dt>Credentials</dt><dd>17 credentials</dd></div>
             </dl>
+            <section className="atmosphere-studio mac-window" id="studio" data-title="3d-atmosphere-studio.sys" aria-labelledby="studio-heading">
+              <div className="studio-head">
+                <div>
+                  <p className="eyebrow">LIVE 3D REALISM · SIMULATION STUDIO</p>
+                  <h2 id="studio-heading">3D Desk Simulation &amp; Atmosphere Studio</h2>
+                </div>
+                <a
+                  className="button button-dark"
+                  href={activePreset.query}
+                  onClick={(event) => launchDeskPreset(event, activePreset)}
+                >
+                  Launch {activePreset.shortLabel} in 3D <ArrowUpRight size={15} />
+                </a>
+              </div>
+              <div className="studio-presets" role="group" aria-label="3D simulation atmosphere presets">
+                {DESK_ATMOSPHERE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={`workbench-pill${activePreset.id === preset.id ? ' is-active' : ''}`}
+                    aria-pressed={activePreset.id === preset.id}
+                    onClick={() => setSelectedPresetId(preset.id)}
+                  >
+                    {preset.title} ({preset.shortLabel})
+                  </button>
+                ))}
+              </div>
+              <dl className="studio-telemetry" aria-live="polite" aria-label="Selected 3D simulation state preview">
+                <div><dt>Shift Occupancy</dt><dd>{activePreset.occupancy}</dd></div>
+                <div><dt>Weather &amp; Audio Profile</dt><dd>{activePreset.audio}</dd></div>
+                <div><dt>Mainframe ES-1840</dt><dd>{activePreset.mainframe}</dd></div>
+                <div><dt>Lighting &amp; CRT Saver</dt><dd>{activePreset.lighting}</dd></div>
+              </dl>
+              <div className="studio-links" aria-label="Direct 3D scene deep links">
+                <span>1-Click 3D Links:</span>
+                {DESK_ATMOSPHERE_PRESETS.map((preset) => (
+                  <a
+                    key={preset.id}
+                    className="studio-link-pill"
+                    href={preset.query}
+                    onClick={(event) => launchDeskPreset(event, preset)}
+                  >
+                    {preset.shortLabel} ↗
+                  </a>
+                ))}
+              </div>
+            </section>
             <a className="scroll-cue" href="#work"><ArrowDown size={16} aria-hidden="true" /> Scroll to see the work</a>
           </div>
         </section>
@@ -555,23 +645,84 @@ export default function Portfolio() {
               <figure className="mac-window about-photo" data-title="shubhankar.pict">
                 <img src={`${import.meta.env.BASE_URL}profile-image.jpg`} alt="Portrait of Shubhankar Thapliyal" />
               </figure>
-              <p>Eight years across engineering, cloud operations, and delivery teams. I stay close to the people using the platform, from first deployment through production readiness.</p>
+              <p>{about.bio}</p>
               <div className="contact-copy-row">
                 <a className="text-link" href={profile.linkedin} target="_blank" rel="noreferrer">Connect on LinkedIn <ArrowUpRight size={16} /></a>
                 <button className="workbench-pill" type="button" onClick={() => setResumeOpen(true)}>Preview CV</button>
               </div>
             </div>
             <ol className="career-list mac-window" data-title="experience.log" aria-label="Experience, newest first">
-              <li><span className="career-date">2025 - NOW</span><div><h3>Technical Lead · Microsoft Certified FDE</h3><p>Wipro / Pioneer Microsoft Certified FDE cohort, enterprise Ansible roles, Terraform (35% faster), GitLab CI/CD &amp; GenAI</p></div><span className="career-arrow">01</span></li>
-              <li><span className="career-date">2021 - 2025</span><div><h3>DevOps Engineer</h3><p>AAPC / Azure DevOps, GitHub Actions, Terraform, Kubernetes &amp; cloud automation</p></div><span className="career-arrow">02</span></li>
-              <li><span className="career-date">2018 - 2021</span><div><h3>Engineer</h3><p>Mindtree / ITIL cloud ops, ASI Data Bridge &amp; Data Lab, Python/Shell &amp; SQL/MongoDB</p></div><span className="career-arrow">03</span></li>
-              <li><span className="career-date">EDUCATION &amp; INTERN</span><div><h3>M.A. (IGNOU 2025) · B.Tech (UPES 2017)</h3><p>Political Science &amp; Electronics foundations · Airtel 3G UMTS &amp; IDS internship</p></div><span className="career-arrow">04</span></li>
+              {career.map((item, idx) => (
+                <li key={item.year}>
+                  <span className="career-date">{item.period || item.year}</span>
+                  <div>
+                    <h3>{item.role} · {item.org}</h3>
+                    <p>{item.detail}</p>
+                    {item.metrics?.length > 0 && (
+                      <div className="career-metrics">
+                        {item.metrics.map((metric) => <span key={metric}>{metric}</span>)}
+                      </div>
+                    )}
+                  </div>
+                  <span className="career-arrow">{String(idx + 1).padStart(2, '0')}</span>
+                </li>
+              ))}
             </ol>
+          </div>
+          <div className="section-wrap case-studies-wrap">
+            <div className="case-studies-panel mac-window" data-title="enterprise-case-studies.log">
+              <div className="case-studies-head">
+                <div>
+                  <p className="eyebrow">ENTERPRISE DELIVERY · FIELD CASE STUDIES</p>
+                  <h3>Production Architecture &amp; Forward Deployed Outcomes</h3>
+                </div>
+                <div className="case-tabs" role="group" aria-label="Enterprise case studies">
+                  {enterpriseCaseStudies.map((cs) => (
+                    <button
+                      key={cs.id}
+                      type="button"
+                      className={`workbench-pill${activeCase.id === cs.id ? ' is-active' : ''}`}
+                      aria-pressed={activeCase.id === cs.id}
+                      onClick={() => setActiveCaseId(cs.id)}
+                    >
+                      {cs.tabLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="case-study-body" role="region" aria-label={activeCase.title} aria-live="polite">
+                <span className="arch-badge">{activeCase.duration}</span>
+                <h4>{activeCase.title}</h4>
+                <p>{activeCase.summary}</p>
+                <div className="case-study-footer">
+                  <div className="case-study-metrics">
+                    {activeCase.metrics.map((metric) => (
+                      <span key={metric} className="case-metric-pill">{metric}</span>
+                    ))}
+                  </div>
+                  {activeCase.repos?.length > 0 && (
+                    <div className="case-study-repos">
+                      {activeCase.repos.map((slug) => (
+                        <button
+                          key={slug}
+                          type="button"
+                          className="workbench-pill"
+                          onClick={() => setActiveProject(slug)}
+                        >
+                          Inspect {slug} ↗
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
         <CredentialsAndLab
           onNotify={showToast}
+          onOpenProject={(slug) => setActiveProject(slug)}
           onSelectSkill={(skill) => {
             applyProjectFilters(skill, 'All')
             showToast(`Filtered selected work by ${skill}`)
@@ -706,6 +857,7 @@ export default function Portfolio() {
         onOpenProject={(slug) => setActiveProject(slug)}
         onCopyEmail={() => copyToClipboard(profile.email, 'Email')}
         onOpenNewView={webgl ? () => switchView(false) : undefined}
+        onLaunchDeskPreset={(preset) => launchDeskPreset(null, preset)}
         onOpenMetaOps={() => setMetaOpsOpen(true)}
         onSelectSpotlight={(key) => {
           const picked = ROLE_SPOTLIGHTS[key] || null

@@ -3,7 +3,7 @@ import { Check, Copy, ShieldCheck, Terminal, Wrench } from 'lucide-react'
 import { certifications, runbooks, skillChips } from './data/portfolioContent.js'
 import { getIncidentScenario, runIncidentCommand } from './explore/incidents.js'
 
-export default function CredentialsAndLab({ onSelectSkill, onNotify }) {
+export default function CredentialsAndLab({ onSelectSkill, onOpenProject, onNotify }) {
   const [activeMode, setActiveMode] = useState('certs')
   const [certFilter, setCertFilter] = useState('all')
   const [activeRunbook, setActiveRunbook] = useState('drift')
@@ -90,6 +90,22 @@ export default function CredentialsAndLab({ onSelectSkill, onNotify }) {
               </button>
             ))}
           </div>
+          <div className="cert-banner" aria-label="Forward Deployed Engineering and GH-300 summary">
+            <div>
+              <strong>Wipro Pioneer Cohort · Microsoft Certified FDE · 5-Yr MCT</strong>
+              <span>17 Verified Credentials · Valid Through 2028 · Healthcare &amp; FS Reference Blueprints</span>
+            </div>
+            {onOpenProject && (
+              <div className="cert-banner-actions">
+                <button type="button" className="workbench-pill" onClick={() => onOpenProject('msfde-uc004-healthcare-lab')}>
+                  Inspect Healthcare Lab ↗
+                </button>
+                <button type="button" className="workbench-pill" onClick={() => onOpenProject('msfde-uc007-fs-lab')}>
+                  Inspect Financial Services Lab ↗
+                </button>
+              </div>
+            )}
+          </div>
           <div className="cert-grid">
             {visibleCerts.map((cert) => (
               <article className="cert-card" key={cert.name}>
@@ -129,7 +145,10 @@ export default function CredentialsAndLab({ onSelectSkill, onNotify }) {
                 type="button"
                 className={`workbench-pill${selectedRunbook.id === rb.id ? ' is-active' : ''}`}
                 aria-pressed={selectedRunbook.id === rb.id}
-                onClick={() => setActiveRunbook(rb.id)}
+                onClick={() => {
+                  setActiveRunbook(rb.id)
+                  setDrillStage('idle')
+                }}
               >
                 {rb.label}
               </button>
@@ -179,10 +198,19 @@ export default function CredentialsAndLab({ onSelectSkill, onNotify }) {
                 </div>
               </div>
               {drillStage !== 'idle' && (() => {
-                const scenarioId = selectedRunbook.id === 'drift' ? 'tf-drift' : 'aks-oom'
+                const scenarioId = selectedRunbook.id === 'drift'
+                  ? 'tf-drift'
+                  : selectedRunbook.id === 'rag'
+                    ? 'rag-loop'
+                    : 'aks-oom'
                 const scenario = getIncidentScenario(scenarioId)
+                const inspectCmd = scenarioId === 'tf-drift'
+                  ? 'terraform plan'
+                  : scenarioId === 'rag-loop'
+                    ? 'inspect'
+                    : 'kubectl describe'
                 const lines = drillStage === 'diagnosed'
-                  ? runIncidentCommand(scenarioId === 'tf-drift' ? 'terraform plan' : 'kubectl describe', scenarioId)?.lines
+                  ? runIncidentCommand(inspectCmd, scenarioId)?.lines
                   : drillStage === 'resolved'
                     ? [scenario.resolvedMessage]
                     : [scenario.title, scenario.symptom]

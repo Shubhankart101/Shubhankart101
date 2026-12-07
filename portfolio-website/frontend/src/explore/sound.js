@@ -55,6 +55,25 @@ const AMBIENT_TRACKS = {
   keyboards: { src: '/audio/office-floor.mp3', weight: 0.46, mode: 'office' },
   printer: { src: '/audio/office-printer.mp3', weight: 0.34, mode: 'office' },
   rain: { src: '/audio/rain-ambience.mp3', weight: 0.8, mode: 'rain' },
+  // Outside-the-window scene beds, sourced from CC0 recordings (see public/audio/CREDITS.md).
+  traffic: { src: '/audio/ambience-traffic.mp3', weight: 0.2, mode: 'scene' },
+  birds: { src: '/audio/ambience-birds.mp3', weight: 0.3, mode: 'scene' },
+  crickets: { src: '/audio/ambience-crickets.mp3', weight: 0.3, mode: 'scene' },
+  wind: { src: '/audio/ambience-wind.mp3', weight: 0.35, mode: 'scene' },
+  thunder: { src: '/audio/ambience-thunder.mp3', weight: 0.4, mode: 'scene' },
+}
+
+// Which outdoor bed plays for a given time of day and weather (office mode only).
+export function getSceneLayerWeight(key, timePeriod, weather) {
+  const wet = weather === 'rain' || weather === 'storm'
+  switch (key) {
+    case 'traffic': return timePeriod === 'night' ? 0.08 : wet ? 0.1 : timePeriod === 'dusk' ? 0.2 : 0.16
+    case 'birds': return timePeriod === 'morning' && !wet && weather !== 'snow' ? 0.3 : 0
+    case 'crickets': return timePeriod === 'night' && !wet && weather !== 'snow' ? 0.28 : 0
+    case 'wind': return weather === 'snow' ? 0.4 : weather === 'storm' ? 0.3 : 0
+    case 'thunder': return weather === 'storm' ? 0.4 : 0
+    default: return 0
+  }
 }
 
 const CUE_TRACKS = {
@@ -219,6 +238,10 @@ function computeLayerVolume(key, spec) {
     const rainMix = envWeather === 'storm' ? 0.78 : 0.52
     return Math.max(0, Math.min(1, rainMix * ambientVolume))
   }
+  if (spec.mode === 'scene') {
+    if (ambientMode !== 'office') return 0
+    return Math.max(0, Math.min(1, getSceneLayerWeight(key, envTimePeriod, envWeather) * ambientVolume))
+  }
   if (!ambientLayers[key]) return 0
   const periodWeights = TIME_LAYER_WEIGHTS[envTimePeriod] || TIME_LAYER_WEIGHTS.day
   const weight = periodWeights[key] ?? spec.weight
@@ -294,8 +317,7 @@ function syncAmbientAudio({ smooth = false } = {}) {
     Object.entries(AMBIENT_TRACKS).forEach(([key, spec]) => {
       const el = new window.Audio(spec.src)
       el.loop = true
-      el.preload = 'auto'
-      el.volume = computeLayerVolume(key, spec)
+      el.preload = spec.mode === 'scene' ? 'none' : 'auto'
       ambientElements.set(key, el)
     })
   }
@@ -574,6 +596,11 @@ export const sound = {
       keyboards: computeLayerVolume('keyboards', AMBIENT_TRACKS.keyboards),
       printer: computeLayerVolume('printer', AMBIENT_TRACKS.printer),
       rain: computeLayerVolume('rain', AMBIENT_TRACKS.rain),
+      traffic: computeLayerVolume('traffic', AMBIENT_TRACKS.traffic),
+      birds: computeLayerVolume('birds', AMBIENT_TRACKS.birds),
+      crickets: computeLayerVolume('crickets', AMBIENT_TRACKS.crickets),
+      wind: computeLayerVolume('wind', AMBIENT_TRACKS.wind),
+      thunder: computeLayerVolume('thunder', AMBIENT_TRACKS.thunder),
     }
   },
   subscribeEnvironment(listener) {

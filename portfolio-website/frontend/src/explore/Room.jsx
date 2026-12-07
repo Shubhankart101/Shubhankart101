@@ -17,6 +17,7 @@ import { getEnvironmentProfile, getIstClockParts, resolveTimePeriod } from './se
 import { sound } from './sound.js'
 import { detectQualityTier, prefersReducedMotion, useSkylineFx } from './scenePrefs.js'
 import { lampFlicker } from './motion.js'
+import { getPhoneLcdContent } from './phoneLcd.js'
 import { generateSkylineLayout } from './skyline.js'
 
 const WOOD = '#a8763f'
@@ -1758,37 +1759,21 @@ export function DeskCalendarAndClock() {
 }
 
 function drawPhoneLcd(ctx, w, h, incident, timeShort, ringing = false) {
-  if (ringing) {
-    ctx.fillStyle = '#3a2a05'
-    ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = '#ffcf4a'
-    ctx.lineWidth = 3
-    ctx.strokeRect(2, 2, w - 4, h - 4)
-    ctx.fillStyle = '#ffe08a'
-    ctx.font = `700 13px ${MONO_FONT}`
-    ctx.fillText(`EXT 4207 · ${timeShort} IST`, 10, 22)
-    ctx.fillStyle = '#ffffff'
-    ctx.font = `700 17px ${PIXEL_FONT}`
-    ctx.fillText('INCOMING CALL', 10, 48)
-    ctx.fillStyle = '#ffe08a'
-    ctx.font = `600 11px ${MONO_FONT}`
-    ctx.fillText('Click the phone to answer', 10, 68)
-    return
-  }
-  ctx.fillStyle = incident?.active ? '#2b0d0c' : '#0b2232'
+  const lcd = getPhoneLcdContent(incident, timeShort, ringing)
+  ctx.fillStyle = lcd.bg
   ctx.fillRect(0, 0, w, h)
-  ctx.strokeStyle = incident?.active ? '#ff594a' : '#2f7296'
+  ctx.strokeStyle = lcd.border
   ctx.lineWidth = 3
   ctx.strokeRect(2, 2, w - 4, h - 4)
-  ctx.fillStyle = incident?.active ? '#ffb3aa' : '#8fdcff'
+  ctx.fillStyle = lcd.headerColor
   ctx.font = `700 13px ${MONO_FONT}`
-  ctx.fillText(incident?.active ? `PAGER ALERT · ${timeShort} IST` : `EXT 4207 · ${timeShort} IST`, 10, 22)
+  ctx.fillText(lcd.header, 10, 22)
   ctx.fillStyle = '#ffffff'
-  ctx.font = `700 15px ${PIXEL_FONT}`
-  ctx.fillText(incident?.active ? `SEV-1: ${(incident.scenarioId || '').toUpperCase()}` : 'LINE 1: READY', 10, 46)
-  ctx.fillStyle = incident?.active ? '#ffd6d2' : '#9ed7c9'
+  ctx.font = `700 ${ringing ? 17 : 15}px ${PIXEL_FONT}`
+  ctx.fillText(lcd.title, 10, ringing ? 48 : 46)
+  ctx.fillStyle = lcd.subtitleColor
   ctx.font = `600 11px ${MONO_FONT}`
-  ctx.fillText(incident?.active ? 'Answer -> MacTerminal' : 'Pickup -> Mail · Direct Dial', 10, 66)
+  ctx.fillText(lcd.subtitle, 10, ringing ? 68 : 66)
 }
 
 // Matte-black multi-line enterprise VoIP telephone situated cleanly on the right side of the desk.

@@ -1,154 +1,43 @@
-<svg width="1120" height="280" viewBox="0 0 1120 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="header-title header-desc">
-  <title id="header-title">Shubhankar Thapliyal — Microsoft Certified FDE · Azure DevOps &amp; Technical Lead</title>
-  <desc id="header-desc">Portfolio header banner for Shubhankar Thapliyal: Cloud platforms, IaC, Agentic AI &amp; interactive 3D Retro Desk with real-world weather and audio.</desc>
+<svg width="1000" height="320" viewBox="0 0 1000 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
+  <title id="t">Shubhankar Thapliyal - Technical Lead and Microsoft Certified Forward Deployed Engineer</title>
+  <desc id="d">Retro EVM-1989 CRT terminal banner: Azure DevOps, Terraform, Ansible and Agentic AI engineering from New Delhi.</desc>
   <defs>
-    <linearGradient id="bg-grad" x1="0" y1="0" x2="1120" y2="280" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0b1016"/>
-      <stop offset="52%" stop-color="#101824"/>
-      <stop offset="100%" stop-color="#13212f"/>
-    </linearGradient>
-    <linearGradient id="accent-bar" x1="0" y1="0" x2="1120" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#58d1c5"/>
-      <stop offset="48%" stop-color="#63b3ed"/>
-      <stop offset="100%" stop-color="#3fb950"/>
-    </linearGradient>
-    <linearGradient id="scan-beam" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#a5f3fc" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="name-glow" x1="56" y1="80" x2="620" y2="140" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="65%" stop-color="#e3f2ff"/>
-      <stop offset="100%" stop-color="#9ad0ff"/>
-    </linearGradient>
-    <linearGradient id="term-bg" x1="0" y1="0" x2="0" y2="212" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0c131d"/>
-      <stop offset="100%" stop-color="#070b10"/>
-    </linearGradient>
-    <radialGradient id="ambient-left" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(200 48) rotate(32) scale(460 220)">
-      <stop offset="0%" stop-color="#1f6feb" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#1f6feb" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="ambient-right" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(940 220) rotate(-25) scale(380 190)">
-      <stop offset="0%" stop-color="#2ea44f" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#2ea44f" stop-opacity="0"/>
-    </radialGradient>
-    <clipPath id="card-clip">
-      <rect x="1" y="1" width="1118" height="278" rx="16"/>
-    </clipPath>
-    <pattern id="subtle-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#30363d" stroke-width="0.55" stroke-opacity="0.34"/>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000000" opacity="0.28"/>
     </pattern>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="75%">
+      <stop offset="55%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.65"/>
+    </radialGradient>
+    <filter id="glow" x="-10%" y="-30%" width="120%" height="160%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="screen"><rect x="16" y="16" width="968" height="288" rx="14"/></clipPath>
   </defs>
-
-  <g clip-path="url(#card-clip)">
-    <rect x="1" y="1" width="1118" height="278" rx="16" fill="url(#bg-grad)"/>
-    <rect x="1" y="1" width="1118" height="278" fill="url(#subtle-grid)"/>
-    <rect x="1" y="1" width="1118" height="278" fill="url(#ambient-left)"/>
-    <rect x="1" y="1" width="1118" height="278" fill="url(#ambient-right)"/>
-    <rect x="1" y="1" width="1118" height="4" fill="url(#accent-bar)"/>
-    <rect x="-240" y="1" width="240" height="4" fill="url(#scan-beam)">
-      <animate attributeName="x" from="-240" to="1120" dur="5.5s" repeatCount="indefinite"/>
+  <rect width="1000" height="320" rx="22" fill="#1a1d16"/>
+  <rect x="6" y="6" width="988" height="308" rx="18" stroke="#f5c518" stroke-opacity="0.55" stroke-width="2"/>
+  <g clip-path="url(#screen)">
+    <rect x="16" y="16" width="968" height="288" fill="#070a06"/>
+    <rect x="16" y="16" width="968" height="38" fill="#b3201b"/>
+    <rect x="96" y="40" width="808" height="1.5" fill="#1f9c41" opacity="0.55"/><rect x="96" y="43" width="808" height="1.5" fill="#1f9c41" opacity="0.55"/><rect x="96" y="46" width="808" height="1.5" fill="#1f9c41" opacity="0.55"/><rect x="96" y="49" width="808" height="1.5" fill="#1f9c41" opacity="0.55"/>
+    <rect x="388" y="24" width="224" height="22" fill="#b3201b"/>
+    <text x="500" y="41" font-family="'Courier New', Courier, 'Lucida Console', monospace" font-size="16" font-weight="bold" fill="#f5c518" text-anchor="middle" >EVM-1989 TERMINAL</text>
+    <polygon points="48.0,23.0 50.9,31.0 59.4,31.3 52.8,36.5 55.1,44.7 48.0,40.0 40.9,44.7 43.2,36.5 36.6,31.3 45.1,31.0" fill="#f5c518"/>
+    <text x="952" y="41" font-family="'Courier New', Courier, 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#f5c518" text-anchor="end" >ЭВМ «СОЮЗ-1989»</text>
+        <text x="70" y="124" font-family="'Courier New', Courier, 'Lucida Console', monospace" font-size="54" font-weight="bold" fill="#33ff66" text-anchor="start" filter="url(#glow)">SHUBHANKAR</text>
+    <text x="70" y="178" font-family="'Courier New', Courier, 'Lucida Console', monospace" font-size="54" font-weight="bold" fill="#33ff66" text-anchor="start" filter="url(#glow)">THAPLIYAL</text>
+    <text x="70" y="216" font-family="'Courier New', Courier, 'Lucida Console', monospace" font-size="21" font-weight="bold" fill="#ffb000" text-anchor="start" >TECHNICAL LEAD :: MICROSOFT CERTIFIED FDE :: WIPRO</text>
+    <text x="70" y="244" font-family="'Courier New', Courier, 'Lucida Console', monospace" font-size="18" font-weight="normal" fill="#1f9c41" text-anchor="start" >AZURE / AWS / TERRAFORM / ANSIBLE / AGENTIC AI / MCP</text>
+    <text x="70" y="288" font-family="'Courier New', Courier, 'Lucida Console', monospace" font-size="20" font-weight="normal" fill="#33ff66" text-anchor="start" >C:\&gt; BOOT DESK.EXE</text>
+    <rect x="290" y="272" width="12" height="20" fill="#33ff66">
+      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1.1s" repeatCount="indefinite"/>
     </rect>
-    <!-- Crisp Corner Engineering Brackets -->
-    <path d="M 18 32 L 18 18 L 32 18" stroke="#58d1c5" stroke-width="1.5" stroke-opacity="0.55"/>
-    <path d="M 1088 18 L 1102 18 L 1102 32" stroke="#3fb950" stroke-width="1.5" stroke-opacity="0.55"/>
-    <path d="M 18 248 L 18 262 L 32 262" stroke="#30363d" stroke-width="1.5"/>
-    <path d="M 1088 262 L 1102 262 L 1102 248" stroke="#30363d" stroke-width="1.5"/>
+    <polygon points="900.0,136.0 915.3,179.0 960.9,180.2 924.7,208.0 937.6,251.8 900.0,226.0 862.4,251.8 875.3,208.0 839.1,180.2 884.7,179.0" fill="#b3201b" opacity="0.92"/>
+    <polygon points="900.0,160.0 909.4,187.1 938.0,187.6 915.2,204.9 923.5,232.4 900.0,216.0 876.5,232.4 884.8,204.9 862.0,187.6 890.6,187.1" fill="none" stroke="#f5c518" stroke-width="3"/>
+    <text x="900" y="290" font-family="'Courier New', Courier, 'Lucida Console', monospace" font-size="15" font-weight="bold" fill="#ffb000" text-anchor="middle" >MEM 640K OK</text>
+    <rect x="16" y="16" width="968" height="288" fill="url(#scan)"/>
+    <rect x="16" y="16" width="968" height="288" fill="url(#vignette)"/>
   </g>
-  <rect x="1" y="1" width="1118" height="278" rx="16" stroke="#2c3746" stroke-width="1.2"/>
-
-  <!-- Left Hero Column -->
-  <g transform="translate(56, 38)">
-    <!-- Role Eyebrow Pill -->
-    <rect x="0" y="0" width="548" height="30" rx="15" fill="#132131" stroke="#2b4c6f" stroke-width="1"/>
-    <circle cx="19" cy="15" r="7" fill="#58d1c5" fill-opacity="0.2">
-      <animate attributeName="r" values="4;8;4" dur="2.6s" repeatCount="indefinite"/>
-      <animate attributeName="fill-opacity" values="0.35;0.08;0.35" dur="2.6s" repeatCount="indefinite"/>
-    </circle>
-    <circle cx="19" cy="15" r="3.8" fill="#58d1c5"/>
-    <text x="33" y="19" fill="#8bd3ff" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.05">MICROSOFT CERTIFIED FDE · WIPRO PIONEER · TECHNICAL LEAD</text>
-
-    <!-- Display Name & Subtitle -->
-    <text x="0" y="88" fill="url(#name-glow)" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="45" font-weight="800" letter-spacing="-0.8">Shubhankar Thapliyal</text>
-    <text x="0" y="124" fill="#a8b3c0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="17.5" font-weight="500">Cloud platforms, IaC, Agentic AI &amp; interactive 3D retro systems.</text>
-
-    <!-- 3 Balanced Metric Chips (width sums to 606 -> clean 22px gutter before terminal) -->
-    <g transform="translate(0, 160)">
-      <rect x="0" y="0" width="192" height="36" rx="9" fill="#131922" stroke="#2a3542" stroke-width="1"/>
-      <rect x="10" y="9" width="18" height="18" rx="5" fill="#163026"/>
-      <path d="M 19 13 L 15 19 H 19 L 18 23 L 23 17 H 19 Z" fill="#3fb950"/>
-      <text x="35" y="22.5" fill="#e6edf3" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">8+ Yrs · 35% Faster</text>
-
-      <rect x="202" y="0" width="194" height="36" rx="9" fill="#131922" stroke="#2a3542" stroke-width="1"/>
-      <rect x="212" y="9" width="18" height="18" rx="5" fill="#142942"/>
-      <path d="M 216 14 L 220 18 L 216 22 M 221 22 H 226" stroke="#63b3ed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="237" y="22.5" fill="#e6edf3" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">GH-300 · Azure · IaC</text>
-
-      <rect x="406" y="0" width="200" height="36" rx="9" fill="#131922" stroke="#2a3542" stroke-width="1"/>
-      <rect x="416" y="9" width="18" height="18" rx="5" fill="#123035"/>
-      <circle cx="425" cy="18" r="4.5" stroke="#58d1c5" stroke-width="1.5"/>
-      <path d="M 425 13.5 V 22.5 M 420.5 18 H 429.5" stroke="#58d1c5" stroke-width="1.1"/>
-      <text x="441" y="22.5" fill="#e6edf3" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">17 Certs · 3D &amp; Audio</text>
-    </g>
-  </g>
-
-  <!-- Right Live Telemetry Terminal Card -->
-  <g transform="translate(684, 34)">
-    <rect x="0" y="0" width="382" height="212" rx="12" fill="url(#term-bg)" stroke="#2c3d4f" stroke-width="1.2"/>
-    <circle cx="20" cy="20" r="4.8" fill="#ff5f56"/>
-    <circle cx="36" cy="20" r="4.8" fill="#ffbd2e"/>
-    <circle cx="52" cy="20" r="4.8" fill="#27c93f"/>
-    <text x="70" y="24" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">fde-live.yml · prod-cluster</text>
-    <rect x="306" y="10" width="60" height="20" rx="10" fill="#112b20" stroke="#235c3d" stroke-width="1"/>
-    <text x="336" y="23.5" text-anchor="middle" fill="#56d364" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="700">99.98%</text>
-    <line x1="0" y1="38" x2="382" y2="38" stroke="#1b2633" stroke-width="1"/>
-
-    <text x="20" y="65" fill="#79c0ff" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">$ fde deploy --stack azure-aks,ai</text>
-    <text x="20" y="92" fill="#3fb950" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">✓ terraform + genai ansible (-60% ops)</text>
-    <text x="20" y="119" fill="#56d364" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">✓ gh-300 copilot · rag/mcp evals green</text>
-    <text x="20" y="146" fill="#58d1c5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">✓ 3d-desk: life · weather · real audio</text>
-    <rect x="318" y="135" width="7" height="14" rx="1" fill="#58d1c5">
-      <animate attributeName="opacity" values="1;1;0;0" dur="1.1s" repeatCount="indefinite"/>
-    </rect>
-
-    <line x1="0" y1="168" x2="382" y2="168" stroke="#1b2633" stroke-width="1"/>
-    <circle cx="22" cy="190" r="4" fill="#3fb950">
-      <animate attributeName="opacity" values="1;0.35;1" dur="2s" repeatCount="indefinite"/>
-    </circle>
-    <text x="34" y="194" fill="#a5d6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">SYSTEMS GREEN · NEW DELHI</text>
-
-    <!-- Animated 7-bar Telemetry Equalizer -->
-    <g transform="translate(294, 178)">
-      <rect x="0" y="12" width="5" height="10" rx="1.5" fill="#58d1c5">
-        <animate attributeName="height" values="10;18;8;10" dur="1.3s" repeatCount="indefinite"/>
-        <animate attributeName="y" values="12;4;14;12" dur="1.3s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="9" y="6" width="5" height="16" rx="1.5" fill="#63b3ed">
-        <animate attributeName="height" values="16;7;19;16" dur="1.1s" repeatCount="indefinite"/>
-        <animate attributeName="y" values="6;15;3;6" dur="1.1s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="18" y="9" width="5" height="13" rx="1.5" fill="#3fb950">
-        <animate attributeName="height" values="13;20;9;13" dur="1.5s" repeatCount="indefinite"/>
-        <animate attributeName="y" values="9;2;13;9" dur="1.5s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="27" y="4" width="5" height="18" rx="1.5" fill="#58d1c5">
-        <animate attributeName="height" values="18;9;15;18" dur="0.95s" repeatCount="indefinite"/>
-        <animate attributeName="y" values="4;13;7;4" dur="0.95s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="36" y="11" width="5" height="11" rx="1.5" fill="#63b3ed">
-        <animate attributeName="height" values="11;19;6;11" dur="1.25s" repeatCount="indefinite"/>
-        <animate attributeName="y" values="11;3;16;11" dur="1.25s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="45" y="7" width="5" height="15" rx="1.5" fill="#3fb950">
-        <animate attributeName="height" values="15;8;18;15" dur="1.4s" repeatCount="indefinite"/>
-        <animate attributeName="y" values="7;14;4;7" dur="1.4s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="54" y="10" width="5" height="12" rx="1.5" fill="#58d1c5">
-        <animate attributeName="height" values="12;17;7;12" dur="1.05s" repeatCount="indefinite"/>
-        <animate attributeName="y" values="10;5;15;10" dur="1.05s" repeatCount="indefinite"/>
-      </rect>
-    </g>
-  </g>
+  <rect x="16" y="16" width="968" height="288" rx="14" stroke="#000000" stroke-width="3"/>
 </svg>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import {
   applyWrappedTexture,
@@ -15,6 +15,8 @@ import { Glow, Part, Prop } from './kit.jsx'
 import { OfficeLife } from './OfficeLife.jsx'
 import { getEnvironmentProfile, getIstClockParts, resolveTimePeriod } from './secrets.js'
 import { sound } from './sound.js'
+import { detectQualityTier } from './scenePrefs.js'
+import { generateSkylineLayout } from './skyline.js'
 
 const WOOD = '#a8763f'
 const now = () => performance.now() / 1000
@@ -137,7 +139,7 @@ function drawCeiling(ctx, w, h) {
   for (let y = 0; y <= h; y += h / 4) ctx.fillRect(0, y - 2, w, 4)
 }
 
-function drawSkyline(ctx, w, h, timePeriod = 'auto', weather = 'clear') {
+function drawSkylineSky(ctx, w, h, timePeriod = 'auto', weather = 'clear') {
   const env = getEnvironmentProfile(timePeriod, weather)
   const sky = ctx.createLinearGradient(0, 0, 0, h)
   sky.addColorStop(0, env.sky.top)
@@ -146,41 +148,164 @@ function drawSkyline(ctx, w, h, timePeriod = 'auto', weather = 'clear') {
   sky.addColorStop(1, env.sky.horizonGlow)
   ctx.fillStyle = sky
   ctx.fillRect(0, 0, w, h)
-  const rand = seeded(1989)
-  const litThreshold = 1 - env.skyline.windowGlowRatio
-  const layer = (base, color, minH, maxH, lit) => {
-    let x = -20
-    while (x < w) {
-      const bw = 30 + rand() * 70
-      const bh = minH + rand() * (maxH - minH)
-      ctx.fillStyle = color
-      ctx.fillRect(x, h - bh - base, bw, bh + base)
-      if (rand() > 0.6) ctx.fillRect(x + bw * 0.3, h - bh - base - 14, bw * 0.4, 14)
-      if (lit) {
-        for (let wy = h - bh - base + 8; wy < h - 6; wy += 9) {
-          for (let wx = x + 5; wx < x + bw - 5; wx += 7) {
-            if (rand() > litThreshold) {
-              ctx.fillStyle = rand() > 0.28 ? env.skyline.windowLit : env.skyline.windowCool
-              ctx.fillRect(wx, wy, 3, 4)
-            }
-          }
-        }
-      }
-      x += bw + rand() * 6
-    }
-  }
-  layer(0, env.skyline.farColor, 120, 300, false)
-  // A slim Art Deco spire tower, the skyline's landmark.
-  const sx = w * 0.34
-  ctx.fillStyle = env.skyline.spireColor
-  ctx.fillRect(sx - 40, h - 330, 80, 330)
-  ctx.fillRect(sx - 28, h - 380, 56, 50)
-  ctx.fillRect(sx - 16, h - 420, 32, 40)
-  ctx.fillRect(sx - 6, h - 470, 12, 50)
-  ctx.fillRect(sx - 1.5, h - 520, 3, 50)
-  layer(0, env.skyline.nearColor, 90, 320, true)
 }
 
+function drawSkylineLayer(ctx, w, h, timePeriod, weather, layout, layerIndex, lowFx) {
+  const env = getEnvironmentProfile(timePeriod, weather)
+  const layer = layout.layers[layerIndex]
+  const baseColor = layerIndex === 0 ? env.skyline.farColor : layerIndex === 1 ? env.skyline.spireColor : env.skyline.nearColor
+  const palettes = ['#496078', '#627b8e', '#71818a', '#39536c']
+  const opacity = [0.52, 0.78, 1][layerIndex]
+  const daytime = timePeriod === 'day' || timePeriod === 'morning'
+  const glow = env.skyline.windowGlowRatio
+
+  ctx.save()
+  ctx.globalAlpha = opacity
+  for (const building of layer.buildings) {
+    const x = building.x * w
+    const width = building.width * w
+    const height = building.height * h
+    const top = h - height
+    const shade = palettes[building.facade]
+    const facade = ctx.createLinearGradient(x, top, x + width, top)
+    facade.addColorStop(0, daytime ? '#7898aa' : shade)
+    facade.addColorStop(0.22, baseColor)
+    facade.addColorStop(0.78, shade)
+    facade.addColorStop(1, '#17232f')
+    ctx.fillStyle = facade
+    ctx.fillRect(x, top, width, height)
+
+    if (!lowFx) {
+      const ribWidth = Math.max(1, width * 0.035)
+      ctx.fillStyle = 'rgba(205,228,240,0.13)'
+      ctx.fillRect(x + width * 0.14, top, ribWidth, height)
+      ctx.fillStyle = 'rgba(5,15,24,0.22)'
+      ctx.fillRect(x + width * 0.9, top, width * 0.1, height)
+      if (building.style === 'stepped') {
+        ctx.fillStyle = baseColor
+        ctx.fillRect(x + width * 0.14, top - height * 0.08, width * 0.72, height * 0.08)
+        ctx.fillRect(x + width * 0.27, top - height * 0.15, width * 0.46, height * 0.07)
+      }
+
+      for (const window of building.windows) {
+        const lit = window.chance < glow * (daytime ? 0.14 : 0.92)
+        const wx = window.x * w
+        const wy = window.y * h
+        const ww = Math.max(1.3, width * 0.035)
+        const wh = Math.max(1.8, height * 0.014)
+        if (daytime) {
+          ctx.fillStyle = window.chance > 0.23 ? 'rgba(191,225,242,0.46)' : 'rgba(17,35,51,0.3)'
+        } else if (lit) {
+          ctx.fillStyle = window.cool ? 'rgba(190,222,255,0.88)' : 'rgba(255,215,151,0.9)'
+        } else {
+          ctx.fillStyle = 'rgba(9,18,29,0.54)'
+        }
+        ctx.fillRect(wx - ww / 2, wy - wh / 2, ww, wh)
+      }
+
+      if (building.waterTank) {
+        const tx = x + width * 0.5
+        const tankW = Math.max(5, width * 0.24)
+        ctx.fillStyle = '#283b4c'
+        ctx.fillRect(tx - tankW * 0.42, top - 8, 2, 9)
+        ctx.fillRect(tx + tankW * 0.38, top - 8, 2, 9)
+        ctx.fillStyle = '#536b79'
+        ctx.fillRect(tx - tankW / 2, top - 12, tankW, 6)
+        ctx.beginPath()
+        ctx.ellipse(tx, top - 12, tankW / 2, 2.5, 0, Math.PI, Math.PI * 2)
+        ctx.fill()
+      }
+      if (building.mast) {
+        ctx.strokeStyle = '#263d4f'
+        ctx.lineWidth = Math.max(1, w * 0.0007)
+        ctx.beginPath()
+        ctx.moveTo(x + width / 2, top)
+        ctx.lineTo(x + width / 2, top - height * 0.12)
+        ctx.stroke()
+      }
+
+      const reflection = ctx.createLinearGradient(x + width * 0.22, top, x + width * 0.52, h)
+      reflection.addColorStop(0, 'rgba(225,243,255,0.19)')
+      reflection.addColorStop(0.38, 'rgba(162,211,238,0.025)')
+      reflection.addColorStop(1, 'rgba(7,22,35,0.12)')
+      ctx.fillStyle = reflection
+      ctx.fillRect(x + width * 0.18, top, width * 0.34, height)
+    }
+  }
+
+  const drawTower = (landmark) => {
+    const cx = landmark.x * w
+    const towerW = landmark.width * w
+    const towerH = landmark.height * h
+    const top = h - towerH
+    ctx.fillStyle = baseColor
+    ctx.fillRect(cx - towerW / 2, top + towerH * 0.16, towerW, towerH * 0.84)
+    ctx.fillRect(cx - towerW * 0.68, top + towerH * 0.32, towerW * 1.36, towerH * 0.08)
+    ctx.fillRect(cx - towerW * 0.84, top + towerH * 0.49, towerW * 1.68, towerH * 0.06)
+    ctx.fillRect(cx - towerW * 0.65, top + towerH * 0.67, towerW * 1.3, towerH * 0.06)
+    ctx.beginPath()
+    ctx.moveTo(cx - towerW / 2, top + towerH * 0.16)
+    ctx.lineTo(cx, top)
+    ctx.lineTo(cx + towerW / 2, top + towerH * 0.16)
+    ctx.closePath()
+    ctx.fill()
+    ctx.strokeStyle = '#263b4d'
+    ctx.lineWidth = Math.max(1, w * 0.0008)
+    ctx.beginPath()
+    ctx.moveTo(cx, top)
+    ctx.lineTo(cx, top - h * 0.07)
+    ctx.stroke()
+  }
+
+  for (const landmark of layout.landmarks.filter((item) => item.layer === layerIndex)) {
+    const cx = landmark.x * w
+    const featureW = landmark.width * w
+    const featureH = landmark.height * h
+    const top = h - featureH
+    ctx.fillStyle = baseColor
+    if (landmark.type === 'tower') {
+      drawTower(landmark)
+    } else if (landmark.type === 'dome') {
+      ctx.fillRect(cx - featureW * 0.44, h - featureH * 0.46, featureW * 0.88, featureH * 0.46)
+      ctx.beginPath()
+      ctx.ellipse(cx, h - featureH * 0.46, featureW * 0.44, featureH * 0.46, 0, Math.PI, Math.PI * 2)
+      ctx.fill()
+      ctx.fillRect(cx - 1.5, top - 8, 3, 8)
+    } else if (landmark.type === 'minaret') {
+      ctx.beginPath()
+      ctx.moveTo(cx - featureW * 0.45, h)
+      ctx.lineTo(cx + featureW * 0.45, h)
+      ctx.lineTo(cx + featureW * 0.17, top + featureH * 0.12)
+      ctx.lineTo(cx, top)
+      ctx.lineTo(cx - featureW * 0.17, top + featureH * 0.12)
+      ctx.closePath()
+      ctx.fill()
+      for (let band = 1; band < 4; band += 1) {
+        const y = top + featureH * band * 0.24
+        ctx.fillRect(cx - featureW * (0.32 - band * 0.035), y, featureW * (0.64 - band * 0.07), 2)
+      }
+    } else if (landmark.type === 'india-gate') {
+      ctx.fillRect(cx - featureW / 2, h - featureH, featureW, featureH)
+      ctx.fillStyle = 'rgba(10,24,36,0.8)'
+      ctx.beginPath()
+      ctx.moveTo(cx - featureW * 0.18, h)
+      ctx.lineTo(cx - featureW * 0.18, h - featureH * 0.38)
+      ctx.quadraticCurveTo(cx, h - featureH * 0.74, cx + featureW * 0.18, h - featureH * 0.38)
+      ctx.lineTo(cx + featureW * 0.18, h)
+      ctx.closePath()
+      ctx.fill()
+    }
+  }
+
+  const weatherHaze = weather === 'storm' ? 0.34 : weather === 'snow' ? 0.28 : weather === 'rain' ? 0.18 : 0.035
+  const depthHaze = [0.18, 0.08, 0.015][layerIndex] + weatherHaze * [1, 0.72, 0.4][layerIndex]
+  const haze = ctx.createLinearGradient(0, h * 0.42, 0, h)
+  haze.addColorStop(0, 'rgba(196,210,222,0)')
+  haze.addColorStop(1, `rgba(196,210,222,${depthHaze})`)
+  ctx.fillStyle = haze
+  ctx.fillRect(0, 0, w, h)
+  ctx.restore()
+}
 function drawBlotter(ctx, w, h, ist) {
   ctx.fillStyle = '#244a35'
   ctx.fillRect(0, 0, w, h)
@@ -446,6 +571,41 @@ function CommitChartPoster() {
   )
 }
 
+function SkylineWindow({ sky, layers, lowFx }) {
+  const layerRefs = useRef([])
+  const { pointer } = useThree()
+  useFrame(({ clock }) => {
+    for (let index = 0; index < layerRefs.current.length; index += 1) {
+      const group = layerRefs.current[index]
+      if (!group) continue
+      const depth = index + 1
+      const pointerDrift = lowFx ? 0 : pointer.x * depth * 0.004
+      group.position.x = pointerDrift + Math.sin(clock.elapsedTime * 0.1 + index) * depth * 0.0015
+    }
+  })
+  return (
+    <>
+      <mesh position={[0, 1.72, -3.72]} renderOrder={0} raycast={() => null}>
+        <planeGeometry args={[9, 2.6]} />
+        <meshBasicMaterial map={sky} toneMapped={false} />
+      </mesh>
+      {layers.map((texture, index) => (
+        <group
+          key={index}
+          ref={(node) => { layerRefs.current[index] = node }}
+          position={[0, 0, -3.69 + index * 0.025]}
+          renderOrder={index + 1}
+        >
+          <mesh position={[0, 1.72, 0]} raycast={() => null}>
+            <planeGeometry args={[9, 2.6]} />
+            <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
+    </>
+  )
+}
+
 export function Room() {
   const desk = useDesk()
   const timePeriod = resolveTimePeriod(desk?.timePeriod ?? 'auto')
@@ -466,12 +626,35 @@ export function Room() {
   const sideFabric = useWrapped(useCanvasTexture(512, 512, drawFabric), 2, 3)
   const carpet = useWrapped(useCanvasTexture(512, 512, drawCarpet), 8, 6)
   const ceiling = useWrapped(useCanvasTexture(1024, 512, drawCeiling), 2, 3)
-  const skyline = useCanvasTexture(
-    2048,
-    640,
-    (ctx, w, h) => drawSkyline(ctx, w, h, timePeriod, weather),
-    [timePeriod, weather],
+  const lowFx = detectQualityTier() === 'low'
+  const skylineLayout = useMemo(() => generateSkylineLayout(), [])
+  const skylineWidth = lowFx ? 1024 : 2048
+  const skylineHeight = lowFx ? 320 : 640
+  const skylineSky = useCanvasTexture(
+    skylineWidth,
+    skylineHeight,
+    (ctx, w, h) => drawSkylineSky(ctx, w, h, timePeriod, weather),
+    [timePeriod, weather, lowFx],
   )
+  const skylineFar = useCanvasTexture(
+    skylineWidth,
+    skylineHeight,
+    (ctx, w, h) => drawSkylineLayer(ctx, w, h, timePeriod, weather, skylineLayout, 0, lowFx),
+    [timePeriod, weather, skylineLayout, lowFx],
+  )
+  const skylineMiddle = useCanvasTexture(
+    skylineWidth,
+    skylineHeight,
+    (ctx, w, h) => drawSkylineLayer(ctx, w, h, timePeriod, weather, skylineLayout, 1, lowFx),
+    [timePeriod, weather, skylineLayout, lowFx],
+  )
+  const skylineNear = useCanvasTexture(
+    skylineWidth,
+    skylineHeight,
+    (ctx, w, h) => drawSkylineLayer(ctx, w, h, timePeriod, weather, skylineLayout, 2, lowFx),
+    [timePeriod, weather, skylineLayout, lowFx],
+  )
+  const skylineLayers = [skylineFar, skylineMiddle, skylineNear]
   const blotter = useCanvasTexture(
     1024,
     560,
@@ -518,11 +701,7 @@ export function Room() {
         </mesh>
       ))}
 
-      {/* Floor-to-ceiling office windows onto Manhattan skyline across shifts & weather. */}
-      <mesh position={[0, 1.72, -3.63]}>
-        <planeGeometry args={[9, 2.6]} />
-        <meshBasicMaterial map={skyline} toneMapped={false} />
-      </mesh>
+      <SkylineWindow sky={skylineSky} layers={skylineLayers} lowFx={lowFx} />
       {[-4, -2.4, -0.8, 0.8, 2.4, 4].map((x) => (
         <mesh key={x} position={[x, 1.72, -3.58]}>
           <boxGeometry args={[0.07, 2.6, 0.05]} />

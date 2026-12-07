@@ -647,6 +647,13 @@ export default function Portfolio() {
     >
       <div className="scroll-progress" aria-hidden="true" />
       <a className="skip-link" href="#main">Skip to content</a>
+      <div className="evm-strip" aria-hidden="true">
+        <span className="evm-star">★</span>
+        <span>EVM-1989</span>
+        <span>TERMINAL 04</span>
+        <span className="evm-strip-ok">SYSTEM OK</span>
+        <span className="evm-strip-date">DEC 1989</span>
+      </div>
       <header className="site-header">
         <a className="brand" href="#top" aria-label="Shubhankar Thapliyal, home">
           <span className="brand-mark">ST</span><span className="brand-name">SHUBHANKAR<br />THAPLIYAL</span>
@@ -680,9 +687,9 @@ export default function Portfolio() {
         <section className="hero-band" aria-labelledby="hero-title">
           <LegacyAtmosphereBackdrop timePeriod={resolvedPeriod} weather={resolvedWeather} />
           <div className="hero-copy">
-            <p className="hero-status"><span className="status-square" aria-hidden="true" />Microsoft Certified Forward Deployed Engineer (Wipro) · New Delhi, India</p>
+            <p className="hero-status"><span className="status-square" aria-hidden="true" />Microsoft Certified Forward Deployed Engineer · Wipro · New Delhi, India</p>
             <h1 id="hero-title">Shubhankar Thapliyal</h1>
-            <p className="hero-summary">Microsoft Certified Forward Deployed Engineer, Technical Lead &amp; Azure DevOps specialist. Complex cloud and Agentic AI work, made dependable.</p>
+            <p className="hero-summary">Technical Lead and Azure DevOps specialist with 8+ years shipping cloud and Agentic AI platforms across Azure and AWS, built to stay dependable in production.</p>
             <div className="hero-actions">
               {webgl && <button className="button button-dark" type="button" onClick={() => switchView(false)}>Open new 3D desk →</button>}
               <a className={webgl ? 'button button-secondary' : 'button button-dark'} href="#work">See my work</a>
@@ -891,7 +898,7 @@ export default function Portfolio() {
 
         <section className="work-section section-wrap" id="work" aria-labelledby="work-title">
           <div className="section-heading">
-            <div><p className="eyebrow">01 · Work</p><h2 id="work-title">Selected work</h2></div>
+            <div><p className="eyebrow">SECTION 01 / WORK</p><h2 id="work-title">Selected work</h2></div>
             <p className="section-aside">Platforms, automation and delivery tooling. Search the list or narrow it by discipline; every repository link works without the interactive app.</p>
           </div>
           <div className="project-controls">
@@ -942,7 +949,7 @@ export default function Portfolio() {
 
         <section className="experience-band" id="experience" aria-labelledby="experience-title">
           <div className="section-wrap experience-inner">
-            <div className="experience-intro"><p className="eyebrow">04 · Experience</p><h2 id="experience-title">Built close to<br />the work.</h2>
+            <div className="experience-intro"><p className="eyebrow">SECTION 04 / EXPERIENCE</p><h2 id="experience-title">Built close to<br />the work.</h2>
               <figure className="mac-window about-photo" data-title="shubhankar.pict">
                 <img src={`${import.meta.env.BASE_URL}profile-image.jpg`} alt="Portrait of Shubhankar Thapliyal" />
               </figure>
@@ -1050,7 +1057,7 @@ export default function Portfolio() {
         <SpotifyPlayer />
 
         <section className="contact-section section-wrap" id="contact" aria-labelledby="contact-title">
-          <div className="contact-copy"><p className="eyebrow">07 · Contact</p><h2 id="contact-title">Let's make it<br /><span>work better.</span></h2>
+          <div className="contact-copy"><p className="eyebrow">SECTION 07 / CONTACT</p><h2 id="contact-title">Let's make it<br /><span>work better.</span></h2>
             <p>For platform engineering, cloud delivery, automation, or a conversation about the work.</p>
             <div className="contact-copy-row">
               <a className="contact-email" href={`mailto:${profile.email}`}><Mail size={18} /> {profile.email}</a>
@@ -1141,6 +1148,7 @@ export default function Portfolio() {
       <footer className="site-footer">
         <a className="brand" href="#top"><span className="brand-mark">ST</span><span className="brand-name">SHUBHANKAR<br />THAPLIYAL</span></a>
         <p>Cloud platforms, built to hold up.</p>
+        <p className="evm-footer-meta" aria-hidden="true">EVM-1989 · TERMINAL 04 · ★ END OF TRANSMISSION</p>
         <div className="footer-links">
           <button
             type="button"

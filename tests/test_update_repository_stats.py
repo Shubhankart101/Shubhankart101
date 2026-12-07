@@ -103,6 +103,7 @@ class RepositoryStatsTests(unittest.TestCase):
 
         self.assertTrue(rendered.startswith("<details>"))
         self.assertTrue(rendered.endswith("</details>"))
+        self.assertIn("[ OK ] 3 public repositories", rendered)
         self.assertIn("### Grouped by primary language", rendered)
         self.assertIn("### Every public repository", rendered)
         self.assertIn("[CloudKit](https://github.com/Shubhankart101/CloudKit)", rendered)
@@ -168,12 +169,14 @@ class RepositoryStatsTests(unittest.TestCase):
         self.assertEqual(snapshot["contributions_last_year"], 512)
 
         strip = render_profile_metrics_strip(snapshot)
-        self.assertIn("Public%20Repos-3%20(2%20orig)", strip)
-        self.assertIn("Contributions-512%2B%20yr", strip)
-        self.assertIn("Experience-9%2B%20yrs", strip)
+        self.assertIn("REPOS-3%20(2%20orig)", strip)
+        self.assertIn("CONTRIBS-512%2B%20yr", strip)
+        self.assertIn("UPTIME-9%2B%20yrs", strip)
         self.assertIn("L3%20MTTR-25%25%20faster", strip)
         self.assertIn("Synced-2027--01--15-30363D", strip)
         self.assertIn('alt="Synced: 2027-01-15"', strip)
+        self.assertIn("[ OK ] 3 public repos (2 original)", strip)
+        self.assertIn("labelColor=0a0c08", strip)
 
         sample_md = (
             "8+ Years Experience\n"

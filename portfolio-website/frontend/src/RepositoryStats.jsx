@@ -97,7 +97,7 @@ export default function RepositoryStats({ onSummaryChange }) {
   return (
     <section className="repository-section section-wrap" id="github" aria-labelledby="repository-title">
       <div className="section-heading">
-        <div><p className="eyebrow">03 · GitHub</p><h2 id="repository-title">The wider footprint<span className="accent-period">.</span></h2></div>
+        <div><p className="eyebrow">SECTION 03 / GITHUB</p><h2 id="repository-title">The wider footprint<span className="accent-period">.</span></h2></div>
         <div className="section-aside">
           <p>
             Auto-synced from GitHub ({syncSource === 'live' ? 'live API' : 'repo snapshot'}

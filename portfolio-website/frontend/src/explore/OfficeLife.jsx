@@ -4,6 +4,8 @@ import * as THREE from 'three'
 import { useDesk } from './deskHooks.js'
 import { arrivalFactor, blinkScale, breathe, gaitPose, keystroke } from './locomotion.js'
 import { getEnvironmentProfile, resolveTimePeriod } from './secrets.js'
+import { detectQualityTier } from './scenePrefs.js'
+import { generateSkylineLayout, selectSkylineFlickerWindows } from './skyline.js'
 
 // Background coworkers & exterior sky effects never steal raycasts from desk props.
 const noRaycast = () => null
@@ -25,12 +27,11 @@ const CLOUD_CLUSTERS = [
   { x: -4.4, y: 1.62, z: -3.594, scale: 0.82, speedMult: 1.24, puffs: [[0, 0, 0.34, 0.13], [-0.2, -0.03, 0.22, 0.09], [0.22, -0.02, 0.23, 0.1]] },
 ]
 
-// Matches landmark Art Deco spire at x = (0.34 - 0.5) * 9 = -1.44 plus flanking skyscrapers.
+// Red aviation beacons sit on the three Delhi-inspired high-rise crowns.
 const BEACONS = [
-  [-1.44, 2.34, -3.592, 0],
-  [-2.88, 1.94, -3.592, 1.3],
-  [0.74, 2.08, -3.592, 2.4],
-  [2.56, 1.88, -3.592, 0.7],
+  [-3.06, 2.59, -3.592, 0],
+  [-1.44, 2.27, -3.592, 1.3],
+  [3.42, 2.42, -3.592, 2.4],
 ]
 
 const MAX_RAIN = 420
@@ -119,10 +120,11 @@ function createSkySimData() {
   return { cloudX, trafficData, rainData, snowData, motesData, dummy: new THREE.Object3D() }
 }
 
-function AnimatedSkyWindow({ env, weather }) {
+function AnimatedSkyWindow({ env, weather, lowFx }) {
   const cloudRefs = useRef([])
   const beaconRefs = useRef([])
   const trafficRef = useRef()
+  const flickerRef = useRef()
   const rainRef = useRef()
   const snowRef = useRef()
   const motesRef = useRef()
@@ -143,6 +145,8 @@ function AnimatedSkyWindow({ env, weather }) {
   }, [])
 
   const stormState = useRef({ nextFlash: 5.5, timer: 0, flash: 0 })
+  const flickerWindows = useMemo(() => selectSkylineFlickerWindows(generateSkylineLayout(), 12), [])
+  const flickerColor = useMemo(() => new THREE.Color(), [])
 
   useFrame(({ clock }, rawDelta) => {
     if (!simRef.current) simRef.current = createSkySimData()
@@ -174,19 +178,50 @@ function AnimatedSkyWindow({ env, weather }) {
       mat.opacity = env.skyline.beaconIntensity * (0.2 + 0.8 * pulse)
     }
 
+    // A few occupied windows softly flicker after dark; their positions share the seeded facade layout.
+    if (flickerRef.current) {
+      const flickerOn = !lowFx && env.skyline.windowGlowRatio > 0.5
+      flickerRef.current.visible = flickerOn
+      flickerRef.current.count = flickerWindows.length
+      if (!flickerRef.current.userData.positioned) {
+        for (let i = 0; i < flickerWindows.length; i += 1) {
+          const light = flickerWindows[i]
+          const z = [-3.685, -3.66, -3.635][light.layer] + 0.003
+          dummy.position.set((light.x - 0.5) * 9, 3.02 - light.y * 2.6, z)
+          dummy.rotation.set(0, 0, 0)
+          dummy.scale.set(0.026, 0.021, 1)
+          dummy.updateMatrix()
+          flickerRef.current.setMatrixAt(i, dummy.matrix)
+        }
+        flickerRef.current.instanceMatrix.needsUpdate = true
+        flickerRef.current.userData.positioned = true
+      }
+      if (flickerOn) {
+        for (let i = 0; i < flickerWindows.length; i += 1) {
+          const pulse = 0.38 + Math.pow(Math.max(0, Math.sin(t * (2.1 + (i % 4) * 0.37) + i * 8.3)), 5) * 0.62
+          const tint = flickerWindows[i].cool ? '#c9e6ff' : '#ffe0a6'
+          flickerColor.set(tint).multiplyScalar(pulse)
+          flickerRef.current.setColorAt(i, flickerColor)
+        }
+        if (flickerRef.current.instanceColor) flickerRef.current.instanceColor.needsUpdate = true
+      }
+    }
+
     // Streaming avenue headlights & taillights
     if (trafficRef.current) {
       const activeTraffic = env.skyline.trafficOpacity > 0.05
+      const trafficCount = lowFx ? 12 : TRAFFIC_COUNT
+      trafficRef.current.count = trafficCount
       trafficRef.current.visible = activeTraffic
       if (activeTraffic) {
         if (!trafficRef.current.userData.colored) {
-          for (let i = 0; i < TRAFFIC_COUNT; i += 1) {
+          for (let i = 0; i < trafficCount; i += 1) {
             trafficRef.current.setColorAt(i, trafficData.colors[i])
           }
           if (trafficRef.current.instanceColor) trafficRef.current.instanceColor.needsUpdate = true
           trafficRef.current.userData.colored = true
         }
-        for (let i = 0; i < TRAFFIC_COUNT; i += 1) {
+        for (let i = 0; i < trafficCount; i += 1) {
           trafficData.x[i] += trafficData.dir[i] * trafficData.speed[i] * delta
           if (trafficData.x[i] > 4.45) trafficData.x[i] = -4.45
           if (trafficData.x[i] < -4.45) trafficData.x[i] = 4.45
@@ -202,7 +237,7 @@ function AnimatedSkyWindow({ env, weather }) {
 
     // 3D falling slanted rain streaks
     if (rainRef.current) {
-      const rainCount = env.weatherFx.rainCount
+      const rainCount = lowFx ? Math.floor(env.weatherFx.rainCount * 0.35) : env.weatherFx.rainCount
       rainRef.current.visible = rainCount > 0
       if (rainCount > 0) {
         rainRef.current.count = rainCount
@@ -251,7 +286,7 @@ function AnimatedSkyWindow({ env, weather }) {
 
     // 3D drifting snow flakes
     if (snowRef.current) {
-      const snowCount = env.weatherFx.snowCount
+      const snowCount = lowFx ? Math.floor(env.weatherFx.snowCount * 0.4) : env.weatherFx.snowCount
       snowRef.current.visible = snowCount > 0
       if (snowCount > 0) {
         snowRef.current.count = snowCount
@@ -273,7 +308,7 @@ function AnimatedSkyWindow({ env, weather }) {
 
     // Floating warm dust motes in daylight / clear shifts
     if (motesRef.current) {
-      const motesCount = env.weatherFx.motesCount
+      const motesCount = lowFx ? 0 : env.weatherFx.motesCount
       motesRef.current.visible = motesCount > 0
       if (motesCount > 0) {
         motesRef.current.count = motesCount
@@ -354,6 +389,11 @@ function AnimatedSkyWindow({ env, weather }) {
           />
         </mesh>
       ))}
+
+      <instancedMesh ref={flickerRef} args={[null, null, 12]} raycast={noRaycast} frustumCulled={false}>
+        <planeGeometry args={[1, 1]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.9} depthWrite={false} toneMapped={false} />
+      </instancedMesh>
 
       {/* Streaming city avenue headlights / taillights */}
       <instancedMesh ref={trafficRef} args={[null, null, TRAFFIC_COUNT]} raycast={noRaycast} frustumCulled={false}>
@@ -1046,6 +1086,7 @@ export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, l
   const incidentActive = Boolean(desk?.incident?.active)
 
   const env = useMemo(() => getEnvironmentProfile(timePeriod, weather), [timePeriod, weather])
+  const lowFx = detectQualityTier() === 'low'
   const occupancy = env.crowd.occupancy
 
   const showWalkerAlex = occupancy >= 3
@@ -1056,7 +1097,7 @@ export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, l
 
   return (
     <group>
-      <AnimatedSkyWindow env={env} weather={weather} />
+      <AnimatedSkyWindow env={env} weather={weather} lowFx={lowFx} />
       <NeighborWorkstation active={showNeighbor || !lampOn} />
       <PrinterStation />
       <OfficePlant />

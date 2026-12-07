@@ -43,7 +43,7 @@ export default function DeliveryStory() {
       <div className="delivery-shell">
         <div className="delivery-heading">
           <div>
-            <p className="eyebrow">02 · Approach</p>
+            <p className="eyebrow">SECTION 02 / APPROACH</p>
             <h2 id="delivery-title">Software only counts<br /><span>when it lands.</span></h2>
           </div>
           <p>Good platform work meets the people who depend on it. Select a stage to see how I connect engineering decisions to customer outcomes.</p>

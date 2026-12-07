@@ -189,7 +189,7 @@ export default function SpotifyPlayer() {
     <section className="spotify-section section-wrap" id="spotify" aria-labelledby="spotify-title">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">06 · Music</p>
+          <p className="eyebrow">SECTION 06 / MUSIC</p>
           <h2 id="spotify-title">Soundtrack in the loop.</h2>
         </div>
         <p className="section-aside">

@@ -78,7 +78,7 @@ export default function CredentialsAndLab({ profile = {}, onSelectSkill, onOpenP
     <section className="credentials-section section-wrap" id="credentials" aria-labelledby="credentials-title">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">05 · Credentials</p>
+          <p className="eyebrow">SECTION 05 / CREDENTIALS</p>
           <h2 id="credentials-title">Verified stack &amp; ops lab<span className="accent-period">.</span></h2>
         </div>
         <p className="section-aside">

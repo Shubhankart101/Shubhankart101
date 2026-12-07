@@ -42,7 +42,7 @@ export function GuestbookSection() {
     <section className="section-wrap guestbook-section" id="guestbook" aria-labelledby="guestbook-heading">
       <div className="arch-head">
         <div>
-          <p className="eyebrow">08 · Retro Guestbook</p>
+          <p className="eyebrow">SECTION 08 / GUESTBOOK</p>
           <h2 id="guestbook-heading">Sign the Desk Guestbook</h2>
         </div>
         <p className="arch-lead">Drop feedback on a project or leave a visitor signature — synced with System 7.</p>

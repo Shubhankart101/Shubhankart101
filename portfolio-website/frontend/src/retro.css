@@ -533,3 +533,27 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 
 /* Serif is for headings; controls and UI chrome stay in the clean sans. */
 button, .button, .hud-btn, .hud-env-pill, .cmd-trigger, .resume-link, .workbench-pill, .category-button, .delivery-tab, .s7-button, .s7-btn, .s7-menubar, .s7-menu > button, .s7-dropdown button, .s7-title, .hud-index li button, .hud-index li a, .prop-bubble, .explore-trigger, .view-switch-btn, .brand, .main-nav a, .rolo-action { font-family: var(--sans); }
+
+/* 1989 EVM terminal skin: status strip, CRT scanlines and vignette, red/gold rules. Text stays unfiltered for legibility. */
+:root { --soviet-red: #c8281e; --soviet-gold: #f2c14e; }
+.evm-strip { display: flex; align-items: center; gap: 18px; height: 26px; padding-inline: var(--gutter, 24px); overflow: hidden; color: var(--soviet-gold); background: linear-gradient(90deg, #5c0f0b, #8a1610 55%, #5c0f0b); border-bottom: 1px solid #000; font: 600 11px/1 var(--code); letter-spacing: .14em; white-space: nowrap; }
+.evm-star { color: var(--soviet-gold); font-size: 13px; }
+.evm-strip-ok { color: var(--phosphor); }
+.evm-strip-ok::before { margin-right: 6px; content: '\25CF'; animation: evm-blink 1.6s steps(2, jump-none) infinite; }
+.evm-strip-date { margin-left: auto; color: #f3d9a4; }
+@keyframes evm-blink { 50% { opacity: .25; } }
+.site-header { border-bottom: 2px solid var(--soviet-red); box-shadow: 0 1px 0 var(--soviet-gold); }
+.eyebrow { color: var(--soviet-gold); font-family: var(--code); font-size: 12px; font-weight: 600; letter-spacing: .12em; }
+.mac-window .eyebrow, .mac-window .eyebrow * { color: var(--soviet-red); }
+.eyebrow::before { background: var(--soviet-red); box-shadow: 0 0 0 1px var(--soviet-gold); }
+.hero-copy h1 { text-shadow: 0 0 22px rgba(111, 230, 95, .12); }
+.status-square { background: var(--phosphor); box-shadow: 0 0 8px var(--phosphor); }
+.evm-footer-meta { margin: 6px 0 0; color: var(--soviet-gold); font: 600 11px var(--code); letter-spacing: .14em; }
+.site-footer { border-top: 2px solid var(--soviet-red); }
+body::before { position: fixed; z-index: 900; inset: 0; pointer-events: none; content: ''; background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, .045) 2px 3px); }
+body::after { position: fixed; z-index: 901; inset: 0; pointer-events: none; content: ''; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, .32) 100%); }
+@media (max-width: 620px) {
+  .evm-strip { gap: 10px; font-size: 10px; letter-spacing: .08em; }
+  .evm-strip span:nth-child(3) { display: none; }
+}
+@media print { .evm-strip, body::before, body::after { display: none; } }

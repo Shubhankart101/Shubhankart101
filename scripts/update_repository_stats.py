@@ -127,7 +127,7 @@ def render_readme_section(repositories):
     summary = summarize_repositories(repositories)
     lines = [
         "<details>",
-        f"<summary><strong>{summary['repositories']} public repositories · {summary['stars']} stars · {summary['forks']} forks</strong></summary>",
+        f"<summary><strong>[ OK ] {summary['repositories']} public repositories · {summary['stars']} stars · {summary['forks']} forks</strong></summary>",
         "",
         f"**{summary['sourceRepositories']} original · {summary['forkRepositories']} forks · {summary['watchers']} watchers · {summary['openIssues']} open issues**",
         "",
@@ -158,7 +158,7 @@ def render_readme_section(repositories):
         )
     lines.extend([
         "",
-        "<sub>Generated from GitHub's public API. Grouped by each repository's primary language.</sub>",
+        "<sub>Generated from GitHub's public API, grouped by each repository's primary language.</sub>",
         "",
         "</details>",
     ])
@@ -244,19 +244,27 @@ def render_profile_metrics_strip(profile):
     certs = int(profile.get("credentials_count") or 17)
     synced = urllib.parse.quote(str(profile.get("updated_at") or "Live")).replace("-", "--")
     badges = [
-        ("Public%20Repos", f"{repos}%20({orig}%20orig)", "1f6feb"),
-        ("Contributions", f"{contribs}%2B%20yr", "2ea44f"),
-        ("Experience", f"{years}%2B%20yrs", "0b6f6f"),
-        ("Verified%20Certs", f"{certs}", "7C3AED"),
-        ("IaC%20Speed", "35%25%20faster", "0078D4"),
-        ("L3%20MTTR", "25%25%20faster", "d97706"),
+        ("REPOS", f"{repos}%20({orig}%20orig)", "1f9c41"),
+        ("CONTRIBS", f"{contribs}%2B%20yr", "1f9c41"),
+        ("UPTIME", f"{years}%2B%20yrs", "c77700"),
+        ("CERTS", f"{certs}%20verified", "d4a017"),
+        ("IaC%20Speed", "35%25%20faster", "b3201b"),
+        ("L3%20MTTR", "25%25%20faster", "b3201b"),
         ("Synced", synced, "30363D"),
     ]
     imgs = "\n".join(
-        f'  <img src="https://img.shields.io/badge/{lbl}-{val}-{col}?style=flat-square&labelColor=161b22" alt="{lbl.replace("%20", " ")}: {val.replace("--", "-").replace("%20", " ").replace("%2B", "+").replace("%25", "%")}" />'
+        f'  <img src="https://img.shields.io/badge/{lbl}-{val}-{col}?style=flat-square&labelColor=0a0c08" alt="{lbl.replace("%20", " ")}: {val.replace("--", "-").replace("%20", " ").replace("%2B", "+").replace("%25", "%")}" />'
         for lbl, val, col in badges
     )
-    return f'<p align="center">\n{imgs}\n</p>'
+    status = (
+        "```text\n"
+        f"C:\\> STATUS /LIVE\n"
+        f"[ OK ] {repos} public repos ({orig} original)\n"
+        f"[ OK ] {contribs}+ contributions, last year\n"
+        f"[ OK ] synced {profile.get('updated_at') or 'live'}\n"
+        "```\n\n"
+    )
+    return f'{status}<p align="center">\n{imgs}\n</p>'
 
 
 def sync_resume_markdown(resume_text, profile):
@@ -289,8 +297,44 @@ def write_if_changed(path, content):
     return False
 
 
+def refresh_readme_text(readme, repositories, profile_snapshot):
+    updated = replace_marked_section(readme, render_readme_section(repositories))
+    if PROFILE_METRICS_START in updated and PROFILE_METRICS_END in updated:
+        updated = replace_marked_section(
+            updated,
+            render_profile_metrics_strip(profile_snapshot),
+            start_marker=PROFILE_METRICS_START,
+            end_marker=PROFILE_METRICS_END,
+        )
+    return updated
+
+
+def refresh_readme_only(token=None):
+    """Regenerate only README.md; leave RESUME files and portfolio-website data untouched."""
+    try:
+        repositories = fetch_repositories(token)
+    except RuntimeError as error:
+        print(f"Warning: using committed repos.json snapshot: {error}", file=sys.stderr)
+        repositories = load_json_if_exists(STATIC_JSON_PATH, [])
+    projects = load_json_if_exists(PROJECTS_JSON_PATH, [])
+    contributions = load_json_if_exists(CONTRIBUTIONS_JSON_PATH, {})
+    featured_count = len(projects) if isinstance(projects, list) and projects else 29
+    contribs_last_year = int(contributions.get("totalContributions") or 460) if isinstance(contributions, dict) else 460
+    profile_snapshot = build_profile_snapshot(
+        repositories,
+        featured_count=featured_count,
+        contributions_last_year=contribs_last_year,
+    )
+    readme = README_PATH.read_text(encoding="utf-8")
+    changed = write_if_changed(README_PATH, refresh_readme_text(readme, repositories, profile_snapshot))
+    print(f"Fetched {len(repositories)} public repositories. README updated: {changed}.")
+
+
 def main():
     token = os.getenv("GITHUB_TOKEN")
+    if "--readme-only" in sys.argv[1:]:
+        refresh_readme_only(token)
+        return
     repositories = fetch_repositories(token)
     json_snapshot = json.dumps(repositories, indent=2, ensure_ascii=False) + "\n"
     snapshot_changed = write_if_changed(STATIC_JSON_PATH, json_snapshot)
@@ -322,14 +366,7 @@ def main():
     profile_changed = write_if_changed(PROFILE_JSON_PATH, profile_json)
 
     readme = README_PATH.read_text(encoding="utf-8")
-    updated_readme = replace_marked_section(readme, render_readme_section(repositories))
-    if PROFILE_METRICS_START in updated_readme and PROFILE_METRICS_END in updated_readme:
-        updated_readme = replace_marked_section(
-            updated_readme,
-            render_profile_metrics_strip(profile_snapshot),
-            start_marker=PROFILE_METRICS_START,
-            end_marker=PROFILE_METRICS_END,
-        )
+    updated_readme = refresh_readme_text(readme, repositories, profile_snapshot)
     readme_changed = write_if_changed(README_PATH, updated_readme)
 
     resume_changed = False

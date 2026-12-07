@@ -1,55 +1,76 @@
 <p align="center">
   <a href="https://shubhankart101.github.io/Shubhankart101/">
-    <img width="100%" src="assets/gh-readme-header.svg" alt="Shubhankar Thapliyal — Azure DevOps Engineer, Technical Lead &amp; Agentic AI" />
+    <img width="100%" src="assets/gh-readme-header.svg" alt="EVM-1989 terminal banner: Shubhankar Thapliyal, Technical Lead and Microsoft Certified Forward Deployed Engineer" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/"><img src="https://img.shields.io/badge/3D_Desk-System_7-b3201b?style=for-the-badge&logo=microsoftazure&logoColor=white" alt="Launch 3D Retro Desk & System 7 OS on Azure" /></a>
-  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1"><img src="https://img.shields.io/badge/Legacy-Classic_View-0b6f6f?style=for-the-badge&logo=react&logoColor=white" alt="Open Legacy Portfolio View" /></a>
-  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#architecture"><img src="https://img.shields.io/badge/Topology-Arch_Map-1f6feb?style=for-the-badge" alt="Open Interactive Architecture Map" /></a>
-  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#guestbook"><img src="https://img.shields.io/badge/Guestbook-Sign_Live-2ea44f?style=for-the-badge" alt="Sign the Live Retro Guestbook" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/"><img src="https://img.shields.io/badge/BOOT-3D_Desk_%2F_System_7-b3201b?style=for-the-badge&labelColor=0a0c08&logo=microsoftazure&logoColor=f5c518" alt="Launch the 3D Retro Desk and System 7 OS on Azure" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1"><img src="https://img.shields.io/badge/LEGACY-Classic_View-1f9c41?style=for-the-badge&labelColor=0a0c08&logo=react&logoColor=33ff66" alt="Open the Legacy Portfolio View" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#architecture"><img src="https://img.shields.io/badge/TOPOLOGY-Arch_Map-c77700?style=for-the-badge&labelColor=0a0c08" alt="Open the Interactive Architecture Map" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#guestbook"><img src="https://img.shields.io/badge/GUESTBOOK-Sign_Live-d4a017?style=for-the-badge&labelColor=0a0c08" alt="Sign the Live Retro Guestbook" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/deploy-azure-static-web-app.yml"><img src="https://img.shields.io/github/actions/workflow/status/Shubhankart101/Shubhankart101/deploy-azure-static-web-app.yml?branch=main&style=flat-square&labelColor=161b22&logo=microsoftazure&logoColor=white&label=Azure%20SWA" alt="Deploy portfolio to Azure Static Web Apps" /></a>
-  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/e2e-smoke.yml"><img src="https://img.shields.io/github/actions/workflow/status/Shubhankart101/Shubhankart101/e2e-smoke.yml?branch=main&style=flat-square&labelColor=161b22&logo=playwright&logoColor=white&label=Smoke%20E2E" alt="Portfolio Browser Smoke Tests" /></a>
-  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-repository-stats.yml"><img src="https://img.shields.io/github/actions/workflow/status/Shubhankart101/Shubhankart101/update-repository-stats.yml?branch=main&style=flat-square&labelColor=161b22&logo=githubactions&logoColor=white&label=Repo%20Stats" alt="Update Repository Stats" /></a>
-  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-spotify.yml"><img src="https://img.shields.io/github/actions/workflow/status/Shubhankart101/Shubhankart101/update-spotify.yml?branch=main&style=flat-square&labelColor=161b22&logo=spotify&logoColor=white&label=Spotify%20Sync" alt="Update Spotify Card" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/deploy-azure-static-web-app.yml"><img src="https://img.shields.io/github/actions/workflow/status/Shubhankart101/Shubhankart101/deploy-azure-static-web-app.yml?branch=main&style=flat-square&labelColor=0a0c08&logo=microsoftazure&logoColor=white&label=Azure%20SWA" alt="Deploy portfolio to Azure Static Web Apps" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/e2e-smoke.yml"><img src="https://img.shields.io/github/actions/workflow/status/Shubhankart101/Shubhankart101/e2e-smoke.yml?branch=main&style=flat-square&labelColor=0a0c08&logo=playwright&logoColor=white&label=Smoke%20E2E" alt="Portfolio Browser Smoke Tests" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-repository-stats.yml"><img src="https://img.shields.io/github/actions/workflow/status/Shubhankart101/Shubhankart101/update-repository-stats.yml?branch=main&style=flat-square&labelColor=0a0c08&logo=githubactions&logoColor=white&label=Repo%20Stats" alt="Update Repository Stats" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-spotify.yml"><img src="https://img.shields.io/github/actions/workflow/status/Shubhankart101/Shubhankart101/update-spotify.yml?branch=main&style=flat-square&labelColor=0a0c08&logo=spotify&logoColor=white&label=Spotify%20Sync" alt="Update Spotify Card" /></a>
 </p>
+
+```text
+╔═ EVM-1989 :: BIOS SELF-TEST ════════════╗
+║ [ OK ] Memory ............ 640K         ║
+║ [ OK ] Display ........... CRT          ║
+║ [ OK ] Network ........... Azure + AWS  ║
+║ [ OK ] Operator .......... S. Thapliyal ║
+╚═════════════════════════════════════════╝
+A:\> LOAD PROFILE.EXE
+```
 
 <p align="center">
-  <a href="#-interactive-3d-desk--system-7-explorer"><img src="https://img.shields.io/badge/3D_Desk-Guide-b3201b?style=flat-square&labelColor=161b22" alt="Jump to 3D Desk Guide" /></a>
-  <a href="#-github-snapshot"><img src="https://img.shields.io/badge/GitHub-Snapshot-1f6feb?style=flat-square&labelColor=161b22" alt="Jump to GitHub Snapshot" /></a>
-  <a href="#-top-repositories"><img src="https://img.shields.io/badge/Top-Projects-0b6f6f?style=flat-square&labelColor=161b22" alt="Jump to Top Repositories" /></a>
-  <a href="#-interactive-architecture--ecosystem-map"><img src="https://img.shields.io/badge/System-Architecture-6e40c9?style=flat-square&labelColor=161b22" alt="Jump to Architecture Map" /></a>
-  <a href="#-interactive-ops--ai-triage-simulator"><img src="https://img.shields.io/badge/Ops-Triage_Lab-d97706?style=flat-square&labelColor=161b22" alt="Jump to Interactive Ops & AI Triage Simulator" /></a>
-  <a href="#-on-repeat"><img src="https://img.shields.io/badge/Audio-Spotify-1DB954?style=flat-square&labelColor=161b22&logo=spotify&logoColor=white" alt="Jump to Spotify Deck" /></a>
-  <a href="#-guestbook--connect"><img src="https://img.shields.io/badge/Wall-Guestbook-2ea44f?style=flat-square&labelColor=161b22" alt="Jump to Guestbook Visitor Wall" /></a>
+  <a href="#desk"><img src="https://img.shields.io/badge/F1-3D_Desk-b3201b?style=flat-square&labelColor=0a0c08" alt="Jump to the 3D Desk guide" /></a>
+  <a href="#snapshot"><img src="https://img.shields.io/badge/F2-Snapshot-1f9c41?style=flat-square&labelColor=0a0c08" alt="Jump to the GitHub Snapshot" /></a>
+  <a href="#repos"><img src="https://img.shields.io/badge/F3-Projects-c77700?style=flat-square&labelColor=0a0c08" alt="Jump to Top Repositories" /></a>
+  <a href="#architecture"><img src="https://img.shields.io/badge/F4-Architecture-d4a017?style=flat-square&labelColor=0a0c08" alt="Jump to the Architecture Map" /></a>
+  <a href="#triage"><img src="https://img.shields.io/badge/F5-Triage_Lab-b3201b?style=flat-square&labelColor=0a0c08" alt="Jump to the Ops and AI Triage Simulator" /></a>
+  <a href="#audio"><img src="https://img.shields.io/badge/F6-Spotify-1f9c41?style=flat-square&labelColor=0a0c08&logo=spotify&logoColor=33ff66" alt="Jump to the Spotify deck" /></a>
+  <a href="#guestbook"><img src="https://img.shields.io/badge/F7-Guestbook-c77700?style=flat-square&labelColor=0a0c08" alt="Jump to the Guestbook" /></a>
 </p>
 
-# Hi, I'm Shubhankar 👋🏾 👨🏽‍💻
+# `C:\> WHOAMI`
 
-I'm a **Technical Lead & Microsoft Certified Forward Deployed Engineer** based in New Delhi, India, with **8+ years** of experience designing and delivering cloud-agnostic DevOps solutions across **Azure** and **AWS**. I completed the **Microsoft Certified Forward Deployed Engineering Program** to become one of the first **Microsoft Certified Forward Deployed Engineers** for **Wipro**. Across **Azure DevOps, GitHub Actions, GitLab CI/CD, Terraform, Ansible, Docker, Kubernetes, Azure Monitor/App Insights, CloudWatch, Bash, PowerShell, and Python**, I automate multi-cloud delivery (**35% faster deployments**), build GenAI-assisted Ansible tooling (**60% less manual scripting**), and lead Level 3 incident resolution (**25% faster resolution**).
+**Technical Lead and Microsoft Certified Forward Deployed Engineer at Wipro**, one of the first in the cohort. Based in New Delhi, I have spent **8+ years** delivering cloud-agnostic DevOps on **Azure** and **AWS**: **Azure DevOps, GitHub Actions, GitLab CI/CD, Terraform, Ansible, Docker, Kubernetes, Azure Monitor/App Insights, CloudWatch, Bash, PowerShell and Python**.
+
+```text
+╔═ SYSTEM REPORT ═════════════════════════╗
+║ [ OK ] Deployments ...... 35% faster    ║
+║ [ OK ] L3 incidents ..... 25% faster    ║
+║ [ OK ] Manual scripting . 60% less      ║
+║ [ OK ] Certifications ... 17            ║
+╚═════════════════════════════════════════╝
+```
 
 <p>
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&duration=3000&pause=900&color=63B3ED&vCenter=true&width=720&height=30&lines=Cloud+delivery+that+works+in+the+real+world.;Infrastructure+as+Code+%7C+CI%2FCD+%7C+Agentic+AI+%26+MCP.;Microsoft+Certified+Forward+Deployed+Engineer+%40+Wipro." alt="Typing animation" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&duration=3000&pause=900&color=33FF66&vCenter=true&width=720&height=30&lines=Cloud+delivery+that+works+in+the+real+world.;Infrastructure+as+Code+%7C+CI%2FCD+%7C+Agentic+AI+%26+MCP.;Microsoft+Certified+Forward+Deployed+Engineer+%40+Wipro." alt="Typing animation" />
 </p>
 
 <p align="center">
-  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&role=fde"><img src="https://img.shields.io/badge/Microsoft_Certified_FDE-Wipro_First_Cohort-0078D4?style=flat-square&logo=microsoft&logoColor=white" alt="Microsoft Certified Forward Deployed Engineer — Wipro First Cohort" /></a>
-  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#credentials"><img src="https://img.shields.io/badge/GH--300-GitHub_Copilot_Certified-1f6feb?style=flat-square&logo=githubcopilot&logoColor=white" alt="Microsoft Certified: GitHub Copilot (GH-300)" /></a>
-  <a href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab"><img src="https://img.shields.io/badge/FDE_Lab-Healthcare_Cloud_%26_AI-0f766e?style=flat-square&logo=microsoftazure&logoColor=white" alt="MSFDE Healthcare Reference Lab" /></a>
-  <a href="https://github.com/Shubhankart101/msfde-uc007-fs-lab"><img src="https://img.shields.io/badge/FDE_Lab-Financial_Services_Zero--Trust-7C3AED?style=flat-square&logo=terraform&logoColor=white" alt="MSFDE Financial Services Reference Lab" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&role=fde"><img src="https://img.shields.io/badge/Microsoft_Certified_FDE-Wipro_First_Cohort-0078D4?style=flat-square&labelColor=0a0c08&logo=microsoft&logoColor=white" alt="Microsoft Certified Forward Deployed Engineer, Wipro First Cohort" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#credentials"><img src="https://img.shields.io/badge/GH--300-GitHub_Copilot_Certified-1f6feb?style=flat-square&labelColor=0a0c08&logo=githubcopilot&logoColor=white" alt="Microsoft Certified: GitHub Copilot (GH-300)" /></a>
+  <a href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab"><img src="https://img.shields.io/badge/FDE_Lab-Healthcare_Cloud_%26_AI-0f766e?style=flat-square&labelColor=0a0c08&logo=microsoftazure&logoColor=white" alt="MSFDE Healthcare Reference Lab" /></a>
+  <a href="https://github.com/Shubhankart101/msfde-uc007-fs-lab"><img src="https://img.shields.io/badge/FDE_Lab-Financial_Services_Zero--Trust-7C3AED?style=flat-square&labelColor=0a0c08&logo=terraform&logoColor=white" alt="MSFDE Financial Services Reference Lab" /></a>
 </p>
 
-**About me**
+### `[ OK ]` Service record
 
-- 💼 Technical Lead & **Microsoft Certified Forward Deployed Engineer** at **Wipro** *(previously **AAPC** and **Mindtree / Microsoft VSO Engineering Operations**)*
-- 📈 Improved infrastructure deployment speed by **35%**, reduced complex incident resolution time by **25%**, and cut manual scripting effort by **60%** via GenAI-powered Ansible tooling
-- 🤖 Building production **RAG**, **LangGraph**, **MCP**, **Django**, and **.NET** cloud-native systems with **Terraform** and **CI/CD** eval gates
-- 🎓 **Microsoft Certified Forward Deployed Engineer** *(Wipro first cohort)* · **GitHub Copilot (GH-300)** · DevOps Engineer Expert · Azure Solutions Architect Expert · Agentic AI Business Solutions Architect · Terraform Associate (003)
-- 💬 Ask me about **Azure, Terraform, Ansible, Kubernetes, CI/CD, or Agentic AI** — or read my [**ATS Resume**](RESUME.md) (single-column, 2-page [**PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf))
+- `[ROLE]` Technical Lead and **Microsoft Certified Forward Deployed Engineer** at **Wipro** *(previously **AAPC** and **Mindtree / Microsoft VSO Engineering Operations**)*
+- `[PERF]` **35%** faster infrastructure deployments, **25%** faster resolution of complex incidents, and **60%** less manual scripting through GenAI-powered Ansible tooling
+- `[BUILD]` Production **RAG**, **LangGraph**, **MCP**, **Django** and **.NET** cloud-native systems, with **Terraform** and **CI/CD** eval gates
+- `[CERT]` **Microsoft Certified Forward Deployed Engineer** *(Wipro first cohort)* · **GitHub Copilot (GH-300)** · DevOps Engineer Expert · Azure Solutions Architect Expert · Agentic AI Business Solutions Architect · Terraform Associate (003)
+- `[ASK]` Azure, Terraform, Ansible, Kubernetes, CI/CD or Agentic AI? Read the [**ATS Resume**](RESUME.md) (single-column, 2-page [**PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf))
+
+### `[ OK ]` Load stack
 
 <p align="center">
   <a href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab"><img src="https://img.shields.io/badge/Azure-0078D4?style=flat-square&logo=microsoftazure&logoColor=white" alt="Microsoft Azure" /></a>
@@ -79,22 +100,29 @@ I'm a **Technical Lead & Microsoft Certified Forward Deployed Engineer** based i
   <a href="https://github.com/Shubhankart101/EventHub"><img src="https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white" alt="MongoDB" /></a>
 </p>
 
-<sub>💡 Click any badge above to jump straight into production code, Infrastructure-as-Code modules, or lab notes.</sub>
+<sub>Click any badge to open the production code, Infrastructure-as-Code modules or lab notes behind it.</sub>
 
-## Find me around the web 🌎 <a href="https://shubhankart101.github.io/Shubhankart101/"><img align="right" width="165" src="assets/shubhankar-avatar.png" alt="Shubhankar Thapliyal developer avatar" /></a>
+### `[ OK ]` Find me around the web <a href="https://shubhankart101.github.io/Shubhankart101/"><img align="right" width="165" src="assets/shubhankar-avatar.png" alt="Shubhankar Thapliyal developer avatar" /></a>
 
-- 🌐 Exploring interactive work on my [**Portfolio Website**](https://shubhankart101.github.io/Shubhankart101/) *([React + Django source](portfolio-website/README.md))*
-- 🖥️ Stepping into my [**Interactive Retro Desk**](https://mango-grass-0add8fa00.8.azurestaticapps.net): a 3D late-80s office cubicle with a "Soviet Windows" log-on, hosted on Azure Static Web Apps via Terraform
-- 💼 Connecting on [**LinkedIn**](https://www.linkedin.com/in/shubhankarthapliyal) & [**X**](https://x.com/Shubhankar71721)
-- 📄 Reading my [**ATS Resume**](RESUME.md) or downloading the [**PDF version**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf)
-- 📬 Reaching out via [**Email**](mailto:shubhankar.thapliyal@gmail.com) or [**Phone (+91 9760624933)**](tel:+919760624933)
-- 🏍️ Hobbies: reading technical books, horology, motorcycle restoration
+- `[WWW]` [**Portfolio Website**](https://shubhankart101.github.io/Shubhankart101/) *([React + Django source](portfolio-website/README.md))*
+- `[3D]` [**Interactive Retro Desk**](https://mango-grass-0add8fa00.8.azurestaticapps.net): a 3D late-80s office cubicle with a "Soviet Windows" log-on, hosted on Azure Static Web Apps via Terraform
+- `[NET]` [**LinkedIn**](https://www.linkedin.com/in/shubhankarthapliyal) · [**X**](https://x.com/Shubhankar71721)
+- `[DOC]` [**ATS Resume**](RESUME.md) · [**PDF version**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf)
+- `[MSG]` [**Email**](mailto:shubhankar.thapliyal@gmail.com) · [**Phone (+91 9760624933)**](tel:+919760624933)
+- `[HOB]` Technical books, horology, motorcycle restoration
 
 <br clear="both" />
 
 ---
 
-## 🕹️ Interactive 3D Desk & System 7 Explorer
+<a id="desk"></a>
+
+## `[ OK ]` 3D Desk & System 7 Explorer
+
+```text
+EVM-1989 :: SYSTEM 7 :: ES-1840 MAINFRAME
+A:\> DIR /DESK  -  5 secrets, 10 outage drills
+```
 
 <p align="center">
   <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/">
@@ -110,9 +138,9 @@ I'm a **Technical Lead & Microsoft Certified Forward Deployed Engineer** based i
   <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=telemetry"><img src="https://img.shields.io/badge/Under_the_Hood-Platform_Telemetry-0b6f6f?style=flat-square" alt="Boot straight into Platform Telemetry" /></a>
 </p>
 
-### 🌦️ Live 3D Scene Presets (Time of Day × Weather × Audio)
+### `[ OK ]` Scene presets: time of day × weather × audio
 
-*Jump straight into any real-time 3D desk atmosphere, animated office shift, weather system, or Legacy Studio state in one click:*
+*One click loads any real-time desk atmosphere, office shift, weather system or Legacy Studio state:*
 
 | Scene Preset | Time &amp; Weather | Shift, Lighting &amp; Real Audio | 1-Click Launch |
 | :--- | :--- | :--- | :--- |
@@ -130,7 +158,7 @@ I'm a **Technical Lead & Microsoft Certified Forward Deployed Engineer** based i
 </p>
 
 <details>
-<summary><strong>🕵️ 5 Desk Secrets &amp; Golden Floppy Scavenger Hunt (click to inspect spoiler hints)</strong></summary>
+<summary><strong>[ ?? ] 5 desk secrets &amp; the golden floppy hunt (spoilers)</strong></summary>
 
 1. **Night Shift (`lamp`)** — Toggle the beige desk lamp off/on (or press `L`) to see the teal monitor cast ambient glow into the dark cubicle.
 2. **Caffeine Fix (`coffee`)** — Click `/dev/coffee` on the left side of the desk blotter to sip and trigger rising steam puffs.
@@ -143,7 +171,7 @@ I'm a **Technical Lead & Microsoft Certified Forward Deployed Engineer** based i
 </details>
 
 <details>
-<summary><strong>💻 MacTerminal.app CLI &amp; System 7 Desk Accessories Cheat-Sheet</strong></summary>
+<summary><strong>[ C:\> ] MacTerminal.app cheat-sheet &amp; System 7 desk accessories</strong></summary>
 
 Inside [System 7](https://mango-grass-0add8fa00.8.azurestaticapps.net/), open **MacTerminal** (with `Tab` autocomplete) or use **File / View / Help** menus:
 
@@ -161,29 +189,38 @@ kubectl get pods         # inspect simulated workloads
 open DevTrack            # fly the floppy disk physically into drive A:
 ```
 
-- **3D Wireframe Sputnik Screensaver & 12 Capitals:** Switch System 7 live between **Classic Teal**, **Green UNIX**, and **Amber CRT**, or press `I` / wait idle for the **ЭВМ «СОЮЗ-1989»** 3D wireframe Sputnik CRT tracking **12 strategic capitals** (*MSK, BER, WAW, PRG, BON, PAR, LON, WDC, HAV, DEL, PEK, TYO*) alongside an **IST clock**.
-- **Live IST Desk Calendar, Ticking Clock & Black Executive Phone:** Features a physical desk flip calendar synced to **Indian Standard Time (IST / Asia/Kolkata)** with automatic midnight rollover and ticking analog/digital clock, plus a matte-black multi-line enterprise telephone mounted on the right side of the desk.
-- **Animated 3D Office Coworkers & Real-Time Weather Auto-Sync:** Watch animated 3D office coworkers across the cubicle floor while Open-Meteo real-time weather (`Auto`, `Clear`, `Rain`, `Storm`, `Snow`) and day/night lighting update automatically in **both** the 3D Desk and Legacy View.
-- **IBM ES-1840 Mainframe Server:** Physical tower with spinning 9-track tape reels, exhaust fan, analog VU needle gauge &amp; live LEDs simulating **10 interactive livesite outage scenarios** (`AKS OOM`, `Terraform Drift`, `TLS Cert`, `CoreDNS Loop`, `PG Pool Storm`, `RAG Loop`, `KV MSI 401`, `ACR Pull 403`, `Redis Storm`, `OIDC Token Err`).
-- **Built-in Apps:** **Interactive Resume Dossier**, **Mainframe ES-1840**, **Office Audio Mixer**, **Pixel Paint**, **Calculator**, **Activity Monitor**, **README-Synced Architecture Map**, **Platform Telemetry**, **Desk Guestbook**, **Execution Trace Stepper**, and **Trash**.
-- **Legacy View (`?classic=1`):** Continuous real-time 3D desk canvas (`frameloop="always"`), **Atmosphere Studio** synced with live weather, **Interactive CV modal**, **5 Enterprise Case Studies**, **README-Synced Architecture Map**, **10-Scenario Outage Triage Simulator**, and **Meta-Ops Telemetry**.
-- **Shared Controls (Legacy + 3D):** Keyboard shortcuts **T** (time of day), **W** (weather), **M** (mute), **C** (copy scene link) and **V** (switch view); scene settings persist in the browser; shareable `?time=`/`?weather=` links; automatic **Low FX** mode for slow devices and reduced-motion users; and an **ATS Preview** tab inside the Interactive CV that mirrors the PDF headings.
+- `[CRT]` **Sputnik screensaver:** switch System 7 between **Classic Teal**, **Green UNIX** and **Amber CRT**, or press `I` (or wait idle) for the **ЭВМ «СОЮЗ-1989»** wireframe CRT tracking **12 capitals** (*MSK, BER, WAW, PRG, BON, PAR, LON, WDC, HAV, DEL, PEK, TYO*) beside an **IST clock**.
+- `[IST]` **Desk calendar, clock & phone:** a flip calendar and ticking clock synced to **Indian Standard Time** with midnight rollover, plus a matte-black multi-line enterprise telephone.
+- `[WX]` **Office life & live weather:** animated 3D coworkers, with Open-Meteo weather (`Auto`, `Clear`, `Rain`, `Storm`, `Snow`) and day/night lighting synced in **both** the 3D Desk and Legacy View.
+- `[ES]` **IBM ES-1840 mainframe:** spinning 9-track reels, exhaust fan, analog VU gauge and live LEDs driving **10 interactive outage scenarios** (`AKS OOM`, `Terraform Drift`, `TLS Cert`, `CoreDNS Loop`, `PG Pool Storm`, `RAG Loop`, `KV MSI 401`, `ACR Pull 403`, `Redis Storm`, `OIDC Token Err`).
+- `[APP]` **Built-in apps:** Interactive Resume Dossier, Mainframe ES-1840, Office Audio Mixer, Pixel Paint, Calculator, Activity Monitor, README-Synced Architecture Map, Platform Telemetry, Desk Guestbook, Execution Trace Stepper and Trash.
+- `[OLD]` **Legacy View (`?classic=1`):** live 3D desk canvas, Atmosphere Studio synced with weather, Interactive CV modal, 5 Enterprise Case Studies, Architecture Map, 10-Scenario Outage Triage Simulator and Meta-Ops Telemetry.
+- `[KEY]` **Shared controls:** **T** time of day · **W** weather · **M** mute · **C** copy scene link · **V** switch view. Scene settings persist in the browser, `?time=` / `?weather=` links are shareable, **Low FX** mode starts automatically on slow devices and for reduced-motion users, and the CV's **ATS Preview** tab mirrors the PDF headings.
 
 </details>
 
 ---
 
-## 📊 GitHub Snapshot
+<a id="snapshot"></a>
+
+## `[ OK ]` GitHub Snapshot
 
 <!-- PROFILE_METRICS_START -->
+```text
+C:\> STATUS /LIVE
+[ OK ] 55 public repos (42 original)
+[ OK ] 461+ contributions, last year
+[ OK ] synced 2026-12-07
+```
+
 <p align="center">
-  <img src="https://img.shields.io/badge/Public%20Repos-55%20(42%20orig)-1f6feb?style=flat-square&labelColor=161b22" alt="Public Repos: 55 (42 orig)" />
-  <img src="https://img.shields.io/badge/Contributions-461%2B%20yr-2ea44f?style=flat-square&labelColor=161b22" alt="Contributions: 461+ yr" />
-  <img src="https://img.shields.io/badge/Experience-8%2B%20yrs-0b6f6f?style=flat-square&labelColor=161b22" alt="Experience: 8+ yrs" />
-  <img src="https://img.shields.io/badge/Verified%20Certs-17-7C3AED?style=flat-square&labelColor=161b22" alt="Verified Certs: 17" />
-  <img src="https://img.shields.io/badge/IaC%20Speed-35%25%20faster-0078D4?style=flat-square&labelColor=161b22" alt="IaC Speed: 35% faster" />
-  <img src="https://img.shields.io/badge/L3%20MTTR-25%25%20faster-d97706?style=flat-square&labelColor=161b22" alt="L3 MTTR: 25% faster" />
-  <img src="https://img.shields.io/badge/Synced-2026--12--07-30363D?style=flat-square&labelColor=161b22" alt="Synced: 2026-12-07" />
+  <img src="https://img.shields.io/badge/REPOS-55%20(42%20orig)-1f9c41?style=flat-square&labelColor=0a0c08" alt="REPOS: 55 (42 orig)" />
+  <img src="https://img.shields.io/badge/CONTRIBS-461%2B%20yr-1f9c41?style=flat-square&labelColor=0a0c08" alt="CONTRIBS: 461+ yr" />
+  <img src="https://img.shields.io/badge/UPTIME-8%2B%20yrs-c77700?style=flat-square&labelColor=0a0c08" alt="UPTIME: 8+ yrs" />
+  <img src="https://img.shields.io/badge/CERTS-17%20verified-d4a017?style=flat-square&labelColor=0a0c08" alt="CERTS: 17 verified" />
+  <img src="https://img.shields.io/badge/IaC%20Speed-35%25%20faster-b3201b?style=flat-square&labelColor=0a0c08" alt="IaC Speed: 35% faster" />
+  <img src="https://img.shields.io/badge/L3%20MTTR-25%25%20faster-b3201b?style=flat-square&labelColor=0a0c08" alt="L3 MTTR: 25% faster" />
+  <img src="https://img.shields.io/badge/Synced-2026--12--07-30363D?style=flat-square&labelColor=0a0c08" alt="Synced: 2026-12-07" />
 </p>
 <!-- PROFILE_METRICS_END -->
 
@@ -196,7 +233,7 @@ open DevTrack            # fly the floppy disk physically into drive A:
 
 <!-- GITHUB_REPO_STATS_START -->
 <details>
-<summary><strong>55 public repositories · 0 stars · 0 forks</strong></summary>
+<summary><strong>[ OK ] 55 public repositories · 0 stars · 0 forks</strong></summary>
 
 **42 original · 13 forks · 0 watchers · 0 open issues**
 
@@ -277,24 +314,26 @@ open DevTrack            # fly the floppy disk physically into drive A:
 | [WEB_API_L2](https://github.com/Shubhankart101/WEB_API_L2) | C# | 0 | 0 | 0 | 0 | 2026-11-16 | Source |
 | [WEB_API_L3](https://github.com/Shubhankart101/WEB_API_L3) | C# | 0 | 0 | 0 | 0 | 2026-11-16 | Source |
 
-<sub>Generated from GitHub's public API. Grouped by each repository's primary language.</sub>
+<sub>Generated from GitHub's public API, grouped by each repository's primary language.</sub>
 
 </details>
 <!-- GITHUB_REPO_STATS_END -->
 
 ---
 
-## 📌 Top Repositories
+<a id="repos"></a>
+
+## `[ OK ]` Top Repositories
 
 | <a href="https://github.com/Shubhankart101/production-rag-qa"><img align="center" src="assets/pins/pin-production-rag-qa.svg" alt="production-rag-qa" /></a> | <a href="https://github.com/Shubhankart101/DevTrack"><img align="center" src="assets/pins/pin-devtrack.svg" alt="DevTrack" /></a> |
 | :---: | :---: |
 | <a href="https://github.com/Shubhankart101/LLM-PoweredFileSystemAssistant"><img align="center" src="assets/pins/pin-llm-filesystem-assistant.svg" alt="LLM-PoweredFileSystemAssistant" /></a> | <a href="https://github.com/Shubhankart101/DiscoverAndUseLocalMCP"><img align="center" src="assets/pins/pin-discover-local-mcp.svg" alt="DiscoverAndUseLocalMCP" /></a> |
 | <a href="https://github.com/Shubhankart101/India-s-Journey"><img align="center" src="assets/pins/pin-indias-journey.svg" alt="India-s-Journey" /></a> | <a href="https://github.com/Shubhankart101/WEB_API_L1"><img align="center" src="assets/pins/pin-web-api-l1.svg" alt="WEB_API_L1" /></a> |
 
-### 🚀 Featured Repositories
+### `[ OK ]` Featured repositories
 
 <details>
-<summary><strong>Browse all 29 featured projects across Cloud, Agentic AI, MCP, Python &amp; .NET</strong></summary>
+<summary><strong>[ DIR ] All 29 featured projects: Cloud, Agentic AI, MCP, Python &amp; .NET</strong></summary>
 
 <p align="center">
   <a href="https://github.com/Shubhankart101/AccountCare"><img src="https://img.shields.io/badge/AccountCare-F59E0B?style=flat-square&logo=github&logoColor=white" alt="Open AccountCare" /></a>
@@ -334,7 +373,7 @@ open DevTrack            # fly the floppy disk physically into drive A:
 </details>
 
 <details>
-<summary><strong>☁️ Filter by Stack: Cloud, DevOps &amp; IaC Labs (9 repos + quick clone)</strong></summary>
+<summary><strong>[ DIR ] Cloud, DevOps &amp; IaC labs (9 repos + quick clone)</strong></summary>
 
 <p align="center">
   <a href="https://github.com/Shubhankart101/TerraformRepoForNotes"><img src="https://img.shields.io/badge/TerraformRepoForNotes-7B42BC?style=flat-square&logo=terraform&logoColor=white" alt="TerraformRepoForNotes" /></a>
@@ -355,7 +394,7 @@ gh repo clone Shubhankart101/TerraformRepoForNotes
 </details>
 
 <details>
-<summary><strong>🤖 Filter by Stack: Agentic AI, RAG &amp; MCP Systems (16 repos + quick clone)</strong></summary>
+<summary><strong>[ DIR ] Agentic AI, RAG &amp; MCP systems (16 repos + quick clone)</strong></summary>
 
 <p align="center">
   <a href="https://github.com/Shubhankart101/production-rag-qa"><img src="https://img.shields.io/badge/production--rag--qa-0078D4?style=flat-square&logo=github&logoColor=white" alt="production-rag-qa" /></a>
@@ -383,7 +422,7 @@ gh repo clone Shubhankart101/production-rag-qa
 </details>
 
 <details>
-<summary><strong>🐍 Filter by Stack: Python, Django &amp; FastAPI Platforms (9 repos + quick clone)</strong></summary>
+<summary><strong>[ DIR ] Python, Django &amp; FastAPI platforms (9 repos + quick clone)</strong></summary>
 
 <p align="center">
   <a href="https://github.com/Shubhankart101/DevTrack"><img src="https://img.shields.io/badge/DevTrack-1f6feb?style=flat-square&logo=django&logoColor=white" alt="DevTrack" /></a>
@@ -404,7 +443,7 @@ gh repo clone Shubhankart101/DevTrack
 </details>
 
 <details>
-<summary><strong>🔷 Filter by Stack: C# / .NET Web API Track (3 repos + quick clone)</strong></summary>
+<summary><strong>[ DIR ] C# / .NET Web API track (3 repos + quick clone)</strong></summary>
 
 <p align="center">
   <a href="https://github.com/Shubhankart101/WEB_API_L1"><img src="https://img.shields.io/badge/WEB__API__L1-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt="WEB_API_L1" /></a>
@@ -420,10 +459,12 @@ gh repo clone Shubhankart101/WEB_API_L3
 
 ---
 
-## 🧩 Interactive Architecture & Ecosystem Map
+<a id="architecture"></a>
+
+## `[ OK ]` Architecture & Ecosystem Map
 
 <details open>
-<summary><strong>Explore all 39 shipped repositories across Cloud/DevOps/MSFDE, RAG &amp; MCP, LangGraph, Python &amp; .NET (mirrors Legacy &amp; 3D Desk Architecture Map)</strong></summary>
+<summary><strong>[ MAP ] 39 shipped repositories: Cloud/DevOps/MSFDE, RAG &amp; MCP, LangGraph, Python &amp; .NET (mirrors the Legacy &amp; 3D Desk map)</strong></summary>
 
 ```mermaid
 flowchart LR
@@ -527,9 +568,11 @@ flowchart LR
 
 </details>
 
-## ⚡ Interactive Ops & AI Triage Simulator
+<a id="triage"></a>
 
-*Test your production instincts right here — expand each incident card to compare with my field playbook (or practice in the [Legacy View Runbooks](https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#credentials)):*
+## `[ OK ]` Ops & AI Triage Simulator
+
+*Test your production instincts: expand each incident card to compare with my field playbook, or practice in the  [Legacy View Runbooks](https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#credentials)):*
 
 <details>
 <summary><strong>1. Terraform State Drift: A resource was hotfixed manually in Azure Portal — how do you reconcile without recreating prod?</strong></summary>
@@ -587,7 +630,7 @@ flowchart LR
 </details>
 
 <details>
-<summary><strong>🧭 Stack Architecture Selector: Quick Reference Matrix</strong></summary>
+<summary><strong>[ REF ] Stack architecture selector: quick reference matrix</strong></summary>
 
 | Use Case | Primary Stack | Reference Repo |
 |:--|:--|:--|
@@ -601,10 +644,10 @@ flowchart LR
 
 ---
 
-## 🎓 Certifications, Tutorials & Delivery Loop
+## `[ OK ]` Certifications, Tutorials & Delivery Loop
 
 <details>
-<summary><strong>🏅 17 Verified Forward Deployed, Cloud, GitHub Copilot (GH-300), Terraform &amp; Agentic AI Credentials</strong></summary>
+<summary><strong>[ CERT ] 17 verified credentials: Forward Deployed, Cloud, GitHub Copilot (GH-300), Terraform &amp; Agentic AI</strong></summary>
 
 - **Microsoft Certified Forward Deployed Engineer** *(Completed the Microsoft Certified Forward Deployed Engineering Program — one of the first cohort for Wipro)*
 - **Microsoft Certified: DevOps Engineer Expert** *(valid through 2028)*
@@ -621,7 +664,7 @@ flowchart LR
 </details>
 
 <details>
-<summary><strong>📚 7 Interview Readiness Tracks (150-question banks + hands-on labs)</strong></summary>
+<summary><strong>[ LAB ] 7 interview-readiness tracks (150-question banks + hands-on labs)</strong></summary>
 
 | Track | Repository | Question Bank | Code Levels |
 |:--|:--|:--|:--|
@@ -636,9 +679,9 @@ flowchart LR
 </details>
 
 <details>
-<summary><strong>🎯 Current Direction, Industry Focus &amp; DevOps Delivery Cycle</strong></summary>
+<summary><strong>[ LOG ] Current direction, industry focus &amp; DevOps delivery cycle</strong></summary>
 
-- **Forward Deployed Engineering Milestone:** Completed the **Microsoft Certified Forward Deployed Engineering Program**, becoming one of the first **Microsoft Certified Forward Deployed Engineers** at **Wipro**—combining Azure DevOps, **GitHub Copilot (GH-300)**, **Terraform**, **Ansible**, &amp; **Level 3** incident engineering (**35% faster deployments**, **25% faster L3 resolution**, **60% less manual scripting** via the US Bank GenAI Ansible Playbook Generator).
+- **Forward Deployed Engineering milestone:** completed the **Microsoft Certified Forward Deployed Engineering Program**, one of the first **Microsoft Certified Forward Deployed Engineers** at **Wipro**. It combines Azure DevOps, **GitHub Copilot (GH-300)**, **Terraform**, **Ansible** and **Level 3** incident engineering: **35% faster deployments**, **25% faster L3 resolution** and **60% less manual scripting** via the US Bank GenAI Ansible Playbook Generator.
 - **Enterprise Projects:** *Ansible Playbook Generator | US Bank (18m)* · *Ansible Automation Team | US Bank (20m)* · *Novel Approaches for Data Transmission in Financial Institutions (24m)* · *ASI-CSP / Data Bridge / Data Lab FMC | Aberdeen Standard Investments (23m, 24+ apps)* · *Azure DevOps CI/CD Java &amp; Python (2m)* · *Jenkins &amp; Docker PHP CI/CD w/ Cobertura (1m)* · *MS VSO 24x7 Engineering Operations | Microsoft (10m)*.
 - **Education &amp; Internship:** **M.A | Political Science** *(IGNOU, Delhi 2025 · 61%)* · **B.Tech / B.E. | Electronics** *(UPES, Dehradun 2017)* · **GSM and Communication Intern — Airtel** *(3 Months · Vikaspuri MSC New Delhi &amp; UP East Lucknow)*.
 
@@ -652,7 +695,9 @@ flowchart LR
 
 ---
 
-## 🎧 On Repeat
+<a id="audio"></a>
+
+## `[ OK ]` On Repeat
 
 <!-- SPOTIFY_CARD_START -->
 <p align="center">
@@ -675,9 +720,9 @@ flowchart LR
 </p>
 <!-- SPOTIFY_CARD_END -->
 
-<p align="center"><sub>Click the player deck, <strong>▶ Play / Pause</strong>, or <strong>Next ⏭</strong> to launch the live interactive controls (GitHub READMEs strip embedded audio/script tags), or use <strong>▶ #1–#5</strong> to open tracks directly on Spotify · powered by <code>spotify-card.mjs</code>.</sub></p>
+<p align="center"><sub>Click the deck, <strong>▶ Play / Pause</strong> or <strong>Next ⏭</strong> for the live controls (GitHub strips embedded audio and scripts), or <strong>▶ #1–#5</strong> to open tracks on Spotify · powered by <code>spotify-card.mjs</code>.</sub></p>
 
-## 🎉 Fun Corner
+## `[ OK ]` Fun Corner
 
 <details open>
 <summary><strong>One small deployment joke</strong></summary>
@@ -696,11 +741,13 @@ flowchart LR
 
 ---
 
-## 💬 Guestbook & Connect
+<a id="guestbook"></a>
 
-### 🗳️ Community Poll: What Should I Open-Source / Deep-Dive Next?
+## `[ OK ]` Guestbook & Connect
 
-*Click **Vote** on any row to increment the tally live via **GitHub IssueOps**:*
+### `[ VOTE ]` What should I open-source or deep-dive next?
+
+*Click **Vote** on a row to bump the tally live via **GitHub IssueOps**:*
 
 <!-- POLL_START -->
 | Topic Deep-Dive | Live Votes | Vote Link |
@@ -723,7 +770,7 @@ flowchart LR
   <a href="mailto:shubhankar.thapliyal@gmail.com?subject=Reaching%20out%20from%20your%20GitHub%20profile"><img src="https://img.shields.io/badge/Email_Direct-Connect-0A66C2?style=flat-square&labelColor=161b22&logo=gmail&logoColor=white" alt="Send Email" /></a>
 </p>
 
-### ✍️ Visitor Wall *(live IssueOps feed — latest 12 signatures)*
+### `[ LOG ]` Visitor Wall *(live IssueOps feed, latest 12 signatures)*
 
 <!-- GUESTBOOK_START -->
 | Visitor | Tag | Message | Date |
@@ -732,6 +779,11 @@ flowchart LR
 <!-- GUESTBOOK_END -->
 
 ---
+
+```text
+A:\> CONNECT /ALL
+[ OK ] Link established. Safe to stay a while.
+```
 
 <p align="left">
   <a href="https://www.linkedin.com/in/shubhankarthapliyal"><img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="Connect on LinkedIn" /></a>

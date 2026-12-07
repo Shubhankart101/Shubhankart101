@@ -17,34 +17,44 @@ const LENSES = [
   { id: 'ai', label: 'GenAI & Automation', blurb: 'US Bank GenAI Ansible Playbook Generator (Python, LangGraph, Node.js, GitLab CI/CD).' },
 ]
 
-function buildAtsPlainText(lensId, metrics) {
+// oxlint-disable-next-line react/only-export-components
+export function buildAtsPlainText(lensId, metrics) {
   const lens = LENSES.find((item) => item.id === lensId) || LENSES[0]
   return [
-    `${about.name.toUpperCase()} — ${about.role}`,
+    about.name.toUpperCase(),
+    `${about.role}`,
     `${about.location} | ${about.phone} | ${about.email} | ${about.linkedin} | ${about.github}`,
-    `FOCUS (${lens.label}): ${lens.blurb}`,
+    `Focus (${lens.label}): ${lens.blurb}`,
     '',
-    'PROFILE SUMMARY & IMPACT:',
-    `- ${metrics.years}+ years across Azure & AWS (35% faster deployments, 25% faster L3 resolution, 60% less scripting in US Bank GenAI Generator).`,
-    `- ${metrics.repos} public GitHub repositories (${metrics.orig} original) and ${metrics.contribs}+ contributions/yr.`,
-    `- Completed Microsoft Certified Forward Deployed Engineering Program (Wipro) & GitHub Copilot (GH-300) · ${metrics.certs} verified credentials.`,
+    'PROFESSIONAL SUMMARY',
+    about.bio,
     '',
-    'WORK EXPERIENCE:',
-    ...career.map((item) => `- ${item.period || item.year} | ${item.role} @ ${item.org}: ${item.detail}`),
+    'KEY ACHIEVEMENTS',
+    `- ${metrics.years}+ years across Azure & AWS: 35% faster deployments, 25% faster L3 resolution, 60% less scripting in the US Bank GenAI Generator.`,
+    `- ${metrics.repos} public GitHub repositories (${metrics.orig} original) and ${metrics.contribs}+ contributions per year.`,
+    `- Microsoft Certified Forward Deployed Engineer (Wipro) and GitHub Copilot (GH-300) with ${metrics.certs} verified credentials.`,
     '',
-    'PROJECTS (7 CANONICAL):',
-    ...enterpriseCaseStudies.map((cs) => `- ${cs.title} (${cs.duration}): ${cs.summary}`),
+    'TECHNICAL SKILLS',
+    `Skills: ${skillChips.join(', ')}`,
     '',
-    `CERTIFICATIONS (${metrics.certs} VERIFIED):`,
+    'PROFESSIONAL EXPERIENCE',
+    ...career.map((item) => `${item.role} - ${item.org} | ${item.period || item.year}\n  ${item.detail}`),
+    '',
+    'PROJECTS',
+    ...enterpriseCaseStudies.map((cs) => `${cs.title} | ${cs.duration}\n  ${cs.summary}`),
+    '',
+    `CERTIFICATIONS (${metrics.certs} VERIFIED)`,
     ...certifications.map((cert) => `- ${cert.name} (${cert.valid})`),
     '',
-    'INTERNSHIP & EDUCATION:',
-    `- ${internship.title} (${internship.duration}): ${internship.summary}`,
-    ...education.map((e) => `- ${e.degree} — ${e.school} (${e.year} · ${e.score})`),
-    `- Languages: ${about.languages.join(', ')} | Hobbies: ${about.hobbies.join(', ')}`,
+    'EDUCATION & INTERNSHIP',
+    `${internship.title} | ${internship.duration}: ${internship.summary}`,
+    ...education.map((e) => `${e.degree} - ${e.school} | ${e.year} · ${e.score}`),
+    '',
+    'ADDITIONAL INFORMATION',
+    `Languages: ${about.languages.join(', ')}`,
+    `Hobbies: ${about.hobbies.join(', ')}`,
   ].join('\n')
 }
-
 export default function InteractiveResume({
   profile = {},
   resumeUrl,
@@ -75,6 +85,7 @@ export default function InteractiveResume({
     { id: 'experience', label: `Experience (${metrics.years}+ yrs)` },
     { id: 'cases', label: `Case Studies (${enterpriseCaseStudies.length})` },
     { id: 'credentials', label: `Credentials (${metrics.certs})` },
+    { id: 'ats', label: 'ATS Preview' },
   ]
 
   const filteredCases = lens === 'all'
@@ -235,6 +246,13 @@ export default function InteractiveResume({
               </li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {tab === 'ats' && (
+        <div className="resume-sheet" role="tabpanel">
+          <p className={compact ? 's7-mini-note' : 'resume-lens-note'}>Plain-text view exactly as an applicant tracking system reads it - matches the 2-page PDF headings.</p>
+          <pre className="resume-ats-pre" aria-label="ATS plain text preview">{buildAtsPlainText(lens, metrics)}</pre>
         </div>
       )}
 

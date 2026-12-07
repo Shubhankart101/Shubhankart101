@@ -81,6 +81,8 @@ test.describe('portfolio browser smoke tests', () => {
     await expect(cvDialog.getByText(/Ansible Playbook Generator \| US Bank/i)).toBeVisible()
     await cvDialog.getByRole('tab', { name: /credentials \(17\)/i }).click()
     await expect(cvDialog.getByText(/GitHub Copilot \(GH-300\)/i)).toBeVisible()
+    await cvDialog.getByRole('tab', { name: 'ATS Preview' }).click()
+    await expect(cvDialog.getByLabel('ATS plain text preview')).toContainText('PROFESSIONAL EXPERIENCE')
     await cvDialog.getByRole('button', { name: 'Close resume preview' }).click()
 
     await page.getByLabel('Visitor name').fill('E2E Verifier')

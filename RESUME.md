@@ -16,6 +16,15 @@ DevOps Engineer and Technical Lead with **8+ years of experience** designing and
 
 ---
 
+## KEY ACHIEVEMENTS
+
+- Accelerated infrastructure deployments by **35%** with modular **Terraform** IaC across Azure and AWS.
+- Cut manual playbook scripting by **60%** and raised deployment accuracy by **45%** with a GenAI Ansible Playbook Generator (US Bank).
+- Reduced Level 3 incident resolution time by **25%** through root cause analysis, automation, and proactive monitoring.
+- Earned **17 verified credentials** including Microsoft Certified FDE, GH-300 GitHub Copilot, and Terraform Associate (003).
+
+---
+
 ## CORE TECHNICAL COMPETENCIES
 
 - **Cloud & Container Platforms:** Microsoft Azure (Azure DevOps, AKS, Azure App Services, Azure Data Factory, Azure Monitor, App Insights), Amazon Web Services (AWS, CloudWatch), Docker, Kubernetes, Linux, Virtualization Platforms

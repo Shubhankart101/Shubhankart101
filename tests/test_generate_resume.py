@@ -143,9 +143,10 @@ class GenerateResumeTests(unittest.TestCase):
 
             # Verify logical top-to-bottom section sequence
             p1_positions = [
-                page1_text.index("PROFILE SUMMARY"),
-                page1_text.index("KEY SKILLS & COMPETENCIES"),
-                page1_text.index("WORK EXPERIENCE"),
+                page1_text.index("PROFESSIONAL SUMMARY"),
+                page1_text.index("KEY ACHIEVEMENTS"),
+                page1_text.index("TECHNICAL SKILLS"),
+                page1_text.index("PROFESSIONAL EXPERIENCE"),
                 page1_text.index("Technical Lead · Microsoft Certified Forward Deployed Engineer — Wipro"),
                 page1_text.index("DevOps Engineer — AAPC"),
                 page1_text.index("Engineer — Mindtree Limited"),
@@ -155,12 +156,21 @@ class GenerateResumeTests(unittest.TestCase):
             p2_positions = [
                 page2_text.index("PROJECTS"),
                 page2_text.index("CERTIFICATIONS (17 VERIFIED)"),
-                page2_text.index("INTERNSHIP, EDUCATION & ADDITIONAL INFORMATION"),
+                page2_text.index("EDUCATION & INTERNSHIP"),
+                page2_text.index("ADDITIONAL INFORMATION"),
             ]
             self.assertEqual(p2_positions, sorted(p2_positions), "Page 2 sections must appear in logical order")
 
             for token in REQUIRED_ATS_TOKENS:
                 self.assertIn(token, normalized_full_text, f"RESUME.pdf missing required ATS token: {token}")
+
+            # ATS rules: dates share the role line, skills use "Category: values", metadata carries keywords
+            self.assertRegex(page1_text, r"Engineer — Mindtree Limited \| Apr 2018 – May 2021")
+            self.assertRegex(page1_text, r"DevOps Engineer — AAPC \| May 2021 – Aug 2025")
+            self.assertIn("Infrastructure as Code:", page1_text)
+            self.assertIn("shubhankar.thapliyal@gmail.com", page1_text)
+            self.assertIn("Terraform", reader.metadata.get("/Keywords", ""))
+            self.assertIn("Azure", reader.metadata.get("/Subject", ""))
 
     @unittest.skipUnless(HAS_PYPDF, "Requires pypdf")
     def test_committed_pdf_matches_expected_two_page_ats_content(self):

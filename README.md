@@ -49,7 +49,7 @@ I'm a **Technical Lead & Microsoft Certified Forward Deployed Engineer** based i
 - 📈 Improved infrastructure deployment speed by **35%**, reduced complex incident resolution time by **25%**, and cut manual scripting effort by **60%** via GenAI-powered Ansible tooling
 - 🤖 Building production **RAG**, **LangGraph**, **MCP**, **Django**, and **.NET** cloud-native systems with **Terraform** and **CI/CD** eval gates
 - 🎓 **Microsoft Certified Forward Deployed Engineer** *(Wipro first cohort)* · **GitHub Copilot (GH-300)** · DevOps Engineer Expert · Azure Solutions Architect Expert · Agentic AI Business Solutions Architect · Terraform Associate (003)
-- 💬 Ask me about **Azure, Terraform, Ansible, Kubernetes, CI/CD, or Agentic AI** — or read my [**ATS Resume**](RESUME.md) ([**PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf))
+- 💬 Ask me about **Azure, Terraform, Ansible, Kubernetes, CI/CD, or Agentic AI** — or read my [**ATS Resume**](RESUME.md) (single-column, 2-page [**PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf))
 
 <p align="center">
   <a href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab"><img src="https://img.shields.io/badge/Azure-0078D4?style=flat-square&logo=microsoftazure&logoColor=white" alt="Microsoft Azure" /></a>
@@ -167,6 +167,7 @@ open DevTrack            # fly the floppy disk physically into drive A:
 - **IBM ES-1840 Mainframe Server:** Physical tower with spinning 9-track tape reels, exhaust fan, analog VU needle gauge &amp; live LEDs simulating **10 interactive livesite outage scenarios** (`AKS OOM`, `Terraform Drift`, `TLS Cert`, `CoreDNS Loop`, `PG Pool Storm`, `RAG Loop`, `KV MSI 401`, `ACR Pull 403`, `Redis Storm`, `OIDC Token Err`).
 - **Built-in Apps:** **Interactive Resume Dossier**, **Mainframe ES-1840**, **Office Audio Mixer**, **Pixel Paint**, **Calculator**, **Activity Monitor**, **README-Synced Architecture Map**, **Platform Telemetry**, **Desk Guestbook**, **Execution Trace Stepper**, and **Trash**.
 - **Legacy View (`?classic=1`):** Continuous real-time 3D desk canvas (`frameloop="always"`), **Atmosphere Studio** synced with live weather, **Interactive CV modal**, **5 Enterprise Case Studies**, **README-Synced Architecture Map**, **10-Scenario Outage Triage Simulator**, and **Meta-Ops Telemetry**.
+- **Shared Controls (Legacy + 3D):** Keyboard shortcuts **T** (time of day), **W** (weather), **M** (mute), **C** (copy scene link) and **V** (switch view); scene settings persist in the browser; shareable `?time=`/`?weather=` links; automatic **Low FX** mode for slow devices and reduced-motion users; and an **ATS Preview** tab inside the Interactive CV that mirrors the PDF headings.
 
 </details>
 

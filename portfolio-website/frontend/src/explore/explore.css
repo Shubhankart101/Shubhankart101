@@ -324,3 +324,12 @@ a.hud-btn { display: inline-block; text-decoration: none; }
 
 /* UI chrome stays in the clean sans; serif is reserved for headings. */
 .hud-btn, .hud-env-pill, .hud-index li button, .hud-index li a, .prop-bubble, .s7-menubar, .s7-menu > button, .s7-dropdown button, .s7-title, .s7-button, .s7-btn, .rolo-action { font-family: var(--sans); }
+
+.hud-hint { position: absolute; left: 50%; bottom: 76px; z-index: 6; max-width: min(520px, 92vw); margin: 0; padding: 8px 12px; transform: translateX(-50%); border: 1px solid #000; color: var(--win-ink); background: var(--win-paper); box-shadow: 2px 2px 0 #000; font: 600 13px/1.4 var(--sans); pointer-events: none; }
+.hud-help { position: absolute; top: 50%; left: 50%; z-index: 20; width: min(360px, 92vw); padding: 16px; transform: translate(-50%, -50%); border: 2px solid #000; color: var(--win-ink); background: var(--win-paper); box-shadow: 4px 4px 0 #000; pointer-events: auto; }
+.hud-help h2 { margin: 0 0 10px; font: 700 16px var(--display); }
+.hud-help dl { margin: 0 0 12px; }
+.hud-help dl div { display: flex; gap: 12px; align-items: baseline; padding: 3px 0; }
+.hud-help dt { min-width: 44px; }
+.hud-help dd { margin: 0; }
+.hud-help kbd { padding: 1px 6px; border: 1px solid #000; background: #fff; font: 700 12px var(--code); }

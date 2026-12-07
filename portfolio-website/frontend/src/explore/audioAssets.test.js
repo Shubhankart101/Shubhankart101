@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, existsSync } from 'node:fs'
+import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -20,5 +20,14 @@ describe('audio assets', () => {
   it('credits every outdoor bed', () => {
     const credits = readFileSync(join(audioDir, 'CREDITS.md'), 'utf8')
     onDisk.filter((name) => name.startsWith('ambience-')).forEach((name) => expect(credits).toContain(name))
+  })
+
+  it('keeps the ambient and cue loops small, since they download on every visit that turns sound on', () => {
+    const MB = 1024 * 1024
+    const heavy = ['kalinka.mp3', 'anthem.mp3'] // easter-egg tracks, only fetched on demand
+    const loops = onDisk.filter((name) => !heavy.includes(name))
+    const total = loops.reduce((sum, name) => sum + statSync(join(audioDir, name)).size, 0)
+    expect(total).toBeLessThan(6 * MB)
+    loops.forEach((name) => expect(statSync(join(audioDir, name)).size, name).toBeLessThan(1.5 * MB))
   })
 })

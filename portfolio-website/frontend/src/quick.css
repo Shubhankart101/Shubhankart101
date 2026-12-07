@@ -24,3 +24,11 @@
 .quick-certs li { margin: 4px 0; }
 .quick-foot { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 40px; padding-top: 16px; border-top: 1px solid #cfd8dc; }
 .quick-foot a { color: #00507a; }
+
+@media print {
+  .quick { max-width: none; padding: 0; background: #fff; font-size: 11pt; }
+  .quick-cta, .quick-foot { display: none; }
+  .quick h2 { margin-top: 14px; }
+  .quick-impact li, .quick-chips li { border-color: #999; }
+  .quick-timeline li { break-inside: avoid; }
+}

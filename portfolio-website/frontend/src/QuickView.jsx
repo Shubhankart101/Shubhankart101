@@ -2,16 +2,29 @@ import './quick.css'
 import { about, career, certifications, proofPoints, skillChips } from './data/portfolioContent.js'
 
 const base = import.meta.env.BASE_URL
-const topCerts = certifications.filter((cert) => cert.cat !== 'fund').slice(0, 8)
+const ROLES = {
+  devops: { label: 'DevOps / Platform', skills: ['Azure DevOps', 'GitHub', 'GitLab', 'Terraform', 'Ansible', 'Docker', 'Kubernetes', 'CI/CD', 'Jenkins'], certs: /DevOps|Terraform|Azure Administrator|Solutions Architect/ },
+  ai: { label: 'GenAI / Agentic AI', skills: ['Python', 'LangGraph', 'Node.js', 'Apache Airflow'], certs: /Agentic|AI Apps|Copilot|Machine Learning|Azure AI/ },
+  cloud: { label: 'Cloud / SRE', skills: ['Azure', 'AWS', 'Linux', 'Bash', 'PowerShell', 'Kubernetes', 'Terraform'], certs: /Azure|Solutions Architect/ },
+}
+
+// Reorders skills and certifications for a target role (?role=devops|ai|cloud); nothing is hidden.
+function prioritize(items, matches) {
+  return [...items.filter(matches), ...items.filter((item) => !matches(item))]
+}
 
 // Fast, text-first page for recruiters and assistive tech: no WebGL, no audio, one scroll.
 export default function QuickView() {
+  const roleKey = new URLSearchParams(window.location.search).get('role')
+  const role = ROLES[roleKey]
+  const skills = role ? prioritize(skillChips, (skill) => role.skills.includes(skill)) : skillChips
+  const certs = prioritize(certifications.filter((cert) => cert.cat !== 'fund'), (cert) => Boolean(role?.certs.test(cert.name))).slice(0, 8)
   return (
     <main className="quick" id="main">
       <header className="quick-head">
         <h1>{about.name}</h1>
         <p className="quick-role">{about.role}</p>
-        <p className="quick-meta">{about.location} · {about.highlights[0].value} experience</p>
+        <p className="quick-meta">{about.location} · {about.highlights[0].value} experience{role ? ` · Focus: ${role.label}` : ''}</p>
         <nav className="quick-cta" aria-label="Contact and downloads">
           <a className="quick-btn quick-btn-primary" href={`mailto:${about.email}`}>Email me</a>
           <a className="quick-btn" href={about.linkedin} rel="noreferrer">LinkedIn</a>
@@ -44,12 +57,12 @@ export default function QuickView() {
 
       <section aria-labelledby="quick-skills">
         <h2 id="quick-skills">Skills</h2>
-        <ul className="quick-chips">{skillChips.map((skill) => <li key={skill}>{skill}</li>)}</ul>
+        <ul className="quick-chips">{skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
       </section>
 
       <section aria-labelledby="quick-certs">
         <h2 id="quick-certs">Key certifications</h2>
-        <ul className="quick-certs">{topCerts.map((cert) => <li key={cert.name}>{cert.name}</li>)}</ul>
+        <ul className="quick-certs">{certs.map((cert) => <li key={cert.name}>{cert.name}</li>)}</ul>
       </section>
 
       <footer className="quick-foot">

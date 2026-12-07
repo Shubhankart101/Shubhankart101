@@ -278,6 +278,39 @@ export function TouchHud({
   )
 }
 
+const SHORTCUTS = [
+  ['T', 'Cycle time of day'], ['W', 'Cycle weather'], ['M', 'Mute / unmute'], ['L', 'Lamp on / off'],
+  ['C', 'Copy a link to this scene'], ['V', 'Switch to the legacy view'], ['I', 'Start the screensaver'],
+  ['Esc', 'Go back'], ['?', 'Show or hide this list'],
+]
+
+function ShortcutsDialog({ onClose }) {
+  const closeRef = useRef(null)
+  useEffect(() => {
+    closeRef.current?.focus()
+    // Capture phase so Esc closes this dialog instead of also navigating the desk back.
+    const onKey = (event) => {
+      if (event.key !== 'Escape' && event.key !== '?') return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      onClose()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+  return (
+    <div className="hud-help" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+      <h2>Keyboard shortcuts</h2>
+      <dl>
+        {SHORTCUTS.map(([key, label]) => (
+          <div key={key}><dt><kbd>{key}</kbd></dt><dd>{label}</dd></div>
+        ))}
+      </dl>
+      <button ref={closeRef} type="button" className="hud-btn" onClick={onClose}>Close</button>
+    </div>
+  )
+}
+
 export default function DeskStage({ mode, beat, projects: allProjects, profile, resumeUrl, initialApp = null, initialProject = null, onEnterExplore, onExitExplore, onOpenClassic, onLogOff, onShutDown }) {
   const [unlockedSecrets, setUnlockedSecrets] = useState(() => readUnlockedSecrets())
   const projects = useMemo(() => {
@@ -308,6 +341,18 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const [idleSaver, setIdleSaver] = useState(false)
   const reducedMotion = useReducedMotion()
   const [moreOpen, setMoreOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const [soundHint, setSoundHint] = useState(false)
+  useEffect(() => {
+    if (mode !== 'explore') return undefined
+    try {
+      if (window.localStorage.getItem('desk-sound-hint')) return undefined
+      window.localStorage.setItem('desk-sound-hint', '1')
+    } catch { return undefined }
+    setSoundHint(true)
+    const timer = window.setTimeout(() => setSoundHint(false), 9000)
+    return () => window.clearTimeout(timer)
+  }, [mode])
   const [phoneRinging, setPhoneRinging] = useState(false)
   const ringTimerRef = useRef(0)
   const ringPhone = useCallback(() => {
@@ -566,6 +611,9 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
       } else if (lower === 'i') {
         event.preventDefault()
         setIdleSaver(true)
+      } else if (event.key === '?') {
+        event.preventDefault()
+        setHelpOpen((open) => !open)
       } else if (KEYBOARD_SPOTS[event.key]) {
         event.preventDefault()
         sound.click()
@@ -730,7 +778,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                 )}
                 <button type="button" className="hud-btn" onClick={back} disabled={stack.length < 2}>Back<span className="hud-btn-kbd"> · Esc</span></button>
                 <button type="button" className="hud-btn" aria-pressed={!muted} onClick={toggleMute}>{muted ? 'Sound off' : 'Sound on'}</button>
-                <button type="button" className="hud-btn" aria-pressed={ambienceOn} onClick={toggleAmbience}>
+                <button type="button" className="hud-btn" aria-pressed={ambienceOn} onClick={() => { setSoundHint(false); toggleAmbience() }}>
                   {ambienceOn ? (ambienceMode === 'rain' ? 'Rain on' : '80s Office on') : '80s Office off'}
                 </button>
                 <button type="button" className="hud-btn" onClick={() => openApp('audio')} aria-label="Open 80s office audio mixer">Mix</button>
@@ -751,6 +799,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                   >
                     <span className="hud-ring-icon" aria-hidden="true">📞</span> Ring Phone
                   </button>
+                  <button type="button" className="hud-btn" aria-haspopup="dialog" onClick={() => setHelpOpen(true)}>Shortcuts<span className="hud-btn-kbd"> · ?</span></button>
                 </div>
                 <button type="button" className="hud-btn" onClick={() => openApp('monitor')} aria-label="Desk secrets progress">★ {unlockedSecrets.length}/5</button>
                 <button
@@ -766,6 +815,10 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                 {onLogOff && <button type="button" className="hud-btn" onClick={() => { resetExploreActivity(); sound.back(); onLogOff() }}>Log off</button>}
               </div>
             </div>
+            {soundHint && !ambienceOn && !muted && (
+              <p className="hud-hint" role="status">Tip: turn on “80s Office” for the room’s sound. The outdoor beds follow the weather and time of day. Press ? for shortcuts.</p>
+            )}
+            {helpOpen && <ShortcutsDialog onClose={() => setHelpOpen(false)} />}
             <div className="hud-env" role="region" aria-label="Office time and weather">
               <div className="hud-env-group" role="group" aria-label="Time of day">
                 <span className="hud-env-label">Time</span>

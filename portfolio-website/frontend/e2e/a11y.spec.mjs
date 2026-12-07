@@ -27,3 +27,14 @@ test('quick recruiter view is text-first, offers downloads and has no serious ac
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => `${v.id}: ${v.nodes[0]?.target?.join(' ')} ${v.nodes[0]?.any?.[0]?.message}`)).toEqual([])
 })
+
+test('quick view tailors to ?role=, fits a phone without sideways scroll, and prints without buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto('/?mode=quick&role=ai')
+  await expect(page.getByText('Focus: GenAI / Agentic AI')).toBeVisible()
+  await expect(page.locator('.quick-chips li').first()).toHaveText('Python')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.quick-cta')).toBeHidden()
+})

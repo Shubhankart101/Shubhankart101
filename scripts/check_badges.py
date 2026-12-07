@@ -4,6 +4,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 BADGE_URL = re.compile(r'https://img\.shields\.io/[^\s"\'<>)]+')
@@ -17,7 +18,7 @@ def find_badge_urls(text):
     return seen
 
 
-def badge_status(url, timeout=15):
+def badge_status(url, timeout=10):
     request = urllib.request.Request(url, headers={"User-Agent": "profile-badge-check"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -26,18 +27,21 @@ def badge_status(url, timeout=15):
         return error.code
 
 
-def find_broken_badges(text, fetch_status=badge_status):
-    broken = []
-    for url in find_badge_urls(text):
+def find_broken_badges(text, fetch_status=badge_status, workers=12):
+    urls = find_badge_urls(text)
+
+    def check(url):
         try:
-            status = fetch_status(url)
+            return url, fetch_status(url)
         except OSError as error:
             # Network trouble must not block the refresh; only a definite 404 is a bad badge.
             print(f"warning: could not check {url}: {error}", file=sys.stderr)
-            continue
-        if status == 404:
-            broken.append(url)
-    return broken
+            return url, None
+
+    # Badges are independent network calls, so check them concurrently (map keeps README order).
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        results = list(pool.map(check, urls))
+    return [url for url, status in results if status == 404]
 
 
 def main(path="README.md"):

@@ -40,7 +40,32 @@ const ambientLayers = {
   mainframe: true,
   keyboards: true,
   printer: true,
+  traffic: true,
+  birds: true,
+  crickets: true,
+  wind: true,
+  thunder: true,
 }
+
+const PREFS_KEY = 'desk-audio-prefs'
+function loadAudioPrefs() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(PREFS_KEY) || '{}')
+    if (['office', 'rain', 'off'].includes(saved.mode)) ambientMode = saved.mode
+    if (typeof saved.volume === 'number') ambientVolume = Math.max(0, Math.min(1, saved.volume))
+    if (saved.layers && typeof saved.layers === 'object') {
+      Object.keys(ambientLayers).forEach((key) => {
+        if (typeof saved.layers[key] === 'boolean') ambientLayers[key] = saved.layers[key]
+      })
+    }
+  } catch { /* storage unavailable or corrupt */ }
+}
+function saveAudioPrefs() {
+  try {
+    window.localStorage.setItem(PREFS_KEY, JSON.stringify({ mode: ambientOn ? ambientMode : 'off', volume: ambientVolume, layers: ambientLayers }))
+  } catch { /* storage unavailable */ }
+}
+if (typeof window !== 'undefined') loadAudioPrefs()
 
 const TIME_LAYER_WEIGHTS = {
   morning: { hvac: 0.72, mainframe: 0.4, keyboards: 0.54, printer: 0.38 },
@@ -239,7 +264,7 @@ function computeLayerVolume(key, spec) {
     return Math.max(0, Math.min(1, rainMix * ambientVolume))
   }
   if (spec.mode === 'scene') {
-    if (ambientMode !== 'office') return 0
+    if (ambientMode !== 'office' || !ambientLayers[key]) return 0
     return Math.max(0, Math.min(1, getSceneLayerWeight(key, envTimePeriod, envWeather) * ambientVolume))
   }
   if (!ambientLayers[key]) return 0
@@ -318,8 +343,15 @@ function syncAmbientAudio({ smooth = false } = {}) {
       const el = new window.Audio(spec.src)
       el.loop = true
       el.preload = spec.mode === 'scene' ? 'none' : 'auto'
+      el.volume = computeLayerVolume(key, spec)
       ambientElements.set(key, el)
     })
+    // Warm the outdoor beds when the browser is idle so a weather change doesn't stall on the network.
+    const warm = () => ambientElements?.forEach((el, key) => {
+      if (AMBIENT_TRACKS[key]?.mode === 'scene') { el.preload = 'auto'; el.load?.() }
+    })
+    if (window.requestIdleCallback) window.requestIdleCallback(warm, { timeout: 8000 })
+    else window.setTimeout(warm, 3000)
   }
   applyAmbientLayerGains({ smooth })
 }
@@ -470,6 +502,7 @@ export const sound = {
     ambientOn = Boolean(value)
     if (ambientOn && ambientMode === 'off') ambientMode = 'office'
     syncAmbientAudio()
+    saveAudioPrefs()
     notifyAmbience()
   },
   setAmbienceMode(mode) {
@@ -483,12 +516,14 @@ export const sound = {
     stopAmbientNode()
     ambientBlocked = false
     syncAmbientAudio()
+    saveAudioPrefs()
     notifyAmbience()
   },
   setAmbienceLayer(layer, enabled) {
     if (Object.hasOwn(ambientLayers, layer)) {
       ambientLayers[layer] = Boolean(enabled)
       applyAmbientLayerGains()
+      saveAudioPrefs()
       notifyAmbience()
     }
   },
@@ -497,6 +532,7 @@ export const sound = {
     if (!Number.isNaN(num)) {
       ambientVolume = Math.max(0, Math.min(1, num))
       applyAmbientLayerGains()
+      saveAudioPrefs()
       notifyAmbience()
     }
   },

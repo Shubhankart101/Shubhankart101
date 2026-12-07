@@ -31,6 +31,8 @@ PRIMARY_PDF = ROOT / "RESUME.pdf"
 FRONTEND_PUBLIC_PDF = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME.pdf"
 ONE_PAGE_PDF = ROOT / "RESUME-1PAGE.pdf"
 FRONTEND_PUBLIC_ONE_PAGE_PDF = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME-1PAGE.pdf"
+RESUME_MARKDOWN = ROOT / "RESUME.md"
+FRONTEND_PUBLIC_TEXT = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME.txt"
 PROFILE_JSON_PATH = ROOT / "portfolio-website" / "frontend" / "public" / "profile.json"
 
 RESUME_KEYWORDS = (
@@ -641,6 +643,8 @@ def main():
     FRONTEND_PUBLIC_PDF.write_bytes(PRIMARY_PDF.read_bytes())
     one = generate_pdf(ONE_PAGE_PDF, compact=True, total_pages=1)
     FRONTEND_PUBLIC_ONE_PAGE_PDF.write_bytes(ONE_PAGE_PDF.read_bytes())
+    # Plain-text copy for applicant-tracking forms that paste instead of upload.
+    FRONTEND_PUBLIC_TEXT.write_text(RESUME_MARKDOWN.read_text(encoding="utf-8"), encoding="utf-8")
     print(f"One-page resume: pages={one['pages']}, fill={one['fill_ratios']}")
     print(
         f"Generated {PRIMARY_PDF} ({PRIMARY_PDF.stat().st_size} bytes, "

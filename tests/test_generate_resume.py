@@ -104,6 +104,11 @@ class GenerateResumeTests(unittest.TestCase):
         )
         self.assertEqual(ONE_PAGE_PDF.read_bytes(), FRONTEND_PUBLIC_ONE_PAGE_PDF.read_bytes())
 
+    def test_plain_text_resume_copy_matches_markdown(self):
+        public_text = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME.txt"
+        self.assertTrue(public_text.is_file(), "Run scripts/generate_resume.py to create RESUME.txt")
+        self.assertEqual(public_text.read_text(encoding="utf-8"), (ROOT / "RESUME.md").read_text(encoding="utf-8"))
+
     @unittest.skipUnless(HAS_PDF_DEPS, "Requires reportlab and pypdf")
     def test_one_page_resume_is_readable_ats_ordered_and_keeps_company_projects_unlinked(self):
         with tempfile.TemporaryDirectory() as tmp_dir:

@@ -661,6 +661,11 @@ export function AudioMixerApp() {
             ['mainframe', 'Mainframe Fan Hum'],
             ['keyboards', 'Office Floor Typing'],
             ['printer', 'Printer & Paper Feed'],
+            ['traffic', 'Street Traffic (outside)'],
+            ['birds', 'Morning Birds'],
+            ['crickets', 'Night Crickets'],
+            ['wind', 'Winter Wind'],
+            ['thunder', 'Storm Thunder'],
           ].map(([key, label]) => (
             <button
               key={key}

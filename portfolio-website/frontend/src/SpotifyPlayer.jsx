@@ -83,6 +83,7 @@ export default function SpotifyPlayer() {
     if (!host || !initialUri || controllerRef.current || mountedUriRef.current) return undefined
 
     let cancelled = false
+    const frameParent = host.parentElement
     mountedUriRef.current = initialUri
 
     loadSpotifyIframeApi()
@@ -97,6 +98,7 @@ export default function SpotifyPlayer() {
               return
             }
             controllerRef.current = EmbedController
+            frameParent?.querySelector('iframe')?.setAttribute('title', 'Spotify player')
             setEmbedReady(true)
             setDurationMs((prev) => prev || initialDurationMs)
             if (pendingPlayRef.current) {

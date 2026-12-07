@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import {
@@ -12,7 +12,6 @@ import { getContributions } from '../api.js'
 import { staticPortfolioUrl } from './content.js'
 import { LAMP_HITBOX } from './focus.js'
 import { Glow, Part, Prop } from './kit.jsx'
-import { OfficeLife } from './OfficeLife.jsx'
 import { getEnvironmentProfile, getIstClockParts, resolveTimePeriod } from './secrets.js'
 import { sound } from './sound.js'
 import { detectQualityTier, prefersReducedMotion, useSkylineFx } from './scenePrefs.js'
@@ -21,6 +20,8 @@ import { getPhoneLcdContent } from './phoneLcd.js'
 import { generateSkylineLayout } from './skyline.js'
 
 const WOOD = '#a8763f'
+// The animated office crowd is decoration, so it streams in after the desk is already interactive.
+const OfficeLife = lazy(() => import('./OfficeLife.jsx').then((m) => ({ default: m.OfficeLife })))
 const now = () => performance.now() / 1000
 const _moteDummy = new THREE.Object3D()
 const _cubeAxes = {
@@ -717,7 +718,9 @@ export function Room() {
         <meshStandardMaterial color="#2e2e33" metalness={0.5} roughness={0.4} />
       </mesh>
 
-      <OfficeLife timePeriod={timePeriod} weather={weather} lampOn={lampOn} />
+      <Suspense fallback={null}>
+        <OfficeLife timePeriod={timePeriod} weather={weather} lampOn={lampOn} />
+      </Suspense>
 
       <Poster id="poster-loop" name="The DevOps loop · my approach" x={-0.78} draw={drawLoopPoster} app="approach" tilt={0.015} />
       <WallIstClockAndCalendar />

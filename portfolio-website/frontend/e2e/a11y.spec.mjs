@@ -1,0 +1,29 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+// Fails on serious/critical WCAG A/AA issues in the Legacy page (the text-first view recruiters and screen readers use).
+test('legacy view has no serious or critical accessibility violations', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.route('**/api/**', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }))
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/?classic=1')
+  await expect(page.getByRole('heading', { name: 'Shubhankar Thapliyal' })).toBeVisible()
+
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa'])
+    .exclude('canvas')
+    .analyze()
+  const blocking = results.violations.filter((v) => ['serious', 'critical'].includes(v.impact))
+  expect(blocking.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target?.join(' ')}`)).toEqual([])
+})
+
+test('quick recruiter view is text-first, offers downloads and has no serious accessibility violations', async ({ page }) => {
+  await page.goto('/?mode=quick')
+  await expect(page.getByRole('heading', { level: 1, name: 'Shubhankar Thapliyal' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', /^mailto:/)
+  await expect(page.getByRole('link', { name: 'Resume (1 page)' })).toHaveAttribute('href', /RESUME-1PAGE\.pdf$/)
+  await expect(page.locator('canvas')).toHaveCount(0)
+
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => `${v.id}: ${v.nodes[0]?.target?.join(' ')} ${v.nodes[0]?.any?.[0]?.message}`)).toEqual([])
+})

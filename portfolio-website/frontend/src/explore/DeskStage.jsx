@@ -735,6 +735,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                 </button>
                 <button type="button" className="hud-btn" onClick={() => openApp('audio')} aria-label="Open 80s office audio mixer">Mix</button>
                 <button type="button" className="hud-btn" onClick={copyLink} aria-label="Copy link to this scene">Copy link<span className="hud-btn-kbd"> · C</span></button>
+                {profile?.email && <a className="hud-btn hud-btn-primary hud-contact" href={`mailto:${profile.email}`}>Contact me</a>}
                 <button type="button" className="hud-btn hud-more-toggle" aria-expanded={moreOpen} aria-controls="hud-more-group" onClick={() => setMoreOpen((open) => !open)}>
                   {moreOpen ? 'Less ▴' : 'More ▾'}
                 </button>

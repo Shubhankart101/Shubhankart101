@@ -16,6 +16,7 @@
   --win-ink: #111;
   --win-ink-2: #4a4744;
   --accent: #008080;
+  --accent-fill: #006666;
   --accent-ink: #007070;
   --accent-bright: #5fb8b8;
   --lamp: #f3c77a;
@@ -113,7 +114,7 @@ a, button, .button, .project-card { cursor: var(--hand); }
 .cmd-trigger, .resume-link { flex: 0 0 auto; white-space: nowrap; }
 .cmd-trigger { border-color: var(--room-line); background: var(--room-2); font-family: var(--mono); font-weight: 500; }
 .cmd-trigger:hover { border-color: var(--accent-bright); color: var(--accent-bright); }
-.resume-link { border: 1px solid #000; color: var(--win-paper); background: var(--accent); font: 700 14px var(--display); }
+.resume-link { border: 1px solid #000; color: var(--win-paper); background: #006666; font: 700 14px var(--display); }
 .resume-link:hover { color: var(--win-ink); border-color: #000; background: var(--win-paper); }
 .scroll-progress { height: 2px; background: var(--accent-bright); box-shadow: none; }
 
@@ -121,7 +122,7 @@ a, button, .button, .project-card { cursor: var(--hand); }
 .button { min-height: 46px; padding: 0 22px; border: 1px solid #000; border-radius: 0; box-shadow: 3px 3px 0 #000; font: 700 16px var(--display); transition: color 150ms ease, background-color 150ms ease, translate 80ms ease, box-shadow 80ms ease; }
 .button:hover:not(:disabled) { transform: none; }
 .button:active:not(:disabled) { translate: 2px 2px; box-shadow: 1px 1px 0 #000; }
-.button-dark { color: var(--win-paper); background: var(--accent); }
+.button-dark { color: var(--win-paper); background: #006666; }
 .button-dark:hover:not(:disabled) { color: var(--win-ink); background: var(--win-paper); }
 .button-secondary { color: var(--win-ink); background: var(--win-paper); }
 .button-secondary:hover:not(:disabled) { color: var(--win-paper); border-color: #000; background: var(--accent); }
@@ -172,7 +173,7 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 .search-control:focus-within { outline: 2px solid var(--accent-bright); }
 .category-button { border-radius: 0; font: 600 14px var(--display); }
 .category-button:hover { border-color: var(--room-line); }
-.category-button.is-active { color: var(--win-paper); border-color: #000; background: var(--accent); }
+.category-button.is-active { color: var(--win-paper); border-color: #000; background: var(--accent-fill); }
 .project-grid { gap: 24px; }
 .project-item { --win-pad: 18px; transition: translate 120ms ease, box-shadow 120ms ease; }
 .project-item:hover, .project-item:focus-within { border-color: #000; box-shadow: 6px 6px 0 var(--accent); transform: none; translate: -2px -2px; }
@@ -232,7 +233,7 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 .workbench-pill { border-color: var(--room-line); border-radius: 0; background: var(--room-2); font: 600 13px var(--display); }
 .workbench-pill:hover, .workbench-pill.is-active { border-color: var(--accent-bright); color: var(--accent-bright); background: var(--room-2); }
 .mac-window .workbench-pill { border-color: #000; background: var(--win-paper-2); color: var(--win-ink); }
-.mac-window .workbench-pill:hover, .mac-window .workbench-pill.is-active { border-color: #000; background: var(--accent); color: #fff; }
+.mac-window .workbench-pill:hover, .mac-window .workbench-pill.is-active { border-color: #000; background: var(--accent-fill); color: #fff; }
 
 /* Architecture Map, Guestbook, Trace Stepper & Telemetry inside Retro Legacy theme */
 .arch-detail { --win-pad: 18px; padding-right: 20px; padding-bottom: 20px; padding-left: 20px; }
@@ -246,7 +247,7 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 .mac-window .trace-stepper, .mac-window .meta-ops-card { border-color: #000; background: #fff; }
 .mac-window .trace-node { border-color: #000; background: var(--win-paper-2); color: var(--win-ink); }
 .mac-window .trace-node.is-done { background: #dff7f5; }
-.mac-window .trace-node.is-active { border-color: #000; background: var(--accent); color: #fff; }
+.mac-window .trace-node.is-active { border-color: #000; background: var(--accent-fill); color: #fff; }
 .mac-window .trace-node.is-active span { color: #e6fffe; }
 .mac-window .trace-readout pre, .mac-window .runbook-drill-log { border-color: #000; background: #0a0f0a; color: var(--phosphor); }
 
@@ -430,7 +431,7 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 .desk-loader-bar span { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--phosphor) 0 10px, transparent 10px 13px); animation: loader-fill 1.4s steps(12) infinite; }
 @keyframes loader-fill { from { width: 0; } to { width: 100%; } }
 .explore-cta { margin-top: 2px; }
-.explore-trigger, .view-switch-btn { color: var(--win-paper); border-color: #000; background: var(--accent); box-shadow: 2px 2px 0 #000; font-family: var(--display); font-weight: 700; }
+.explore-trigger, .view-switch-btn { color: var(--win-paper); border-color: #000; background: #006666; box-shadow: 2px 2px 0 #000; font-family: var(--display); font-weight: 700; }
 .explore-trigger:hover, .view-switch-btn:hover { color: var(--win-ink); border-color: #000; background: var(--win-paper); }
 .footer-view-switch { padding: 0; border: 0; color: var(--accent-bright); background: none; cursor: pointer; }
 .footer-view-switch:hover { color: var(--on-room); }

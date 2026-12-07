@@ -717,7 +717,8 @@ export default function Portfolio() {
               {webgl && <button className="button button-dark" type="button" onClick={() => switchView(false)}>Open new 3D desk →</button>}
               <a className={webgl ? 'button button-secondary' : 'button button-dark'} href="#work">See my work</a>
               <button className="button button-secondary" type="button" onClick={() => setResumeOpen(true)}>Interactive CV</button>
-              {!webgl && <a className="button button-secondary" href={`mailto:${profile.email}`}>Let's talk</a>}
+              <a className="button button-secondary" href={`mailto:${profile.email}`}>{webgl ? 'Contact me' : "Let's talk"}</a>
+              <a className="button button-secondary" href="?mode=quick">Quick view</a>
             </div>
             {spotlight && (
               <div className="spotlight-bar" role="status">

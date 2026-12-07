@@ -93,20 +93,27 @@ export default function System7({
   useEffect(() => {
     const arm = () => {
       window.clearTimeout(idleTimerRef.current)
-      idleTimerRef.current = window.setTimeout(() => setSaver(true), 45000)
+      idleTimerRef.current = window.setTimeout(() => setSaver(true), 90000)
     }
     arm()
-    return () => window.clearTimeout(idleTimerRef.current)
+    window.addEventListener('pointerdown', arm, { passive: true })
+    window.addEventListener('keydown', arm, { passive: true })
+    return () => {
+      window.clearTimeout(idleTimerRef.current)
+      window.removeEventListener('pointerdown', arm)
+      window.removeEventListener('keydown', arm)
+    }
   }, [])
 
   const resetIdle = () => {
     if (saver) setSaver(false)
     window.clearTimeout(idleTimerRef.current)
-    idleTimerRef.current = window.setTimeout(() => setSaver(true), 45000)
+    idleTimerRef.current = window.setTimeout(() => setSaver(true), 90000)
   }
 
   function openWindow(id, extra = {}, { quiet = false } = {}) {
     if (!quiet) sound.click()
+    setSaver(false)
     setMenu(null)
     setWindows((current) => {
       const topZ = current.reduce((maxZ, item) => Math.max(maxZ, item.z), 10) + 1
@@ -149,6 +156,7 @@ export default function System7({
   const requestKey = request?.id && windowDefaults[request.id] ? `${request.id}:${request.n ?? 0}` : null
   if (requestKey && requestKey !== handledRequestKey) {
     setHandledRequestKey(requestKey)
+    if (saver) setSaver(false)
     openWindow(request.id, {}, { quiet: true })
   } else if (!requestKey && handledRequestKey !== null) {
     setHandledRequestKey(null)

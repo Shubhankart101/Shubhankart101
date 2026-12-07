@@ -182,7 +182,7 @@ open DevTrack            # fly the floppy disk physically into drive A:
   <img src="https://img.shields.io/badge/Verified%20Certs-17-7C3AED?style=flat-square&labelColor=161b22" alt="Verified Certs: 17" />
   <img src="https://img.shields.io/badge/IaC%20Speed-35%25%20faster-0078D4?style=flat-square&labelColor=161b22" alt="IaC Speed: 35% faster" />
   <img src="https://img.shields.io/badge/L3%20MTTR-25%25%20faster-d97706?style=flat-square&labelColor=161b22" alt="L3 MTTR: 25% faster" />
-  <img src="https://img.shields.io/badge/Synced-2026-12-07-30363D?style=flat-square&labelColor=161b22" alt="Synced: 2026-12-07" />
+  <img src="https://img.shields.io/badge/Synced-2026--12--07-30363D?style=flat-square&labelColor=161b22" alt="Synced: 2026-12-07" />
 </p>
 <!-- PROFILE_METRICS_END -->
 

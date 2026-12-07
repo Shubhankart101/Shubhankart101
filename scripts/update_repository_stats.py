@@ -242,7 +242,7 @@ def render_profile_metrics_strip(profile):
     contribs = int(profile.get("contributions_last_year") or 0)
     years = int(profile.get("years_experience") or 8)
     certs = int(profile.get("credentials_count") or 17)
-    synced = urllib.parse.quote(str(profile.get("updated_at") or "Live"))
+    synced = urllib.parse.quote(str(profile.get("updated_at") or "Live")).replace("-", "--")
     badges = [
         ("Public%20Repos", f"{repos}%20({orig}%20orig)", "1f6feb"),
         ("Contributions", f"{contribs}%2B%20yr", "2ea44f"),
@@ -253,7 +253,7 @@ def render_profile_metrics_strip(profile):
         ("Synced", synced, "30363D"),
     ]
     imgs = "\n".join(
-        f'  <img src="https://img.shields.io/badge/{lbl}-{val}-{col}?style=flat-square&labelColor=161b22" alt="{lbl.replace("%20", " ")}: {val.replace("%20", " ").replace("%2B", "+").replace("%25", "%")}" />'
+        f'  <img src="https://img.shields.io/badge/{lbl}-{val}-{col}?style=flat-square&labelColor=161b22" alt="{lbl.replace("%20", " ")}: {val.replace("--", "-").replace("%20", " ").replace("%2B", "+").replace("%25", "%")}" />'
         for lbl, val, col in badges
     )
     return f'<p align="center">\n{imgs}\n</p>'

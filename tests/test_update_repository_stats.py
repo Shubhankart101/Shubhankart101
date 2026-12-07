@@ -172,6 +172,8 @@ class RepositoryStatsTests(unittest.TestCase):
         self.assertIn("Contributions-512%2B%20yr", strip)
         self.assertIn("Experience-9%2B%20yrs", strip)
         self.assertIn("L3%20MTTR-25%25%20faster", strip)
+        self.assertIn("Synced-2027--01--15-30363D", strip)
+        self.assertIn('alt="Synced: 2027-01-15"', strip)
 
         sample_md = (
             "8+ Years Experience\n"

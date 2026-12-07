@@ -8,6 +8,8 @@ import {
   CodeXml,
   Copy,
   Download,
+  Eye,
+  EyeOff,
   Mail,
   Search,
   Volume2,
@@ -15,7 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import { apiBaseUrl, createContact, getContributions, getGithubRepos, getPlatformStatus, getProfile, getProject, getProjects, hasConfiguredApi, hasContactEndpoint, loadStaticGithubRepos, loadStaticProfile } from './api.js'
-import { about, buildCaseStudy, career, education, enterpriseCaseStudies, internship } from './data/portfolioContent.js'
+import { about, buildCaseStudy, career, education, enterpriseCaseStudies, internship, proofPoints } from './data/portfolioContent.js'
 import { DESK_ATMOSPHERE_PRESETS, parsePortfolioDeepLink, ROLE_SPOTLIGHTS } from './data/deepLinks.js'
 import { ArchitectureMap } from './components/ArchitectureMap.jsx'
 import { GuestbookSection } from './components/GuestbookSection.jsx'
@@ -26,7 +28,6 @@ import { TraceStepper } from './components/TraceStepper.jsx'
 import CommandPalette from './CommandPalette.jsx'
 import CredentialsAndLab from './CredentialsAndLab.jsx'
 import DeliveryStory from './DeliveryStory.jsx'
-import DeskScene from './DeskScene.jsx'
 import RepositoryStats from './RepositoryStats.jsx'
 import SpotifyPlayer from './SpotifyPlayer.jsx'
 import XpLogin from './XpLogin.jsx'
@@ -34,11 +35,13 @@ import { getEnvironmentProfile, getIstClockParts, TIME_MODES, WEATHER_MODES } fr
 import { sound } from './explore/sound.js'
 import { DeskBoundary, DeskLoader } from './explore/DeskBoundary.jsx'
 import { copySceneLink } from './explore/scenePrefs.js'
+import { getVisibleProjects, readCleanMode, writeCleanMode } from './legacyViewPrefs.js'
 import './Portfolio.css'
 import './retro.css'
 
 // Explore mode (three.js) is only downloaded when a WebGL-capable browser shows the desk.
 const DeskStage = lazy(() => import('./explore/DeskStage.jsx'))
+const LegacyDeskScene = lazy(() => import('./DeskScene.jsx'))
 
 function supportsWebGL() {
   if (typeof window === 'undefined' || /jsdom/i.test(window.navigator.userAgent)) return false
@@ -205,6 +208,8 @@ export default function Portfolio() {
   const [activeCaseId, setActiveCaseId] = useState(() => enterpriseCaseStudies[0].id)
   const [profile, setProfile] = useState(fallbackProfile)
   const [projects, setProjects] = useState([])
+  const [showAllProjects, setShowAllProjects] = useState(false)
+  const [cleanMode, setCleanMode] = useState(readCleanMode)
   const [query, setQuery] = useState(() => deepLink.spotlight?.searchQuery || '')
   const [category, setCategory] = useState('All')
   const [activeSection, setActiveSection] = useState('')
@@ -253,6 +258,13 @@ export default function Portfolio() {
   const resolvedWeather = liveEnv.weather || 'clear'
   const envProfile = useMemo(() => getEnvironmentProfile(resolvedPeriod, resolvedWeather), [resolvedPeriod, resolvedWeather])
   const activeCase = enterpriseCaseStudies.find((item) => item.id === activeCaseId) || enterpriseCaseStudies[0]
+  const visibleProjects = getVisibleProjects(projects, showAllProjects)
+
+  useEffect(() => {
+    document.documentElement.dataset.cleanMode = String(cleanMode)
+    writeCleanMode(cleanMode)
+    return () => { delete document.documentElement.dataset.cleanMode }
+  }, [cleanMode])
 
   function switchView(toClassic, preset = null) {
     if (typeof window !== 'undefined') {
@@ -644,6 +656,7 @@ export default function Portfolio() {
       id="top"
       data-time-period={resolvedPeriod}
       data-weather={resolvedWeather}
+      data-clean-mode={cleanMode}
     >
       <div className="scroll-progress" aria-hidden="true" />
       <a className="skip-link" href="#main">Skip to content</a>
@@ -665,6 +678,16 @@ export default function Portfolio() {
         </nav>
         <div className="header-tools">
           <button
+            className="cmd-trigger clean-mode-toggle"
+            type="button"
+            aria-pressed={cleanMode}
+            aria-label="Toggle clean mode"
+            onClick={() => setCleanMode((current) => !current)}
+          >
+            {cleanMode ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
+            <span className="clean-mode-label">Clean mode</span><span className="clean-mode-compact" aria-hidden="true">Clean</span>
+          </button>
+          <button
             className="cmd-trigger"
             type="button"
             aria-pressed={ambienceMode !== 'off' && !audioMuted}
@@ -675,8 +698,8 @@ export default function Portfolio() {
             <span>{ambienceMode === 'off' || audioMuted ? 'Audio Off' : (ambienceMode === 'rain' ? 'Rain Audio' : 'Office Audio')}</span>
           </button>
           {webgl && <button className="cmd-trigger view-switch-btn" type="button" onClick={() => switchView(false)} aria-label="Switch to new 3D desk view">New view →</button>}
-          <button className="cmd-trigger" type="button" onClick={() => setPaletteOpen(true)} aria-label="Open quick jump palette">
-            Quick Jump <span className="cmd-kbd">Ctrl+K</span>
+          <button className="cmd-trigger quick-jump-trigger" type="button" onClick={() => setPaletteOpen(true)} aria-label="Open quick jump palette">
+            <Search size={14} aria-hidden="true" /><span className="quick-jump-label">Quick Jump</span><span className="cmd-kbd">Ctrl+K</span>
           </button>
           <a className="resume-link" href={resumeUrl} download>Resume <Download size={15} /></a>
         </div>
@@ -901,6 +924,19 @@ export default function Portfolio() {
             <div><p className="eyebrow">SECTION 01 / WORK</p><h2 id="work-title">Selected work</h2></div>
             <p className="section-aside">Platforms, automation and delivery tooling. Search the list or narrow it by discipline; every repository link works without the interactive app.</p>
           </div>
+          <div className="proof-strip" aria-label="Selected work proof points">
+            <span className="proof-label">Proof</span>
+            {proofPoints.map((point) => (
+              <a
+                key={point.caseStudyId}
+                href="#case-studies"
+                aria-label={`${point.metric}: view ${point.label} case study`}
+                onClick={() => setActiveCaseId(point.caseStudyId)}
+              >
+                <strong>{point.metric}</strong><span>{point.label}</span><ArrowUpRight size={13} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
           <div className="project-controls">
             <label className="search-control"><Search size={18} aria-hidden="true" /><span className="sr-only">Search projects</span>
               <input type="search" aria-label="Search projects" placeholder="Search projects or tools" value={query} onChange={(event) => applyProjectFilters(event.target.value, category)} />
@@ -911,7 +947,7 @@ export default function Portfolio() {
           </div>
           {!projectsLoading && !projectsError && (
             <div className="contact-copy-row" style={{ marginBottom: '14px' }}>
-              <p className="workbench-note" style={{ margin: 0 }}>Showing {projects.length} featured repositories</p>
+              <p className="workbench-note" style={{ margin: 0 }}>Showing {visibleProjects.length} of {projects.length} featured repositories</p>
               {(query || category !== 'All') && (
                 <button type="button" className="workbench-pill" onClick={() => applyProjectFilters('', 'All')}>
                   Reset filter
@@ -919,11 +955,11 @@ export default function Portfolio() {
               )}
             </div>
           )}
-          <div className="project-grid" aria-live="polite">
+          <div className="project-grid" id="selected-project-grid" aria-live="polite">
             {projectsLoading && <p className="project-message">Loading selected work...</p>}
             {!projectsLoading && projectsError && <div className="project-message project-error" role="alert"><div><p>{projectsError}</p><a className="text-link" href={staticPortfolioUrl} target="_blank" rel="noreferrer">Static GitHub Pages backup <ArrowUpRight size={15} /></a><a className="text-link" href={profileReadmeUrl} target="_blank" rel="noreferrer">GitHub README backup <ArrowUpRight size={15} /></a></div><button className="text-link" type="button" onClick={() => { setProjectsLoading(true); setReloadKey((key) => key + 1) }}>Try again <ArrowUpRight size={15} /></button></div>}
             {!projectsLoading && !projectsError && projects.length === 0 && <p className="project-message">No projects match that search. Try another term or category.</p>}
-            {!projectsLoading && !projectsError && projects.map((project, index) => (
+            {!projectsLoading && !projectsError && visibleProjects.map((project, index) => (
               <article className={`project-item mac-window project-tone-${index % 4}`} data-title={`${project.slug.toLowerCase()}.repo`} key={project.slug}>
                 <button className="project-card" type="button" aria-label={`View details for ${project.title}`} onClick={() => setActiveProject(project.slug)}>
                   <span className="project-topline"><span>{project.category}</span><span className="project-number">{String(index + 1).padStart(2, '0')}</span></span>
@@ -934,6 +970,17 @@ export default function Portfolio() {
               </article>
             ))}
           </div>
+          {!projectsLoading && !projectsError && projects.length > 9 && (
+            <button
+              className="workbench-pill project-list-toggle"
+              type="button"
+              aria-expanded={showAllProjects}
+              aria-controls="selected-project-grid"
+              onClick={() => setShowAllProjects((current) => !current)}
+            >
+              {showAllProjects ? 'Show fewer projects' : `Show all ${projects.length} projects`}
+            </button>
+          )}
         </section>
 
         <DeliveryStory />
@@ -992,7 +1039,7 @@ export default function Portfolio() {
               ))}
             </ol>
           </div>
-          <div className="section-wrap case-studies-wrap">
+          <div className="section-wrap case-studies-wrap" id="case-studies">
             <div className="case-studies-panel mac-window" data-title="enterprise-case-studies.log">
               <div className="case-studies-head">
                 <div>
@@ -1123,16 +1170,18 @@ export default function Portfolio() {
             </DeskBoundary>
           </aside>
         ) : (
-          <DeskScene
-            active={activeSection}
-            projects={projects}
-            profile={profile}
-            resumeUrl={resumeUrl}
-            env={liveEnv}
-            onOpenProject={(slug) => setActiveProject(slug)}
-            terminalOpen={terminalOpen}
-            onTerminalChange={setTerminalOpen}
-          />
+          <Suspense fallback={<DeskLoader />}>
+            <LegacyDeskScene
+              active={activeSection}
+              projects={projects}
+              profile={profile}
+              resumeUrl={resumeUrl}
+              env={liveEnv}
+              onOpenProject={(slug) => setActiveProject(slug)}
+              terminalOpen={terminalOpen}
+              onTerminalChange={setTerminalOpen}
+            />
+          </Suspense>
         )}
         {webgl && !wideDesk && exploring && (
           <div className="desk-3d is-exploring" aria-label="Interactive desk">

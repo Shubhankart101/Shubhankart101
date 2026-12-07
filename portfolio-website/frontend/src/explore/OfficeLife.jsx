@@ -4,7 +4,8 @@ import * as THREE from 'three'
 import { useDesk } from './deskHooks.js'
 import { arrivalFactor, blinkScale, breathe, gaitPose, keystroke } from './locomotion.js'
 import { getEnvironmentProfile, resolveTimePeriod } from './secrets.js'
-import { detectQualityTier } from './scenePrefs.js'
+import { detectQualityTier, useSkylineFx } from './scenePrefs.js'
+import { paperFeed, screenPage } from './motion.js'
 import { generateSkylineLayout, selectSkylineFlickerWindows } from './skyline.js'
 
 // Background coworkers & exterior sky effects never steal raycasts from desk props.
@@ -120,7 +121,9 @@ function createSkySimData() {
   return { cloudX, trafficData, rainData, snowData, motesData, dummy: new THREE.Object3D() }
 }
 
-function AnimatedSkyWindow({ env, weather, lowFx }) {
+function AnimatedSkyWindow({ env, weather, lowFx: tierLow }) {
+  const skylineFx = useSkylineFx()
+  const lowFx = tierLow || !skylineFx
   const cloudRefs = useRef([])
   const beaconRefs = useRef([])
   const trafficRef = useRef()
@@ -428,12 +431,16 @@ function AnimatedSkyWindow({ env, weather, lowFx }) {
   )
 }
 
+const NEIGHBOR_PAGES = ['#3dd1d6', '#7fd66b', '#e0b252', '#8ea2ff'].map((hex) => new THREE.Color(hex))
+
 function NeighborWorkstation({ active }) {
   const screenMatRef = useRef()
   useFrame(({ clock }) => {
     if (!screenMatRef.current) return
-    const pulse = active ? 0.88 + Math.sin(clock.elapsedTime * 7.5) * 0.12 : 0.25
-    screenMatRef.current.color.setRGB(pulse * 0.24, pulse * 0.82, pulse * 0.84)
+    const t = clock.elapsedTime
+    const pulse = active ? 0.88 + Math.sin(t * 7.5) * 0.12 : 0.25
+    const page = NEIGHBOR_PAGES[screenPage(t, NEIGHBOR_PAGES.length)]
+    screenMatRef.current.color.setRGB(pulse * page.r, pulse * page.g, pulse * page.b)
   })
   return (
     <group position={[-0.95, FLOOR_Y, -2.98]}>
@@ -491,7 +498,14 @@ function NeighborWorkstation({ active }) {
 
 function PrinterStation() {
   const ledRef = useRef()
+  const paperRef = useRef()
   useFrame(({ clock }) => {
+    if (paperRef.current) {
+      const feed = paperFeed(clock.elapsedTime)
+      paperRef.current.position.y = 1.43 + feed * 0.1
+      paperRef.current.scale.y = 0.2 + feed * 0.8
+      paperRef.current.visible = feed > 0.001
+    }
     if (!ledRef.current) return
     ledRef.current.emissiveIntensity = Math.sin(clock.elapsedTime * 3.4) > 0.2 ? 2.4 : 0.3
   })
@@ -509,6 +523,10 @@ function PrinterStation() {
       <mesh position={[-0.08, 1.41, 0.14]} raycast={noRaycast}>
         <boxGeometry args={[0.28, 0.02, 0.22]} />
         <meshStandardMaterial color="#f5f3ec" roughness={0.8} />
+      </mesh>
+      <mesh ref={paperRef} position={[-0.08, 1.43, 0.14]} raycast={noRaycast} visible={false}>
+        <boxGeometry args={[0.24, 0.1, 0.004]} />
+        <meshStandardMaterial color="#fbfaf4" roughness={0.9} />
       </mesh>
       <mesh position={[0.24, 1.32, 0.255]} raycast={noRaycast}>
         <boxGeometry args={[0.03, 0.02, 0.01]} />

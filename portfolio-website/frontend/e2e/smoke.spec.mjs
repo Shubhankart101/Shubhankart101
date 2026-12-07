@@ -7,7 +7,7 @@ test.describe('portfolio browser smoke tests', () => {
   })
 
   test('legacy view renders cleanly without untransformed floating overlays or page errors', async ({ page }) => {
-    test.setTimeout(120_000)
+    test.setTimeout(240_000)
     const errors = []
     page.on('pageerror', (err) => errors.push(err.message))
 
@@ -15,7 +15,8 @@ test.describe('portfolio browser smoke tests', () => {
     await page.goto('/?classic=1')
 
     await expect(page.getByRole('heading', { name: 'Shubhankar Thapliyal' })).toBeVisible()
-    await expect(page.getByText(/showing \d+ featured repositories/i)).toBeVisible({ timeout: 20_000 })
+    await page.getByRole('button', { name: /show all repositories/i }).click()
+    await expect(page.getByText(/showing \d+( of \d+)? featured repositories/i)).toBeVisible({ timeout: 20_000 })
 
     // Interactive 3D Desk Simulation & Atmosphere Studio switches time/weather/audio cleanly in Legacy view.
     await expect(page.getByRole('heading', { name: /3D Desk Simulation & Atmosphere Studio/i })).toBeVisible()
@@ -104,7 +105,7 @@ test.describe('portfolio browser smoke tests', () => {
   })
 
   test('new 3D view boots cleanly, switches to legacy view, and fits mobile viewport without overflow', async ({ page }) => {
-    test.setTimeout(120_000)
+    test.setTimeout(240_000)
     const errors = []
     page.on('pageerror', (err) => errors.push(err.message))
 

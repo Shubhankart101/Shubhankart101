@@ -15,7 +15,8 @@ import { Glow, Part, Prop } from './kit.jsx'
 import { OfficeLife } from './OfficeLife.jsx'
 import { getEnvironmentProfile, getIstClockParts, resolveTimePeriod } from './secrets.js'
 import { sound } from './sound.js'
-import { detectQualityTier } from './scenePrefs.js'
+import { detectQualityTier, prefersReducedMotion, useSkylineFx } from './scenePrefs.js'
+import { lampFlicker } from './motion.js'
 import { generateSkylineLayout } from './skyline.js'
 
 const WOOD = '#a8763f'
@@ -571,16 +572,18 @@ function CommitChartPoster() {
   )
 }
 
-function SkylineWindow({ sky, layers, lowFx }) {
+function SkylineWindow({ sky, layers, lowFx: tierLow }) {
   const layerRefs = useRef([])
   const { pointer } = useThree()
+  const fx = useSkylineFx()
+  const lowFx = tierLow || !fx
   useFrame(({ clock }) => {
     for (let index = 0; index < layerRefs.current.length; index += 1) {
       const group = layerRefs.current[index]
       if (!group) continue
       const depth = index + 1
       const pointerDrift = lowFx ? 0 : pointer.x * depth * 0.004
-      group.position.x = pointerDrift + Math.sin(clock.elapsedTime * 0.1 + index) * depth * 0.0015
+      group.position.x = pointerDrift + (lowFx ? 0 : Math.sin(clock.elapsedTime * 0.1 + index) * depth * 0.0015)
     }
   })
   return (
@@ -848,6 +851,14 @@ export function Lamp() {
   const bounceRef = useRef()
   const motesRef = useRef()
   const stateRef = useRef({ prev: lampOn, toggledAt: -10 })
+  const nightRef = useRef(false)
+  const ambientMotion = useMemo(() => !prefersReducedMotion() && detectQualityTier() !== 'low', [])
+
+  useEffect(() => {
+    const sync = (env) => { nightRef.current = env.timePeriod === 'night' }
+    sync(sound.getEnvironment())
+    return sound.subscribeEnvironment(sync)
+  }, [])
 
   const moteSeeds = useMemo(
     () =>
@@ -877,12 +888,13 @@ export function Lamp() {
       // Warm tungsten filament surge & settle
       factor = 1 + Math.sin((age / 0.45) * Math.PI) * 0.32 * Math.exp(-age * 4)
     }
+    const flicker = ambientMotion && lampOn && nightRef.current ? lampFlicker(t, 1) : 1
     const speed = lampOn ? 16 : 12
     if (bulbMatRef.current) {
-      bulbMatRef.current.emissiveIntensity = THREE.MathUtils.damp(bulbMatRef.current.emissiveIntensity, factor * 4, speed, delta)
+      bulbMatRef.current.emissiveIntensity = THREE.MathUtils.damp(bulbMatRef.current.emissiveIntensity, factor * 4 * flicker, speed, delta)
     }
     if (spotRef.current) {
-      spotRef.current.intensity = THREE.MathUtils.damp(spotRef.current.intensity, factor * 7, speed, delta)
+      spotRef.current.intensity = THREE.MathUtils.damp(spotRef.current.intensity, factor * 7 * flicker, speed, delta)
     }
     if (bounceRef.current) {
       bounceRef.current.intensity = THREE.MathUtils.damp(bounceRef.current.intensity, factor * 1.1, speed, delta)

@@ -60,6 +60,18 @@ def render_header_svg():
     return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
   <title id="t">{escape(title)}</title>
   <desc id="d">{escape(desc)}</desc>
+  <style>
+    .cursor {{ animation: blink 1.1s steps(1) infinite; }}
+    .sweep {{ animation: sweep 5s linear infinite; }}
+    .ok-light {{ animation: pulse 2s ease-in-out infinite; }}
+    @keyframes blink {{ 50% {{ opacity: 0; }} }}
+    @keyframes sweep {{ from {{ transform: translateY(0); }} to {{ transform: translateY(274px); }} }}
+    @keyframes pulse {{ 50% {{ opacity: 0.35; }} }}
+    @media (prefers-reduced-motion: reduce) {{
+      .cursor, .sweep, .ok-light {{ animation: none; }}
+      .sweep {{ opacity: 0; }}
+    }}
+  </style>
   <defs>
     <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
       <rect width="4" height="2" fill="#000000" opacity="0.28"/>
@@ -85,9 +97,10 @@ def render_header_svg():
     <polygon points="{star_points(48, 35, 12, 5)}" fill="{GOLD}"/>
     {text(952, 41, 14, GOLD, "ЭВМ «СОЮЗ-1989»", "bold", "end")}
     {chr(10).join("    " + line for line in lines)}
-    <rect x="290" y="272" width="12" height="20" fill="{PHOSPHOR}">
-      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1.1s" repeatCount="indefinite"/>
-    </rect>
+    <rect class="cursor" x="290" y="272" width="12" height="20" fill="{PHOSPHOR}"/>
+    <rect class="sweep" x="16" y="16" width="968" height="14" fill="{PHOSPHOR}" opacity="0.07"/>
+    <circle class="ok-light" cx="640" cy="282" r="6" fill="{PHOSPHOR}"/>
+    {text(654, 288, 15, PHOSPHOR, "SYSTEM OK", "bold")}
     <polygon points="{star_points(900, 200, 64, 26)}" fill="{RED}" opacity="0.92"/>
     <polygon points="{star_points(900, 200, 40, 16)}" fill="none" stroke="{GOLD}" stroke-width="3"/>
     {text(900, 290, 15, AMBER, "MEM 640K OK", "bold", "middle")}

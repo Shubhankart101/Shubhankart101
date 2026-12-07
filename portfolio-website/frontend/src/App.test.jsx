@@ -63,6 +63,7 @@ describe('portfolio website', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     window.sessionStorage?.clear()
+    window.localStorage?.clear()
     getProfile.mockResolvedValue({
       name: 'Shubhankar Thapliyal', role: 'Azure DevOps Engineer | Technical Lead',
       location: 'New Delhi, India', email: 'shubhankar.thapliyal@gmail.com',
@@ -118,6 +119,32 @@ describe('portfolio website', () => {
     expect(getProjects).toHaveBeenCalledWith(expect.objectContaining({ category: 'All' }))
   })
 
+  it('limits selected work and persists clean mode', async () => {
+    const user = userEvent.setup()
+    const manyProjects = Array.from({ length: 11 }, (_, index) => ({
+      title: `Demo ${index + 1}`, slug: `Demo-${index + 1}`, summary: 'Delivery tooling.',
+      description: 'Project details.', category: 'Automation', stack: ['Python'],
+      repo_url: `https://github.com/Shubhankart101/Demo-${index + 1}`, demo_url: '',
+    }))
+    getProjects.mockResolvedValue(manyProjects)
+    render(<Portfolio />)
+
+    expect(await screen.findByRole('button', { name: 'View details for Demo 1' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^View details for Demo/ })).toHaveLength(9)
+    const showAllProjects = screen.getByRole('button', { name: 'Show all 11 projects' })
+    expect(showAllProjects).toHaveAttribute('aria-expanded', 'false')
+    await user.click(showAllProjects)
+    expect(screen.getAllByRole('button', { name: /^View details for Demo/ })).toHaveLength(11)
+    expect(screen.getByRole('button', { name: 'Show fewer projects' })).toHaveAttribute('aria-expanded', 'true')
+
+    const cleanModeToggle = screen.getByRole('button', { name: 'Toggle clean mode' })
+    await user.click(cleanModeToggle)
+    expect(cleanModeToggle).toHaveAttribute('aria-pressed', 'true')
+    expect(window.localStorage.getItem('legacy-clean-mode')).toBe('true')
+    expect(document.querySelector('.site-shell')).toHaveAttribute('data-clean-mode', 'true')
+    expect(document.documentElement).toHaveAttribute('data-clean-mode', 'true')
+  })
+
   it('keeps the portfolio visible when the API host returns the Netlify SPA fallback', async () => {
     const apiError = new Error('The API returned an invalid response. Check VITE_API_BASE_URL.')
     getProfile.mockRejectedValueOnce(apiError)
@@ -144,6 +171,10 @@ describe('portfolio website', () => {
     const user = userEvent.setup()
     render(<Portfolio />)
 
+    const showRepositories = await screen.findByRole('button', { name: 'Show all repositories' })
+    expect(showRepositories).toHaveAttribute('aria-expanded', 'false')
+    expect(document.getElementById('all-repositories-table')).toHaveAttribute('hidden')
+    await user.click(showRepositories)
     expect(await screen.findByRole('heading', { name: 'Every public repository' })).toBeInTheDocument()
     expect(screen.getByText('public repositories')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /filter by python/i })).toBeInTheDocument()
@@ -428,19 +459,19 @@ describe('portfolio website', () => {
     const user = userEvent.setup()
     render(<Portfolio />)
 
-    expect(await screen.findByText('Showing 2 featured repositories')).toBeInTheDocument()
+    expect(await screen.findByText('Showing 2 of 2 featured repositories')).toBeInTheDocument()
 
     // Clicking an already-active category pill must not freeze on "Loading selected work...".
     await user.click(screen.getByRole('button', { name: 'All' }))
     expect(screen.queryByText('Loading selected work...')).not.toBeInTheDocument()
-    expect(screen.getByText('Showing 2 featured repositories')).toBeInTheDocument()
+    expect(screen.getByText('Showing 2 of 2 featured repositories')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'API' }))
-    expect(await screen.findByText('Showing 1 featured repositories')).toBeInTheDocument()
+    expect(await screen.findByText('Showing 1 of 1 featured repositories')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'API' }))
     expect(screen.queryByText('Loading selected work...')).not.toBeInTheDocument()
-    expect(screen.getByText('Showing 1 featured repositories')).toBeInTheDocument()
+    expect(screen.getByText('Showing 1 of 1 featured repositories')).toBeInTheDocument()
 
     // Closing the command palette resets any leftover search filter before reopening.
     await user.click(screen.getByRole('button', { name: /open quick jump palette/i }))

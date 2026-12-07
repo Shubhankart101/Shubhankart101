@@ -172,6 +172,7 @@ export function Radio() {
   const spoolRight = useRef()
   const eqLeds = useRef([])
   const antennaRef = useRef()
+  const needleRef = useRef()
   const tuneWhipAt = useRef(-10)
 
   useEffect(() => {
@@ -196,6 +197,9 @@ export function Radio() {
       const active = !radio.paused && Math.sin(t * (7 + idx * 1.9) + idx * 1.2) > -0.15
       led.emissiveIntensity = active ? 2.8 : 0.12
     })
+    if (needleRef.current) {
+      needleRef.current.position.x = (radio.paused ? 0 : Math.sin(t * 0.9) * 0.012 + Math.sin(t * 3.1) * 0.003) - 0.05
+    }
     if (antennaRef.current) {
       const whipAge = clockNow() - tuneWhipAt.current
       const whip = whipAge >= 0 && whipAge < 1.1 ? Math.sin(whipAge * 26) * Math.exp(-whipAge * 3.8) * 0.14 : 0
@@ -245,6 +249,10 @@ export function Radio() {
         ))}
         <Part position={[0, 0.112, 0.0525]} geometry={<boxGeometry args={[LCD_W + 0.012, LCD_H + 0.012, 0.002]} />} color="#b9b1a0" metalness={0.5} roughness={0.35} />
         <Lcd radio={radio} />
+        <mesh ref={needleRef} position={[-0.05, 0.146, 0.0535]} raycast={() => null}>
+          <boxGeometry args={[0.0012, 0.014, 0.001]} />
+          <meshBasicMaterial color="#ff5f56" toneMapped={false} />
+        </mesh>
         <Part position={[0, 0.2, -0.01]} rotation-z={Math.PI / 2} geometry={<cylinderGeometry args={[0.008, 0.008, 0.24, 12]} />} color="#2a2522" />
         {[-0.12, 0.12].map((x) => <Part key={x} position={[x, 0.185, -0.01]} geometry={<boxGeometry args={[0.012, 0.03, 0.012]} />} color="#2a2522" />)}
         <group ref={antennaRef} position={[0.12, 0.17, -0.03]} rotation-z={-0.45}>

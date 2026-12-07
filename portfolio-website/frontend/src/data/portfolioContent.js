@@ -132,6 +132,12 @@ export const enterpriseCaseStudies = [
   },
 ]
 
+export const proofPoints = [
+  { caseStudyId: 'usbank-gen', metric: '60% less manual scripting', label: 'Ansible Generator' },
+  { caseStudyId: 'usbank-roles', metric: '35% faster deployments', label: 'Ansible shared roles' },
+  { caseStudyId: 'aberdeen', metric: '24+ app health assessments', label: 'ASI Data Bridge' },
+]
+
 export const certifications = [
   { tier: 'Wipro First Cohort · FDE', name: 'Microsoft Certified Forward Deployed Engineer', valid: 'Microsoft Certified FDE Program', cat: 'expert' },
   { tier: 'GH-300 · Valid Aug 2028', name: 'Microsoft Certified: GitHub Copilot (GH-300)', valid: 'Valid August 2028', cat: 'copilot' },

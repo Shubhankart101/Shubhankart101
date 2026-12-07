@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { sound } from './sound.js'
 import { TIME_MODES, WEATHER_MODES } from './secrets.js'
 
@@ -103,6 +103,44 @@ export function useReducedMotion() {
     return () => query.removeEventListener('change', onChange)
   }, [])
   return reduced
+}
+
+// Skyline FX (parallax drift, window flicker, traffic) is a visitor toggle that Low FX always overrides.
+const SKYLINE_FX_KEY = 'desk-skyline-fx'
+const skylineFx = { enabled: readStore(SKYLINE_FX_KEY) !== 'off', lowFx: false }
+const skylineListeners = new Set()
+
+export function isSkylineFxActive() {
+  return skylineFx.enabled && !skylineFx.lowFx
+}
+
+function notifySkylineFx() {
+  skylineListeners.forEach((listener) => listener())
+}
+
+export function setSkylineFxEnabled(enabled) {
+  skylineFx.enabled = Boolean(enabled)
+  writeStore(SKYLINE_FX_KEY, skylineFx.enabled ? 'on' : 'off')
+  notifySkylineFx()
+}
+
+export function setSkylineLowFx(lowFx) {
+  if (skylineFx.lowFx === Boolean(lowFx)) return
+  skylineFx.lowFx = Boolean(lowFx)
+  notifySkylineFx()
+}
+
+export function subscribeSkylineFx(listener) {
+  skylineListeners.add(listener)
+  return () => skylineListeners.delete(listener)
+}
+
+export function useSkylineFx() {
+  return useSyncExternalStore(subscribeSkylineFx, isSkylineFxActive, () => false)
+}
+
+export function getSkylineFxEnabled() {
+  return skylineFx.enabled
 }
 
 // ?quality=low|high overrides everything and is remembered; otherwise infer from the device.

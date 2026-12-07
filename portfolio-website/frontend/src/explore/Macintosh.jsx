@@ -5,6 +5,8 @@ import { MONO_FONT, PIXEL_FONT, useCanvasReady, useCanvasTexture, useDesk } from
 import { htmlScreenEventHandlers } from './focus.js'
 import { DeskHtml, Part, Prop, RoundPart } from './kit.jsx'
 import { sound } from './sound.js'
+import { crtFlicker, cursorVisible } from './motion.js'
+import { detectQualityTier, prefersReducedMotion } from './scenePrefs.js'
 import System7, { SCREEN_W } from './System7.jsx'
 
 export const MAC_POSITION = new THREE.Vector3(0, 0, -0.18)
@@ -27,6 +29,9 @@ export function Macintosh() {
   const shutterRef = useRef()
   const plungerRef = useRef()
   const driveLedRef = useRef()
+  const flickerRef = useRef()
+  const cursorRef = useRef()
+  const ambientMotion = useMemo(() => !prefersReducedMotion() && detectQualityTier() !== 'low', [])
   const diskPulseUntil = useRef(-10)
   const ejectPulseUntil = useRef(-10)
   const prevSlug = useRef(desk.browserSlug)
@@ -44,6 +49,10 @@ export function Macintosh() {
     const delta = Math.min(rawDelta, 0.05)
     const t = clock.elapsedTime
     const flying = Boolean(desk.flying)
+    if (ambientMotion) {
+      if (flickerRef.current) flickerRef.current.opacity = Math.max(0, (crtFlicker(t, 0.5, 2) - 1) * 0.06 + 0.04)
+      if (cursorRef.current) cursorRef.current.visible = cursorVisible(t)
+    }
     const reading = now() < diskPulseUntil.current
     const ejecting = now() < ejectPulseUntil.current
     const flightAge = flying ? now() - desk.flying.start : -1
@@ -100,6 +109,16 @@ export function Macintosh() {
             <planeGeometry args={[SCREEN_WIDTH, SCREEN_WIDTH * 0.75]} />
             <meshBasicMaterial color="#0b6f6f" toneMapped={false} />
           </mesh>
+          <mesh position={[0, 0, 0.0068]} raycast={() => null}>
+            <planeGeometry args={[SCREEN_WIDTH, SCREEN_WIDTH * 0.75]} />
+            <meshBasicMaterial ref={flickerRef} color="#000000" transparent opacity={0.04} depthWrite={false} toneMapped={false} />
+          </mesh>
+          {!showScreen && (
+            <mesh ref={cursorRef} position={[-0.1, 0.07, 0.0072]} raycast={() => null}>
+              <planeGeometry args={[0.018, 0.03]} />
+              <meshBasicMaterial color="#9ff5ee" toneMapped={false} />
+            </mesh>
+          )}
           {ready && <DeskHtml
             transform
             position={[0, 0, 0.007]}

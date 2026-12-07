@@ -13,7 +13,7 @@ import { Cube, DeskCalendarAndClock, Headphones, Lamp, Lights, Mainframe, Mug, P
 import { getIncidentScenario, getNextIncidentScenarioId, INCIDENT_SCENARIOS } from './incidents.js'
 import { GOLDEN_DISK_PROJECT, hasAllSecrets, readUnlockedSecrets, resolveTimePeriod, TIME_MODES, unlockSecret, WEATHER_MODES } from './secrets.js'
 import { sound } from './sound.js'
-import { copySceneLink, detectQualityTier, useReducedMotion } from './scenePrefs.js'
+import { copySceneLink, detectQualityTier, getSkylineFxEnabled, setSkylineFxEnabled, setSkylineLowFx, useReducedMotion, useSkylineFx } from './scenePrefs.js'
 import { SovietScreensaver } from './SovietScreensaver.jsx'
 import { about } from './content.js'
 import { isFeatured } from './featured.js'
@@ -96,7 +96,7 @@ function readInitialEnv() {
   }
 }
 
-function CameraRig({ spotId, mode, calm }) {
+function CameraRig({ spotId, mode, calm, lowFx }) {
   const { camera, size, invalidate, pointer } = useThree()
   const goalPosition = useMemo(() => new THREE.Vector3(), [])
   const goalTarget = useMemo(() => new THREE.Vector3(), [])
@@ -111,7 +111,7 @@ function CameraRig({ spotId, mode, calm }) {
     const typingInDesk = size.width <= 768 && typeof document !== 'undefined' && document.activeElement?.matches?.('input, textarea, select')
     if (!typingInDesk || stableAspect.current === null) stableAspect.current = rawAspect
     const aspect = stableAspect.current
-    if (stepCameraRig(camera, target.current, goalPosition, goalTarget, spotId, mode, aspect, pointer, delta, clock.elapsedTime, calm)) {
+    if (stepCameraRig(camera, target.current, goalPosition, goalTarget, spotId, mode, aspect, pointer, delta, clock.elapsedTime, calm, lowFx)) {
       invalidate()
     }
   })
@@ -134,11 +134,11 @@ function PerfGuard({ onSlow }) {
   return null
 }
 
-function Scene({ spotId, mode, calm, onSlow }) {
+function Scene({ spotId, mode, calm, lowFx, onSlow }) {
   return (
     <>
       <color attach="background" args={['#0f0e0d']} />
-      <CameraRig spotId={spotId} mode={mode} calm={calm} />
+      <CameraRig spotId={spotId} mode={mode} calm={calm} lowFx={lowFx} />
       {onSlow && <PerfGuard onSlow={onSlow} />}
       <Lights />
       <Room />
@@ -309,6 +309,10 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const [quality, setQuality] = useState(detectQualityTier)
   const [announcement, setAnnouncement] = useState('')
   const lowQuality = quality === 'low'
+  const skylineFxActive = useSkylineFx()
+  const skylineFx = skylineFxActive || (lowQuality && getSkylineFxEnabled())
+  useEffect(() => { setSkylineLowFx(lowQuality) }, [lowQuality])
+  const toggleSkylineFx = useCallback(() => setSkylineFxEnabled(!getSkylineFxEnabled()), [])
   const [browserSlug, setBrowserSlug] = useState(() => initialProject || null)
   const [flying, setFlying] = useState(null)
   const [cart, setCart] = useState(null)
@@ -688,7 +692,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
         onPointerMissed={() => { hoveredRef.current = null; setHoveredState(null) }}
       >
         <DeskContext.Provider value={desk}>
-          <Scene spotId={spotId} mode={mode} calm={reducedMotion} onSlow={mode === 'explore' && !lowQuality ? handleSlowFrames : null} />
+          <Scene spotId={spotId} mode={mode} calm={reducedMotion} lowFx={lowQuality} onSlow={mode === 'explore' && !lowQuality ? handleSlowFrames : null} />
         </DeskContext.Provider>
       </Canvas>
       <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
@@ -719,6 +723,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                 <button type="button" className="hud-btn" onClick={() => openApp('audio')} aria-label="Open 80s office audio mixer">Mix</button>
                 <button type="button" className="hud-btn" onClick={copyLink} aria-label="Copy link to this scene">Copy link<span className="hud-btn-kbd"> · C</span></button>
                 <button type="button" className="hud-btn" aria-pressed={lowQuality} onClick={toggleQuality} aria-label="Low power graphics">{lowQuality ? 'Low FX' : 'High FX'}</button>
+                <button type="button" className="hud-btn" aria-pressed={skylineFx} disabled={lowQuality} onClick={toggleSkylineFx} aria-label="Skyline effects">{skylineFx ? 'Skyline FX on' : 'Skyline FX off'}</button>
                 <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
                 <button type="button" className="hud-btn" onClick={() => openApp('monitor')} aria-label="Desk secrets progress">★ {unlockedSecrets.length}/5</button>
                 <button

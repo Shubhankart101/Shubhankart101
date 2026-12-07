@@ -2,6 +2,9 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { computeCameraFraming, SPOTS } from './focus.js'
+import { handheldSway } from './motion.js'
+
+const SWAY = { x: 0, y: 0 }
 
 export const DeskContext = createContext(null)
 export const useDesk = () => useContext(DeskContext)
@@ -40,7 +43,7 @@ export function markTextureDirty(texture) {
   if (texture) texture.needsUpdate = true
 }
 
-export function stepCameraRig(camera, targetVec, goalPosition, goalTarget, spotId, mode, aspect, pointer, delta, elapsedTime = 0, calm = false) {
+export function stepCameraRig(camera, targetVec, goalPosition, goalTarget, spotId, mode, aspect, pointer, delta, elapsedTime = 0, calm = false, lowFx = false) {
   const spot = SPOTS[spotId] ?? SPOTS.desk
   const { fov: targetFov, pullBack } = computeCameraFraming(spotId, aspect)
   if (Math.abs(camera.fov - targetFov) > 0.1) {
@@ -62,6 +65,12 @@ export function stepCameraRig(camera, targetVec, goalPosition, goalTarget, spotI
     goalPosition.y += Math.sin(elapsedTime * 0.72 + 0.85) * 0.009
     goalTarget.y += Math.cos(elapsedTime * 0.54) * 0.004
   }
+  const swaying = mode === 'explore' && !calm && !lowFx
+  if (swaying) {
+    handheldSway(elapsedTime, true, SWAY)
+    goalPosition.x += SWAY.x
+    goalPosition.y += SWAY.y
+  }
   camera.position.set(
     THREE.MathUtils.damp(camera.position.x, goalPosition.x, 3.2, delta),
     THREE.MathUtils.damp(camera.position.y, goalPosition.y, 3.2, delta),
@@ -77,7 +86,7 @@ export function stepCameraRig(camera, targetVec, goalPosition, goalTarget, spotI
     targetVec.copy(goalTarget)
   }
   camera.lookAt(targetVec)
-  return isDesktopBreathing || camera.position.distanceTo(goalPosition) > 0.001 || targetVec.distanceTo(goalTarget) > 0.001
+  return isDesktopBreathing || swaying || camera.position.distanceTo(goalPosition) > 0.001 || targetVec.distanceTo(goalTarget) > 0.001
 }
 
 export function useCanvasTexture(width, height, draw, deps = []) {

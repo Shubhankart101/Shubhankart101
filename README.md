@@ -68,7 +68,7 @@ A:\> LOAD PROFILE.EXE
 - `[PERF]` **35%** faster infrastructure deployments, **25%** faster resolution of complex incidents, and **60%** less manual scripting through GenAI-powered Ansible tooling
 - `[BUILD]` Production **RAG**, **LangGraph**, **MCP**, **Django** and **.NET** cloud-native systems, with **Terraform** and **CI/CD** eval gates
 - `[CERT]` **Microsoft Certified Forward Deployed Engineer** *(Wipro first cohort)* · **GitHub Copilot (GH-300)** · DevOps Engineer Expert · Azure Solutions Architect Expert · Agentic AI Business Solutions Architect · Terraform Associate (003)
-- `[ASK]` Azure, Terraform, Ansible, Kubernetes, CI/CD or Agentic AI? Read the [**ATS Resume**](RESUME.md) (single-column, 2-page [**PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf))
+- `[ASK]` Azure, Terraform, Ansible, Kubernetes, CI/CD or Agentic AI? Read the [**ATS Resume**](RESUME.md) (single-column, 2-page [**PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf) or [**1-page PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME-1PAGE.pdf))
 
 ### `[ OK ]` Load stack
 
@@ -107,7 +107,7 @@ A:\> LOAD PROFILE.EXE
 - `[WWW]` [**Portfolio Website**](https://shubhankart101.github.io/Shubhankart101/) *([React + Django source](portfolio-website/README.md))*
 - `[3D]` [**Interactive Retro Desk**](https://mango-grass-0add8fa00.8.azurestaticapps.net): a 3D late-80s office cubicle with a "Soviet Windows" log-on, hosted on Azure Static Web Apps via Terraform
 - `[NET]` [**LinkedIn**](https://www.linkedin.com/in/shubhankarthapliyal) · [**X**](https://x.com/Shubhankar71721)
-- `[DOC]` [**ATS Resume**](RESUME.md) · [**PDF version**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf)
+- `[DOC]` [**ATS Resume**](RESUME.md) · [**PDF version**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf) · [**1-page PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME-1PAGE.pdf)
 - `[MSG]` [**Email**](mailto:shubhankar.thapliyal@gmail.com) · [**Phone (+91 9760624933)**](tel:+919760624933)
 - `[HOB]` Technical books, horology, motorcycle restoration
 

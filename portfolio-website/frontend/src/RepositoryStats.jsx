@@ -27,6 +27,7 @@ export default function RepositoryStats({ onSummaryChange }) {
   const [language, setLanguage] = useState('All')
   const [kind, setKind] = useState('all')
   const [sort, setSort] = useState('stars')
+  const [showRepositoryTable, setShowRepositoryTable] = useState(false)
   const [reloadId, setReloadId] = useState(0)
   const deferredQuery = useDeferredValue(query)
 
@@ -139,7 +140,16 @@ export default function RepositoryStats({ onSummaryChange }) {
           </div>
         </div>
 
-        <div className="repository-browser">
+        <button
+          className="workbench-pill repository-table-toggle"
+          type="button"
+          aria-expanded={showRepositoryTable}
+          aria-controls="all-repositories-table"
+          onClick={() => setShowRepositoryTable((current) => !current)}
+        >
+          {showRepositoryTable ? 'Hide repository table' : 'Show all repositories'}
+        </button>
+        <div className="repository-browser" id="all-repositories-table" hidden={!showRepositoryTable}>
           <div className="repository-browser-heading"><div><p className="eyebrow">REPOSITORY INDEX</p><h3>Every public repository</h3></div><span>{filteredRepositories.length} / {overview.repositories}</span></div>
           <div className="repository-filters">
             <label className="search-control"><Search size={17} aria-hidden="true" /><span className="sr-only">Search GitHub repositories</span><input type="search" aria-label="Search GitHub repositories" placeholder="Search repositories" value={query} onChange={(event) => setQuery(event.target.value)} /></label>

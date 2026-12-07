@@ -28,6 +28,9 @@ from reportlab.platypus import (
 ROOT = Path(__file__).resolve().parent.parent
 PRIMARY_PDF = ROOT / "RESUME.pdf"
 FRONTEND_PUBLIC_PDF = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME.pdf"
+ONE_PAGE_PDF = ROOT / "RESUME-1PAGE.pdf"
+FRONTEND_PUBLIC_ONE_PAGE_PDF = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME-1PAGE.pdf"
+MAX_BULLETS = {"limit": None}
 PROFILE_JSON_PATH = ROOT / "portfolio-website" / "frontend" / "public" / "profile.json"
 
 RESUME_KEYWORDS = (
@@ -188,7 +191,8 @@ def entry_block(title: str, org: str, date_label: str, bullets: list[str], style
     if date_label:
         head = f'{head} <font color="#475569" name="{styles["bullet"].fontName}">| {date_label}</font>'
     items = [Paragraph(head, styles["entry"])]
-    items.extend(bullet(text, styles) for text in bullets)
+    limit = MAX_BULLETS["limit"]
+    items.extend(bullet(text, styles) for text in (bullets[:limit] if limit else bullets))
     return KeepTogether(items)
 
 
@@ -327,7 +331,8 @@ def build_story(styles: dict) -> list:
         f"Earned <b>{certs} verified credentials</b> including Microsoft Certified FDE, GH-300 GitHub Copilot, and Terraform Associate (003); "
         f"maintain <b>{repos} public GitHub repositories ({orig} original)</b>.",
     ]
-    story.extend(section_block("KEY ACHIEVEMENTS", [bullet(text, styles) for text in achievements], styles))
+    if not MAX_BULLETS["limit"]:
+        story.extend(section_block("KEY ACHIEVEMENTS", [bullet(text, styles) for text in achievements], styles))
 
     skills = [
         ("Cloud &amp; Virtualization", "Microsoft Azure (App Services, Data Factory, AKS, Key Vault), AWS, Hybrid Cloud, Linux, Hyper-V, VMware"),
@@ -380,7 +385,8 @@ def build_story(styles: dict) -> list:
     ]
     story.extend(section_block("PROFESSIONAL EXPERIENCE", experience_blocks, styles))
 
-    story.append(PageBreak())
+    if not MAX_BULLETS["limit"]:
+        story.append(PageBreak())
 
     project_blocks = [
         entry_block(
@@ -459,6 +465,8 @@ def build_story(styles: dict) -> list:
             styles,
         ),
     ]
+    if MAX_BULLETS["limit"]:
+        project_blocks = project_blocks[:3]
     story.extend(section_block("PROJECTS", project_blocks, styles))
 
     cert_lines = [
@@ -508,18 +516,25 @@ def build_story(styles: dict) -> list:
     return story
 
 
-def generate_pdf(output_path: Path) -> dict:
+def generate_pdf(output_path: Path, scale: float = 1.0, max_bullets: int | None = None) -> dict:
     """Build the 2-page ATS PDF resume at output_path and return page count & fill metrics."""
     fonts = register_fonts()
     styles = build_styles(fonts)
+    if scale != 1.0:
+        for s in styles.values():
+            s.fontSize = round(s.fontSize * scale, 2)
+            s.leading = round(s.leading * scale, 2)
+            s.spaceBefore = s.spaceBefore * scale
+            s.spaceAfter = s.spaceAfter * scale
+    MAX_BULLETS["limit"] = max_bullets
     doc = ResumeDocTemplate(
         str(output_path),
         fonts=fonts,
         pagesize=LETTER,
-        leftMargin=MARGIN_X,
-        rightMargin=MARGIN_X,
-        topMargin=MARGIN_TOP,
-        bottomMargin=MARGIN_BOTTOM,
+        leftMargin=MARGIN_X * scale,
+        rightMargin=MARGIN_X * scale,
+        topMargin=MARGIN_TOP * (scale if scale != 1.0 else 1),
+        bottomMargin=MARGIN_BOTTOM * (scale if scale != 1.0 else 1),
         title="Shubhankar Thapliyal - Technical Lead & Microsoft Certified Forward Deployed Engineer Resume",
         author="Shubhankar Thapliyal",
         subject="ATS-optimized resume: Azure, AWS, Terraform, Ansible, Kubernetes, CI/CD and Agentic AI",
@@ -536,6 +551,9 @@ def generate_pdf(output_path: Path) -> dict:
 def main():
     metrics = generate_pdf(PRIMARY_PDF)
     FRONTEND_PUBLIC_PDF.write_bytes(PRIMARY_PDF.read_bytes())
+    one = generate_pdf(ONE_PAGE_PDF, scale=0.83, max_bullets=2)
+    FRONTEND_PUBLIC_ONE_PAGE_PDF.write_bytes(ONE_PAGE_PDF.read_bytes())
+    print(f"One-page resume: pages={one['pages']}, fill={one['fill_ratios']}")
     print(
         f"Generated {PRIMARY_PDF} ({PRIMARY_PDF.stat().st_size} bytes, "
         f"pages={metrics['pages']}, fill={metrics['fill_ratios']}) "

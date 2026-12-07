@@ -226,7 +226,15 @@ export default function Portfolio() {
   const [loggedIn, setLoggedIn] = useState(() => {
     try { return typeof window !== 'undefined' && window.sessionStorage?.getItem('desk-session-active') === '1' } catch { return false }
   })
-  const [loggedOff, setLoggedOff] = useState(false)
+  const [loginExitMode, setLoginExitMode] = useState('boot')
+  const [istNow, setIstNow] = useState(() => getIstClockParts(new Date()))
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      const next = getIstClockParts(new Date())
+      setIstNow((prev) => (prev.timeShort === next.timeShort && prev.dayKey === next.dayKey ? prev : next))
+    }, 15000)
+    return () => window.clearInterval(t)
+  }, [])
   const [classicMode, setClassicMode] = useState(() => (
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('classic')
   ))
@@ -261,7 +269,7 @@ export default function Portfolio() {
     }
     setClassicMode(toClassic)
     setExploring(false)
-    setLoggedOff(false)
+    setLoginExitMode('boot')
     if (toClassic) {
       sound.setAmbience(false)
     } else {
@@ -286,7 +294,7 @@ export default function Portfolio() {
     const syncFromUrl = () => {
       setClassicMode(new URLSearchParams(window.location.search).has('classic'))
       setExploring(false)
-      setLoggedOff(false)
+      setLoginExitMode('boot')
     }
     window.addEventListener('popstate', syncFromUrl)
     return () => window.removeEventListener('popstate', syncFromUrl)
@@ -510,11 +518,12 @@ export default function Portfolio() {
     if (!loggedIn) {
       return (
         <XpLogin
-          key={loggedOff ? 'logoff' : 'boot'}
-          loggingOff={loggedOff}
+          key={loginExitMode}
+          loggingOff={loginExitMode === 'logoff'}
+          initialPhase={loginExitMode === 'shutdown' ? 'shutdown' : loginExitMode === 'logoff' ? 'logoff' : null}
           onLogin={() => {
             try { window.sessionStorage?.setItem('desk-session-active', '1') } catch { /* ignore */ }
-            setLoggedOff(false)
+            setLoginExitMode('boot')
             setLoggedIn(true)
             sound.unlock?.()
             if (!sound.isMuted() && sound.getAmbienceMode() === 'off') sound.setAmbienceMode('office')
@@ -541,7 +550,13 @@ export default function Portfolio() {
             onLogOff={() => {
               try { window.sessionStorage?.removeItem('desk-session-active') } catch { /* ignore */ }
               sound.setAmbience(false)
-              setLoggedOff(true)
+              setLoginExitMode('logoff')
+              setLoggedIn(false)
+            }}
+            onShutDown={() => {
+              try { window.sessionStorage?.removeItem('desk-session-active') } catch { /* ignore */ }
+              sound.setAmbience(false)
+              setLoginExitMode('shutdown')
               setLoggedIn(false)
             }}
           />
@@ -606,22 +621,23 @@ export default function Portfolio() {
             <dl className="hero-stats" aria-label="Career highlights">
               <div><dt>Experience</dt><dd>{profile.years_experience ?? 8}+ yrs</dd></div>
               <div><dt>Deployments</dt><dd>{profile.deployment_improvement ?? 35}% faster</dd></div>
-              <div><dt>Incidents</dt><dd>{profile.incident_resolution_improvement ?? 25}% faster</dd></div>
+              <div><dt>Incidents</dt><dd>{profile.incident_resolution_improvement ?? 25}% faster MTTR</dd></div>
+              <div><dt>GenAI Scripting</dt><dd>{profile.genai_scripting_reduction ?? 60}% less scripting</dd></div>
               <div>
-                <dt>Public Repos</dt>
-                <dd title={`${profile.source_repositories ?? 42} original · ${profile.contributions_last_year ?? 460}+ contribs/yr`}>
-                  {profile.public_repositories ?? 55} repos
+                <dt>GitHub Footprint</dt>
+                <dd title={`${profile.source_repositories ?? 42} original · ${profile.contributions_last_year ?? 461}+ contribs/yr`}>
+                  {profile.public_repositories ?? 55} repos · {profile.contributions_last_year ?? 461}+ contribs
                 </dd>
               </div>
-              <div><dt>Credentials</dt><dd>{profile.credentials_count ?? 17} credentials</dd></div>
+              <div><dt>Credentials</dt><dd>{profile.credentials_count ?? 17} verified (FDE + GH-300)</dd></div>
             </dl>
             <section className="atmosphere-studio mac-window" id="studio" data-title="3d-atmosphere-studio.sys" aria-labelledby="studio-heading">
               <div className="studio-head">
                 <div>
                   <p className="eyebrow">
-                    LIVE 3D REALISM · {liveEnv.weatherMeta?.temperatureC !== null && liveEnv.weatherMeta?.temperatureC !== undefined
-                      ? `${liveEnv.weatherMeta.locationLabel}: ${liveEnv.weatherMeta.temperatureC}°C ${liveEnv.weatherMeta.conditionLabel}`
-                      : `REAL-TIME SHIFT: ${(liveEnv.timePeriod || 'day').toUpperCase()} · ${(liveEnv.weather || 'clear').toUpperCase()}`}
+                    LIVE IST CLOCK: {istNow.dateLabel} · {istNow.timeShort} IST · {liveEnv.weatherMeta?.temperatureC !== null && liveEnv.weatherMeta?.temperatureC !== undefined
+                      ? `${liveEnv.weatherMeta.locationLabel} (${liveEnv.weatherMeta.temperatureC}°C ${liveEnv.weatherMeta.conditionLabel})`
+                      : `${(liveEnv.timePeriod || 'day').toUpperCase()} · ${(liveEnv.weather || 'clear').toUpperCase()}`}
                   </p>
                   <h2 id="studio-heading">3D Desk Simulation &amp; Atmosphere Studio</h2>
                 </div>
@@ -827,6 +843,7 @@ export default function Portfolio() {
         </section>
 
         <CredentialsAndLab
+          profile={profile}
           onNotify={showToast}
           onOpenProject={(slug) => setActiveProject(slug)}
           onSelectSkill={(skill) => {
@@ -883,7 +900,7 @@ export default function Portfolio() {
             {webgl ? 'Open new 3D desk' : 'Open MacTerminal'} <ArrowUpRight size={17} />
           </button>
           <ul className="built-with" aria-label="Built with">
-            {['React 19', 'Vite', 'three.js', 'React Three Fiber', 'Django REST', 'Netlify Functions', 'GitHub API', 'Spotify Web API', 'Vitest', 'IBM Plex Mono', 'Pixelify Sans'].map((item) => <li key={item}>{item}</li>)}
+            {['React 19', 'Vite', 'three.js', 'React Three Fiber', 'Django REST', 'Netlify Functions', 'GitHub API', 'Open-Meteo Weather', 'CC0 Office Audio', 'IBM ES-1840 (10 Drills)', '12-Capital CRT', 'IST Clock & Calendar', 'Spotify Web API', 'Vitest'].map((item) => <li key={item}>{item}</li>)}
           </ul>
         </section>
         </div>

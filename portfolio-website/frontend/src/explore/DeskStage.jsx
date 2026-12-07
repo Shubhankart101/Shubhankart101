@@ -28,6 +28,7 @@ const KEYBOARD_SPOTS = {
   6: 'radio',
   7: 'shelf',
   8: 'mainframe',
+  9: 'calendar',
 }
 
 // Everything on the old page has a home on the desk; the index makes each one discoverable.
@@ -42,7 +43,7 @@ const INDEX = [
   { label: 'Credentials', hint: 'Shelf binders', app: 'credentials' },
   { label: 'Music', hint: 'Radio on the TV', spot: 'radio' },
   { label: 'Contact', hint: 'Rolodex', spot: 'rolodex' },
-  { label: 'Calendar & IST', hint: 'Left desk easel', app: 'about' },
+  { label: 'Calendar & IST', hint: 'Desk & Wall IST Clock', spot: 'calendar' },
   { label: 'Write to me', hint: 'Black IP phone (right)', app: 'mail' },
   { label: 'Games', hint: 'Console', spot: 'games' },
   { label: 'Terminal', hint: 'Mac', app: 'terminal' },
@@ -58,10 +59,11 @@ const CAPTIONS = {
   shelf: 'Desk toys: poke them',
   radio: 'Tuned in to my Spotify rotation',
   mainframe: 'ES-1840 Mainframe · simulate live-site outages',
+  calendar: 'Today in IST (Asia/Kolkata) · auto-flips at 00:00 IST',
 }
 
 const HINTS = {
-  desk: 'Hover to look · 1–8 jump spots · M mute · L lamp · I Soviet screensaver · Esc backs out',
+  desk: 'Hover to look · 1–9 jump spots · M mute · L lamp · I Soviet screensaver · Esc backs out',
   mac: 'Click an icon to select, again to open · drag title bars · double-click a title bar to roll it up',
   rack: 'Hover a disk to lift it · click to load it into the Mac',
   games: 'Click a cartridge to put it in · click the CRT to play',
@@ -70,6 +72,7 @@ const HINTS = {
   shelf: 'The rocket wiggles, the planet jumps, the robot is a doorway',
   radio: 'Press ▶ on the radio to listen · ◀◀ ▶▶ change station · it keeps playing while you explore',
   mainframe: 'Click the front CRT screen to open the 10-scenario simulator or inject an outage below',
+  calendar: 'Live Indian Standard Time (+05:30) desk flip calendar, station dial clock, and digital readout',
 }
 
 function readInitialEnv() {
@@ -253,7 +256,7 @@ export function TouchHud({
   )
 }
 
-export default function DeskStage({ mode, beat, projects: allProjects, profile, resumeUrl, initialApp = null, initialProject = null, onEnterExplore, onExitExplore, onOpenClassic, onLogOff }) {
+export default function DeskStage({ mode, beat, projects: allProjects, profile, resumeUrl, initialApp = null, initialProject = null, onEnterExplore, onExitExplore, onOpenClassic, onLogOff, onShutDown }) {
   const [unlockedSecrets, setUnlockedSecrets] = useState(() => readUnlockedSecrets())
   const projects = useMemo(() => {
     const base = allProjects.filter((project) => isFeatured(project.slug))
@@ -555,6 +558,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     clearHovered,
     focus: (id) => dispatch({ type: 'focus', id }),
     back,
+    shutDown: onShutDown,
     lampOn,
     toggleLamp,
     timeMode: env.timeMode,
@@ -585,7 +589,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     triggerIncident,
     resolveIncident,
   }), [
-    mode, spotId, top, activeHovered, setHovered, clearHovered, back,
+    mode, spotId, top, activeHovered, setHovered, clearHovered, back, onShutDown,
     lampOn, toggleLamp, env.timeMode, env.timePeriod, env.weather, changeTimeMode, changeWeather,
     muted, toggleMute, projects, allProjects, profile, resumeUrl,
     browserSlug, flying, insertDisk, cart, insertCart, macRequest, openApp,

@@ -123,7 +123,7 @@ export function Macintosh() {
               onUnlockSecret={desk.unlockSecret}
               onOpenProject={desk.insertDisk}
               onEject={desk.eject}
-              onShutDown={desk.back}
+              onShutDown={desk.shutDown ?? desk.back}
             />
           </DeskHtml>}
         </group>
@@ -244,7 +244,7 @@ export function Keyboard() {
     }
   })
   return (
-    <Prop id="keyboard" name="Keyboard · opens the Mac" position={[0, 0.0, 0.2]} rotation-x={0.04} onSelect={() => desk.focus('mac')} hit={[0.62, 0.06, 0.22]} hitAt={[0, 0.025, 0]} bubbleAt={[0, 0.1, 0]}>
+    <Prop id="keyboard" name="Keyboard · opens the Mac" position={[0, 0.005, 0.2]} rotation-x={0.04} onSelect={() => desk.focus('mac')} hit={[0.62, 0.06, 0.22]} hitAt={[0, 0.025, 0]} bubbleAt={[0, 0.1, 0]}>
       <RoundPart args={[0.62, 0.04, 0.22]} radius={0.012} position={[0, 0.02, 0]} color={BEIGE} />
       <instancedMesh ref={keysRef} args={[null, null, keys.length]} castShadow>
         <boxGeometry args={[0.031, 0.016, 0.031]} />
@@ -288,12 +288,12 @@ export function Mouse() {
 
   return (
     <group position={[0.42, 0, 0.24]} rotation-y={-0.15}>
-      {/* Vintage slate desk mousepad */}
-      <mesh position={[0, 0.001, 0]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[0.19, 0.23]} />
-        <meshStandardMaterial color="#1f3b47" roughness={0.92} />
+      {/* Solid 3D slate mousepad raised cleanly above the desk blotter to eliminate WebGL Z-fighting */}
+      <mesh position={[0, 0.007, 0]} receiveShadow castShadow>
+        <boxGeometry args={[0.2, 0.006, 0.24]} />
+        <meshStandardMaterial color="#1f3b47" roughness={0.88} />
       </mesh>
-      <Prop id="mouse" name="Mouse · opens the Mac" onSelect={() => desk.focus('mac')} hit={[0.09, 0.045, 0.13]} hitAt={[0, 0.02, 0]} bubbleAt={[0, 0.08, 0]}>
+      <Prop id="mouse" name="Mouse · opens the Mac" position={[0, 0.009, 0]} onSelect={() => desk.focus('mac')} hit={[0.09, 0.045, 0.13]} hitAt={[0, 0.02, 0]} bubbleAt={[0, 0.08, 0]}>
         <group ref={bodyRef}>
           <RoundPart args={[0.07, 0.032, 0.11]} radius={0.012} position={[0, 0.016, 0]} color={BEIGE} />
           <mesh ref={clickBtnRef} position={[0, 0.033, -0.03]}><boxGeometry args={[0.055, 0.002, 0.035]} /><meshStandardMaterial color="#b3a88c" /></mesh>

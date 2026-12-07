@@ -569,7 +569,9 @@ describe('portfolio website', () => {
 
       // Live hero stats reflect synced repository & experience counts.
       const highlights = screen.getByLabelText('Career highlights')
-      expect(highlights).toHaveTextContent('3 repos')
+      expect(highlights).toHaveTextContent('3 repos · 460+ contribs')
+      expect(highlights).toHaveTextContent('60% less scripting')
+      expect(highlights).toHaveTextContent('17 verified (FDE + GH-300)')
       expect(highlights).toHaveTextContent('8+ yrs')
 
       // ProjectDialog renders interactive execution trace stepper.

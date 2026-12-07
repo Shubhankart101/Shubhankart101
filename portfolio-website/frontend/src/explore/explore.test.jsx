@@ -92,6 +92,22 @@ describe('Soviet Windows log-on screen', () => {
     await user.click(screen.getByRole('link', { name: /open legacy view/i }))
     expect(onClassic).toHaveBeenCalledTimes(2)
   })
+
+  it('re-enters the Kalinka boot window when powered back on after Turn off computer', async () => {
+    const user = userEvent.setup()
+    render(<XpLogin onLogin={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: /power on/i }))
+    act(() => tracks.end.kalinka())
+    expect(await screen.findByRole('button', { name: /guest/i })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /turn off computer/i }))
+    const turnBackOn = await screen.findByRole('button', { name: /safe to turn off your computer/i })
+    await user.click(turnBackOn)
+
+    expect(screen.getByRole('status', { name: 'Starting up' })).toHaveTextContent('KALINKA.WAV')
+    act(() => tracks.end.kalinka())
+    expect(await screen.findByRole('button', { name: /guest/i })).toBeInTheDocument()
+  })
 })
 
 describe('GitHub app', () => {
@@ -517,8 +533,9 @@ describe('System 7 desktop', () => {
     expect(archGraph.map((node) => node.repos.length)).toEqual([10, 7, 8, 11, 3])
     expect(archGraph[0].label).toBe('Cloud, DevOps & MSFDE Labs')
 
-    // Mainframe focus spot works cleanly.
+    // Mainframe & Calendar focus spots work cleanly.
     expect(focusReducer(['desk'], { type: 'focus', id: 'mainframe' })).toEqual(['desk', 'mainframe'])
+    expect(focusReducer(['desk'], { type: 'focus', id: 'calendar' })).toEqual(['desk', 'calendar'])
 
     // Interactive 80s/90s office audio mixer presets & layers update cleanly.
     sound.unlock()

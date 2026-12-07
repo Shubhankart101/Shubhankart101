@@ -15,7 +15,7 @@ const RUNBOOK_TO_INCIDENT = {
   rag: 'rag-loop',
 }
 
-export default function CredentialsAndLab({ onSelectSkill, onOpenProject, onNotify }) {
+export default function CredentialsAndLab({ profile = {}, onSelectSkill, onOpenProject, onNotify }) {
   const [activeMode, setActiveMode] = useState('certs')
   const [certFilter, setCertFilter] = useState('all')
   const [activeRunbook, setActiveRunbook] = useState('drift')
@@ -29,6 +29,7 @@ export default function CredentialsAndLab({ onSelectSkill, onOpenProject, onNoti
 
   useEffect(() => () => window.clearTimeout(copyTimerRef.current), [])
 
+  const credsCount = Number(profile?.credentials_count) || certifications.length
   const visibleCerts = certFilter === 'all'
     ? certifications
     : certifications.filter((item) => item.cat === certFilter)
@@ -92,7 +93,7 @@ export default function CredentialsAndLab({ onSelectSkill, onOpenProject, onNoti
           aria-pressed={activeMode === 'certs'}
           onClick={() => setActiveMode('certs')}
         >
-          <ShieldCheck size={14} /> Verified Certifications (17)
+          <ShieldCheck size={14} /> Verified Certifications ({credsCount})
         </button>
         <button
           type="button"
@@ -116,7 +117,7 @@ export default function CredentialsAndLab({ onSelectSkill, onOpenProject, onNoti
         <div>
           <div className="workbench-subfilters" role="group" aria-label="Certification category filter">
             {[
-              { id: 'all', label: 'All Credentials (17)' },
+              { id: 'all', label: `All Credentials (${credsCount})` },
               { id: 'expert', label: 'Microsoft FDE, Expert & Associate' },
               { id: 'copilot', label: 'GitHub Copilot (GH-300) & Terraform' },
               { id: 'fund', label: 'Fundamentals & Core' },
@@ -135,7 +136,7 @@ export default function CredentialsAndLab({ onSelectSkill, onOpenProject, onNoti
           <div className="cert-banner" aria-label="Forward Deployed Engineering and GH-300 summary">
             <div>
               <strong>Wipro Pioneer Cohort · Microsoft Certified FDE · 5-Yr MCT</strong>
-              <span>17 Verified Credentials · Valid Through 2028 · Healthcare &amp; FS Reference Blueprints</span>
+              <span>{credsCount} Verified Credentials · Valid Through 2028 · Healthcare &amp; FS Reference Blueprints</span>
             </div>
             {onOpenProject && (
               <div className="cert-banner-actions">

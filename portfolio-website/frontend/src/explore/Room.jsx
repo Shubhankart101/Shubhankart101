@@ -181,15 +181,15 @@ function drawSkyline(ctx, w, h, timePeriod = 'auto', weather = 'clear') {
   layer(0, env.skyline.nearColor, 90, 320, true)
 }
 
-function drawBlotter(ctx, w, h) {
+function drawBlotter(ctx, w, h, ist) {
   ctx.fillStyle = '#244a35'
   ctx.fillRect(0, 0, w, h)
   ctx.fillStyle = '#e8e0cb'
   ctx.fillRect(120, 18, w - 240, h - 36)
   ctx.fillStyle = '#1b1b1b'
   ctx.textAlign = 'center'
-  ctx.font = `700 40px ${PIXEL_FONT}`
-  ctx.fillText('DECEMBER 1989', w / 2, 70)
+  ctx.font = `700 38px ${PIXEL_FONT}`
+  ctx.fillText(`${ist.monthShort} ${ist.year} · IST`, w / 2, 70)
   const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
   const gx = 140
   const gw = (w - 280) / 7
@@ -201,17 +201,25 @@ function drawBlotter(ctx, w, h) {
   ctx.lineWidth = 1.5
   for (let row = 0; row < 6; row += 1) {
     for (let col = 0; col < 7; col += 1) {
-      const day = row * 7 + col - 4
+      const day = row * 7 + col - ist.firstWeekday + 1
       ctx.strokeRect(gx + gw * col, gy + 12 + gh * row, gw, gh)
-      if (day >= 1 && day <= 31) {
+      if (day >= 1 && day <= ist.daysInMonth) {
+        if (day === ist.day) {
+          ctx.lineWidth = 3
+          ctx.strokeStyle = '#b3261e'
+          ctx.beginPath()
+          ctx.ellipse(gx + gw * (col + 0.5), gy + 12 + gh * (row + 0.5), gw * 0.42, gh * 0.38, 0, 0, Math.PI * 2)
+          ctx.stroke()
+          ctx.lineWidth = 1.5
+          ctx.strokeStyle = 'rgba(30,30,30,.35)'
+        }
         ctx.textAlign = 'left'
-        ctx.fillStyle = col === 0 ? '#b3261e' : '#1b1b1b'
-        ctx.font = `600 15px ${MONO_FONT}`
+        ctx.fillStyle = day === ist.day || col === 0 ? '#b3261e' : '#1b1b1b'
+        ctx.font = day === ist.day ? `700 17px ${MONO_FONT}` : `600 15px ${MONO_FONT}`
         ctx.fillText(String(day), gx + gw * col + 6, gy + 30 + gh * row)
       }
     }
   }
-  // Handwritten-style notes in ballpoint blue and red.
   ctx.textAlign = 'left'
   ctx.font = `italic 600 17px ${MONO_FONT}`
   ctx.fillStyle = '#1f3f9a'
@@ -219,11 +227,6 @@ function drawBlotter(ctx, w, h) {
   ctx.fillText('backups!', gx + gw * 2 + 6, gy + 52 + gh * 3)
   ctx.fillStyle = '#b3261e'
   ctx.fillText('ON CALL', gx + gw * 1 + 6, gy + 52 + gh * 2)
-  ctx.lineWidth = 3
-  ctx.strokeStyle = '#b3261e'
-  ctx.beginPath()
-  ctx.ellipse(gx + gw * 3.5, gy + 12 + gh * 4.5, gw * 0.45, gh * 0.4, 0, 0, Math.PI * 2)
-  ctx.stroke()
   ctx.fillStyle = 'rgba(0,0,0,.25)'
   ctx.fillRect(116, 18, 4, h - 36)
   ctx.fillRect(w - 120, 18, 4, h - 36)
@@ -449,6 +452,15 @@ export function Room() {
   const weather = desk?.weather ?? 'clear'
   const lampOn = desk?.lampOn ?? true
   const env = useMemo(() => getEnvironmentProfile(timePeriod, weather), [timePeriod, weather])
+  const [blotterIst, setBlotterIst] = useState(() => getIstClockParts(new Date()))
+  useEffect(() => {
+    const checkDay = () => {
+      const next = getIstClockParts(new Date())
+      setBlotterIst((prev) => (prev.dayKey === next.dayKey ? prev : next))
+    }
+    const timer = window.setInterval(checkDay, 30000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   const fabric = useWrapped(useCanvasTexture(512, 512, drawFabric), 4, 3)
   const sideFabric = useWrapped(useCanvasTexture(512, 512, drawFabric), 2, 3)
@@ -460,7 +472,12 @@ export function Room() {
     (ctx, w, h) => drawSkyline(ctx, w, h, timePeriod, weather),
     [timePeriod, weather],
   )
-  const blotter = useCanvasTexture(1024, 560, drawBlotter)
+  const blotter = useCanvasTexture(
+    1024,
+    560,
+    (ctx, w, h) => drawBlotter(ctx, w, h, blotterIst),
+    [blotterIst.dayKey],
+  )
   return (
     <group>
       {/* Laminate work surface with a dark T-moulding edge. */}
@@ -472,9 +489,10 @@ export function Room() {
         <boxGeometry args={[3.9, 0.062, 0.012]} />
         <meshStandardMaterial color="#5b4a3a" roughness={0.5} />
       </mesh>
-      <mesh position={[0.02, 0.001, 0.2]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[1.72, 0.94]} />
-        <meshStandardMaterial map={blotter} roughness={0.85} />
+      {/* Raised 3D desk blotter slab (top y=0.004) with polygonOffset to avoid surface Z-fighting */}
+      <mesh position={[0.02, 0.002, 0.2]} receiveShadow>
+        <boxGeometry args={[1.72, 0.004, 0.94]} />
+        <meshStandardMaterial map={blotter} roughness={0.88} />
       </mesh>
 
       <Partition length={3.9} position={[-0.1, 0, -0.85]} fabric={fabric} />
@@ -518,7 +536,8 @@ export function Room() {
 
       <OfficeLife timePeriod={timePeriod} weather={weather} lampOn={lampOn} />
 
-      <Poster id="poster-loop" name="The DevOps loop · my approach" x={-0.68} draw={drawLoopPoster} app="approach" tilt={0.015} />
+      <Poster id="poster-loop" name="The DevOps loop · my approach" x={-0.78} draw={drawLoopPoster} app="approach" tilt={0.015} />
+      <WallIstClockAndCalendar />
       <Poster id="poster-beck" name="First, make it work. · about me" x={0.02} draw={drawBeckPoster} app="about" tilt={-0.01} />
       <Poster id="poster-ship" name="Ship it. · everything I've shipped" x={0.72} draw={drawShipPoster} app="projects" tilt={0.02} />
       <Nameplate />
@@ -1016,7 +1035,7 @@ export function Mug() {
     <Prop
       id="mug"
       name={sips ? `/dev/coffee · ${sips} sip${sips === 1 ? '' : 's'} taken` : '/dev/coffee · click for a sip'}
-      position={[-0.38, 0, 0.44]}
+      position={[-0.38, 0.004, 0.44]}
       hit={[0.12, 0.12, 0.1]}
       hitAt={[0.01, 0.05, 0]}
       bubbleAt={[0, 0.16, 0]}
@@ -1165,7 +1184,7 @@ export function Cube() {
     <Prop
       id="cube"
       name="Rubik's cube · twist a slice"
-      position={[-0.34, 0.039, 0.0]}
+      position={[-0.34, 0.043, 0.0]}
       hit={[0.09, 0.09, 0.09]}
       bubbleAt={[0, 0.1, 0]}
       onSelect={() => {
@@ -1313,6 +1332,94 @@ function drawClockDial(ctx, w, h) {
   ctx.textAlign = 'left'
 }
 
+function WallIstClockAndCalendar() {
+  const desk = useDesk()
+  const [ist, setIst] = useState(() => getIstClockParts(new Date()))
+  const hourRef = useRef()
+  const minRef = useRef()
+  const secRef = useRef()
+
+  useEffect(() => {
+    const sync = () => {
+      const next = getIstClockParts(new Date())
+      setIst((prev) => (prev.timeShort === next.timeShort && prev.dayKey === next.dayKey ? prev : next))
+    }
+    const timer = window.setInterval(sync, 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const calTex = useCanvasTexture(280, 320, (ctx, w, h) => drawDeskCalendarFace(ctx, w, h, ist), [ist.dayKey])
+  const digiTex = useCanvasTexture(220, 76, (ctx, w, h) => drawDigitalIstClock(ctx, w, h, ist), [ist.timeShort, ist.dayKey])
+  const dialTex = useCanvasTexture(220, 220, drawClockDial)
+
+  useFrame(() => {
+    const live = getIstClockParts(new Date())
+    const ms = new Date().getMilliseconds() / 1000
+    const secExact = live.second + ms
+    const minExact = live.minute + secExact / 60
+    const hourExact = (live.hour % 12) + minExact / 60
+    if (secRef.current) secRef.current.rotation.z = -(secExact / 60) * Math.PI * 2
+    if (minRef.current) minRef.current.rotation.z = -(minExact / 60) * Math.PI * 2
+    if (hourRef.current) hourRef.current.rotation.z = -(hourExact / 12) * Math.PI * 2
+  })
+
+  return (
+    <Prop
+      id="wall-calendar-clock"
+      name={`IST Wall Clock & Today Calendar · ${ist.dateLabel} · ${ist.timeShort} IST`}
+      position={[-0.35, 1.03, -0.804]}
+      hit={[0.38, 0.42, 0.06]}
+      bubbleAt={[0, 0.24, 0.05]}
+      onSelect={() => {
+        sound.blip(880)
+        desk.focus('calendar')
+      }}
+    >
+      {/* Brushed brass station analog clock mounted eye-level above Macintosh */}
+      <group position={[-0.085, 0.06, 0.01]}>
+        <mesh rotation-x={Math.PI / 2} castShadow>
+          <cylinderGeometry args={[0.105, 0.108, 0.024, 32]} />
+          <meshStandardMaterial color="#181b20" metalness={0.55} roughness={0.38} />
+        </mesh>
+        <mesh position={[0, 0, 0.012]} rotation-x={Math.PI / 2}>
+          <cylinderGeometry args={[0.101, 0.101, 0.004, 32]} />
+          <meshStandardMaterial color="#c7a454" metalness={0.78} roughness={0.26} />
+        </mesh>
+        <mesh position={[0, 0, 0.0145]}>
+          <circleGeometry args={[0.092, 32]} />
+          <meshBasicMaterial map={dialTex} toneMapped={false} />
+        </mesh>
+        <group ref={hourRef} position={[0, 0, 0.016]}>
+          <mesh position={[0, 0.024, 0]}><boxGeometry args={[0.006, 0.048, 0.002]} /><meshStandardMaterial color="#14171c" /></mesh>
+        </group>
+        <group ref={minRef} position={[0, 0, 0.0175]}>
+          <mesh position={[0, 0.035, 0]}><boxGeometry args={[0.0045, 0.07, 0.002]} /><meshStandardMaterial color="#14171c" /></mesh>
+        </group>
+        <group ref={secRef} position={[0, 0, 0.019]}>
+          <mesh position={[0, 0.037, 0]}><boxGeometry args={[0.0022, 0.075, 0.002]} /><meshStandardMaterial color="#d43527" emissive="#d43527" emissiveIntensity={0.4} /></mesh>
+        </group>
+        <mesh position={[0, 0, 0.02]}>
+          <sphereGeometry args={[0.0055, 12, 12]} />
+          <meshStandardMaterial color="#c7a454" metalness={0.82} roughness={0.2} />
+        </mesh>
+      </group>
+      {/* Digital IST strip directly beneath wall dial */}
+      <mesh position={[-0.085, -0.095, 0.012]}>
+        <planeGeometry args={[0.19, 0.066]} />
+        <meshBasicMaterial map={digiTex} toneMapped={false} />
+      </mesh>
+      {/* Tear-off IST wall calendar right beside the clock */}
+      <group position={[0.11, -0.01, 0.01]}>
+        <Part position={[0, 0, -0.005]} geometry={<boxGeometry args={[0.175, 0.22, 0.012]} />} color="#1a1d22" roughness={0.5} />
+        <mesh position={[0, 0, 0.003]}>
+          <planeGeometry args={[0.165, 0.21]} />
+          <meshBasicMaterial map={calTex} toneMapped={false} />
+        </mesh>
+      </group>
+    </Prop>
+  )
+}
+
 export function DeskCalendarAndClock() {
   const desk = useDesk()
   const [ist, setIst] = useState(() => getIstClockParts(new Date()))
@@ -1377,15 +1484,15 @@ export function DeskCalendarAndClock() {
     <Prop
       id="calendar-clock"
       name={`Today (${ist.dateLabel}) · ${ist.timeShort} IST`}
-      position={[-0.64, 0, 0.48]}
-      rotation-y={0.34}
+      position={[-0.50, 0.004, 0.20]}
+      rotation-y={0.28}
       hit={[0.3, 0.17, 0.16]}
       hitAt={[0.02, 0.08, 0]}
       bubbleAt={[0, 0.2, 0]}
       onSelect={() => {
         flipStartRef.current = now()
         sound.blip(860)
-        desk.openApp('about')
+        desk.focus('calendar')
       }}
     >
       {/* Left half: Perpetual flip desk calendar auto-updating at 00:00 IST */}

@@ -10,6 +10,7 @@ export const SPOTS = {
   radio: { label: 'Radio', parent: 'desk', position: [-0.98, 0.5, 0.04], target: [-0.98, 0.455, -0.39] },
   shelf: { label: 'The shelf', parent: 'desk', position: [1.0, 0.9, 0.72], target: [1.4, 0.72, -0.44] },
   mainframe: { label: 'The Mainframe', parent: 'desk', position: [-1.02, 0.5, 0.36], target: [-1.66, 0.31, -0.34] },
+  calendar: { label: 'Calendar & IST Clock', parent: 'desk', position: [-0.32, 0.76, 0.55], target: [-0.36, 0.55, -0.42] },
 }
 
 // Site mode: the camera follows the section being read.

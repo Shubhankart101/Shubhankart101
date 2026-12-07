@@ -100,8 +100,8 @@ function AcousticEqualizer({ active, muted, label, compact = false, onToggleMute
   )
 }
 
-export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = false }) {
-  const [phase, setPhase] = useState(loggingOff ? 'logoff' : 'off')
+export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = false, initialPhase = null }) {
+  const [phase, setPhase] = useState(initialPhase || (loggingOff ? 'logoff' : 'off'))
   const [warmupKey, setWarmupKey] = useState(0)
   const [muted, setMuted] = useState(() => Boolean(sound.isMuted?.()))
   const phaseRef = useRef(phase)
@@ -188,8 +188,10 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
 
   function powerBackOn() {
     sound.unlock?.()
+    stopMusic.current?.()
     if (!reducedMotion()) setWarmupKey((n) => n + 1)
-    updatePhase('login')
+    updatePhase('boot')
+    stopMusic.current = playKalinka(() => updatePhase((current) => (current === 'boot' ? 'login' : current)))
   }
 
   const powered = phase !== 'off' && phase !== 'shutdown'

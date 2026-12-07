@@ -87,7 +87,15 @@ test.describe('portfolio browser smoke tests', () => {
     await page.goto('/')
 
     await expect(page.getByRole('button', { name: /power on/i })).toBeVisible()
-    await page.getByRole('link', { name: /switch to legacy view/i }).click()
+    // Power on -> Skip -> Turn off computer -> Power back on returns to Kalinka boot screen.
+    await page.getByRole('button', { name: /power on/i }).click()
+    await expect(page.getByRole('status', { name: 'Starting up' })).toContainText('KALINKA.WAV')
+    await page.getByRole('button', { name: /skip/i }).click()
+    await page.getByRole('button', { name: /turn off computer/i }).click()
+    await page.getByRole('button', { name: /safe to turn off your computer/i }).click()
+    await expect(page.getByRole('status', { name: 'Starting up' })).toContainText('KALINKA.WAV')
+    await page.getByRole('button', { name: /skip/i }).click()
+    await page.getByRole('link', { name: /open legacy view/i }).click()
 
     await expect(page.getByRole('heading', { name: 'Shubhankar Thapliyal' })).toBeVisible()
     const overflows = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)

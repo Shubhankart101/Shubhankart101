@@ -495,8 +495,8 @@ p { margin: 0; }
 .spotlight-bar { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--green); background: #10201c; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .spotlight-bar strong { color: var(--green); font-size: 13px; }
 .spotlight-bar p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
-.hero-copy .hero-stats { width: 100%; max-width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.hero-copy .hero-stats div { min-width: 0; padding: 10px 12px; }
+.hero-copy .hero-stats { width: 100%; max-width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hero-copy .hero-stats div { min-width: 0; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .hero-copy .hero-stats dd { white-space: normal; overflow-wrap: anywhere; }
 .atmosphere-studio { --win-pad: 18px; width: 100%; padding: 40px 18px 18px; text-align: left; display: grid; gap: 14px; }
 .studio-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }

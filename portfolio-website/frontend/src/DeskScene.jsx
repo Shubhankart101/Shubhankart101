@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { getIstClockParts } from './explore/secrets.js'
 import MacTerminal from './explore/MacTerminal.jsx'
 
 const diskColors = ['#c8402f', '#e8a33d', '#3a6ea5', '#4f9d5d', '#8e6cc0', '#e9e3d1', '#2a2a2a']
@@ -60,11 +61,13 @@ function BeatContent({ beat, projects, profile }) {
     )
   }
   if (beat === 'github') {
+    const repoCount = profile?.public_repositories || 55
+    const contribsCount = profile?.contributions_last_year || 461
     return (
       <ScreenWindow title="GitHub">
         <p className="screen-mono">$ gh repo list Shubhankart101</p>
         <div className="screen-bars" aria-hidden="true"><span style={{ '--h': '82%' }} /><span style={{ '--h': '46%' }} /><span style={{ '--h': '64%' }} /><span style={{ '--h': '30%' }} /><span style={{ '--h': '54%' }} /></div>
-        <p className="screen-hint">Every public repo, live from the API ↓</p>
+        <p className="screen-hint">{repoCount} public repos · {contribsCount}+ contribs/yr ↓</p>
       </ScreenWindow>
     )
   }
@@ -72,7 +75,7 @@ function BeatContent({ beat, projects, profile }) {
     return (
       <ScreenWindow title="career.log">
         <dl className="screen-career">
-          <div><dt>2025 – now</dt><dd>Technical Lead · Wipro</dd></div>
+          <div><dt>2025 – now</dt><dd>Technical Lead · Microsoft FDE @ Wipro</dd></div>
           <div><dt>2021 – 25</dt><dd>DevOps Engineer · AAPC</dd></div>
           <div><dt>2018 – 21</dt><dd>Engineer · Mindtree</dd></div>
         </dl>
@@ -80,6 +83,7 @@ function BeatContent({ beat, projects, profile }) {
     )
   }
   if (beat === 'credentials') {
+    const credsCount = profile?.credentials_count || 17
     return (
       <ScreenWindow title="Certificates">
         <ul className="screen-list">
@@ -88,7 +92,7 @@ function BeatContent({ beat, projects, profile }) {
           <li><PixelIcon kind="doc" />GH-300: GitHub Copilot</li>
           <li><PixelIcon kind="doc" />Terraform Associate (003)</li>
         </ul>
-        <p className="screen-hint">+ 13 more on file ↓</p>
+        <p className="screen-hint">+ {Math.max(0, credsCount - 4)} more on file · 10 outage labs ↓</p>
       </ScreenWindow>
     )
   }
@@ -115,9 +119,9 @@ function BeatContent({ beat, projects, profile }) {
   return (
     <ScreenWindow title="About This Desk">
       <p><strong>Shubhankar Thapliyal</strong></p>
-      <p>Azure DevOps engineer &amp; technical lead.</p>
-      <p>{profile.years_experience}+ yrs · New Delhi, IN</p>
-      <p className="screen-hint">Click an icon, or open the Terminal.</p>
+      <p>Microsoft Certified FDE · Technical Lead.</p>
+      <p>{profile?.years_experience ?? 8}+ yrs · {profile?.public_repositories ?? 55} repos · {profile?.credentials_count ?? 17} certs</p>
+      <p className="screen-hint">10 outage labs · 12-city CRT · IST live clock</p>
     </ScreenWindow>
   )
 }
@@ -143,7 +147,7 @@ function DeskTerminal({ projects, profile, resumeUrl, onOpenProject, onClose }) 
 
 export default function DeskScene({ active, projects, profile, resumeUrl, env, onOpenProject, terminalOpen, onTerminalChange }) {
   const beat = captions[active] ? active : 'home'
-  const [clock, setClock] = useState(() => new Date())
+  const [ist, setIst] = useState(() => getIstClockParts(new Date()))
   const [sips, setSips] = useState(0)
   const [cubeTwists, setCubeTwists] = useState(0)
   const weather = env?.weather || 'clear'
@@ -151,7 +155,10 @@ export default function DeskScene({ active, projects, profile, resumeUrl, env, o
   const temp = env?.weatherMeta?.temperatureC
 
   useEffect(() => {
-    const timer = window.setInterval(() => setClock(new Date()), 10000)
+    const timer = window.setInterval(() => {
+      const next = getIstClockParts(new Date())
+      setIst((prev) => (prev.timeShort === next.timeShort && prev.dayKey === next.dayKey ? prev : next))
+    }, 10000)
     return () => window.clearInterval(timer)
   }, [])
 
@@ -159,7 +166,7 @@ export default function DeskScene({ active, projects, profile, resumeUrl, env, o
     <aside className={`desk is-weather-${weather} is-period-${period}`} id="desk" aria-label="Interactive desk" data-beat={beat}>
       <div className="desk-room" aria-hidden="true">
         {weather !== 'clear' && <div className={`desk-weather-fx is-${weather}`} />}
-        <div className="desk-poster desk-poster-left"><strong>First,<br />make it<br />work.</strong><small>then make it right</small></div>
+        <div className="desk-poster desk-poster-left"><strong>{ist.day} {ist.monthShort}<br />{ist.timeShort} IST</strong><small>{ist.weekdayShort} {ist.year} · Asia/Kolkata</small></div>
         <div className="desk-poster desk-poster-right"><strong>Ship<br />it.</strong><small>{temp !== null && temp !== undefined ? `${temp}°C · ${weather}` : period}</small></div>
         <div className="desk-mat" />
       </div>
@@ -170,7 +177,7 @@ export default function DeskScene({ active, projects, profile, resumeUrl, env, o
             <div className="mac-screen">
               <div className="mac-menubar" aria-hidden="true">
                 <span className="mac-apple">◆</span><span>File</span><span>Edit</span><span>View</span><span>Special</span>
-                <span className="mac-clock">{clock.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
+                <span className="mac-clock">{ist.timeShort} IST</span>
               </div>
               <nav className="mac-icons" aria-label="Mac desktop">
                 {shortcuts.map(({ id, label, icon }) => (

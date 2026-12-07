@@ -141,20 +141,26 @@ function DeskTerminal({ projects, profile, resumeUrl, onOpenProject, onClose }) 
   )
 }
 
-export default function DeskScene({ active, projects, profile, resumeUrl, onOpenProject, terminalOpen, onTerminalChange }) {
+export default function DeskScene({ active, projects, profile, resumeUrl, env, onOpenProject, terminalOpen, onTerminalChange }) {
   const beat = captions[active] ? active : 'home'
   const [clock, setClock] = useState(() => new Date())
+  const [sips, setSips] = useState(0)
+  const [cubeTwists, setCubeTwists] = useState(0)
+  const weather = env?.weather || 'clear'
+  const period = env?.timePeriod || 'day'
+  const temp = env?.weatherMeta?.temperatureC
 
   useEffect(() => {
-    const timer = window.setInterval(() => setClock(new Date()), 30000)
+    const timer = window.setInterval(() => setClock(new Date()), 10000)
     return () => window.clearInterval(timer)
   }, [])
 
   return (
-    <aside className="desk" id="desk" aria-label="Interactive desk" data-beat={beat}>
+    <aside className={`desk is-weather-${weather} is-period-${period}`} id="desk" aria-label="Interactive desk" data-beat={beat}>
       <div className="desk-room" aria-hidden="true">
+        {weather !== 'clear' && <div className={`desk-weather-fx is-${weather}`} />}
         <div className="desk-poster desk-poster-left"><strong>First,<br />make it<br />work.</strong><small>then make it right</small></div>
-        <div className="desk-poster desk-poster-right"><strong>Ship<br />it.</strong><small>v8 · prod</small></div>
+        <div className="desk-poster desk-poster-right"><strong>Ship<br />it.</strong><small>{temp !== null && temp !== undefined ? `${temp}°C · ${weather}` : period}</small></div>
         <div className="desk-mat" />
       </div>
 
@@ -198,11 +204,24 @@ export default function DeskScene({ active, projects, profile, resumeUrl, onOpen
           <span className="floppy-rack-front" aria-hidden="true" />
         </div>
 
-        <div className="desk-mug" aria-hidden="true"><span>/dev/<br />coffee</span></div>
-        <div className="desk-cube" aria-hidden="true" />
+        <button
+          type="button"
+          className="desk-mug"
+          aria-label="Take a coffee sip"
+          onClick={() => setSips((c) => c + 1)}
+        >
+          <span>/dev/<br />{sips ? `${sips}x` : 'coffee'}</span>
+        </button>
+        <button
+          type="button"
+          className="desk-cube"
+          aria-label="Twist Rubik's cube"
+          style={{ transform: `rotate(${-9 + cubeTwists * 90}deg)` }}
+          onClick={() => setCubeTwists((c) => c + 1)}
+        />
       </div>
 
-      <p className="desk-caption"><span aria-hidden="true" />{captions[beat]}</p>
+      <p className="desk-caption"><span aria-hidden="true" />{captions[beat]} · {weather}{temp !== null && temp !== undefined ? ` ${temp}°C` : ''}</p>
     </aside>
   )
 }

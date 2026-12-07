@@ -1,5 +1,6 @@
 """Generate an ATS-optimized, 2-page executive vector PDF resume and sync to frontend public assets."""
 
+import json
 from pathlib import Path
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
@@ -24,6 +25,26 @@ from reportlab.platypus import (
 ROOT = Path(__file__).resolve().parent.parent
 PRIMARY_PDF = ROOT / "RESUME.pdf"
 FRONTEND_PUBLIC_PDF = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME.pdf"
+PROFILE_JSON_PATH = ROOT / "portfolio-website" / "frontend" / "public" / "profile.json"
+
+
+def load_resume_metrics() -> dict:
+    """Load synced career/GitHub metrics from profile.json with safe defaults."""
+    defaults = {
+        "years_experience": 8,
+        "credentials_count": 17,
+        "public_repositories": 55,
+        "source_repositories": 42,
+        "contributions_last_year": 460,
+    }
+    if PROFILE_JSON_PATH.is_file():
+        try:
+            data = json.loads(PROFILE_JSON_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return {**defaults, **data}
+        except (OSError, json.JSONDecodeError):
+            pass
+    return defaults
 
 NAVY = colors.HexColor("#0B1F3A")
 ACCENT = colors.HexColor("#0078D4")
@@ -325,26 +346,29 @@ def link_html(url: str, label: str) -> str:
     return f'<a href="{url}" color="#0078D4"><u>{label}</u></a>'
 
 
-def build_header_flowables(styles: dict) -> list:
+def build_header_flowables(styles: dict, metrics: dict) -> list:
     """Build pure single-column header flowables with zero tables or embedded photo metadata."""
+    years = int(metrics.get("years_experience") or 8)
+    repos = int(metrics.get("public_repositories") or 55)
+    certs = int(metrics.get("credentials_count") or 17)
     contact_line_1 = (
         'New Delhi, India &nbsp;|&nbsp; +91 9760624933 &nbsp;|&nbsp; '
         f'{link_html("mailto:shubhankar.thapliyal@gmail.com", "shubhankar.thapliyal@gmail.com")} '
-        '&nbsp;|&nbsp; <b>8+ Years Experience</b>'
+        f'&nbsp;|&nbsp; <b>{years}+ Years Experience</b>'
     )
     contact_line_2 = (
         f'{link_html("https://www.linkedin.com/in/shubhankarthapliyal", "linkedin.com/in/shubhankarthapliyal")} &nbsp;|&nbsp; '
-        f'{link_html("https://github.com/Shubhankart101", "github.com/Shubhankart101")} &nbsp;|&nbsp; '
+        f'{link_html("https://github.com/Shubhankart101", f"github.com/Shubhankart101 ({repos} repos)")} &nbsp;|&nbsp; '
         f'{link_html("https://shubhankart101.github.io/Shubhankart101/", "Portfolio")} &nbsp;|&nbsp; '
         f'{link_html("https://mango-grass-0add8fa00.8.azurestaticapps.net/", "3D &amp; Classic Live Site")} &nbsp;|&nbsp; '
         f'{link_html("https://x.com/Shubhankar71721", "x.com/Shubhankar71721")}'
     )
     kpi_text = (
-        "<b>8+ Years</b> Cloud &amp; DevOps &nbsp;&middot;&nbsp; "
-        "<b>Pioneer Cohort:</b> Microsoft Certified FDE @ Wipro &nbsp;&middot;&nbsp; "
+        f"<b>{years}+ Years</b> Cloud &amp; DevOps &nbsp;&middot;&nbsp; "
+        f"<b>{certs} Certs</b> (FDE + GH-300) &nbsp;&middot;&nbsp; "
         "<b>35% Faster</b> IaC &nbsp;&middot;&nbsp; "
         "<b>25% Lower</b> L3 MTTR &nbsp;&middot;&nbsp; "
-        "<b>60% Less</b> Scripting (GenAI)"
+        "<b>60% Less</b> Scripting"
     )
     return [
         Paragraph("Shubhankar Thapliyal", styles["name"]),
@@ -363,7 +387,12 @@ def build_header_flowables(styles: dict) -> list:
 
 def build_story(styles: dict) -> list:
     """Assemble the complete 2-page single-column ATS resume story."""
-    story = build_header_flowables(styles)
+    metrics = load_resume_metrics()
+    years = int(metrics.get("years_experience") or 8)
+    certs = int(metrics.get("credentials_count") or 17)
+    repos = int(metrics.get("public_repositories") or 55)
+    orig = int(metrics.get("source_repositories") or 42)
+    story = build_header_flowables(styles, metrics)
 
     # Page 1: Summary, Competencies, and Professional Experience
     story.extend(
@@ -373,11 +402,11 @@ def build_story(styles: dict) -> list:
                 Paragraph(
                     "Technical Lead, Azure DevOps specialist, and <b>Microsoft Certified Forward Deployed Engineer</b> "
                     "(graduate of the <b>Microsoft Certified Forward Deployed Engineering Program</b> — among <b>Wipro's pioneer cohort</b>) "
-                    "with <b>8+ years of experience</b> architecting, automating, and operating multi-cloud infrastructure, Agentic AI platforms, "
+                    f"with <b>{years}+ years of experience</b> architecting, automating, and operating multi-cloud infrastructure, Agentic AI platforms, "
                     "and enterprise CI/CD systems across <b>Microsoft Azure</b> and <b>AWS</b>. Combines embedded customer-facing solution engineering "
                     "with live-site SRE rigor across <b>Terraform, Ansible, Docker, Kubernetes (AKS), GitHub Actions, GitLab CI/CD, LangGraph, and MCP</b>—"
                     "delivering <b>35% faster provisioning</b>, <b>25% faster L3 incident resolution</b>, and <b>60% lower manual scripting effort</b>, "
-                    "backed by <b>5 years as a Microsoft Certified Trainer</b> and <b>17 verified credentials</b> including <b>GH-300: GitHub Copilot</b>.",
+                    f"backed by <b>5 years as a Microsoft Certified Trainer</b>, <b>{certs} verified credentials</b> (including <b>GH-300: GitHub Copilot</b>), and <b>{repos} public GitHub repos ({orig} original)</b>.",
                     styles["body"],
                 )
             ],
@@ -536,7 +565,7 @@ def build_story(styles: dict) -> list:
             styles,
         ),
     ]
-    story.extend(section_block("CERTIFICATIONS & CREDENTIALS (17 VERIFIED)", cert_bullets, styles))
+    story.extend(section_block(f"CERTIFICATIONS & CREDENTIALS ({certs} VERIFIED)", cert_bullets, styles))
 
     enablement_bullets = [
         bullet_paragraph(

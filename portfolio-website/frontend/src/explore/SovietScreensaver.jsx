@@ -1,11 +1,20 @@
 import { useEffect, useRef } from 'react'
+import { SOVIET_TELEMETRY_NODES as TELEMETRY_NODES } from './secrets.js'
 import './SovietScreensaver.css'
 
-const TELEMETRY_NODES = [
-  { id: 'MSK', lat: 55.75, lon: 37.62, color: '#ff5a4a' },
-  { id: 'DEL', lat: 28.61, lon: 77.21, color: '#ffc648' },
-  { id: 'EUS', lat: 37.43, lon: -79.0, color: '#6fe65f' },
-]
+function formatIstClock(date) {
+  try {
+    return `${new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).format(date)} IST`
+  } catch {
+    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`
+  }
+}
 
 const STAR_PALETTE = ['#e8fff0', '#ffd47a', '#9be8ff', '#ff8e72']
 
@@ -51,13 +60,6 @@ function projectSpherePoint(latDeg, lonDeg, lonSpin, tiltX, tiltZ, radius) {
     py: y2 * radius,
     depth: z1,
   }
-}
-
-function formatClock(date) {
-  const hh = String(date.getHours()).padStart(2, '0')
-  const mm = String(date.getMinutes()).padStart(2, '0')
-  const ss = String(date.getSeconds()).padStart(2, '0')
-  return `${hh}:${mm}:${ss}`
 }
 
 function createScanlinePattern(ctx) {
@@ -327,64 +329,68 @@ export function SovietScreensaver({ fullScreen = false, onWake }) {
       ctx.arc(0, 0, globeR, 0, Math.PI * 2)
       ctx.stroke()
 
-      // Telemetry city nodes (Moscow, New Delhi, Azure EastUS)
+      // Telemetry capital nodes on the rotating globe (Cold War / strategic orbit)
       const projectedNodes = TELEMETRY_NODES.map((node, idx) => ({
         ...node,
         idx,
         ...projectSpherePoint(node.lat, node.lon, lonSpin, tiltX, tiltZ, globeR),
       }))
 
-      // Faint telemetry link chord between visible front nodes
-      const frontNodes = projectedNodes.filter((n) => n.depth > 0.05)
+      // Orbital triangulation links from Moscow across visible capitals
+      const msk = projectedNodes[0]
+      const frontNodes = projectedNodes.filter((n) => n.depth > 0.04)
       if (frontNodes.length >= 2) {
         ctx.save()
         ctx.setLineDash([3 * scale, 4 * scale])
-        ctx.strokeStyle = 'rgba(255, 211, 77, 0.42)'
-        ctx.lineWidth = Math.max(0.9, 1.0 * scale)
-        ctx.beginPath()
-        ctx.moveTo(frontNodes[0].px, frontNodes[0].py)
+        ctx.strokeStyle = 'rgba(255, 211, 77, 0.32)'
+        ctx.lineWidth = Math.max(0.85, 0.95 * scale)
         for (let i = 1; i < frontNodes.length; i += 1) {
-          ctx.lineTo(frontNodes[i].px, frontNodes[i].py)
+          const a = msk.depth > -0.15 ? msk : frontNodes[i - 1]
+          const b = frontNodes[i]
+          ctx.beginPath()
+          ctx.moveTo(a.px, a.py)
+          ctx.lineTo(b.px, b.py)
+          ctx.stroke()
         }
-        ctx.stroke()
         ctx.restore()
       }
 
-      const labelSize = Math.max(8, Math.round(9.5 * scale))
+      const labelSize = Math.max(7.5, Math.round(9 * scale))
       ctx.font = `700 ${labelSize}px monospace`
       ctx.textAlign = 'left'
       ctx.textBaseline = 'middle'
 
       for (const node of projectedNodes) {
-        if (node.depth <= -0.06) continue
-        const alpha = Math.max(0, Math.min(1, (node.depth + 0.06) * 3.4))
-        const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3.6 + node.idx * 2.1)
+        if (node.depth <= -0.05) continue
+        const alpha = Math.max(0, Math.min(1, (node.depth + 0.05) * 3.2))
+        const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3.4 + node.idx * 1.4)
         ctx.save()
         ctx.globalAlpha = alpha
         ctx.strokeStyle = node.color
-        ctx.lineWidth = Math.max(1, 1.2 * scale)
+        ctx.lineWidth = Math.max(1, 1.15 * scale)
         ctx.beginPath()
-        ctx.arc(node.px, node.py, (3.2 + pulse * 4.8) * scale, 0, Math.PI * 2)
+        ctx.arc(node.px, node.py, (3 + pulse * 4.2) * scale, 0, Math.PI * 2)
         ctx.stroke()
 
         ctx.fillStyle = node.color
         ctx.beginPath()
-        ctx.arc(node.px, node.py, Math.max(2.2, 2.8 * scale), 0, Math.PI * 2)
+        ctx.arc(node.px, node.py, Math.max(2, 2.5 * scale), 0, Math.PI * 2)
         ctx.fill()
 
         const dirX = node.px >= 0 ? 1 : -1
-        const tagX = node.px + dirX * 9 * scale
-        const tagY = node.py - 6 * scale
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'
-        ctx.lineWidth = 1
+        const reach = (8 + (node.idx % 3) * 4) * scale
+        const tagX = node.px + dirX * reach
+        const tagY = node.py + (node.dy || -0.5) * 9 * scale
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)'
+        ctx.lineWidth = 0.9
         ctx.beginPath()
         ctx.moveTo(node.px, node.py)
         ctx.lineTo(tagX, tagY)
         ctx.stroke()
 
         ctx.textAlign = dirX > 0 ? 'left' : 'right'
-        ctx.fillStyle = '#f5f2e6'
-        ctx.fillText(node.id, tagX + dirX * 3 * scale, tagY)
+        ctx.fillStyle = node.code === 'MSK' ? '#ffc648' : '#f5f2e6'
+        ctx.fillText(node.code, tagX + dirX * 2.5 * scale, tagY)
         ctx.restore()
       }
 
@@ -534,7 +540,7 @@ export function SovietScreensaver({ fullScreen = false, onWake }) {
 
       ctx.textAlign = 'right'
       ctx.fillStyle = 'rgba(255, 198, 72, 0.88)'
-      ctx.fillText(formatClock(new Date()), w - pad - 8, pad + 6)
+      ctx.fillText(formatIstClock(new Date()), w - pad - 8, pad + 6)
       ctx.textBaseline = 'alphabetic'
 
       // Retro Cyrillic/DevOps telemetry banner (bounded cleanly to viewport width)
@@ -542,6 +548,7 @@ export function SovietScreensaver({ fullScreen = false, onWake }) {
       const subSize = Math.max(9.5, Math.min(Math.round(11 * scale), Math.floor(w / 37)))
       const bottomPad = Math.max(20, Math.round(24 * scale))
 
+      const activeCapital = TELEMETRY_NODES[Math.floor(t / 2.2) % TELEMETRY_NODES.length]
       ctx.textAlign = 'center'
       ctx.fillStyle = '#ffc648'
       ctx.font = `700 ${headlineSize}px monospace`
@@ -550,7 +557,7 @@ export function SovietScreensaver({ fullScreen = false, onWake }) {
       ctx.fillStyle = '#6fe65f'
       ctx.font = `600 ${subSize}px monospace`
       const pulseHex = Math.floor(t * 16).toString(16).toUpperCase().padStart(4, '0')
-      ctx.fillText(`СПУТНИК В СЕТИ · ЦОД-89 · ПОТОК 0x${pulseHex}`, cx, h - bottomPad - subSize * 1.85)
+      ctx.fillText(`ВЕКТОР: ${activeCapital.id} · ЦОД-89 · 0x${pulseHex}`, cx, h - bottomPad - subSize * 1.85)
 
       ctx.fillStyle = '#efeae0'
       ctx.globalAlpha = reduced ? 0.78 : 0.48 + 0.42 * Math.abs(Math.sin(t * 2.1))

@@ -287,11 +287,15 @@ export function ActivityMonitorApp({ secrets = [], incident, onTriggerIncident, 
 
 export function ArchitectureApp({ projects = [], onOpenProject }) {
   const graph = buildArchitectureGraph(projects)
-  const [selectedId, setSelectedId] = useState(graph[0]?.id || 'iac')
+  const [selectedId, setSelectedId] = useState(graph[0]?.id || 'cloud-devops')
   const activeNode = graph.find((node) => node.id === selectedId) || graph[0]
+  const totalRepos = graph.reduce((sum, node) => sum + node.repos.length, 0)
 
   return (
     <div className="s7-arch">
+      <div className="s7-mini-note">
+        <b>README Ecosystem Map ({totalRepos} repos):</b> Same 5 pillars &amp; repos as Legacy &amp; README Mermaid graph.
+      </div>
       <div className="s7-arch-tabs" role="tablist" aria-label="Architecture pillars">
         {graph.map((node) => (
           <button
@@ -308,13 +312,13 @@ export function ArchitectureApp({ projects = [], onOpenProject }) {
       </div>
       {activeNode && (
         <div className="s7-arch-body">
-          <div className="s7-mini-note"><b>{activeNode.label}:</b> {activeNode.tagline}</div>
+          <div className="s7-mini-note"><b>[{activeNode.readmeGroup}] {activeNode.label}:</b> {activeNode.tagline}</div>
           <ul className="s7-list">
-            {activeNode.repos.slice(0, 6).map((repo) => (
+            {activeNode.repos.map((repo) => (
               <li key={repo.slug}>
                 <button type="button" onClick={() => onOpenProject?.(repo.slug)}>
-                  <b>{repo.title}</b>
-                  <span>{repo.category} · {(repo.stack || []).slice(0, 2).join(', ')}</span>
+                  <b className="s7-arch-title">{repo.title}</b>
+                  <span className="s7-arch-meta">{repo.category} · {(repo.stack || []).slice(0, 2).join(', ')}</span>
                 </button>
               </li>
             ))}
@@ -441,40 +445,51 @@ export function TelemetryApp() {
 
 export function MainframeApp({ incident, onTriggerIncident, onResolveIncident, onOpenTerminal }) {
   const [selectedId, setSelectedId] = useState(() => incident?.scenarioId || INCIDENT_SCENARIOS[0].id)
+  const [solvedIds, setSolvedIds] = useState([])
   const [log, setLog] = useState(() => [
-    'MAINFRAME ES-1840 OPERATOR CONSOLE READY.',
-    'Select a live-site outage scenario and run diagnostics or mitigation.',
+    `MAINFRAME ES-1840 OPERATOR CONSOLE READY (${INCIDENT_SCENARIOS.length} LIVE SCENARIOS).`,
+    'Select any production incident below, inspect diagnostics, and apply mitigation.',
   ])
 
   const scenario = getIncidentScenario(selectedId)
   const isCurrentActive = Boolean(incident?.active) && incident?.scenarioId === scenario.id
+  const isSolvedHere = solvedIds.includes(scenario.id)
 
   const runOp = (opName) => {
     sound.blip(opName === 'resolve' ? 880 : 620)
     const out = getIncidentActionOutput(opName, scenario.id)
     if (!out) return
-    setLog((prev) => [...prev, `> ${opName.toUpperCase()} [${scenario.shortLabel}]`, ...out.lines].slice(-18))
-    if (out.resolved) onResolveIncident?.()
+    setLog((prev) => [...prev, `> ${opName.toUpperCase()} [${scenario.shortLabel}]`, ...out.lines].slice(-20))
+    if (out.resolved) {
+      setSolvedIds((prev) => (prev.includes(scenario.id) ? prev : [...prev, scenario.id]))
+      onResolveIncident?.()
+    }
   }
 
   return (
     <div className="s7-mainframe">
+      <div className="s7-mini-note">
+        <b>Live Incident Drills:</b> {solvedIds.length}/{INCIDENT_SCENARIOS.length} scenarios resolved this session
+      </div>
       <div className="s7-arch-tabs" role="group" aria-label="Livesite incident scenarios">
-        {INCIDENT_SCENARIOS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`s7-btn ${selectedId === item.id ? 'is-active' : ''}`}
-            aria-pressed={selectedId === item.id}
-            onClick={() => {
-              sound.click()
-              setSelectedId(item.id)
-              setLog((prev) => [...prev, `Loaded scenario: ${item.title}`].slice(-18))
-            }}
-          >
-            [{item.severity}] {item.shortLabel}
-          </button>
-        ))}
+        {INCIDENT_SCENARIOS.map((item) => {
+          const solved = solvedIds.includes(item.id)
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`s7-btn ${selectedId === item.id ? 'is-active' : ''}`}
+              aria-pressed={selectedId === item.id}
+              onClick={() => {
+                sound.click()
+                setSelectedId(item.id)
+                setLog((prev) => [...prev, `Loaded scenario: ${item.title}`].slice(-20))
+              }}
+            >
+              {solved ? '✓ ' : ''}[{item.severity}] {item.shortLabel}
+            </button>
+          )
+        })}
       </div>
 
       <div className={`s7-mf-status ${isCurrentActive ? 'is-crit' : ''}`}>
@@ -489,7 +504,7 @@ export function MainframeApp({ incident, onTriggerIncident, onResolveIncident, o
               className="s7-btn"
               onClick={() => {
                 onTriggerIncident?.(scenario.id)
-                setLog((prev) => [...prev, `ALERT INJECTED: ${scenario.title}`, scenario.hint].slice(-18))
+                setLog((prev) => [...prev, `ALERT INJECTED: ${scenario.title}`, scenario.hint].slice(-20))
               }}
             >
               Inject Outage
@@ -505,7 +520,9 @@ export function MainframeApp({ incident, onTriggerIncident, onResolveIncident, o
         <button type="button" className="s7-btn" onClick={() => runOp('inspect')}>Inspect Logs</button>
         <button type="button" className="s7-btn" onClick={() => runOp('metrics')}>Check Telemetry</button>
         <button type="button" className="s7-btn" onClick={() => runOp('drain')}>Drain / Failover</button>
-        <button type="button" className="s7-btn is-active" onClick={() => runOp('resolve')}>Resolve / Rollback</button>
+        <button type="button" className="s7-btn is-active" onClick={() => runOp('resolve')}>
+          {isSolvedHere ? 'Re-Verify Patch' : 'Resolve / Rollback'}
+        </button>
       </div>
 
       <pre className="s7-mf-log" aria-live="polite">
@@ -520,7 +537,7 @@ export function AudioMixerApp() {
   const [layers, setLayers] = useState(() => sound.getAmbienceLayers?.() || { hvac: true, mainframe: true, keyboards: true, printer: true })
   const [volume, setVolume] = useState(() => sound.getAmbienceVolume?.() ?? 0.78)
   const [audioState, setAudioState] = useState(() => sound.getAudioState?.() || 'idle')
-  const [env, setEnv] = useState(() => sound.getEnvironment?.() || { timeMode: 'auto', timePeriod: 'day', weather: 'clear' })
+  const [env, setEnv] = useState(() => sound.getEnvironment?.() || { timeMode: 'auto', timePeriod: 'day', weatherMode: 'auto', weather: 'clear', weatherMeta: {} })
 
   useEffect(() => sound.subscribeAmbience(() => {
     setMode(sound.getAmbienceMode?.() || 'off')
@@ -564,6 +581,7 @@ export function AudioMixerApp() {
   }
 
   const profile = getEnvironmentProfile(env.timePeriod, env.weather)
+  const meta = env.weatherMeta || {}
 
   return (
     <div className="s7-monitor">
@@ -597,7 +615,10 @@ export function AudioMixerApp() {
       </div>
 
       <div className="s7-secrets-box">
-        <div className="s7-secrets-title">Shift &amp; Weather Atmosphere ({profile.crowd.shiftLabel})</div>
+        <div className="s7-secrets-title">
+          Shift &amp; Real-Time Weather ({profile.crowd.shiftLabel}
+          {meta.temperatureC !== null && meta.temperatureC !== undefined ? ` · ${meta.locationLabel} ${meta.temperatureC}°C ${meta.conditionLabel}` : ''})
+        </div>
         <div className="s7-mf-actions" role="group" aria-label="Shift time selector">
           {TIME_MODES.map((id) => (
             <button
@@ -612,17 +633,23 @@ export function AudioMixerApp() {
           ))}
         </div>
         <div className="s7-mf-actions" style={{ marginTop: 4 }} role="group" aria-label="Weather selector">
-          {WEATHER_MODES.map((id) => (
-            <button
-              key={id}
-              type="button"
-              className={`s7-btn ${env.weather === id ? 'is-active' : ''}`}
-              aria-pressed={env.weather === id}
-              onClick={() => setWeather(id)}
-            >
-              {id.charAt(0).toUpperCase() + id.slice(1)}
-            </button>
-          ))}
+          {WEATHER_MODES.map((id) => {
+            const pressed = (env.weatherMode || 'auto') === id
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`s7-btn ${pressed ? 'is-active' : ''}`}
+                aria-pressed={pressed}
+                onClick={() => setWeather(id)}
+              >
+                {id === 'auto' ? 'Auto' : id.charAt(0).toUpperCase() + id.slice(1)}
+              </button>
+            )
+          })}
+          <button type="button" className="s7-btn" onClick={() => { sound.unlock?.(); sound.useLocalBrowserWeather?.() }}>
+            Use My GPS
+          </button>
         </div>
       </div>
 

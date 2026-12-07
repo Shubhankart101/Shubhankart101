@@ -81,42 +81,118 @@ export function answerPortfolioQuestion(question, projects = []) {
 
 export const ARCHITECTURE_PILLARS = [
   {
-    id: 'iac',
-    label: 'Cloud & IaC',
-    keywords: ['terraform', 'ansible', 'azure', 'powershell', 'bash', 'shell', 'iac', 'devops'],
-    tagline: 'Azure · Terraform · Ansible · Shell',
+    id: 'cloud-devops',
+    label: 'Cloud, DevOps & MSFDE Labs',
+    readmeGroup: 'CLOUD',
+    tagline: 'Azure MSFDE · Terraform · Ansible · Kubernetes · Tracing',
+    repoSlugs: [
+      'msfde-uc004-healthcare-lab',
+      'msfde-uc007-fs-lab',
+      'TerraformRepoForNotes',
+      'AnsibleForDevOpsRepoForNotes',
+      'Kubernetes-DockerForDevOpsRepoForNotes',
+      'GitlabForDevOpsRepoForNotes',
+      'PowershellScriptingForDevOpsRepoForNotes',
+      'ShellScriptingForDevOpsRepoForNotes',
+      'PythonScriptingForDevOpsRepoForNotes',
+      'DatadagLogTraceAgent',
+    ],
   },
   {
-    id: 'containers',
-    label: 'Containers & CI/CD',
-    keywords: ['kubernetes', 'docker', 'helm', 'gitlab', 'github actions', 'pipelines', 'devops'],
-    tagline: 'Kubernetes · Docker · GitLab CI · Actions',
+    id: 'rag-mcp',
+    label: 'RAG & MCP Systems',
+    readmeGroup: 'RAG',
+    tagline: 'production-rag-qa · FastMCP · Local Retrieval · Tool Dispatch',
+    repoSlugs: [
+      'production-rag-qa',
+      'DiscoverAndUseLocalMCP',
+      'ExposeThreeMCPPrimitives',
+      'LLM-PoweredFileSystemAssistant',
+      'LocalTop-KRetriever',
+      'RetrievalAsAToolLoop',
+      'SafeLocalToolDispatcher',
+    ],
   },
   {
-    id: 'genai',
-    label: 'Agentic AI & RAG',
-    keywords: ['langgraph', 'langchain', 'rag', 'llm', 'agent', 'ai'],
-    tagline: 'LangGraph · RAG · Eval Gates · State Memory',
+    id: 'langgraph-agents',
+    label: 'LangGraph & Multi-Agent',
+    readmeGroup: 'AGENTS',
+    tagline: 'Bounded Graphs · State Memory · Supervisor & Review Crews',
+    repoSlugs: [
+      'BoundedGraphRunner-TraceExtractor',
+      'BoundedParallelReviewRunner',
+      'CompactLongConversationState',
+      'ConditionalResearchGraph',
+      'DynamicClaimsTriageSupervisor',
+      'IsolatedThreadMemory',
+      'SharedStateReleaseCrew',
+      'SpecialistReviewer',
+    ],
   },
   {
-    id: 'mcp',
-    label: 'MCP & Local Tools',
-    keywords: ['mcp', 'fastmcp', 'stdio', 'tool', 'observability', 'tracing'],
-    tagline: 'FastMCP · Stdio · Tool Dispatch · Tracing',
+    id: 'python-platforms',
+    label: 'Python, Django & FastAPI',
+    readmeGroup: 'PLAT',
+    tagline: 'DevTrack · SubLedger · CollabDocs · Full-Stack Services',
+    repoSlugs: [
+      'DevTrack',
+      'AccountCare',
+      'CollabDocs',
+      'EventHub',
+      'FlightPriceMonitorAlertSystem',
+      'India-s-Journey',
+      'LaunchCrew',
+      'MeetGuard',
+      'NovaNotebook',
+      'SubLedger',
+      'TeamBoard',
+    ],
   },
   {
-    id: 'apis',
-    label: 'Backend APIs',
-    keywords: ['.net', 'asp.net', 'django', 'fastapi', 'rest api', 'billing', 'ef core'],
-    tagline: '.NET 8/9 · Django REST · FastAPI · Clean Arch',
+    id: 'dotnet-apis',
+    label: '.NET Web API Track',
+    readmeGroup: 'DOTNET',
+    tagline: 'ASP.NET Core Clean Architecture · EF Core · OpenAPI',
+    repoSlugs: [
+      'WEB_API_L1',
+      'WEB_API_L2',
+      'WEB_API_L3',
+    ],
   },
 ]
 
+const FALLBACK_META = {
+  'msfde-uc004-healthcare-lab': { category: 'Azure FDE', summary: 'Microsoft Certified FDE Healthcare cloud & clinical RAG lab.', stack: ['Azure', 'Terraform', 'RAG'] },
+  'msfde-uc007-fs-lab': { category: 'Azure FDE', summary: 'Microsoft Certified FDE Financial Services zero-trust & AI lab.', stack: ['Azure', 'Zero-Trust', 'LangGraph'] },
+  TerraformRepoForNotes: { category: 'DevOps', summary: '150-question Terraform & Azure IaC readiness labs.', stack: ['Terraform', 'HCL', 'Azure'] },
+  AnsibleForDevOpsRepoForNotes: { category: 'DevOps', summary: '150-question Ansible automation & shared-role readiness bank.', stack: ['Ansible', 'YAML', 'Automation'] },
+  'Kubernetes-DockerForDevOpsRepoForNotes': { category: 'DevOps', summary: '150-question Kubernetes & Docker production operations labs.', stack: ['Kubernetes', 'Docker', 'Helm'] },
+  GitlabForDevOpsRepoForNotes: { category: 'DevOps', summary: '150-question GitLab CI/CD pipeline & DevSecOps labs.', stack: ['GitLab CI/CD', 'YAML', 'Pipelines'] },
+  PowershellScriptingForDevOpsRepoForNotes: { category: 'DevOps', summary: '150-question PowerShell automation & cloud scripting labs.', stack: ['PowerShell', 'Azure', 'Automation'] },
+  ShellScriptingForDevOpsRepoForNotes: { category: 'DevOps', summary: '150-question Bash & Linux SRE troubleshooting labs.', stack: ['Bash', 'Linux', 'SRE'] },
+  PythonScriptingForDevOpsRepoForNotes: { category: 'DevOps', summary: '150-question Python DevOps automation & API scripting labs.', stack: ['Python', 'DevOps', 'CLI'] },
+  DatadagLogTraceAgent: { category: 'DevOps', summary: 'Observability trace and log diagnostic workflow in TypeScript.', stack: ['TypeScript', 'Observability', 'Tracing'] },
+}
+
 export function buildArchitectureGraph(projects = []) {
+  const bySlug = new Map()
+  for (const project of projects) {
+    if (project?.slug) bySlug.set(project.slug.toLowerCase(), project)
+  }
+
   return ARCHITECTURE_PILLARS.map((pillar) => {
-    const repos = projects.filter((project) => {
-      const hay = `${project.title} ${project.category} ${project.summary} ${(project.stack || []).join(' ')}`.toLowerCase()
-      return pillar.keywords.some((kw) => hay.includes(kw))
+    const repos = pillar.repoSlugs.map((slug) => {
+      const found = bySlug.get(slug.toLowerCase())
+      if (found) return found
+      const meta = FALLBACK_META[slug] || { category: pillar.label, summary: `${slug} reference implementation.`, stack: ['Production', 'README'] }
+      return {
+        title: slug,
+        slug,
+        category: meta.category,
+        summary: meta.summary,
+        stack: meta.stack,
+        repo_url: `https://github.com/Shubhankart101/${slug}`,
+      }
     })
     return { ...pillar, repos }
   })

@@ -51,45 +51,35 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 - 🎓 **Microsoft Certified Forward Deployed Engineer** *(Wipro Pioneer)* · **Microsoft Certified Trainer (5 yrs)** · **GH-300: GitHub Copilot** · DevOps Engineer Expert · Azure Solutions Architect Expert · Terraform Associate (003)
 - 💬 Ask me about **Azure, Terraform, Ansible, Kubernetes, CI/CD, or Agentic AI** — or read my [**ATS Resume**](RESUME.md) ([**PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf))
 
-<a href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab"><code><img height="22" alt="Microsoft Azure" title="Microsoft Azure — Open Healthcare Lab" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/azure/azure.png"></code></a>
-<a href="https://github.com/Shubhankart101/DevTrack"><code><img height="22" alt="AWS" title="AWS — Open DevTrack" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/aws/aws.png"></code></a>
-<a href="https://github.com/Shubhankart101/TerraformRepoForNotes"><code><img height="22" alt="Terraform" title="Terraform — Open Terraform Notes & Labs" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/terraform/terraform.png"></code></a>
-<a href="https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes"><code><img height="22" alt="Ansible" title="Ansible — Open Ansible Notes & Labs" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/ansible/ansible.png"></code></a>
-<a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><code><img height="22" alt="Docker" title="Docker — Open Container Notes & Labs" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/docker/docker.png"></code></a>
-<a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><code><img height="22" alt="Kubernetes" title="Kubernetes — Open K8s Notes & Labs" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/kubernetes/kubernetes.png"></code></a>
-<a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><code><img height="22" alt="Helm" title="Helm — Open K8s & Chart Notes" src="https://cdn.simpleicons.org/helm/326ce5"></code></a>
-<a href="https://github.com/Shubhankart101/DevTrack"><code><img height="22" alt="Azure DevOps" title="Azure DevOps — Open DevTrack CI/CD" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azuredevops/azuredevops-original.svg"></code></a>
-<a href="https://github.com/Shubhankart101/Shubhankart101/actions"><code><img height="22" alt="GitHub Actions" title="GitHub Actions — Open Live Workflows" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/githubactions/githubactions-original.svg"></code></a>
-<a href="https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes"><code><img height="22" alt="GitLab CI/CD" title="GitLab CI/CD — Open Pipeline Notes" src="https://raw.githubusercontent.com/github/explore/main/topics/gitlab/gitlab.png"></code></a>
-<a href="https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes"><code><img height="22" alt="Jenkins" title="Jenkins — Open CI/CD Notes" src="https://raw.githubusercontent.com/github/explore/main/topics/jenkins/jenkins.png"></code></a>
-<a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><code><img height="22" alt="Grafana" title="Grafana — Open Observability & K8s Notes" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/grafana/grafana-original.svg"></code></a>
-<a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><code><img height="22" alt="Prometheus" title="Prometheus — Open Metrics & K8s Notes" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/prometheus/prometheus-original.svg"></code></a>
-<a href="https://github.com/Shubhankart101/DatadagLogTraceAgent"><code><img height="22" alt="Datadog" title="Datadog — Open DatadagLogTraceAgent" src="https://cdn.simpleicons.org/datadog/9368e9"></code></a>
-<a href="https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes"><code><img height="22" alt="Python" title="Python — Open Python Automation Repo" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/python/python.png"></code></a>
-<a href="https://github.com/Shubhankart101/production-rag-qa"><code><img height="22" alt="LangChain" title="LangChain / LangGraph — Open production-rag-qa" src="https://raw.githubusercontent.com/github/explore/main/topics/langchain/langchain.png"></code></a>
-<a href="https://github.com/Shubhankart101/DiscoverAndUseLocalMCP"><code><img height="22" alt="Model Context Protocol" title="MCP — Open DiscoverAndUseLocalMCP" src="https://cdn.simpleicons.org/modelcontextprotocol/58d1c5"></code></a>
-<a href="https://github.com/Shubhankart101/Airflow-RD01"><code><img height="22" alt="Apache Airflow" title="Apache Airflow — Open Airflow-RD01" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apacheairflow/apacheairflow-original.svg"></code></a>
-<a href="https://github.com/Shubhankart101/TeamBoard"><code><img height="22" alt="Django" title="Django — Open TeamBoard" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/django/django.png"></code></a>
-<a href="https://github.com/Shubhankart101/SubLedger"><code><img height="22" alt="FastAPI" title="FastAPI — Open SubLedger" src="https://raw.githubusercontent.com/github/explore/main/topics/fastapi/fastapi.png"></code></a>
-<a href="https://github.com/Shubhankart101/WEB_API_L3"><code><img height="22" alt=".NET" title=".NET — Open WEB_API_L3" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/dotnet/dotnet.png"></code></a>
-<a href="https://github.com/Shubhankart101/WEB_API_L1"><code><img height="22" alt="C#" title="C# — Open WEB_API_L1" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/csharp/csharp.png"></code></a>
-<a href="https://github.com/Shubhankart101/Shubhankart101/tree/main/portfolio-website/frontend/api"><code><img height="22" alt="Node.js" title="Node.js — Open Portfolio Serverless API" src="https://raw.githubusercontent.com/github/explore/main/topics/nodejs/nodejs.png"></code></a>
-<a href="https://github.com/Shubhankart101/DatadagLogTraceAgent"><code><img height="22" alt="TypeScript" title="TypeScript — Open DatadagLogTraceAgent" src="https://raw.githubusercontent.com/github/explore/main/topics/typescript/typescript.png"></code></a>
-<a href="https://github.com/Shubhankart101/Shubhankart101/tree/main/portfolio-website/frontend"><code><img height="22" alt="JavaScript" title="JavaScript — Open Portfolio Frontend" src="https://raw.githubusercontent.com/github/explore/main/topics/javascript/javascript.png"></code></a>
-<a href="https://github.com/Shubhankart101/Shubhankart101/tree/main/portfolio-website/frontend/src"><code><img height="22" alt="React" title="React — Open Portfolio React App" src="https://raw.githubusercontent.com/github/explore/main/topics/react/react.png"></code></a>
-<a href="https://github.com/Shubhankart101/Shubhankart101/tree/main/portfolio-website/frontend/src/explore"><code><img height="22" alt="Three.js" title="Three.js — Open 3D Interactive Desk" src="https://cdn.simpleicons.org/threedotjs/ffffff"></code></a>
-<a href="https://github.com/Shubhankart101/Shubhankart101/blob/main/portfolio-website/frontend/vite.config.js"><code><img height="22" alt="Vite" title="Vite — Open Vite Config" src="https://raw.githubusercontent.com/github/explore/main/topics/vite/vite.png"></code></a>
-<a href="https://github.com/Shubhankart101/Shubhankart101/blob/main/portfolio-website/frontend/e2e/smoke.spec.mjs"><code><img height="22" alt="Playwright" title="Playwright — Open E2E Test Suite" src="https://raw.githubusercontent.com/github/explore/main/topics/playwright/playwright.png"></code></a>
-<a href="https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes"><code><img height="22" alt="PowerShell" title="PowerShell — Open Automation Repo" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/powershell/powershell.png"></code></a>
-<a href="https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes"><code><img height="22" alt="Bash" title="Bash — Open Shell Scripting Repo" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/bash/bash.png"></code></a>
-<a href="https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes"><code><img height="22" alt="YAML" title="YAML — Open Playbooks & Pipelines" src="https://raw.githubusercontent.com/github/explore/main/topics/yaml/yaml.png"></code></a>
-<a href="https://github.com/Shubhankart101/SubLedger"><code><img height="22" alt="PostgreSQL" title="PostgreSQL — Open SubLedger" src="https://raw.githubusercontent.com/github/explore/main/topics/postgresql/postgresql.png"></code></a>
-<a href="https://github.com/Shubhankart101/AccountCare"><code><img height="22" alt="MySQL" title="MySQL — Open AccountCare" src="https://raw.githubusercontent.com/github/explore/main/topics/mysql/mysql.png"></code></a>
-<a href="https://github.com/Shubhankart101/EventHub"><code><img height="22" alt="MongoDB" title="MongoDB — Open EventHub" src="https://raw.githubusercontent.com/github/explore/main/topics/mongodb/mongodb.png"></code></a>
-<a href="https://github.com/Shubhankart101/git-assignment"><code><img height="22" alt="Git" title="Git — Open Git Repo" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/git/git.png"></code></a>
-<a href="https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes"><code><img height="22" alt="Linux" title="Linux — Open Shell & Ops Labs" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/linux/linux.png"></code></a>
+<p align="center">
+  <a href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab"><img src="https://img.shields.io/badge/Azure-0078D4?style=flat-square&logo=microsoftazure&logoColor=white" alt="Microsoft Azure" /></a>
+  <a href="https://github.com/Shubhankart101/DevTrack"><img src="https://img.shields.io/badge/AWS-232F3E?style=flat-square&logo=amazonwebservices&logoColor=FF9900" alt="AWS" /></a>
+  <a href="https://github.com/Shubhankart101/TerraformRepoForNotes"><img src="https://img.shields.io/badge/Terraform-7B42BC?style=flat-square&logo=terraform&logoColor=white" alt="Terraform" /></a>
+  <a href="https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Ansible-EE0000?style=flat-square&logo=ansible&logoColor=white" alt="Ansible" /></a>
+  <a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Kubernetes-326CE5?style=flat-square&logo=kubernetes&logoColor=white" alt="Kubernetes" /></a>
+  <a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" /></a>
+  <a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Helm-0F1689?style=flat-square&logo=helm&logoColor=white" alt="Helm" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/actions"><img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions" /></a>
+  <a href="https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/GitLab_CI-FC6D26?style=flat-square&logo=gitlab&logoColor=white" alt="GitLab CI/CD" /></a>
+  <a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white" alt="Grafana" /></a>
+  <a href="https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Prometheus-E6522C?style=flat-square&logo=prometheus&logoColor=white" alt="Prometheus" /></a>
+  <a href="https://github.com/Shubhankart101/DatadagLogTraceAgent"><img src="https://img.shields.io/badge/Datadog-632CA6?style=flat-square&logo=datadog&logoColor=white" alt="Datadog" /></a>
+  <br />
+  <a href="https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" /></a>
+  <a href="https://github.com/Shubhankart101/production-rag-qa"><img src="https://img.shields.io/badge/LangGraph_%26_RAG-1C3C3C?style=flat-square&logo=langchain&logoColor=white" alt="LangGraph & RAG" /></a>
+  <a href="https://github.com/Shubhankart101/DiscoverAndUseLocalMCP"><img src="https://img.shields.io/badge/Model_Context_Protocol-0F766E?style=flat-square&logo=modelcontextprotocol&logoColor=white" alt="Model Context Protocol" /></a>
+  <a href="https://github.com/Shubhankart101/TeamBoard"><img src="https://img.shields.io/badge/Django-092E20?style=flat-square&logo=django&logoColor=white" alt="Django" /></a>
+  <a href="https://github.com/Shubhankart101/SubLedger"><img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" /></a>
+  <a href="https://github.com/Shubhankart101/WEB_API_L3"><img src="https://img.shields.io/badge/.NET_8%2F9-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET" /></a>
+  <a href="https://github.com/Shubhankart101/DatadagLogTraceAgent"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/tree/main/portfolio-website/frontend"><img src="https://img.shields.io/badge/React_%26_Three.js-111827?style=flat-square&logo=react&logoColor=61DAFB" alt="React and Three.js" /></a>
+  <a href="https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell" /></a>
+  <a href="https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes"><img src="https://img.shields.io/badge/Bash-161B22?style=flat-square&logo=gnubash&logoColor=white" alt="Bash" /></a>
+  <a href="https://github.com/Shubhankart101/SubLedger"><img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL" /></a>
+  <a href="https://github.com/Shubhankart101/EventHub"><img src="https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white" alt="MongoDB" /></a>
+</p>
 
-<sub>💡 Tip: Click any technology icon above to open live code, labs, or notes in that stack.</sub>
+<sub>💡 Click any badge above to jump straight into production code, Infrastructure-as-Code modules, or lab notes.</sub>
 
 ## Find me around the web 🌎 <a href="https://shubhankart101.github.io/Shubhankart101/"><img align="right" width="165" src="assets/shubhankar-avatar.png" alt="Shubhankar Thapliyal developer avatar" /></a>
 
@@ -124,14 +114,14 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 
 *Jump straight into any real-time 3D desk atmosphere, animated office shift, weather system, or Legacy Studio state in one click:*
 
-| Scene Preset | Time &amp; Weather | Shift, Lighting &amp; CC0 Audio | 1-Click Launch |
+| Scene Preset | Time &amp; Weather | Shift, Lighting &amp; Real Audio | 1-Click Launch |
 | :--- | :--- | :--- | :--- |
-| **Daytime Bustling Office** | `Day` · `Clear` | Animated 3D office coworkers, crisp daylight skyline, 80s Office CC0 floor/typing/printer audio | [![Launch Day Office](https://img.shields.io/badge/☀️_Day_Office-Clear_Day-0078D4?style=for-the-badge)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=day&weather=clear) |
-| **Rainy Evening Dusk** | `Dusk` · `Rain` | Crimson Manhattan sunset, warm desk lamp, recorded CC0 rain ambience + mainframe hum | [![Launch Dusk Rain](https://img.shields.io/badge/🌆_Dusk_Rain-Evening_Shift-7C3AED?style=for-the-badge)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=dusk&weather=rain) |
-| **Monsoon Night Shift + Outage** | `Night` · `Storm` | Late-night lightning flashes, storm rain audio, IBM ES-1840 Mainframe outage drill console booted | [![Launch Night Storm + ES-1840 Drill](https://img.shields.io/badge/⛈️_Night_Storm-ES--1840_Drill-b3201b?style=for-the-badge)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=storm&app=mainframe) |
-| **Winter Snow + Sputnik CRT** | `Night` · `Snow` | Sub-zero snowfall outside the glass + press `I` for 3D wireframe Sputnik **ЭВМ «СОЮЗ-1989»** screensaver | [![Launch Winter Snow + Screensaver](https://img.shields.io/badge/❄️_Winter_Snow-Sputnik_CRT-0b6f6f?style=for-the-badge)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=snow) |
-| **Real-World CC0 Audio Mixer** | `Any` · `Studio` | Multi-layer mixer for real recorded CC0 HVAC, mainframe fan, keyboards, printer &amp; night rain | [![Launch Real Audio Mixer](https://img.shields.io/badge/🎧_Real_Audio-CC0_Mixer-1DB954?style=for-the-badge)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=audio) |
-| **Forward Deployed Spotlight** | `Legacy` · `Studio` | Legacy Atmosphere Studio, 5 Enterprise Case Studies, FDE Reference Labs &amp; 17 credentials | [![Launch FDE Spotlight](https://img.shields.io/badge/🚀_FDE_Spotlight-Wipro_Pioneer-1f6feb?style=for-the-badge)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&role=fde) |
+| **Daytime Bustling Office** | `Day` · `Auto / Clear` | Animated 3D office coworkers, daylight skyline, live IST desk clock &amp; 80s CC0 office audio | [![Launch Day Office](https://img.shields.io/badge/Day_Office-Clear_Day-0078D4?style=flat-square)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=day&weather=clear) |
+| **Rainy Evening Dusk** | `Dusk` · `Rain` | Crimson Manhattan sunset, warm desk lamp dust motes, recorded CC0 rain + mainframe hum | [![Launch Dusk Rain](https://img.shields.io/badge/Dusk_Rain-Evening_Shift-7C3AED?style=flat-square)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=dusk&weather=rain) |
+| **Monsoon Night Shift + Outage** | `Night` · `Storm` | Late-night lightning flashes, storm audio, IBM ES-1840 **10-scenario** drill console booted | [![Launch Night Storm + ES-1840 Drill](https://img.shields.io/badge/Night_Storm-ES--1840_Drill-b3201b?style=flat-square)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=storm&app=mainframe) |
+| **Winter Snow + Sputnik CRT** | `Night` · `Snow` | Sub-zero snowfall + press `I` for 12-capital Soviet **ЭВМ «СОЮЗ-1989»** wireframe screensaver | [![Launch Winter Snow + Screensaver](https://img.shields.io/badge/Winter_Snow-Sputnik_CRT-0b6f6f?style=flat-square)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=snow) |
+| **Real-World CC0 Audio &amp; Live Weather** | `Any` · `Auto Live` | Real recorded CC0 office/mainframe/printer tracks + Open-Meteo real-time auto-weather sync | [![Launch Real Audio Mixer](https://img.shields.io/badge/Live_Weather_%26_Audio-Mixer-1DB954?style=flat-square)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=audio) |
+| **Forward Deployed Spotlight** | `Legacy` · `Studio` | Continuous real-time Legacy 3D desk, Interactive CV Dossier, README-synced Architecture &amp; 17 certs | [![Launch FDE Spotlight](https://img.shields.io/badge/FDE_Spotlight-Legacy_View-1f6feb?style=flat-square)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&role=fde) |
 
 <p align="center">
   <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/">
@@ -171,19 +161,30 @@ kubectl get pods         # inspect simulated workloads
 open DevTrack            # fly the floppy disk physically into drive A:
 ```
 
-- **Upgraded Soviet CRT Boot, POST & Logoff Sequence:** Full CRT hardware POST diagnostics on startup, *Kalinka* boot &amp; *Anthem* logoff sequence with accessible `Skip` controls before entering the 3D cubicle.
-- **3D Wireframe Sputnik Screensaver & Themes:** Switch System 7 live between **Classic Teal**, **Green UNIX**, and **Amber CRT**, or press `I` / wait idle for the animated **ЭВМ «СОЮЗ-1989»** 3D wireframe Sputnik orbit &amp; constructivist telemetry CRT screensaver.
-- **Animated 3D Office Coworkers & Dynamic Day / Dusk / Night Lighting:** Watch animated 3D office coworkers across the floor outside the cubicle while skyline lighting shifts dynamically across **Day**, **Dusk**, and **Night** (with desk lamp &amp; monitor contrast, overrideable via `?time=day|dusk|night`).
-- **Live Weather (`Rain`, `Storm`, `Snow`) + Adaptive CC0 Field-Recorded Audio:** Window weather visuals (`?weather=clear|rain|storm|snow`) paired with an interactive multi-layer **Office Audio Mixer (`80s Office` / `Mix`)** blending real CC0 field-recorded office ambience, mainframe fan hum, mechanical typing, paper printer feeds, and night rain.
-- **IBM ES-1840 Mainframe Server:** Physical 3D tower with spinning magnetic tape reels &amp; live LEDs simulating **6 interactive livesite outage scenarios** (`AKS OOM`, `Terraform Drift`, `TLS Cert Expired`, `CoreDNS Loop`, `PG Pool Storm`, `RAG Loop Guard`).
-- **Built-in Apps:** **Mainframe ES-1840**, **Office Audio Mixer**, **Pixel Paint** (16×16 sketchpad with PNG export), **Calculator**, **Activity Monitor**, **Architecture Map**, **Platform Telemetry**, **Desk Guestbook**, **Execution Trace Stepper**, and **Trash** cleanup Easter egg.
-- **Legacy View (`?classic=1`):** Features the **3D Desk Simulation &amp; Atmosphere Studio** inline previewer, **5 Enterprise Case Studies** (*U.S. Bank GenAI Ansible Generator*, *U.S. Bank Ansible Shared Roles*, *Aberdeen Standard 24+ apps*, *Microsoft VSO 24x7 Ops*, and *Microsoft Certified FDE Reference Labs*), **Interactive Architecture Map**, **Execution Trace Stepper**, **Outage Triage Simulator**, **`Ctrl+K` "Ask My Work" Concierge**, **Meta-Ops Telemetry**, and **Guestbook** (mobile &amp; desktop verified via Playwright).
+- **3D Wireframe Sputnik Screensaver & 12 Capitals:** Switch System 7 live between **Classic Teal**, **Green UNIX**, and **Amber CRT**, or press `I` / wait idle for the **ЭВМ «СОЮЗ-1989»** 3D wireframe Sputnik CRT tracking **12 strategic capitals** (*MSK, BER, WAW, PRG, BON, PAR, LON, WDC, HAV, DEL, PEK, TYO*) alongside an **IST clock**.
+- **Live IST Desk Calendar, Ticking Clock & Black Executive Phone:** Features a physical desk flip calendar synced to **Indian Standard Time (IST / Asia/Kolkata)** with automatic midnight rollover and ticking analog/digital clock, plus a matte-black multi-line enterprise telephone mounted on the right side of the desk.
+- **Animated 3D Office Coworkers & Real-Time Weather Auto-Sync:** Watch animated 3D office coworkers across the cubicle floor while Open-Meteo real-time weather (`Auto`, `Clear`, `Rain`, `Storm`, `Snow`) and day/night lighting update automatically in **both** the 3D Desk and Legacy View.
+- **IBM ES-1840 Mainframe Server:** Physical tower with spinning 9-track tape reels, exhaust fan, analog VU needle gauge &amp; live LEDs simulating **10 interactive livesite outage scenarios** (`AKS OOM`, `Terraform Drift`, `TLS Cert`, `CoreDNS Loop`, `PG Pool Storm`, `RAG Loop`, `KV MSI 401`, `ACR Pull 403`, `Redis Storm`, `OIDC Token Err`).
+- **Built-in Apps:** **Interactive Resume Dossier**, **Mainframe ES-1840**, **Office Audio Mixer**, **Pixel Paint**, **Calculator**, **Activity Monitor**, **README-Synced Architecture Map**, **Platform Telemetry**, **Desk Guestbook**, **Execution Trace Stepper**, and **Trash**.
+- **Legacy View (`?classic=1`):** Continuous real-time 3D desk canvas (`frameloop="always"`), **Atmosphere Studio** synced with live weather, **Interactive CV modal**, **5 Enterprise Case Studies**, **README-Synced Architecture Map**, **10-Scenario Outage Triage Simulator**, and **Meta-Ops Telemetry**.
 
 </details>
 
 ---
 
 ## 📊 GitHub Snapshot
+
+<!-- PROFILE_METRICS_START -->
+<p align="center">
+  <img src="https://img.shields.io/badge/Public%20Repos-55%20(42%20orig)-1f6feb?style=flat-square&labelColor=161b22" alt="Public Repos: 55 (42 orig)" />
+  <img src="https://img.shields.io/badge/Contributions-460%2B%20yr-2ea44f?style=flat-square&labelColor=161b22" alt="Contributions: 460+ yr" />
+  <img src="https://img.shields.io/badge/Experience-8%2B%20yrs-0b6f6f?style=flat-square&labelColor=161b22" alt="Experience: 8+ yrs" />
+  <img src="https://img.shields.io/badge/Verified%20Certs-17-7C3AED?style=flat-square&labelColor=161b22" alt="Verified Certs: 17" />
+  <img src="https://img.shields.io/badge/IaC%20Speed-35%25%20faster-0078D4?style=flat-square&labelColor=161b22" alt="IaC Speed: 35% faster" />
+  <img src="https://img.shields.io/badge/L3%20MTTR-25%25%20faster-d97706?style=flat-square&labelColor=161b22" alt="L3 MTTR: 25% faster" />
+  <img src="https://img.shields.io/badge/Synced-2026-12-07-30363D?style=flat-square&labelColor=161b22" alt="Synced: 2026-12-07" />
+</p>
+<!-- PROFILE_METRICS_END -->
 
 | <a href="https://github.com/Shubhankart101"><img align="center" src="assets/github-stats.svg" alt="Shubhankar Thapliyal's GitHub Stats" /></a> | <a href="https://github.com/Shubhankart101"><img align="center" src="assets/top-langs.svg" alt="Most Used Languages" /></a> |
 | :---: | :---: |
@@ -294,38 +295,39 @@ open DevTrack            # fly the floppy disk physically into drive A:
 <details>
 <summary><strong>Browse all 29 featured projects across Cloud, Agentic AI, MCP, Python &amp; .NET</strong></summary>
 
-<br />
-
 <p align="center">
-	<a href="https://github.com/Shubhankart101/AccountCare"><img src="https://img.shields.io/badge/Open%20AccountCare-F59E0B?style=for-the-badge&logo=github&logoColor=white" alt="Open AccountCare"></a>
-	<a href="https://github.com/Shubhankart101/BoundedGraphRunner-TraceExtractor"><img src="https://img.shields.io/badge/Open%20BoundedGraphRunner%26TraceExtractor-0969DA?style=for-the-badge&logo=github&logoColor=white" alt="Open BoundedGraphRunner and TraceExtractor"></a>
-	<a href="https://github.com/Shubhankart101/BoundedParallelReviewRunner"><img src="https://img.shields.io/badge/Open%20BoundedParallelReviewRunner-0969DA?style=for-the-badge&logo=github&logoColor=white" alt="Open BoundedParallelReviewRunner"></a>
-	<a href="https://github.com/Shubhankart101/CollabDocs"><img src="https://img.shields.io/badge/Open%20CollabDocs-6f42c1?style=for-the-badge&logo=github&logoColor=white" alt="Open CollabDocs"></a>
-	<a href="https://github.com/Shubhankart101/CompactLongConversationState"><img src="https://img.shields.io/badge/Open%20CompactLongConversationState-2563EB?style=for-the-badge&logo=github&logoColor=white" alt="Open CompactLongConversationState"></a>
-	<a href="https://github.com/Shubhankart101/ConditionalResearchGraph"><img src="https://img.shields.io/badge/Open%20ConditionalResearchGraph-8A2BE2?style=for-the-badge&logo=github&logoColor=white" alt="Open ConditionalResearchGraph"></a>
-	<a href="https://github.com/Shubhankart101/DevTrack"><img src="https://img.shields.io/badge/Open%20DevTrack-1f6feb?style=for-the-badge&logo=github&logoColor=white" alt="Open DevTrack"></a>
-	<a href="https://github.com/Shubhankart101/DiscoverAndUseLocalMCP"><img src="https://img.shields.io/badge/Open%20DiscoverAndUseLocalMCP-0969DA?style=for-the-badge&logo=github&logoColor=white" alt="Open DiscoverAndUseLocalMCP"></a>
-	<a href="https://github.com/Shubhankart101/DynamicClaimsTriageSupervisor"><img src="https://img.shields.io/badge/Open%20DynamicClaimsTriageSupervisor-0969DA?style=for-the-badge&logo=github&logoColor=white" alt="Open DynamicClaimsTriageSupervisor"></a>
-	<a href="https://github.com/Shubhankart101/EventHub"><img src="https://img.shields.io/badge/Open%20EventHub-fc6d26?style=for-the-badge&logo=github&logoColor=white" alt="Open EventHub"></a>
-	<a href="https://github.com/Shubhankart101/ExposeThreeMCPPrimitives"><img src="https://img.shields.io/badge/Open%20ExposeThreeMCPPrimitives-0969DA?style=for-the-badge&logo=github&logoColor=white" alt="Open ExposeThreeMCPPrimitives"></a>
-	<a href="https://github.com/Shubhankart101/IsolatedThreadMemory"><img src="https://img.shields.io/badge/Open%20IsolatedThreadMemory-1f6feb?style=for-the-badge&logo=github&logoColor=white" alt="Open IsolatedThreadMemory"></a>
-	<a href="https://github.com/Shubhankart101/FlightPriceMonitorAlertSystem"><img src="https://img.shields.io/badge/Open%20FlightPriceMonitorAlertSystem-2ea44f?style=for-the-badge&logo=github&logoColor=white" alt="Open FlightPriceMonitorAlertSystem"></a>
-	<a href="https://github.com/Shubhankart101/India-s-Journey"><img src="https://img.shields.io/badge/Open%20India%27s%20Journey-0f766e?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="Open India's Journey"></a>
-	<a href="https://github.com/Shubhankart101/LaunchCrew"><img src="https://img.shields.io/badge/Open%20LaunchCrew-FF6B35?style=for-the-badge&logo=github&logoColor=white" alt="Open LaunchCrew"></a>
-	<a href="https://github.com/Shubhankart101/LLM-PoweredFileSystemAssistant"><img src="https://img.shields.io/badge/Open%20LLM--PoweredFileSystemAssistant-0969DA?style=for-the-badge&logo=github&logoColor=white" alt="Open LLM-PoweredFileSystemAssistant"></a>
-	<a href="https://github.com/Shubhankart101/LocalTop-KRetriever"><img src="https://img.shields.io/badge/Open%20LocalTop--KRetriever-0284C7?style=for-the-badge&logo=github&logoColor=white" alt="Open LocalTop-KRetriever"></a>
-	<a href="https://github.com/Shubhankart101/MeetGuard"><img src="https://img.shields.io/badge/Open%20MeetGuard-008C95?style=for-the-badge&logo=github&logoColor=white" alt="Open MeetGuard"></a>
-	<a href="https://github.com/Shubhankart101/NovaNotebook"><img src="https://img.shields.io/badge/Open%20NovaNotebook-7C3AED?style=for-the-badge&logo=github&logoColor=white" alt="Open NovaNotebook"></a>
-	<a href="https://github.com/Shubhankart101/production-rag-qa"><img src="https://img.shields.io/badge/Open%20production--rag--qa-0078D4?style=for-the-badge&logo=github&logoColor=white" alt="Open production-rag-qa"></a>
-	<a href="https://github.com/Shubhankart101/RetrievalAsAToolLoop"><img src="https://img.shields.io/badge/Open%20RetrievalAsAToolLoop-D97706?style=for-the-badge&logo=github&logoColor=white" alt="Open RetrievalAsAToolLoop"></a>
-	<a href="https://github.com/Shubhankart101/SafeLocalToolDispatcher"><img src="https://img.shields.io/badge/Open%20SafeLocalToolDispatcher-008272?style=for-the-badge&logo=github&logoColor=white" alt="Open SafeLocalToolDispatcher"></a>
-	<a href="https://github.com/Shubhankart101/SharedStateReleaseCrew"><img src="https://img.shields.io/badge/Open%20SharedStateReleaseCrew-10B981?style=for-the-badge&logo=github&logoColor=white" alt="Open SharedStateReleaseCrew"></a>
-	<a href="https://github.com/Shubhankart101/SpecialistReviewer"><img src="https://img.shields.io/badge/Open%20SpecialistReviewer-4F46E5?style=for-the-badge&logo=github&logoColor=white" alt="Open SpecialistReviewer"></a>
-	<a href="https://github.com/Shubhankart101/SubLedger"><img src="https://img.shields.io/badge/Open%20SubLedger-0A66C2?style=for-the-badge&logo=fastapi&logoColor=white" alt="Open SubLedger"></a>
-	<a href="https://github.com/Shubhankart101/TeamBoard"><img src="https://img.shields.io/badge/Open%20TeamBoard-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Open TeamBoard"></a>
-	<a href="https://github.com/Shubhankart101/WEB_API_L1"><img src="https://img.shields.io/badge/Open%20WEB_API_L1-512bd4?style=for-the-badge&logo=dotnet&logoColor=white" alt="Open WEB_API_L1"></a>
-	<a href="https://github.com/Shubhankart101/WEB_API_L2"><img src="https://img.shields.io/badge/Open%20WEB_API_L2-512bd4?style=for-the-badge&logo=dotnet&logoColor=white" alt="Open WEB_API_L2"></a>
-	<a href="https://github.com/Shubhankart101/WEB_API_L3"><img src="https://img.shields.io/badge/Open%20WEB_API_L3-512bd4?style=for-the-badge&logo=dotnet&logoColor=white" alt="Open WEB_API_L3"></a>
+  <a href="https://github.com/Shubhankart101/AccountCare"><img src="https://img.shields.io/badge/AccountCare-F59E0B?style=flat-square&logo=github&logoColor=white" alt="Open AccountCare" /></a>
+  <a href="https://github.com/Shubhankart101/BoundedGraphRunner-TraceExtractor"><img src="https://img.shields.io/badge/BoundedGraphRunner--TraceExtractor-0969DA?style=flat-square&logo=github&logoColor=white" alt="Open BoundedGraphRunner-TraceExtractor" /></a>
+  <a href="https://github.com/Shubhankart101/BoundedParallelReviewRunner"><img src="https://img.shields.io/badge/BoundedParallelReviewRunner-0969DA?style=flat-square&logo=github&logoColor=white" alt="Open BoundedParallelReviewRunner" /></a>
+  <a href="https://github.com/Shubhankart101/CollabDocs"><img src="https://img.shields.io/badge/CollabDocs-6f42c1?style=flat-square&logo=github&logoColor=white" alt="Open CollabDocs" /></a>
+  <a href="https://github.com/Shubhankart101/CompactLongConversationState"><img src="https://img.shields.io/badge/CompactLongConversationState-2563EB?style=flat-square&logo=github&logoColor=white" alt="Open CompactLongConversationState" /></a>
+  <a href="https://github.com/Shubhankart101/ConditionalResearchGraph"><img src="https://img.shields.io/badge/ConditionalResearchGraph-8A2BE2?style=flat-square&logo=github&logoColor=white" alt="Open ConditionalResearchGraph" /></a>
+  <a href="https://github.com/Shubhankart101/DatadagLogTraceAgent"><img src="https://img.shields.io/badge/DatadagLogTraceAgent-632CA6?style=flat-square&logo=datadog&logoColor=white" alt="Open DatadagLogTraceAgent" /></a>
+  <a href="https://github.com/Shubhankart101/DevTrack"><img src="https://img.shields.io/badge/DevTrack-1f6feb?style=flat-square&logo=django&logoColor=white" alt="Open DevTrack" /></a>
+  <a href="https://github.com/Shubhankart101/DiscoverAndUseLocalMCP"><img src="https://img.shields.io/badge/DiscoverAndUseLocalMCP-0969DA?style=flat-square&logo=github&logoColor=white" alt="Open DiscoverAndUseLocalMCP" /></a>
+  <a href="https://github.com/Shubhankart101/DynamicClaimsTriageSupervisor"><img src="https://img.shields.io/badge/DynamicClaimsTriageSupervisor-0969DA?style=flat-square&logo=github&logoColor=white" alt="Open DynamicClaimsTriageSupervisor" /></a>
+  <a href="https://github.com/Shubhankart101/EventHub"><img src="https://img.shields.io/badge/EventHub-fc6d26?style=flat-square&logo=github&logoColor=white" alt="Open EventHub" /></a>
+  <a href="https://github.com/Shubhankart101/ExposeThreeMCPPrimitives"><img src="https://img.shields.io/badge/ExposeThreeMCPPrimitives-0969DA?style=flat-square&logo=github&logoColor=white" alt="Open ExposeThreeMCPPrimitives" /></a>
+  <a href="https://github.com/Shubhankart101/FlightPriceMonitorAlertSystem"><img src="https://img.shields.io/badge/FlightPriceMonitorAlertSystem-2ea44f?style=flat-square&logo=github&logoColor=white" alt="Open FlightPriceMonitorAlertSystem" /></a>
+  <a href="https://github.com/Shubhankart101/India-s-Journey"><img src="https://img.shields.io/badge/India%27s_Journey-0f766e?style=flat-square&logo=chartdotjs&logoColor=white" alt="Open India's Journey" /></a>
+  <a href="https://github.com/Shubhankart101/IsolatedThreadMemory"><img src="https://img.shields.io/badge/IsolatedThreadMemory-1f6feb?style=flat-square&logo=github&logoColor=white" alt="Open IsolatedThreadMemory" /></a>
+  <a href="https://github.com/Shubhankart101/LaunchCrew"><img src="https://img.shields.io/badge/LaunchCrew-FF6B35?style=flat-square&logo=github&logoColor=white" alt="Open LaunchCrew" /></a>
+  <a href="https://github.com/Shubhankart101/LLM-PoweredFileSystemAssistant"><img src="https://img.shields.io/badge/LLM--PoweredFileSystemAssistant-0969DA?style=flat-square&logo=github&logoColor=white" alt="Open LLM-PoweredFileSystemAssistant" /></a>
+  <a href="https://github.com/Shubhankart101/LocalTop-KRetriever"><img src="https://img.shields.io/badge/LocalTop--KRetriever-0284C7?style=flat-square&logo=github&logoColor=white" alt="Open LocalTop-KRetriever" /></a>
+  <a href="https://github.com/Shubhankart101/MeetGuard"><img src="https://img.shields.io/badge/MeetGuard-008C95?style=flat-square&logo=github&logoColor=white" alt="Open MeetGuard" /></a>
+  <a href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab"><img src="https://img.shields.io/badge/msfde--uc004--healthcare--lab-0078D4?style=flat-square&logo=microsoftazure&logoColor=white" alt="Open msfde-uc004-healthcare-lab" /></a>
+  <a href="https://github.com/Shubhankart101/msfde-uc007-fs-lab"><img src="https://img.shields.io/badge/msfde--uc007--fs--lab-0078D4?style=flat-square&logo=microsoftazure&logoColor=white" alt="Open msfde-uc007-fs-lab" /></a>
+  <a href="https://github.com/Shubhankart101/NovaNotebook"><img src="https://img.shields.io/badge/NovaNotebook-7C3AED?style=flat-square&logo=github&logoColor=white" alt="Open NovaNotebook" /></a>
+  <a href="https://github.com/Shubhankart101/production-rag-qa"><img src="https://img.shields.io/badge/production--rag--qa-0078D4?style=flat-square&logo=github&logoColor=white" alt="Open production-rag-qa" /></a>
+  <a href="https://github.com/Shubhankart101/RetrievalAsAToolLoop"><img src="https://img.shields.io/badge/RetrievalAsAToolLoop-D97706?style=flat-square&logo=github&logoColor=white" alt="Open RetrievalAsAToolLoop" /></a>
+  <a href="https://github.com/Shubhankart101/SafeLocalToolDispatcher"><img src="https://img.shields.io/badge/SafeLocalToolDispatcher-008272?style=flat-square&logo=github&logoColor=white" alt="Open SafeLocalToolDispatcher" /></a>
+  <a href="https://github.com/Shubhankart101/SharedStateReleaseCrew"><img src="https://img.shields.io/badge/SharedStateReleaseCrew-10B981?style=flat-square&logo=github&logoColor=white" alt="Open SharedStateReleaseCrew" /></a>
+  <a href="https://github.com/Shubhankart101/SpecialistReviewer"><img src="https://img.shields.io/badge/SpecialistReviewer-4F46E5?style=flat-square&logo=github&logoColor=white" alt="Open SpecialistReviewer" /></a>
+  <a href="https://github.com/Shubhankart101/SubLedger"><img src="https://img.shields.io/badge/SubLedger-0A66C2?style=flat-square&logo=fastapi&logoColor=white" alt="Open SubLedger" /></a>
+  <a href="https://github.com/Shubhankart101/TeamBoard"><img src="https://img.shields.io/badge/TeamBoard-092E20?style=flat-square&logo=django&logoColor=white" alt="Open TeamBoard" /></a>
+  <a href="https://github.com/Shubhankart101/WEB_API_L1"><img src="https://img.shields.io/badge/WEB__API__L1-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt="Open WEB_API_L1" /></a>
+  <a href="https://github.com/Shubhankart101/WEB_API_L2"><img src="https://img.shields.io/badge/WEB__API__L2-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt="Open WEB_API_L2" /></a>
+  <a href="https://github.com/Shubhankart101/WEB_API_L3"><img src="https://img.shields.io/badge/WEB__API__L3-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt="Open WEB_API_L3" /></a>
 </p>
 
 </details>
@@ -420,20 +422,33 @@ gh repo clone Shubhankart101/WEB_API_L3
 ## 🧩 Interactive Architecture & Ecosystem Map
 
 <details open>
-<summary><strong>Explore all 29 featured projects across RAG, MCP, LangGraph, Python &amp; .NET (pan, zoom, or click any project)</strong></summary>
+<summary><strong>Explore all 39 shipped repositories across Cloud/DevOps/MSFDE, RAG &amp; MCP, LangGraph, Python &amp; .NET (mirrors Legacy &amp; 3D Desk Architecture Map)</strong></summary>
 
 ```mermaid
 flowchart LR
-  Core["Featured Projects (29)"]
+  Core["Shipped Ecosystem (39)"]
+  CLOUD["Cloud, DevOps & MSFDE Labs (10)"]
   RAG["RAG & MCP Systems (7)"]
   AGENTS["LangGraph & Multi-Agent (8)"]
   PLAT["Python, Django & FastAPI (11)"]
   DOTNET[".NET Web API Track (3)"]
 
+  Core --> CLOUD
   Core --> RAG
   Core --> AGENTS
   Core --> PLAT
   Core --> DOTNET
+
+  CLOUD --> C01["msfde-uc004-healthcare-lab"]
+  CLOUD --> C02["msfde-uc007-fs-lab"]
+  CLOUD --> C03["TerraformRepoForNotes"]
+  CLOUD --> C04["AnsibleForDevOpsRepoForNotes"]
+  CLOUD --> C05["Kubernetes-DockerForDevOpsRepoForNotes"]
+  CLOUD --> C06["GitlabForDevOpsRepoForNotes"]
+  CLOUD --> C07["PowershellScriptingForDevOpsRepoForNotes"]
+  CLOUD --> C08["ShellScriptingForDevOpsRepoForNotes"]
+  CLOUD --> C09["PythonScriptingForDevOpsRepoForNotes"]
+  CLOUD --> C10["DatadagLogTraceAgent"]
 
   RAG --> P01["production-rag-qa"]
   RAG --> P02["DiscoverAndUseLocalMCP"]
@@ -468,6 +483,16 @@ flowchart LR
   DOTNET --> P28["WEB_API_L2"]
   DOTNET --> P29["WEB_API_L3"]
 
+  click C01 "https://github.com/Shubhankart101/msfde-uc004-healthcare-lab" "Open msfde-uc004-healthcare-lab"
+  click C02 "https://github.com/Shubhankart101/msfde-uc007-fs-lab" "Open msfde-uc007-fs-lab"
+  click C03 "https://github.com/Shubhankart101/TerraformRepoForNotes" "Open TerraformRepoForNotes"
+  click C04 "https://github.com/Shubhankart101/AnsibleForDevOpsRepoForNotes" "Open AnsibleForDevOpsRepoForNotes"
+  click C05 "https://github.com/Shubhankart101/Kubernetes-DockerForDevOpsRepoForNotes" "Open Kubernetes-DockerForDevOpsRepoForNotes"
+  click C06 "https://github.com/Shubhankart101/GitlabForDevOpsRepoForNotes" "Open GitlabForDevOpsRepoForNotes"
+  click C07 "https://github.com/Shubhankart101/PowershellScriptingForDevOpsRepoForNotes" "Open PowershellScriptingForDevOpsRepoForNotes"
+  click C08 "https://github.com/Shubhankart101/ShellScriptingForDevOpsRepoForNotes" "Open ShellScriptingForDevOpsRepoForNotes"
+  click C09 "https://github.com/Shubhankart101/PythonScriptingForDevOpsRepoForNotes" "Open PythonScriptingForDevOpsRepoForNotes"
+  click C10 "https://github.com/Shubhankart101/DatadagLogTraceAgent" "Open DatadagLogTraceAgent"
   click P01 "https://github.com/Shubhankart101/production-rag-qa" "Open production-rag-qa"
   click P02 "https://github.com/Shubhankart101/DiscoverAndUseLocalMCP" "Open DiscoverAndUseLocalMCP"
   click P03 "https://github.com/Shubhankart101/ExposeThreeMCPPrimitives" "Open ExposeThreeMCPPrimitives"
@@ -551,6 +576,16 @@ flowchart LR
 </details>
 
 <details>
+<summary><strong>6. Function App Key Vault MSI 401 After Slot Swap + ACR Pull / Redis / OIDC Drills (More Live Incidents in 3D Mainframe &amp; Legacy Lab)</strong></summary>
+
+1. **Key Vault Managed Identity 401**: Bind `Key Vault Secrets User` RBAC to the swapped slot's new Managed Identity OID and drain/shift back until token cache refreshes.
+2. **ACR Quarantine `403 ErrImagePull`**: Promote a signed CVE-clean SHA-256 digest and confirm node kubelet `AcrPull` assignment.
+3. **Redis `allkeys-lru` Stampede**: `UNLINK` orphaned bigkeys non-blocking and turn on singleflight coalescing (`min` 15s negative cache TTL).
+4. **GitHub Actions OIDC (`AADSTS700213`)**: Align the Entra ID Federated Credential `sub` claim to match `environment:production` rather than raw `refs/heads/main`. *(Try all 10 live outages inside **Mainframe ES-1840** in the 3D Desk or **Interactive Outage Simulator** in Legacy View!)*
+
+</details>
+
+<details>
 <summary><strong>🧭 Stack Architecture Selector: Quick Reference Matrix</strong></summary>
 
 | Use Case | Primary Stack | Reference Repo |
@@ -626,16 +661,16 @@ flowchart LR
 </p>
 
 <p align="center">
-  <a href="https://shubhankart101.github.io/Shubhankart101/player.html?autoplay=1"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+Play+%2F+Pause&amp;message=Interactive+Deck&amp;color=1DB954&amp;labelColor=0e1a24&amp;logo=spotify&amp;logoColor=white&amp;style=for-the-badge" alt="Open interactive Spotify player with play, pause, and seek controls" /></a>
-  <a href="https://shubhankart101.github.io/Shubhankart101/player.html?track=1ju7EsSGvRybSNEsRvc7qY&amp;autoplay=1"><img src="https://img.shields.io/static/v1?label=Next+%E2%8F%AD&amp;message=Simple+Man&amp;color=263744&amp;labelColor=0e1a24&amp;logo=spotify&amp;logoColor=white&amp;style=for-the-badge" alt="Cue next track Simple Man in the interactive player" /></a>
+  <a href="https://shubhankart101.github.io/Shubhankart101/player.html?autoplay=1"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+Play+%2F+Pause&amp;message=Interactive+Deck&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Open interactive Spotify player with play, pause, and seek controls" /></a>
+  <a href="https://shubhankart101.github.io/Shubhankart101/player.html?track=1ju7EsSGvRybSNEsRvc7qY&amp;autoplay=1"><img src="https://img.shields.io/static/v1?label=Next+%E2%8F%AD&amp;message=Simple+Man&amp;color=263744&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Cue next track Simple Man in the interactive player" /></a>
 </p>
 
 <p align="center">
-  <a href="https://open.spotify.com/track/1ju7EsSGvRybSNEsRvc7qY"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%231&amp;message=Simple+Man&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Simple Man by Lynyrd Skynyrd on Spotify" /></a>
-  <a href="https://open.spotify.com/track/4yw695Bc9OBuAfYChwrTHD"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%232&amp;message=Hukum+Reloaded&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Hukum Reloaded by Anirudh Ravichander, Super Subu on Spotify" /></a>
-  <a href="https://open.spotify.com/track/6otiaV2fagE3s8IvP6WkwG"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%233&amp;message=I%27m+Just+a+Kid&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play I&#39;m Just a Kid by Simple Plan on Spotify" /></a>
-  <a href="https://open.spotify.com/track/5DgY6Ab0vpyUMKnY9ubFOF"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%234&amp;message=Hukum+-+Thalaivar+Alappara&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Hukum - Thalaivar Alappara by Anirudh Ravichander, Super Subu on Spotify" /></a>
-  <a href="https://open.spotify.com/track/0TL0LFcwIBF5eX7arDIKxY"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%235&amp;message=Husn&amp;color=1DB954&amp;labelColor=0d1117&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Husn by Anuv Jain on Spotify" /></a>
+  <a href="https://open.spotify.com/track/1ju7EsSGvRybSNEsRvc7qY"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%231&amp;message=Simple+Man&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Simple Man by Lynyrd Skynyrd on Spotify" /></a>
+  <a href="https://open.spotify.com/track/4yw695Bc9OBuAfYChwrTHD"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%232&amp;message=Hukum+Reloaded&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Hukum Reloaded by Anirudh Ravichander, Super Subu on Spotify" /></a>
+  <a href="https://open.spotify.com/track/6otiaV2fagE3s8IvP6WkwG"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%233&amp;message=I%27m+Just+a+Kid&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play I&#39;m Just a Kid by Simple Plan on Spotify" /></a>
+  <a href="https://open.spotify.com/track/5DgY6Ab0vpyUMKnY9ubFOF"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%234&amp;message=Hukum+-+Thalaivar+Alappara&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Hukum - Thalaivar Alappara by Anirudh Ravichander, Super Subu on Spotify" /></a>
+  <a href="https://open.spotify.com/track/0TL0LFcwIBF5eX7arDIKxY"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%235&amp;message=Husn&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Husn by Anuv Jain on Spotify" /></a>
 </p>
 <!-- SPOTIFY_CARD_END -->
 
@@ -680,11 +715,11 @@ flowchart LR
 *Sign the README Visitor Wall directly via **GitHub IssueOps** (automatically sanitized, added below, and acknowledged by bot) — or try the [Live Web Guestbook](https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#guestbook):*
 
 <p align="center">
-  <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?template=guestbook.yml"><img src="https://img.shields.io/badge/👋_Sign_README_Guestbook-Bot_Adds_Below!-1DB954?style=for-the-badge&logo=github&logoColor=white" alt="Sign README Guestbook via IssueOps" /></a>
-  <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?template=ask-concierge.yml"><img src="https://img.shields.io/badge/🤖_Ask_Concierge-Auto_Reply-1f6feb?style=for-the-badge&logo=github&logoColor=white" alt="Ask Portfolio Concierge via IssueOps" /></a>
-  <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?title=Collab%3A+Let%27s+Build+Something&body=**Area%3A**%20%0A**Idea%3A**%20"><img src="https://img.shields.io/badge/🤝_Collaborate-Open_Idea-8A2BE2?style=for-the-badge&logo=github&logoColor=white" alt="Propose Collaboration" /></a>
-  <a href="https://github.com/Shubhankart101/Shubhankart101/stargazers"><img src="https://img.shields.io/badge/⭐_Star_Profile-Support-F59E0B?style=for-the-badge&logo=github&logoColor=white" alt="Star this GitHub profile repo" /></a>
-  <a href="mailto:shubhankar.thapliyal@gmail.com?subject=Reaching%20out%20from%20your%20GitHub%20profile"><img src="https://img.shields.io/badge/✉️_Email_Direct-Connect-0A66C2?style=for-the-badge&logo=gmail&logoColor=white" alt="Send Email" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?template=guestbook.yml"><img src="https://img.shields.io/badge/Sign_Guestbook-Bot_Adds_Live-1DB954?style=flat-square&labelColor=161b22&logo=github&logoColor=white" alt="Sign README Guestbook via IssueOps" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?template=ask-concierge.yml"><img src="https://img.shields.io/badge/Ask_Concierge-Auto_Reply-1f6feb?style=flat-square&labelColor=161b22&logo=github&logoColor=white" alt="Ask Portfolio Concierge via IssueOps" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/issues/new?title=Collab%3A+Let%27s+Build+Something&body=**Area%3A**%20%0A**Idea%3A**%20"><img src="https://img.shields.io/badge/Collaborate-Open_Idea-8A2BE2?style=flat-square&labelColor=161b22&logo=github&logoColor=white" alt="Propose Collaboration" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/stargazers"><img src="https://img.shields.io/badge/Star_Profile-Support-F59E0B?style=flat-square&labelColor=161b22&logo=github&logoColor=white" alt="Star this GitHub profile repo" /></a>
+  <a href="mailto:shubhankar.thapliyal@gmail.com?subject=Reaching%20out%20from%20your%20GitHub%20profile"><img src="https://img.shields.io/badge/Email_Direct-Connect-0A66C2?style=flat-square&labelColor=161b22&logo=gmail&logoColor=white" alt="Send Email" /></a>
 </p>
 
 ### ✍️ Visitor Wall *(live IssueOps feed — latest 12 signatures)*

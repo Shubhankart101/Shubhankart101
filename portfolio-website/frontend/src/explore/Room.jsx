@@ -13,7 +13,7 @@ import { staticPortfolioUrl } from './content.js'
 import { LAMP_HITBOX } from './focus.js'
 import { Glow, Part, Prop } from './kit.jsx'
 import { OfficeLife } from './OfficeLife.jsx'
-import { getEnvironmentProfile, resolveTimePeriod } from './secrets.js'
+import { getEnvironmentProfile, getIstClockParts, resolveTimePeriod } from './secrets.js'
 import { sound } from './sound.js'
 
 const WOOD = '#a8763f'
@@ -399,13 +399,22 @@ function CommitChartPoster() {
   const [contribData, setContribData] = useState(null)
 
   useEffect(() => {
+    let cancelled = false
     const controller = new AbortController()
-    getContributions?.({ signal: controller.signal })
-      ?.then((data) => {
-        if (data) setContribData(data)
-      })
-      .catch(() => {})
-    return () => controller.abort()
+    const load = () => {
+      getContributions?.({ signal: controller.signal })
+        ?.then((data) => {
+          if (!cancelled && data) setContribData(data)
+        })
+        .catch(() => {})
+    }
+    load()
+    const interval = window.setInterval(load, 300_000)
+    return () => {
+      cancelled = true
+      controller.abort()
+      window.clearInterval(interval)
+    }
   }, [])
 
   const texture = useCanvasTexture(
@@ -1186,7 +1195,288 @@ export function Cube() {
   )
 }
 
-// A beige multi-line office phone. Picking up the handset opens Mail on the Mac.
+function drawDeskCalendarFace(ctx, w, h, ist) {
+  ctx.fillStyle = '#f8f4ea'
+  ctx.fillRect(0, 0, w, h)
+  // Top crimson month strip
+  ctx.fillStyle = '#b42b20'
+  ctx.fillRect(0, 0, w, 60)
+  ctx.fillStyle = '#ffeae4'
+  ctx.font = `700 20px ${PIXEL_FONT}`
+  ctx.textAlign = 'left'
+  ctx.fillText(`${ist.monthShort} ${ist.year}`, 16, 40)
+  ctx.font = `700 11px ${MONO_FONT}`
+  ctx.textAlign = 'right'
+  ctx.fillText('IST · +05:30', w - 14, 38)
+
+  // Punch ring holes
+  ;[62, w - 62].forEach((hx) => {
+    ctx.fillStyle = '#1b1d22'
+    ctx.beginPath()
+    ctx.arc(hx, 13, 6, 0, Math.PI * 2)
+    ctx.fill()
+  })
+
+  // Weekday + big current IST date
+  ctx.textAlign = 'center'
+  ctx.fillStyle = '#5a5f69'
+  ctx.font = `700 16px ${MONO_FONT}`
+  ctx.fillText(ist.weekdayShort, w / 2, 86)
+
+  ctx.fillStyle = '#15181c'
+  ctx.font = `700 68px ${PIXEL_FONT}`
+  ctx.fillText(String(ist.day).padStart(2, '0'), w / 2, 146)
+
+  ctx.strokeStyle = '#d8d0c0'
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  ctx.moveTo(18, 162)
+  ctx.lineTo(w - 18, 162)
+  ctx.stroke()
+
+  // Mini month calendar grid auto-synced to current IST month/day
+  const colW = (w - 32) / 7
+  const headers = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+  ctx.font = `700 11px ${MONO_FONT}`
+  headers.forEach((lbl, idx) => {
+    ctx.fillStyle = idx === 0 ? '#b42b20' : '#6b7280'
+    ctx.fillText(lbl, 16 + colW * idx + colW / 2, 180)
+  })
+
+  ctx.font = `600 12px ${MONO_FONT}`
+  for (let d = 1; d <= ist.daysInMonth; d += 1) {
+    const slot = ist.firstWeekday + (d - 1)
+    const col = slot % 7
+    const row = Math.floor(slot / 7)
+    const cx = 16 + colW * col + colW / 2
+    const cy = 200 + row * 19
+    if (d === ist.day) {
+      ctx.fillStyle = '#b42b20'
+      ctx.beginPath()
+      ctx.arc(cx, cy - 4, 9.5, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = '#ffffff'
+    } else {
+      ctx.fillStyle = col === 0 ? '#b42b20' : '#252930'
+    }
+    ctx.fillText(String(d), cx, cy)
+  }
+
+  ctx.fillStyle = '#6f7682'
+  ctx.font = `600 10px ${MONO_FONT}`
+  ctx.fillText('ASIA/KOLKATA · AUTO-SYNC', w / 2, h - 9)
+  ctx.textAlign = 'left'
+}
+
+function drawDigitalIstClock(ctx, w, h, ist) {
+  ctx.fillStyle = '#0c1015'
+  ctx.fillRect(0, 0, w, h)
+  ctx.strokeStyle = '#2b323d'
+  ctx.lineWidth = 2
+  ctx.strokeRect(2, 2, w - 4, h - 4)
+  ctx.fillStyle = '#58d1c5'
+  ctx.font = `700 28px ${MONO_FONT}`
+  ctx.textAlign = 'center'
+  ctx.fillText(`${ist.timeShort} IST`, w / 2, 40)
+  ctx.fillStyle = '#9aa6b5'
+  ctx.font = `600 11px ${MONO_FONT}`
+  ctx.fillText(ist.dateLabel, w / 2, 62)
+  ctx.textAlign = 'left'
+}
+
+function drawClockDial(ctx, w, h) {
+  const cx = w / 2
+  const cy = h / 2
+  const r = Math.min(cx, cy) - 8
+  ctx.fillStyle = '#f5f1e6'
+  ctx.beginPath()
+  ctx.arc(cx, cy, r, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.strokeStyle = '#c5a152'
+  ctx.lineWidth = 4
+  ctx.stroke()
+
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i / 12) * Math.PI * 2 - Math.PI / 2
+    const major = i % 3 === 0
+    ctx.strokeStyle = major ? '#181a1f' : '#5b616b'
+    ctx.lineWidth = major ? 4 : 2
+    ctx.beginPath()
+    ctx.moveTo(cx + Math.cos(a) * (r - (major ? 18 : 11)), cy + Math.sin(a) * (r - (major ? 18 : 11)))
+    ctx.lineTo(cx + Math.cos(a) * (r - 5), cy + Math.sin(a) * (r - 5))
+    ctx.stroke()
+  }
+  ctx.fillStyle = '#1d2229'
+  ctx.font = `700 16px ${MONO_FONT}`
+  ctx.textAlign = 'center'
+  ctx.fillText('IST', cx, cy + 32)
+  ctx.textAlign = 'left'
+}
+
+export function DeskCalendarAndClock() {
+  const desk = useDesk()
+  const [ist, setIst] = useState(() => getIstClockParts(new Date()))
+  const flipStartRef = useRef(-10)
+  const lastDayKeyRef = useRef(ist.dayKey)
+  const leafRef = useRef()
+  const hourHandRef = useRef()
+  const minuteHandRef = useRef()
+  const secondHandRef = useRef()
+
+  useEffect(() => {
+    const syncIst = () => {
+      const next = getIstClockParts(new Date())
+      setIst((prev) => {
+        if (next.dayKey !== lastDayKeyRef.current) {
+          lastDayKeyRef.current = next.dayKey
+          flipStartRef.current = now()
+        }
+        return prev.timeShort === next.timeShort && prev.dayKey === next.dayKey ? prev : next
+      })
+    }
+    const timer = window.setInterval(syncIst, 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const calendarTex = useCanvasTexture(
+    280,
+    320,
+    (ctx, w, h) => drawDeskCalendarFace(ctx, w, h, ist),
+    [ist.dayKey],
+  )
+  const digitalClockTex = useCanvasTexture(
+    220,
+    76,
+    (ctx, w, h) => drawDigitalIstClock(ctx, w, h, ist),
+    [ist.timeShort, ist.dayKey],
+  )
+  const dialTex = useCanvasTexture(220, 220, drawClockDial)
+
+  useFrame(() => {
+    const live = getIstClockParts(new Date())
+    const ms = new Date().getMilliseconds() / 1000
+    const secExact = live.second + ms
+    const minExact = live.minute + secExact / 60
+    const hourExact = (live.hour % 12) + minExact / 60
+
+    if (secondHandRef.current) secondHandRef.current.rotation.z = -(secExact / 60) * Math.PI * 2
+    if (minuteHandRef.current) minuteHandRef.current.rotation.z = -(minExact / 60) * Math.PI * 2
+    if (hourHandRef.current) hourHandRef.current.rotation.z = -(hourExact / 12) * Math.PI * 2
+
+    if (leafRef.current) {
+      const age = now() - flipStartRef.current
+      if (age >= 0 && age < 0.55) {
+        leafRef.current.rotation.x = Math.sin((age / 0.55) * Math.PI) * 0.65
+      } else {
+        leafRef.current.rotation.x = 0
+      }
+    }
+  })
+
+  return (
+    <Prop
+      id="calendar-clock"
+      name={`Today (${ist.dateLabel}) · ${ist.timeShort} IST`}
+      position={[-0.64, 0, 0.48]}
+      rotation-y={0.34}
+      hit={[0.3, 0.17, 0.16]}
+      hitAt={[0.02, 0.08, 0]}
+      bubbleAt={[0, 0.2, 0]}
+      onSelect={() => {
+        flipStartRef.current = now()
+        sound.blip(860)
+        desk.openApp('about')
+      }}
+    >
+      {/* Left half: Perpetual flip desk calendar auto-updating at 00:00 IST */}
+      <group position={[-0.058, 0, 0]}>
+        <Part position={[0, 0.005, 0]} geometry={<boxGeometry args={[0.132, 0.01, 0.095]} />} color="#181a1f" roughness={0.45} metalness={0.35} />
+        <Part position={[0, 0.072, -0.028]} rotation-x={0.28} geometry={<boxGeometry args={[0.118, 0.134, 0.008]} />} color="#23272e" roughness={0.5} />
+        <group position={[0, 0.074, 0.004]} rotation-x={-0.22}>
+          <Part position={[0, 0, -0.004]} geometry={<boxGeometry args={[0.114, 0.13, 0.006]} />} color="#e8e2d3" roughness={0.85} />
+          <group ref={leafRef} position={[0, 0.064, 0]}>
+            <mesh position={[0, -0.064, 0.001]}>
+              <planeGeometry args={[0.11, 0.126]} />
+              <meshBasicMaterial map={calendarTex} toneMapped={false} />
+            </mesh>
+          </group>
+          {[-0.028, 0.028].map((rx) => (
+            <mesh key={rx} position={[rx, 0.066, 0.002]} rotation-y={Math.PI / 2}>
+              <torusGeometry args={[0.008, 0.0018, 8, 18]} />
+              <meshStandardMaterial color="#cfd5dc" metalness={0.85} roughness={0.2} />
+            </mesh>
+          ))}
+        </group>
+      </group>
+
+      {/* Right half: Visible analog + digital IST desk clock */}
+      <group position={[0.088, 0, 0.012]} rotation-y={-0.12}>
+        <Part position={[0, 0.006, 0]} geometry={<boxGeometry args={[0.106, 0.012, 0.072]} />} color="#14161a" metalness={0.4} roughness={0.4} />
+        {/* Analog brushed brass bezel + ticking IST hands */}
+        <group position={[0, 0.088, -0.006]} rotation-x={-0.14}>
+          <mesh rotation-x={Math.PI / 2}>
+            <cylinderGeometry args={[0.048, 0.05, 0.026, 28]} />
+            <meshStandardMaterial color="#181a1f" metalness={0.55} roughness={0.38} />
+          </mesh>
+          <mesh position={[0, 0, 0.0135]} rotation-x={Math.PI / 2}>
+            <cylinderGeometry args={[0.046, 0.046, 0.003, 28]} />
+            <meshStandardMaterial color="#c7a454" metalness={0.75} roughness={0.28} />
+          </mesh>
+          <mesh position={[0, 0, 0.0155]}>
+            <circleGeometry args={[0.041, 28]} />
+            <meshBasicMaterial map={dialTex} toneMapped={false} />
+          </mesh>
+          <group ref={hourHandRef} position={[0, 0, 0.017]}>
+            <mesh position={[0, 0.011, 0]}>
+              <boxGeometry args={[0.0034, 0.022, 0.001]} />
+              <meshStandardMaterial color="#14171c" />
+            </mesh>
+          </group>
+          <group ref={minuteHandRef} position={[0, 0, 0.018]}>
+            <mesh position={[0, 0.0155, 0]}>
+              <boxGeometry args={[0.0024, 0.031, 0.001]} />
+              <meshStandardMaterial color="#14171c" />
+            </mesh>
+          </group>
+          <group ref={secondHandRef} position={[0, 0, 0.019]}>
+            <mesh position={[0, 0.0165, 0]}>
+              <boxGeometry args={[0.0012, 0.034, 0.001]} />
+              <meshStandardMaterial color="#d43527" emissive="#d43527" emissiveIntensity={0.4} />
+            </mesh>
+          </group>
+          <mesh position={[0, 0, 0.02]}>
+            <sphereGeometry args={[0.0028, 12, 12]} />
+            <meshStandardMaterial color="#c7a454" metalness={0.8} roughness={0.2} />
+          </mesh>
+        </group>
+        {/* Front digital IST strip */}
+        <mesh position={[0, 0.026, 0.023]} rotation-x={-0.36}>
+          <planeGeometry args={[0.092, 0.032]} />
+          <meshBasicMaterial map={digitalClockTex} toneMapped={false} />
+        </mesh>
+      </group>
+    </Prop>
+  )
+}
+
+function drawPhoneLcd(ctx, w, h, incident, timeShort) {
+  ctx.fillStyle = incident?.active ? '#2b0d0c' : '#0b2232'
+  ctx.fillRect(0, 0, w, h)
+  ctx.strokeStyle = incident?.active ? '#ff594a' : '#2f7296'
+  ctx.lineWidth = 3
+  ctx.strokeRect(2, 2, w - 4, h - 4)
+  ctx.fillStyle = incident?.active ? '#ffb3aa' : '#8fdcff'
+  ctx.font = `700 13px ${MONO_FONT}`
+  ctx.fillText(incident?.active ? `PAGER ALERT · ${timeShort} IST` : `EXT 4207 · ${timeShort} IST`, 10, 22)
+  ctx.fillStyle = '#ffffff'
+  ctx.font = `700 15px ${PIXEL_FONT}`
+  ctx.fillText(incident?.active ? `SEV-1: ${(incident.scenarioId || '').toUpperCase()}` : 'LINE 1: READY', 10, 46)
+  ctx.fillStyle = incident?.active ? '#ffd6d2' : '#9ed7c9'
+  ctx.font = `600 11px ${MONO_FONT}`
+  ctx.fillText(incident?.active ? 'Answer -> MacTerminal' : 'Pickup -> Mail · Direct Dial', 10, 66)
+}
+
+// Matte-black multi-line enterprise VoIP telephone situated cleanly on the right side of the desk.
 export function Phone() {
   const desk = useDesk()
   const handset = useRef()
@@ -1195,26 +1485,45 @@ export function Phone() {
   const liftedAt = useRef(-10)
   const lamp = useRef()
   const openTimerRef = useRef(0)
-  useEffect(() => () => window.clearTimeout(openTimerRef.current), [])
+  const [istTime, setIstTime] = useState(() => getIstClockParts(new Date()).timeShort)
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const next = getIstClockParts(new Date()).timeShort
+      setIstTime((prev) => (prev === next ? prev : next))
+    }, 15000)
+    return () => {
+      window.clearInterval(timer)
+      window.clearTimeout(openTimerRef.current)
+    }
+  }, [])
+
+  const lcdTex = useCanvasTexture(
+    220,
+    80,
+    (ctx, w, h) => drawPhoneLcd(ctx, w, h, desk.incident, istTime),
+    [Boolean(desk.incident?.active), desk.incident?.scenarioId, istTime],
+  )
+
   useFrame(({ clock }) => {
     const t = now() - liftedAt.current
     if (handset.current) {
       if (t >= 0 && t < 0.9) {
         const up = Math.sin(Math.min(1, t / 0.22) * (Math.PI / 2))
-        handset.current.position.y = 0.082 + up * 0.062
-        handset.current.rotation.z = up * 0.26
+        handset.current.position.y = 0.088 + up * 0.068
+        handset.current.rotation.z = -up * 0.24
       } else if (t >= 0.9 && t < 1.55) {
         const settleT = t - 0.9
         const drop = Math.max(0, 1 - settleT / 0.22)
-        const bounce = settleT > 0.2 ? Math.abs(Math.sin((settleT - 0.2) * 26)) * Math.exp(-(settleT - 0.2) * 8) * 0.018 : 0
-        handset.current.position.y = 0.082 + drop * 0.062 + bounce
-        handset.current.rotation.z = drop * 0.26 + (settleT > 0.2 ? Math.sin((settleT - 0.2) * 22) * Math.exp(-(settleT - 0.2) * 7) * 0.08 : 0)
+        const bounce = settleT > 0.2 ? Math.abs(Math.sin((settleT - 0.2) * 26)) * Math.exp(-(settleT - 0.2) * 8) * 0.016 : 0
+        handset.current.position.y = 0.088 + drop * 0.068 + bounce
+        handset.current.rotation.z = -drop * 0.24 - (settleT > 0.2 ? Math.sin((settleT - 0.2) * 22) * Math.exp(-(settleT - 0.2) * 7) * 0.06 : 0)
       } else {
-        handset.current.position.y = 0.082
+        handset.current.position.y = 0.088
         handset.current.rotation.z = 0
       }
     }
-    // Sequential touch-tone keypad cascade during handset lift
+    // Sequential backlit dialpad animation
     for (let k = 0; k < keyRefs.current.length; k += 1) {
       const mesh = keyRefs.current[k]
       if (!mesh) continue
@@ -1225,7 +1534,7 @@ export function Phone() {
           if (kAge >= 0 && kAge < 0.09) depth = Math.sin((kAge / 0.09) * Math.PI) * 0.003
         }
       }
-      mesh.position.y = 0.062 - depth
+      mesh.position.y = 0.056 - depth
     }
     if (cord.current) {
       const swayBoost = t >= 0 && t < 1.8 ? Math.exp(-t * 1.8) * 0.18 : 0
@@ -1234,19 +1543,21 @@ export function Phone() {
     }
     if (lamp.current) {
       const rate = desk.incident?.active ? 6 : 1.5
-      lamp.current.emissiveIntensity = Math.floor(clock.elapsedTime * rate) % 2 ? (desk.incident?.active ? 4.2 : 2.5) : 0.2
+      lamp.current.emissiveIntensity = Math.floor(clock.elapsedTime * rate) % 2 ? (desk.incident?.active ? 4.4 : 2.1) : 0.25
     }
   })
-  const beige = '#d8ccb2'
+
+  const matteBlack = '#16181d'
+  const charcoalTrim = '#22262e'
   return (
     <Prop
       id="phone"
-      name={desk.incident?.active ? 'Desk phone · ACTIVE PAGER ALERT (answer -> MacTerminal)' : 'Desk phone · Line 1 Pager / Mail'}
-      position={[-0.66, 0, 0.5]}
-      rotation-y={0.35}
-      hit={[0.22, 0.12, 0.2]}
-      hitAt={[0, 0.05, 0]}
-      bubbleAt={[0, 0.18, 0]}
+      name={desk.incident?.active ? 'Black IP Phone · ACTIVE PAGER ALERT (answer -> MacTerminal)' : 'Executive IP Phone · Line 1 / Mail'}
+      position={[1.34, 0, 0.34]}
+      rotation-y={-0.42}
+      hit={[0.25, 0.14, 0.22]}
+      hitAt={[0, 0.06, 0]}
+      bubbleAt={[0, 0.2, 0]}
       onSelect={() => {
         liftedAt.current = now()
         sound.ring()
@@ -1255,31 +1566,59 @@ export function Phone() {
         openTimerRef.current = window.setTimeout(() => desk.openApp(targetApp), 700)
       }}
     >
-      <Part position={[0, 0.03, 0]} rotation-x={-0.18} geometry={<boxGeometry args={[0.2, 0.05, 0.18]} />} color={beige} roughness={0.5} />
+      {/* Low-profile matte-black VoIP chassis */}
+      <Part position={[0, 0.026, 0.01]} rotation-x={-0.2} geometry={<boxGeometry args={[0.23, 0.044, 0.19]} />} color={matteBlack} roughness={0.42} metalness={0.22} />
+      <Part position={[0, 0.012, 0.01]} geometry={<boxGeometry args={[0.236, 0.02, 0.196]} />} color="#101216" roughness={0.55} />
+
+      {/* Hinged backlit executive LCD caller-ID display */}
+      <group position={[0.028, 0.09, -0.05]} rotation-x={-0.42}>
+        <Part position={[0, 0, -0.006]} geometry={<boxGeometry args={[0.132, 0.066, 0.014]} />} color={charcoalTrim} roughness={0.38} metalness={0.28} />
+        <mesh position={[0, 0, 0.002]}>
+          <planeGeometry args={[0.118, 0.052]} />
+          <meshBasicMaterial map={lcdTex} toneMapped={false} />
+        </mesh>
+      </group>
+
+      {/* Dark graphite tactile keypad (right console zone) */}
       {Array.from({ length: 12 }, (_, key) => (
         <mesh
           key={key}
           ref={(n) => { keyRefs.current[key] = n }}
-          position={[-0.03 + (key % 3) * 0.022, 0.062, 0.045 - Math.floor(key / 3) * 0.02 + 0.03]}
-          rotation-x={-0.18}
+          position={[0.012 + (key % 3) * 0.023, 0.056, 0.028 + Math.floor(key / 3) * 0.019]}
+          rotation-x={-0.2}
         >
-          <boxGeometry args={[0.016, 0.006, 0.014]} />
-          <meshStandardMaterial color="#f4efe1" roughness={0.4} />
+          <boxGeometry args={[0.017, 0.007, 0.014]} />
+          <meshStandardMaterial color="#2a2f38" roughness={0.35} metalness={0.18} />
         </mesh>
       ))}
+
+      {/* BLF programmable line LEDs (line 1 pulses red on outage / emerald idle) */}
       {[0, 1, 2, 3].map((line) => (
-        <mesh key={line} position={[0.06, 0.06, 0.07 - line * 0.022]} rotation-x={-0.18}>
-          <boxGeometry args={[0.028, 0.006, 0.014]} />
-          <meshStandardMaterial ref={line === 0 ? lamp : undefined} color={line === 0 ? '#e03b2c' : '#3a3a3a'} emissive={line === 0 ? '#ff2a14' : '#000'} emissiveIntensity={0} roughness={0.4} />
+        <mesh key={line} position={[0.088, 0.058, -0.006 + line * 0.021]} rotation-x={-0.2}>
+          <boxGeometry args={[0.022, 0.006, 0.012]} />
+          <meshStandardMaterial
+            ref={line === 0 ? lamp : undefined}
+            color={line === 0 ? (desk.incident?.active ? '#e53935' : '#26a65b') : '#343942'}
+            emissive={line === 0 ? (desk.incident?.active ? '#ff2a14' : '#1fd676') : '#000'}
+            emissiveIntensity={0}
+            roughness={0.35}
+          />
         </mesh>
       ))}
-      <group ref={handset} position={[0, 0.082, -0.045]}>
-        <Part geometry={<boxGeometry args={[0.2, 0.026, 0.05]} />} color={beige} roughness={0.5} />
-        {[-0.085, 0.085].map((x) => <Part key={x} position={[x, -0.012, 0]} geometry={<cylinderGeometry args={[0.022, 0.022, 0.02, 18]} />} color={beige} roughness={0.5} />)}
+
+      {/* Matte-black sculpted handset on left cradle + coiled black cord */}
+      <group position={[-0.078, 0.05, -0.004]} rotation-x={-0.18}>
+        <Part geometry={<boxGeometry args={[0.056, 0.016, 0.165]} />} color="#101215" roughness={0.55} />
       </group>
-      <mesh ref={cord} position={[-0.12, 0.02, -0.04]} rotation-z={Math.PI / 2}>
-        <torusKnotGeometry args={[0.012, 0.003, 48, 6, 2, 9]} />
-        <meshStandardMaterial color="#d8ccb2" roughness={0.6} />
+      <group ref={handset} position={[-0.078, 0.088, -0.004]} rotation-x={-0.18}>
+        <Part geometry={<boxGeometry args={[0.038, 0.024, 0.182]} />} color={matteBlack} roughness={0.36} metalness={0.2} />
+        {[-0.076, 0.076].map((zOff) => (
+          <Part key={zOff} position={[0, -0.012, zOff]} geometry={<cylinderGeometry args={[0.024, 0.024, 0.022, 18]} />} color="#121418" roughness={0.42} />
+        ))}
+      </group>
+      <mesh ref={cord} position={[-0.125, 0.024, -0.028]} rotation-x={Math.PI / 2}>
+        <torusKnotGeometry args={[0.013, 0.0032, 48, 6, 2, 9]} />
+        <meshStandardMaterial color="#111317" roughness={0.55} />
       </mesh>
     </Prop>
   )
@@ -1321,7 +1660,7 @@ function drawMainframeCrt(ctx, w, h, incident) {
   ctx.fillText('IBM ES-1840 MAINFRAME', 14, 30)
   ctx.fillStyle = incident?.active ? '#ffd6d2' : '#6fe65f'
   ctx.font = `600 12px ${MONO_FONT}`
-  ctx.fillText(incident?.active ? `ALARM: ${incident.scenarioId.toUpperCase()}` : 'SYS: NOMINAL · 6 SCENARIOS', 14, 58)
+  ctx.fillText(incident?.active ? `ALARM: ${incident.scenarioId.toUpperCase()}` : 'SYS: NOMINAL · 10 SCENARIOS', 14, 58)
   ctx.fillText(`FIXED COUNT: ${incident?.resolvedCount || 0}`, 14, 80)
   ctx.fillText(incident?.active ? 'CLICK TO INSPECT & MITIGATE' : 'CLICK TO SIMULATE OUTAGES', 14, 112)
 }
@@ -1482,7 +1821,7 @@ export function Mainframe() {
         id="mainframe-console"
         child
         enabled={focused}
-        name="Operator Console · open 6-scenario simulator"
+        name="Operator Console · open 10-scenario simulator"
         position={[0, 0.24, 0.171]}
         hit={[0.26, 0.14, 0.03]}
         bubbleAt={[0, 0.1, 0.03]}

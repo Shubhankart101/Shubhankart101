@@ -5,7 +5,7 @@ export const ROLE_SPOTLIGHTS = {
     headline: 'Tailored Spotlight: Forward Deployment Engineering',
     pitch: 'Wipro pioneer Microsoft Certified FDE · 17 credentials · Healthcare & FS Azure reference labs, L3 incident ownership, Agentic RAG evals & MCP delivery.',
     searchQuery: 'RAG',
-    archPillar: 'genai',
+    archPillar: 'langgraph-agents',
   },
   devops: {
     id: 'devops',
@@ -13,7 +13,7 @@ export const ROLE_SPOTLIGHTS = {
     headline: 'Tailored Spotlight: Azure DevOps & Platform Engineering',
     pitch: 'Terraform modular IaC (35% faster provisioning), GenAI Ansible automation (60% less scripting), shared roles & zero-downtime CI/CD.',
     searchQuery: 'DevTrack',
-    archPillar: 'iac',
+    archPillar: 'cloud-devops',
   },
   ai: {
     id: 'ai',
@@ -21,7 +21,7 @@ export const ROLE_SPOTLIGHTS = {
     headline: 'Tailored Spotlight: Agentic AI, LangGraph & MCP Systems',
     pitch: 'Bounded state graphs, isolated thread memory, local FastMCP tool dispatchers & automated retrieval evals.',
     searchQuery: 'MCP',
-    archPillar: 'mcp',
+    archPillar: 'rag-mcp',
   },
 }
 

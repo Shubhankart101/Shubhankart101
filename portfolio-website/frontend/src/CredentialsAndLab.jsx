@@ -1,14 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy, ShieldCheck, Terminal, Wrench } from 'lucide-react'
 import { certifications, runbooks, skillChips } from './data/portfolioContent.js'
-import { getIncidentScenario, runIncidentCommand } from './explore/incidents.js'
+import {
+  getIncidentActionOutput,
+  getIncidentScenario,
+  getNextIncidentScenarioId,
+  INCIDENT_SCENARIOS,
+  runIncidentCommand,
+} from './explore/incidents.js'
+
+const RUNBOOK_TO_INCIDENT = {
+  drift: 'tf-drift',
+  oom: 'aks-oom',
+  rag: 'rag-loop',
+}
 
 export default function CredentialsAndLab({ onSelectSkill, onOpenProject, onNotify }) {
   const [activeMode, setActiveMode] = useState('certs')
   const [certFilter, setCertFilter] = useState('all')
   const [activeRunbook, setActiveRunbook] = useState('drift')
+  const [scenarioId, setScenarioId] = useState('tf-drift')
   const [copiedCmd, setCopiedCmd] = useState('')
   const [drillStage, setDrillStage] = useState('idle')
+  const [drillCmd, setDrillCmd] = useState('')
+  const [cmdOutput, setCmdOutput] = useState([])
+  const [solvedIds, setSolvedIds] = useState([])
   const copyTimerRef = useRef(null)
 
   useEffect(() => () => window.clearTimeout(copyTimerRef.current), [])
@@ -18,6 +34,7 @@ export default function CredentialsAndLab({ onSelectSkill, onOpenProject, onNoti
     : certifications.filter((item) => item.cat === certFilter)
 
   const selectedRunbook = runbooks.find((item) => item.id === activeRunbook) || runbooks[0]
+  const activeScenario = getIncidentScenario(scenarioId)
 
   async function handleCopyCommand(cmd) {
     try {
@@ -31,6 +48,31 @@ export default function CredentialsAndLab({ onSelectSkill, onOpenProject, onNoti
     copyTimerRef.current = window.setTimeout(() => setCopiedCmd(''), 2000)
   }
 
+  function markSolved(id) {
+    setSolvedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
+  }
+
+  function handleRunCmd(e) {
+    e.preventDefault()
+    const raw = drillCmd.trim()
+    if (!raw) return
+    const res = runIncidentCommand(raw, activeScenario.id)
+    if (res) {
+      setCmdOutput(res.lines)
+      if (res.resolved) {
+        setDrillStage('resolved')
+        markSolved(activeScenario.id)
+      } else {
+        setDrillStage('diagnosed')
+      }
+    } else {
+      setCmdOutput([
+        `Unknown triage verb "${raw}". Try: inspect | metrics | drain | resolve | rollback`,
+      ])
+    }
+    setDrillCmd('')
+  }
+
   return (
     <section className="credentials-section section-wrap" id="credentials" aria-labelledby="credentials-title">
       <div className="section-heading">
@@ -39,7 +81,7 @@ export default function CredentialsAndLab({ onSelectSkill, onOpenProject, onNoti
           <h2 id="credentials-title">Verified stack &amp; ops lab<span className="accent-period">.</span></h2>
         </div>
         <p className="section-aside">
-          Browse verified 2028 credentials, cross-filter projects by skill chip, or copy diagnostic commands from live incident runbooks.
+          Browse verified 2028 credentials, cross-filter projects by skill chip, or troubleshoot 10 live cloud &amp; AI outage scenarios.
         </p>
       </div>
 
@@ -147,7 +189,9 @@ export default function CredentialsAndLab({ onSelectSkill, onOpenProject, onNoti
                 aria-pressed={selectedRunbook.id === rb.id}
                 onClick={() => {
                   setActiveRunbook(rb.id)
+                  setScenarioId(RUNBOOK_TO_INCIDENT[rb.id] || 'tf-drift')
                   setDrillStage('idle')
+                  setCmdOutput([])
                 }}
               >
                 {rb.label}
@@ -173,51 +217,115 @@ export default function CredentialsAndLab({ onSelectSkill, onOpenProject, onNoti
             </div>
             <div className="runbook-drill-box">
               <div className="runbook-drill-head">
-                <strong>Interactive Outage Simulator</strong>
+                <div>
+                  <strong>Interactive Outage Simulator ({INCIDENT_SCENARIOS.length} Scenarios · Solved {solvedIds.length}/{INCIDENT_SCENARIOS.length})</strong>
+                  <div className="workbench-note" style={{ margin: '4px 0 0' }}>
+                    {activeScenario.title} — {activeScenario.service}
+                  </div>
+                </div>
                 <div className="trace-controls">
                   {drillStage === 'idle' && (
-                    <button type="button" className="workbench-pill" onClick={() => setDrillStage('alert')}>
+                    <button type="button" className="workbench-pill" onClick={() => { setCmdOutput([]); setDrillStage('alert') }}>
                       Simulate 3AM Outage
                     </button>
                   )}
                   {drillStage === 'alert' && (
-                    <button type="button" className="workbench-pill" onClick={() => setDrillStage('diagnosed')}>
+                    <button type="button" className="workbench-pill" onClick={() => { setCmdOutput([]); setDrillStage('diagnosed') }}>
                       Inspect Logs / Diff
                     </button>
                   )}
                   {(drillStage === 'alert' || drillStage === 'diagnosed') && (
-                    <button type="button" className="workbench-pill is-active" onClick={() => setDrillStage('resolved')}>
+                    <button
+                      type="button"
+                      className="workbench-pill"
+                      onClick={() => {
+                        setCmdOutput(getIncidentActionOutput('drain', activeScenario.id)?.lines || [])
+                        setDrillStage('drained')
+                      }}
+                    >
+                      Drain / Isolate
+                    </button>
+                  )}
+                  {(drillStage === 'alert' || drillStage === 'diagnosed' || drillStage === 'drained') && (
+                    <button
+                      type="button"
+                      className="workbench-pill is-active"
+                      onClick={() => {
+                        setCmdOutput([])
+                        setDrillStage('resolved')
+                        markSolved(activeScenario.id)
+                      }}
+                    >
                       Apply Remediation
                     </button>
                   )}
                   {drillStage === 'resolved' && (
-                    <button type="button" className="workbench-pill" onClick={() => setDrillStage('idle')}>
-                      Reset Drill
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        className="workbench-pill"
+                        onClick={() => {
+                          setScenarioId(getNextIncidentScenarioId(activeScenario.id))
+                          setDrillStage('alert')
+                          setCmdOutput([])
+                        }}
+                      >
+                        Next Incident Drill →
+                      </button>
+                      <button type="button" className="workbench-pill" onClick={() => { setDrillStage('idle'); setCmdOutput([]) }}>
+                        Reset Drill
+                      </button>
+                    </>
                   )}
                 </div>
               </div>
+
+              <div className="workbench-subfilters" role="group" aria-label="All 10 live outage scenarios" style={{ marginBottom: 4 }}>
+                {INCIDENT_SCENARIOS.map((item) => {
+                  const isSolved = solvedIds.includes(item.id)
+                  const isCurrent = activeScenario.id === item.id
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`workbench-pill${isCurrent ? ' is-active' : ''}`}
+                      aria-pressed={isCurrent}
+                      onClick={() => {
+                        setScenarioId(item.id)
+                        setDrillStage('alert')
+                        setCmdOutput([])
+                      }}
+                    >
+                      {isSolved ? '✓ ' : ''}[{item.severity}] {item.shortLabel}
+                    </button>
+                  )
+                })}
+              </div>
+
               {drillStage !== 'idle' && (() => {
-                const scenarioId = selectedRunbook.id === 'drift'
-                  ? 'tf-drift'
-                  : selectedRunbook.id === 'rag'
-                    ? 'rag-loop'
-                    : 'aks-oom'
-                const scenario = getIncidentScenario(scenarioId)
-                const inspectCmd = scenarioId === 'tf-drift'
-                  ? 'terraform plan'
-                  : scenarioId === 'rag-loop'
-                    ? 'inspect'
-                    : 'kubectl describe'
-                const lines = drillStage === 'diagnosed'
-                  ? runIncidentCommand(inspectCmd, scenarioId)?.lines
-                  : drillStage === 'resolved'
-                    ? [scenario.resolvedMessage]
-                    : [scenario.title, scenario.symptom]
+                const lines = cmdOutput.length > 0
+                  ? cmdOutput
+                  : drillStage === 'diagnosed'
+                    ? runIncidentCommand('inspect', activeScenario.id)?.lines
+                    : drillStage === 'resolved'
+                      ? [activeScenario.resolvedMessage]
+                      : [activeScenario.title, activeScenario.symptom, `Telemetry: ${activeScenario.metrics}`]
                 return (
-                  <pre className="runbook-drill-log" role="status">
-                    <code>{(lines || []).join('\n')}</code>
-                  </pre>
+                  <>
+                    <pre className="runbook-drill-log" role="status">
+                      <code>{(lines || []).join('\n')}</code>
+                    </pre>
+                    <form className="runbook-cli-form" onSubmit={handleRunCmd}>
+                      <input
+                        type="text"
+                        value={drillCmd}
+                        onChange={(e) => setDrillCmd(e.target.value)}
+                        placeholder="Type command: inspect | metrics | drain | resolve"
+                        aria-label="Run live triage command"
+                      />
+                      <button type="submit" className="workbench-pill">Run</button>
+                    </form>
+                  </>
                 )
               })()}
             </div>

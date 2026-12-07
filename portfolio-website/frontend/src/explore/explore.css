@@ -257,9 +257,17 @@
 .s7-secrets-list li { display: flex; justify-content: space-between; gap: 6px; }
 .s7-secrets-list li.is-done { color: #0b6f6f; }
 
-.s7-arch-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
-.s7-arch-body .s7-list button { width: 100%; border: 0; background: none; display: flex; justify-content: space-between; gap: 8px; padding: 3px 2px; text-align: left; }
-.s7-arch-body .s7-list button:hover { background: #008080; color: #fff; }
+.s7-arch-tabs { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 6px; }
+.s7-arch-body .s7-list button { width: 100%; border: 0; background: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; padding: 4px 2px; text-align: left; min-width: 0; }
+.s7-arch-title { min-width: 0; overflow-wrap: anywhere; }
+.s7-arch-meta { font-size: 10px; color: #007070; white-space: nowrap; }
+.s7-arch-body .s7-list button:hover, .s7-arch-body .s7-list button:hover .s7-arch-meta { background: #008080; color: #fff; }
+.s7-resume { display: grid; gap: 6px; }
+.s7-resume-bar { display: flex; flex-wrap: wrap; gap: 4px; }
+.s7-resume .resume-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.s7-resume .resume-role-card { border: 1px solid #000; background: #fbf7e8; }
+.s7-resume .resume-role-toggle { padding: 5px 8px; font-size: 11px; color: #111; }
+.s7-resume .resume-role-detail { padding: 0 8px 8px; font-size: 10.5px; color: #333; }
 
 .s7-guestbook { display: grid; gap: 8px; }
 .s7-gb-form { display: grid; gap: 5px; }

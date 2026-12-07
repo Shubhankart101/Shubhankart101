@@ -2,23 +2,32 @@
 
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 README_PATH = ROOT / "README.md"
-STATIC_JSON_PATH = ROOT / "portfolio-website" / "frontend" / "public" / "repos.json"
+RESUME_MD_PATH = ROOT / "RESUME.md"
+PUBLIC_DIR = ROOT / "portfolio-website" / "frontend" / "public"
+STATIC_JSON_PATH = PUBLIC_DIR / "repos.json"
+PROFILE_JSON_PATH = PUBLIC_DIR / "profile.json"
+CONTRIBUTIONS_JSON_PATH = PUBLIC_DIR / "contributions.json"
 ASSETS_DIR = ROOT / "assets"
-PROJECTS_JSON_PATH = ROOT / "portfolio-website" / "frontend" / "public" / "projects.json"
+PROJECTS_JSON_PATH = PUBLIC_DIR / "projects.json"
 USERNAME = "Shubhankart101"
 START_MARKER = "<!-- GITHUB_REPO_STATS_START -->"
 END_MARKER = "<!-- GITHUB_REPO_STATS_END -->"
+PROFILE_METRICS_START = "<!-- PROFILE_METRICS_START -->"
+PROFILE_METRICS_END = "<!-- PROFILE_METRICS_END -->"
+IST_TZ = timezone(timedelta(hours=5, minutes=30))
+CAREER_START_YEAR = 2018
 API_URL = f"https://api.github.com/users/{USERNAME}/repos"
 PER_PAGE = 100
 
@@ -156,14 +165,119 @@ def render_readme_section(repositories):
     return "\n".join(lines)
 
 
-def replace_marked_section(readme, generated_section):
-    if readme.count(START_MARKER) != 1 or readme.count(END_MARKER) != 1:
+def replace_marked_section(readme, generated_section, start_marker=START_MARKER, end_marker=END_MARKER):
+    if readme.count(start_marker) != 1 or readme.count(end_marker) != 1:
         raise ValueError("README must contain exactly one repository stats marker pair.")
-    start = readme.index(START_MARKER) + len(START_MARKER)
-    end = readme.index(END_MARKER)
+    start = readme.index(start_marker) + len(start_marker)
+    end = readme.index(end_marker)
     if start >= end:
         raise ValueError("Repository stats markers are in the wrong order.")
     return readme[:start] + "\n" + generated_section + "\n" + readme[end:]
+
+
+def compute_years_experience(now=None):
+    ref = now or datetime.now(IST_TZ)
+    return max(8, ref.year - CAREER_START_YEAR)
+
+
+def load_json_if_exists(path, default):
+    if not path.is_file():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return default
+
+
+def build_profile_snapshot(
+    repositories,
+    featured_count=29,
+    contributions_last_year=460,
+    now=None,
+):
+    summary = summarize_repositories(repositories)
+    current_ist = (now or datetime.now(timezone.utc)).astimezone(IST_TZ)
+    top_langs = sorted(
+        summary["languages"].items(),
+        key=lambda item: (-item[1]["repositories"], item[0].casefold()),
+    )[:6]
+    return {
+        "name": "Shubhankar Thapliyal",
+        "role": "Technical Lead · Microsoft Certified Forward Deployed Engineer",
+        "location": "New Delhi, India",
+        "email": "shubhankar.thapliyal@gmail.com",
+        "linkedin": "https://www.linkedin.com/in/shubhankarthapliyal",
+        "github": f"https://github.com/{USERNAME}",
+        "years_experience": compute_years_experience(current_ist),
+        "deployment_improvement": 35,
+        "incident_resolution_improvement": 25,
+        "genai_scripting_reduction": 60,
+        "credentials_count": 17,
+        "public_repositories": summary["repositories"],
+        "source_repositories": summary["sourceRepositories"],
+        "fork_repositories": summary["forkRepositories"],
+        "stars": summary["stars"],
+        "forks": summary["forks"],
+        "watchers": summary["watchers"],
+        "open_issues": summary["openIssues"],
+        "featured_projects": int(featured_count),
+        "contributions_last_year": int(contributions_last_year),
+        "top_languages": [
+            {
+                "name": name,
+                "repositories": metrics["repositories"],
+                "stars": metrics["stars"],
+            }
+            for name, metrics in top_langs
+        ],
+        "updated_at": current_ist.date().isoformat(),
+        "updated_ist": current_ist.strftime("%Y-%m-%d %H:%M IST"),
+    }
+
+
+def render_profile_metrics_strip(profile):
+    """Render live Shields summary badges synced across README, resumes, and UI views."""
+    repos = int(profile.get("public_repositories") or 0)
+    orig = int(profile.get("source_repositories") or 0)
+    contribs = int(profile.get("contributions_last_year") or 0)
+    years = int(profile.get("years_experience") or 8)
+    certs = int(profile.get("credentials_count") or 17)
+    synced = urllib.parse.quote(str(profile.get("updated_at") or "Live"))
+    badges = [
+        ("Public%20Repos", f"{repos}%20({orig}%20orig)", "1f6feb"),
+        ("Contributions", f"{contribs}%2B%20yr", "2ea44f"),
+        ("Experience", f"{years}%2B%20yrs", "0b6f6f"),
+        ("Verified%20Certs", f"{certs}", "7C3AED"),
+        ("IaC%20Speed", "35%25%20faster", "0078D4"),
+        ("L3%20MTTR", "25%25%20faster", "d97706"),
+        ("Synced", synced, "30363D"),
+    ]
+    imgs = "\n".join(
+        f'  <img src="https://img.shields.io/badge/{lbl}-{val}-{col}?style=flat-square&labelColor=161b22" alt="{lbl.replace("%20", " ")}: {val.replace("%20", " ").replace("%2B", "+").replace("%25", "%")}" />'
+        for lbl, val, col in badges
+    )
+    return f'<p align="center">\n{imgs}\n</p>'
+
+
+def sync_resume_markdown(resume_text, profile):
+    """Keep years of experience, public repo total, and credential count fresh in pure ATS Markdown."""
+    years = int(profile.get("years_experience") or 8)
+    repos = int(profile.get("public_repositories") or 55)
+    orig = int(profile.get("source_repositories") or 42)
+    certs = int(profile.get("credentials_count") or 17)
+    updated = re.sub(r"\b\d+\+\s+Years Experience\b", f"{years}+ Years Experience", resume_text)
+    updated = re.sub(r"\*\*\d+\+\s+years of experience\*\*", f"**{years}+ years of experience**", updated)
+    updated = re.sub(
+        r"## CERTIFICATIONS & CREDENTIALS \(\d+ VERIFIED\)",
+        f"## CERTIFICATIONS & CREDENTIALS ({certs} VERIFIED)",
+        updated,
+    )
+    updated = re.sub(
+        r"### Selected Open-Source & Forward Deployed Blueprints\b.*",
+        f"### Selected Open-Source & Forward Deployed Blueprints ({repos} public repos · {orig} original · [github.com/Shubhankart101](https://github.com/Shubhankart101))",
+        updated,
+    )
+    return updated
 
 
 def write_if_changed(path, content):
@@ -178,10 +292,7 @@ def write_if_changed(path, content):
 def main():
     token = os.getenv("GITHUB_TOKEN")
     repositories = fetch_repositories(token)
-    readme = README_PATH.read_text(encoding="utf-8")
-    updated_readme = replace_marked_section(readme, render_readme_section(repositories))
     json_snapshot = json.dumps(repositories, indent=2, ensure_ascii=False) + "\n"
-    readme_changed = write_if_changed(README_PATH, updated_readme)
     snapshot_changed = write_if_changed(STATIC_JSON_PATH, json_snapshot)
 
     cards_updated = 0
@@ -198,10 +309,53 @@ def main():
         except (OSError, RuntimeError, ValueError) as error:
             print(f"Warning: skipped SVG profile card refresh: {error}", file=sys.stderr)
 
+    projects = load_json_if_exists(PROJECTS_JSON_PATH, [])
+    contributions = load_json_if_exists(CONTRIBUTIONS_JSON_PATH, {})
+    featured_count = len(projects) if isinstance(projects, list) and projects else 29
+    contribs_last_year = int(contributions.get("totalContributions") or 460) if isinstance(contributions, dict) else 460
+    profile_snapshot = build_profile_snapshot(
+        repositories,
+        featured_count=featured_count,
+        contributions_last_year=contribs_last_year,
+    )
+    profile_json = json.dumps(profile_snapshot, indent=2, ensure_ascii=False) + "\n"
+    profile_changed = write_if_changed(PROFILE_JSON_PATH, profile_json)
+
+    readme = README_PATH.read_text(encoding="utf-8")
+    updated_readme = replace_marked_section(readme, render_readme_section(repositories))
+    if PROFILE_METRICS_START in updated_readme and PROFILE_METRICS_END in updated_readme:
+        updated_readme = replace_marked_section(
+            updated_readme,
+            render_profile_metrics_strip(profile_snapshot),
+            start_marker=PROFILE_METRICS_START,
+            end_marker=PROFILE_METRICS_END,
+        )
+    readme_changed = write_if_changed(README_PATH, updated_readme)
+
+    resume_changed = False
+    if RESUME_MD_PATH.is_file():
+        resume_md = RESUME_MD_PATH.read_text(encoding="utf-8")
+        synced_md = sync_resume_markdown(resume_md, profile_snapshot)
+        resume_changed = write_if_changed(RESUME_MD_PATH, synced_md)
+
+    pdf_updated = False
+    try:
+        try:
+            from scripts.generate_resume import main as generate_resume_main
+        except ImportError:
+            from generate_resume import main as generate_resume_main
+        generate_resume_main()
+        pdf_updated = True
+    except ImportError:
+        pass
+    except (OSError, RuntimeError, ValueError) as error:
+        print(f"Warning: skipped PDF resume regeneration: {error}", file=sys.stderr)
+
     print(f"Fetched {len(repositories)} public repositories.")
     print(
-        f"README updated: {readme_changed}; static snapshot updated: {snapshot_changed}; "
-        f"SVG cards updated: {cards_updated}."
+        f"README updated: {readme_changed}; repos.json updated: {snapshot_changed}; "
+        f"profile.json updated: {profile_changed}; RESUME.md updated: {resume_changed}; "
+        f"PDF regenerated: {pdf_updated}; SVG cards updated: {cards_updated}."
     )
 
 

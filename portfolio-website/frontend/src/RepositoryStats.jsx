@@ -1,21 +1,28 @@
-import { useDeferredValue, useEffect, useState } from 'react'
-import { ArrowUpRight, Search } from 'lucide-react'
-import { getGithubRepos } from './api.js'
+import { useDeferredValue, useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, RefreshCw, Search } from 'lucide-react'
+import { getGithubRepos, loadStaticGithubRepos } from './api.js'
 import { filterRepositories, summarizeRepositories } from './repositoryStats.js'
 
 const profileReadmeUrl = 'https://github.com/Shubhankart101/Shubhankart101#readme'
 const staticPortfolioUrl = 'https://shubhankart101.github.io/Shubhankart101/'
 const numberFormat = new Intl.NumberFormat('en-US')
+const AUTO_REFRESH_MS = 300_000
 
 function formattedDate(value) {
   const date = new Date(value)
   return Number.isNaN(date.valueOf()) ? 'Unknown' : date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
-export default function RepositoryStats() {
+export default function RepositoryStats({ onSummaryChange }) {
+  const onSummaryChangeRef = useRef(onSummaryChange)
+  useEffect(() => {
+    onSummaryChangeRef.current = onSummaryChange
+  }, [onSummaryChange])
   const [repositories, setRepositories] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [syncSource, setSyncSource] = useState('live')
+  const [syncedAt, setSyncedAt] = useState('')
   const [query, setQuery] = useState('')
   const [language, setLanguage] = useState('All')
   const [kind, setKind] = useState('all')
@@ -24,16 +31,53 @@ export default function RepositoryStats() {
   const deferredQuery = useDeferredValue(query)
 
   useEffect(() => {
-    const controller = new AbortController()
-    getGithubRepos({ signal: controller.signal })
-      .then(setRepositories)
-      .catch((requestError) => {
-        if (requestError.name !== 'AbortError') setError(requestError.message)
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false)
-      })
-    return () => controller.abort()
+    let cancelled = false
+    let activeController = new AbortController()
+
+    async function fetchLatest() {
+      activeController.abort()
+      activeController = new AbortController()
+      const { signal } = activeController
+      try {
+        const list = await getGithubRepos({ signal })
+        if (cancelled) return
+        setRepositories(list)
+        onSummaryChangeRef.current?.(summarizeRepositories(list))
+        setSyncSource('live')
+        setSyncedAt(new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }))
+        setError('')
+      } catch (requestError) {
+        if (cancelled || requestError?.name === 'AbortError') return
+        if (typeof loadStaticGithubRepos === 'function') {
+          try {
+            const snapshot = await loadStaticGithubRepos({ signal, cache: 'no-cache' })
+            if (cancelled) return
+            setRepositories(snapshot)
+            onSummaryChangeRef.current?.(summarizeRepositories(snapshot))
+            setSyncSource('snapshot')
+            setSyncedAt(new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }))
+            setError('')
+            return
+          } catch {
+            // Fall through to surfacing the original GitHub API error when static snapshot also fails
+          }
+        }
+        setError(requestError.message)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    fetchLatest()
+    const interval = window.setInterval(fetchLatest, AUTO_REFRESH_MS)
+    const onOnline = () => fetchLatest()
+    window.addEventListener('online', onOnline)
+    return () => {
+      cancelled = true
+      activeController.abort()
+      window.clearInterval(interval)
+      window.removeEventListener('online', onOnline)
+    }
   }, [reloadId])
 
   const overview = summarizeRepositories(repositories)
@@ -54,7 +98,15 @@ export default function RepositoryStats() {
     <section className="repository-section section-wrap" id="github" aria-labelledby="repository-title">
       <div className="section-heading">
         <div><p className="eyebrow">03 · GitHub</p><h2 id="repository-title">The wider footprint<span className="accent-period">.</span></h2></div>
-        <p className="section-aside">A repo-by-repo view with grouped totals by primary language, updated from GitHub.</p>
+        <div className="section-aside">
+          <p>
+            Auto-synced from GitHub ({syncSource === 'live' ? 'live API' : 'repo snapshot'}
+            {syncedAt ? ` · ${syncedAt} IST` : ''}).
+          </p>
+          <button className="workbench-pill" type="button" onClick={retryStats} aria-label="Refresh repository stats">
+            <RefreshCw size={12} /> Sync now
+          </button>
+        </div>
       </div>
 
       {loading && <p className="repository-message" role="status">Loading public repository stats...</p>}

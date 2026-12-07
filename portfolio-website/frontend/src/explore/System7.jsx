@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { TraceStepper } from '../components/TraceStepper.jsx'
+import InteractiveResume from '../components/InteractiveResume.jsx'
 import { ApproachApp, CredentialsApp, GitHubApp, MailApp, MusicApp, ProjectsApp } from './apps.jsx'
 import { about, buildCaseStudy, career } from './content.js'
 import MacTerminal from './MacTerminal.jsx'
@@ -34,15 +35,15 @@ const windowDefaults = {
   github: { title: 'GitHub', w: 520, h: 360 },
   music: { title: 'Music', w: 430, h: 330 },
   mail: { title: 'Mail', w: 400, h: 330 },
-  map: { title: 'Architecture Map', w: 470, h: 320 },
+  map: { title: 'Architecture Map', w: 510, h: 355 },
   guestbook: { title: 'Desk Guestbook', w: 420, h: 320 },
   paint: { title: 'Pixel Paint', w: 310, h: 320 },
   calc: { title: 'Calculator', w: 220, h: 260 },
   monitor: { title: 'Activity Monitor', w: 380, h: 350 },
   telemetry: { title: 'Platform Telemetry', w: 450, h: 330 },
-  mainframe: { title: 'Mainframe ES-1840', w: 490, h: 350 },
-  audio: { title: 'Office Audio Mixer', w: 410, h: 310 },
-  resume: { title: 'Resume', w: 340, h: 230 },
+  mainframe: { title: 'Mainframe ES-1840', w: 525, h: 365 },
+  audio: { title: 'Office Audio Mixer', w: 420, h: 335 },
+  resume: { title: 'Interactive Resume', w: 510, h: 355 },
   credentials: { title: 'Credentials', w: 480, h: 330 },
   terminal: { title: 'MacTerminal', w: 470, h: 290 },
   trash: { title: 'Trash', w: 290, h: 190 },
@@ -198,13 +199,18 @@ export default function System7({
     if (kind === 'about') {
       const linkedinUrl = profile?.linkedin || 'https://www.linkedin.com/in/shubhankarthapliyal/'
       const githubUrl = profile?.github || 'https://github.com/Shubhankart101'
+      const years = Number(profile?.years_experience) || 8
+      const repos = Number(profile?.public_repositories) || 55
+      const certs = Number(profile?.credentials_count) || 17
+      const contribs = Number(profile?.contributions_last_year) || 460
       return (
         <div className="s7-about">
           <img src={`${import.meta.env.BASE_URL}profile-image.jpg`} alt="" />
           <div>
             <strong>{about.name}</strong>
-            <p className="s7-muted">{about.role}</p>
+            <p className="s7-muted">{about.role} · {years}+ yrs</p>
             <p>{about.bio}</p>
+            <p className="s7-muted">{repos} public repos · {contribs}+ contribs/yr · {certs} verified credentials</p>
             <p><a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn ↗</a> · <a href={githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a></p>
           </div>
         </div>
@@ -227,10 +233,12 @@ export default function System7({
     if (kind === 'resume') {
       return (
         <div className="s7-doc">
-          <strong>{about.name} — Resume</strong>
-          <p className="s7-muted">{about.role} · {about.location}</p>
-          <ul>{career.slice(0, 3).map((item) => <li key={item.year}>{item.year}: {item.role}, {item.org}</li>)}</ul>
-          <a className="s7-button" href={resumeUrl} download>Download RESUME.pdf</a>
+          <InteractiveResume
+            profile={profile}
+            resumeUrl={resumeUrl}
+            compact
+            onOpenProject={onOpenProject}
+          />
         </div>
       )
     }
@@ -294,7 +302,7 @@ export default function System7({
         </div>
       )
     }
-    if (kind === 'aboutmac') return <div className="s7-doc"><strong>System 7.5.3 · DevOps edition</strong><p className="s7-muted">Built-in memory: 8 years · Secrets: {secrets.length}/5</p><p>Largest unused block: coffee.</p></div>
+    if (kind === 'aboutmac') return <div className="s7-doc"><strong>System 7.5.3 · DevOps edition</strong><p className="s7-muted">Built-in memory: {Number(profile?.years_experience) || 8} years · {Number(profile?.public_repositories) || 55} repos · Secrets: {secrets.length}/5</p><p>Largest unused block: coffee.</p></div>
     if (kind === 'browser') {
       const project = projects.find((item) => item.slug === win.slug)
       if (!project) return null

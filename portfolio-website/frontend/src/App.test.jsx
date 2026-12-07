@@ -21,9 +21,11 @@ vi.mock('./api.js', () => ({
   createContact: vi.fn(),
   getContributions: vi.fn(),
   getGithubRepos: vi.fn(),
+  loadStaticGithubRepos: vi.fn(async () => { throw new Error('no static snap') }),
   getGuestbook: vi.fn(),
   getPlatformStatus: vi.fn(),
   getProfile: vi.fn(),
+  loadStaticProfile: vi.fn(async () => { throw new Error('no static profile') }),
   getProject: vi.fn(),
   getProjects: vi.fn(),
   getSpotifyData: vi.fn(),
@@ -504,10 +506,14 @@ describe('portfolio website', () => {
     expect(within(dialog).getByText('Outcome')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Close project details' }))
 
-    // Inline Resume preview modal opens cleanly from Experience section.
+    // Inline Interactive Resume modal opens cleanly from Experience section and switches role lenses/tabs.
     await user.click(screen.getByRole('button', { name: 'Preview CV' }))
     const cvDialog = await screen.findByRole('dialog')
     expect(within(cvDialog).getByRole('heading', { name: /shubhankar thapliyal/i })).toBeInTheDocument()
+    await user.click(within(cvDialog).getByRole('button', { name: /microsoft fde/i }))
+    expect(within(cvDialog).getByRole('status')).toHaveTextContent(/Wipro Pioneer Cohort/i)
+    await user.click(within(cvDialog).getByRole('tab', { name: /case studies/i }))
+    expect(within(cvDialog).getByText(/U\.S\. Bank GenAI Ansible Generator/i)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Close resume preview' }))
 
     // Contact submission falling back to mailto relay exposes prefilled email action.
@@ -526,10 +532,12 @@ describe('portfolio website', () => {
     // Footer renders live platform deployment badge.
     expect(await screen.findByLabelText(/live platform deployment status/i)).toHaveTextContent('ONLINE · abc1234')
 
-    // Architecture Map switches pillars and opens mapped repositories.
+    // Architecture Map switches README-aligned pillars and opens mapped repositories.
     const archSection = document.getElementById('architecture')
-    await user.click(within(archSection).getByRole('button', { name: /backend apis/i }))
-    await user.click(within(archSection).getByRole('button', { name: /devtrack/i }))
+    await user.click(within(archSection).getByRole('button', { name: /cloud, devops & msfde labs/i }))
+    expect(within(archSection).getByText(/msfde-uc004-healthcare-lab/i)).toBeInTheDocument()
+    await user.click(within(archSection).getByRole('button', { name: /python, django & fastapi/i }))
+    await user.click(within(within(archSection).getByRole('region', { name: /python, django & fastapi/i })).getByRole('button', { name: /devtrack/i }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('heading', { name: 'DevTrack' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Close project details' }))
@@ -559,6 +567,11 @@ describe('portfolio website', () => {
       expect(await screen.findByText(/Tailored Spotlight: Forward Deployment Engineering/i)).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'Clear spotlight' }))
 
+      // Live hero stats reflect synced repository & experience counts.
+      const highlights = screen.getByLabelText('Career highlights')
+      expect(highlights).toHaveTextContent('3 repos')
+      expect(highlights).toHaveTextContent('8+ yrs')
+
       // ProjectDialog renders interactive execution trace stepper.
       await user.click(await screen.findByRole('button', { name: 'View details for DevTrack' }))
       const dialog = await screen.findByRole('dialog')
@@ -567,7 +580,7 @@ describe('portfolio website', () => {
       expect(within(dialog).getByText(/Executed core Python workflow/i)).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'Close project details' }))
 
-      // Credentials & Lab outage drill progresses cleanly.
+      // Credentials & Lab outage drill supports all 10 live scenarios and CLI resolution.
       await user.click(screen.getByRole('button', { name: /cloud & ai runbooks/i }))
       await user.click(screen.getByRole('button', { name: 'Simulate 3AM Outage' }))
       expect(screen.getByRole('status')).toHaveTextContent(/keyvault-prod firewall drifted/i)
@@ -575,6 +588,9 @@ describe('portfolio website', () => {
       expect(screen.getByRole('status')).toHaveTextContent(/Refreshing Terraform state/i)
       await user.click(screen.getByRole('button', { name: 'Apply Remediation' }))
       expect(screen.getByRole('status')).toHaveTextContent(/INCIDENT RESOLVED/i)
+      await user.click(screen.getByRole('button', { name: /kv msi 401/i }))
+      await user.type(screen.getByLabelText(/run live triage command/i), 'resolve{enter}')
+      expect(screen.getByRole('status')).toHaveTextContent(/RBAC KeyVaultSecretsUser bound/i)
 
       // Meta-Ops telemetry drawer opens from footer live status button.
       await user.click(screen.getByRole('button', { name: /live platform deployment status/i }))

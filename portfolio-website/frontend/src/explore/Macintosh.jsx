@@ -111,7 +111,7 @@ export function Macintosh() {
             wrapperProps={{ inert: !focused, ...htmlScreenEventHandlers }}
           >
             <System7
-              projects={desk.projects}
+              projects={desk.allProjects?.length ? desk.allProjects : desk.projects}
               profile={desk.profile}
               resumeUrl={desk.resumeUrl}
               browserSlug={desk.browserSlug}

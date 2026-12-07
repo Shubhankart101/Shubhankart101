@@ -9,8 +9,8 @@ import { FloppyRack, Keyboard, Macintosh, Mouse, RACK_SIZE } from './Macintosh.j
 import { Rolodex } from './Rolodex.jsx'
 import { Radio } from './Radio.jsx'
 import { useSpotifyRadio } from './useSpotifyRadio.js'
-import { Cube, Headphones, Lamp, Lights, Mainframe, Mug, Phone, Room, Shelf } from './Room.jsx'
-import { getIncidentScenario, INCIDENT_SCENARIOS } from './incidents.js'
+import { Cube, DeskCalendarAndClock, Headphones, Lamp, Lights, Mainframe, Mug, Phone, Room, Shelf } from './Room.jsx'
+import { getIncidentScenario, getNextIncidentScenarioId, INCIDENT_SCENARIOS } from './incidents.js'
 import { GOLDEN_DISK_PROJECT, hasAllSecrets, readUnlockedSecrets, resolveTimePeriod, TIME_MODES, unlockSecret, WEATHER_MODES } from './secrets.js'
 import { sound } from './sound.js'
 import { SovietScreensaver } from './SovietScreensaver.jsx'
@@ -42,7 +42,8 @@ const INDEX = [
   { label: 'Credentials', hint: 'Shelf binders', app: 'credentials' },
   { label: 'Music', hint: 'Radio on the TV', spot: 'radio' },
   { label: 'Contact', hint: 'Rolodex', spot: 'rolodex' },
-  { label: 'Write to me', hint: 'Desk phone', app: 'mail' },
+  { label: 'Calendar & IST', hint: 'Left desk easel', app: 'about' },
+  { label: 'Write to me', hint: 'Black IP phone (right)', app: 'mail' },
   { label: 'Games', hint: 'Console', spot: 'games' },
   { label: 'Terminal', hint: 'Mac', app: 'terminal' },
 ]
@@ -68,23 +69,23 @@ const HINTS = {
   rolodex: 'Click the tabs to flip cards',
   shelf: 'The rocket wiggles, the planet jumps, the robot is a doorway',
   radio: 'Press ▶ on the radio to listen · ◀◀ ▶▶ change station · it keeps playing while you explore',
-  mainframe: 'Click the front CRT screen to open the 6-scenario simulator or inject an outage below',
+  mainframe: 'Click the front CRT screen to open the 10-scenario simulator or inject an outage below',
 }
 
 function readInitialEnv() {
-  const fallback = sound.getEnvironment?.() || { timeMode: 'auto', weather: 'clear' }
+  const fallback = sound.getEnvironment?.() || { timeMode: 'auto', weatherMode: 'auto', weather: 'clear' }
   if (typeof window === 'undefined') {
-    return { timeMode: fallback.timeMode || 'auto', weather: fallback.weather || 'clear' }
+    return { timeMode: fallback.timeMode || 'auto', weatherMode: fallback.weatherMode || 'auto', weather: fallback.weather || 'clear' }
   }
   try {
     const params = new URLSearchParams(window.location.search)
     const rawTime = params.get('time')?.toLowerCase()
     const rawWeather = params.get('weather')?.toLowerCase()
     const timeMode = rawTime && TIME_MODES.includes(rawTime) ? rawTime : (fallback.timeMode || 'auto')
-    const weather = rawWeather && WEATHER_MODES.includes(rawWeather) ? rawWeather : (fallback.weather || 'clear')
-    return { timeMode, weather }
+    const weatherMode = rawWeather && WEATHER_MODES.includes(rawWeather) ? rawWeather : (fallback.weatherMode || 'auto')
+    return { timeMode, weatherMode, weather: weatherMode === 'auto' ? (fallback.liveWeather || fallback.weather || 'clear') : weatherMode }
   } catch {
-    return { timeMode: fallback.timeMode || 'auto', weather: fallback.weather || 'clear' }
+    return { timeMode: fallback.timeMode || 'auto', weatherMode: fallback.weatherMode || 'auto', weather: fallback.weather || 'clear' }
   }
 }
 
@@ -120,6 +121,7 @@ function Scene({ spotId, mode }) {
       <Lamp />
       <Shelf />
       <Mug />
+      <DeskCalendarAndClock />
       <Phone />
       <Cube />
       <Headphones />
@@ -265,7 +267,15 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const [lampOn, setLampOn] = useState(true)
   const [env, setEnv] = useState(() => {
     const init = readInitialEnv()
-    return { timeMode: init.timeMode, timePeriod: resolveTimePeriod(init.timeMode), weather: init.weather }
+    const current = sound.getEnvironment?.()
+    return {
+      timeMode: init.timeMode,
+      timePeriod: resolveTimePeriod(init.timeMode),
+      weatherMode: init.weatherMode,
+      weather: init.weather,
+      liveWeather: current?.liveWeather || 'clear',
+      weatherMeta: current?.weatherMeta || { conditionLabel: 'Live', locationLabel: 'New Delhi, IN', temperatureC: null },
+    }
   })
   const [muted, setMuted] = useState(sound.isMuted())
   const [ambienceOn, setAmbienceOn] = useState(sound.isAmbienceOn())
@@ -307,7 +317,8 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   useEffect(() => sound.subscribe(setMuted), [])
   useEffect(() => {
     const init = readInitialEnv()
-    sound.setEnvironment?.({ timeMode: init.timeMode, weather: init.weather })
+    sound.setEnvironment?.({ timeMode: init.timeMode, weather: init.weatherMode })
+    sound.startLiveWeatherSync?.()
     return sound.subscribeEnvironment?.((nextEnv) => setEnv(nextEnv))
   }, [])
   useEffect(() => {
@@ -404,7 +415,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     sound.coin()
     setIncident((prev) => ({
       active: false,
-      scenarioId: prev.scenarioId === 'aks-oom' ? 'tf-drift' : 'aks-oom',
+      scenarioId: getNextIncidentScenarioId(prev.scenarioId),
       resolvedCount: prev.resolvedCount + 1,
     }))
   }, [])
@@ -554,6 +565,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     muted,
     toggleMute,
     projects,
+    allProjects,
     profile,
     resumeUrl,
     browserSlug,
@@ -575,7 +587,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   }), [
     mode, spotId, top, activeHovered, setHovered, clearHovered, back,
     lampOn, toggleLamp, env.timeMode, env.timePeriod, env.weather, changeTimeMode, changeWeather,
-    muted, toggleMute, projects, profile, resumeUrl,
+    muted, toggleMute, projects, allProjects, profile, resumeUrl,
     browserSlug, flying, insertDisk, cart, insertCart, macRequest, openApp,
     radioState, setEscapeHandler, setCrtControl, unlockedSecrets, handleUnlockSecret,
     incident, triggerIncident, resolveIncident,
@@ -593,7 +605,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
       <Canvas
         shadows
         dpr={[1, 1.75]}
-        frameloop={mode === 'explore' ? 'always' : 'demand'}
+        frameloop="always"
         camera={{ fov: 40, near: 0.02, far: 20, position: SPOTS.desk.position }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         onPointerMissed={() => { hoveredRef.current = null; setHoveredState(null) }}
@@ -658,18 +670,25 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                 ))}
               </div>
               <div className="hud-env-group" role="group" aria-label="Weather">
-                <span className="hud-env-label">Weather</span>
-                {WEATHER_MODES.map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`hud-env-pill${env.weather === id ? ' is-active' : ''}`}
-                    aria-pressed={env.weather === id}
-                    onClick={() => changeWeather(id)}
-                  >
-                    {id.charAt(0).toUpperCase() + id.slice(1)}
-                  </button>
-                ))}
+                <span className="hud-env-label">
+                  {env.weatherMeta?.temperatureC !== null && env.weatherMeta?.temperatureC !== undefined
+                    ? `${env.weatherMeta.temperatureC}°C · ${env.weatherMeta.conditionLabel}`
+                    : 'Weather'}
+                </span>
+                {WEATHER_MODES.map((id) => {
+                  const pressed = (env.weatherMode || 'auto') === id
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`hud-env-pill${pressed ? ' is-active' : ''}`}
+                      aria-pressed={pressed}
+                      onClick={() => changeWeather(id)}
+                    >
+                      {id === 'auto' ? 'Auto' : id.charAt(0).toUpperCase() + id.slice(1)}
+                    </button>
+                  )
+                })}
               </div>
             </div>
           </div>
@@ -701,7 +720,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
           )}
           {top === 'mainframe' && (
             <div className="hud-touch-bar" role="group" aria-label="Mainframe quick scenarios">
-              {INCIDENT_SCENARIOS.slice(0, 4).map((item) => (
+              {INCIDENT_SCENARIOS.slice(0, 6).map((item) => (
                 <button
                   key={item.id}
                   type="button"

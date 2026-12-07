@@ -49,7 +49,178 @@ export const GOLDEN_DISK_PROJECT = {
 }
 
 export const TIME_MODES = ['auto', 'morning', 'day', 'dusk', 'night']
-export const WEATHER_MODES = ['clear', 'rain', 'storm', 'snow']
+export const WEATHER_MODES = ['auto', 'clear', 'rain', 'storm', 'snow']
+export const CONCRETE_WEATHERS = ['clear', 'rain', 'storm', 'snow']
+export const IST_TIMEZONE = 'Asia/Kolkata'
+
+export const SOVIET_TELEMETRY_NODES = [
+  { id: 'MSK · МОСКВА', code: 'MSK', lat: 55.75, lon: 37.62, color: '#ff5a4a', dx: -1, dy: -0.9 },
+  { id: 'BER · БЕРЛИН', code: 'BER', lat: 52.52, lon: 13.4, color: '#ffc648', dx: -1, dy: -0.45 },
+  { id: 'WAW · ВАРШАВА', code: 'WAW', lat: 52.23, lon: 21.01, color: '#ffc648', dx: 1, dy: -0.7 },
+  { id: 'PRG · ПРАГА', code: 'PRG', lat: 50.08, lon: 14.44, color: '#6fe65f', dx: -1, dy: 0.45 },
+  { id: 'BON · БОНН', code: 'BON', lat: 50.73, lon: 7.1, color: '#9be8ff', dx: -1, dy: 0.1 },
+  { id: 'PAR · ПАРИЖ', code: 'PAR', lat: 48.86, lon: 2.35, color: '#ff8e72', dx: -1, dy: 0.85 },
+  { id: 'LON · ЛОНДОН', code: 'LON', lat: 51.51, lon: -0.13, color: '#ff8e72', dx: -1, dy: -0.8 },
+  { id: 'WDC · ВАШИНГТОН', code: 'WDC', lat: 38.9, lon: -77.04, color: '#ff5a4a', dx: 1, dy: -0.5 },
+  { id: 'HAV · ГАВАНА', code: 'HAV', lat: 23.11, lon: -82.37, color: '#6fe65f', dx: -1, dy: 0.65 },
+  { id: 'DEL · ДЕЛИ', code: 'DEL', lat: 28.61, lon: 77.21, color: '#ffc648', dx: 1, dy: 0.55 },
+  { id: 'PEK · ПЕКИН', code: 'PEK', lat: 39.9, lon: 116.4, color: '#9be8ff', dx: 1, dy: -0.55 },
+  { id: 'TYO · ТОКИО', code: 'TYO', lat: 35.68, lon: 139.77, color: '#ff8e72', dx: 1, dy: 0.35 },
+]
+
+const istPartsFormatter = typeof Intl !== 'undefined'
+  ? new Intl.DateTimeFormat('en-US', {
+      timeZone: IST_TIMEZONE,
+      year: 'numeric',
+      month: 'numeric',
+      day: '2-digit',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    })
+  : null
+
+const istMonthNamesFormatter = typeof Intl !== 'undefined'
+  ? new Intl.DateTimeFormat('en-US', { timeZone: IST_TIMEZONE, month: 'short' })
+  : null
+
+export function getIstClockParts(dateInput = new Date()) {
+  const date = dateInput instanceof Date ? dateInput : new Date(dateInput)
+  const validDate = Number.isNaN(date.valueOf()) ? new Date() : date
+  let year = validDate.getUTCFullYear()
+  let month = validDate.getUTCMonth() + 1
+  let day = validDate.getUTCDate()
+  let weekdayShort = 'Mon'
+  let hour = 0
+  let minute = 0
+  let second = 0
+  let monthShort = 'DEC'
+
+  if (istPartsFormatter) {
+    const parts = {}
+    for (const part of istPartsFormatter.formatToParts(validDate)) {
+      if (part.type !== 'literal') parts[part.type] = part.value
+    }
+    year = Number(parts.year) || year
+    month = Number(parts.month) || month
+    day = Number(parts.day) || day
+    weekdayShort = String(parts.weekday || weekdayShort).toUpperCase()
+    hour = (Number(parts.hour) || 0) % 24
+    minute = Number(parts.minute) || 0
+    second = Number(parts.second) || 0
+    monthShort = (istMonthNamesFormatter?.format(validDate) || 'DEC').toUpperCase()
+  }
+
+  const monthIndex = Math.max(0, Math.min(11, month - 1))
+  const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate()
+  const firstWeekday = new Date(Date.UTC(year, monthIndex, 1)).getUTCDay()
+  const pad2 = (n) => String(n).padStart(2, '0')
+  const dayKey = `${year}-${pad2(month)}-${pad2(day)}`
+  const timeShort = `${pad2(hour)}:${pad2(minute)}`
+  const timeLabel = `${timeShort}:${pad2(second)}`
+
+  return {
+    year,
+    month,
+    monthIndex,
+    monthShort,
+    day,
+    weekdayShort,
+    hour,
+    minute,
+    second,
+    daysInMonth,
+    firstWeekday,
+    dayKey,
+    dateLabel: `${weekdayShort} · ${pad2(day)} ${monthShort} ${year}`,
+    timeShort,
+    timeLabel,
+  }
+}
+
+export const DEFAULT_WEATHER_COORDS = {
+  latitude: 28.6139,
+  longitude: 77.209,
+  label: 'New Delhi, IN',
+}
+
+export function resolveWeather(mode = 'auto', liveWeather = 'clear') {
+  const normalized = String(mode || 'auto').trim().toLowerCase()
+  if (normalized === 'auto' || normalized === '') {
+    return CONCRETE_WEATHERS.includes(liveWeather) ? liveWeather : 'clear'
+  }
+  return CONCRETE_WEATHERS.includes(normalized) ? normalized : 'clear'
+}
+
+export function mapWmoCodeToWeather(code = 0) {
+  const n = Number(code)
+  if (!Number.isFinite(n)) return 'clear'
+  if (n >= 95) return 'storm'
+  if ((n >= 71 && n <= 77) || n === 85 || n === 86) return 'snow'
+  if ((n >= 51 && n <= 67) || (n >= 80 && n <= 82)) return 'rain'
+  return 'clear'
+}
+
+export function describeWmoCode(code = 0) {
+  const n = Number(code)
+  if (!Number.isFinite(n)) return 'Clear Sky'
+  if (n >= 95) return 'Thunderstorm'
+  if ((n >= 71 && n <= 77) || n === 85 || n === 86) return 'Snowfall'
+  if (n >= 80 && n <= 82) return 'Rain Showers'
+  if (n >= 61 && n <= 67) return 'Rain'
+  if (n >= 51 && n <= 57) return 'Drizzle'
+  if (n === 45 || n === 48) return 'Fog / Mist'
+  if (n === 3) return 'Overcast'
+  if (n === 1 || n === 2) return 'Partly Cloudy'
+  return 'Clear Sky'
+}
+
+export async function fetchLiveWeather({
+  latitude = DEFAULT_WEATHER_COORDS.latitude,
+  longitude = DEFAULT_WEATHER_COORDS.longitude,
+  label = DEFAULT_WEATHER_COORDS.label,
+  signal,
+} = {}) {
+  const fallback = {
+    weather: 'clear',
+    temperatureC: null,
+    windKmh: null,
+    isDay: 1,
+    code: 0,
+    conditionLabel: 'Clear Sky',
+    locationLabel: label,
+    updatedAt: '',
+    source: 'fallback',
+  }
+  if (typeof fetch !== 'function') return fallback
+  const timeoutCtrl = !signal && typeof AbortController !== 'undefined' ? new AbortController() : null
+  const timer = timeoutCtrl ? setTimeout(() => timeoutCtrl.abort(), 5000) : 0
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&current=temperature_2m,weather_code,wind_speed_10m,is_day&timezone=auto`
+    const response = await fetch(url, { signal: signal || timeoutCtrl?.signal })
+    if (!response?.ok) return fallback
+    const data = await response.json()
+    const current = data?.current
+    if (!current || typeof current.weather_code === 'undefined') return fallback
+    return {
+      weather: mapWmoCodeToWeather(current.weather_code),
+      temperatureC: Number.isFinite(Number(current.temperature_2m)) ? Math.round(Number(current.temperature_2m)) : null,
+      windKmh: Number.isFinite(Number(current.wind_speed_10m)) ? Math.round(Number(current.wind_speed_10m)) : null,
+      isDay: Number(current.is_day) === 0 ? 0 : 1,
+      code: Number(current.weather_code),
+      conditionLabel: describeWmoCode(current.weather_code),
+      locationLabel: label,
+      updatedAt: current.time || new Date().toISOString(),
+      source: 'open-meteo',
+    }
+  } catch {
+    return fallback
+  } finally {
+    if (timer) clearTimeout(timer)
+  }
+}
 
 export function resolveTimePeriod(modeOrHour = 'auto') {
   if (typeof modeOrHour === 'string') {
@@ -321,7 +492,7 @@ function tintSkyColor(hex, desat, darken) {
 
 export function getEnvironmentProfile(timePeriod = 'auto', weather = 'clear') {
   const period = resolveTimePeriod(timePeriod)
-  const safeWeather = WEATHER_MODES.includes(weather) ? weather : 'clear'
+  const safeWeather = resolveWeather(weather, 'clear')
   const base = BASE_PERIODS[period]
   const w = WEATHER_TWEAKS[safeWeather]
 

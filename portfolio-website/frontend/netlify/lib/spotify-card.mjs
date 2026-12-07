@@ -617,7 +617,7 @@ function buildTrackPlayBadge(label, track) {
     label,
     message: truncateText(track.name, 26),
     color: '1DB954',
-    labelColor: '0d1117',
+    labelColor: '161b22',
     logo: 'spotify',
     logoColor: 'white',
     style: 'flat-square',
@@ -632,10 +632,10 @@ function buildPlayerActionBadge(label, message, href, color = '1DB954', alt = ''
     label,
     message,
     color,
-    labelColor: '0e1a24',
+    labelColor: '161b22',
     logo: 'spotify',
     logoColor: 'white',
-    style: 'for-the-badge',
+    style: 'flat-square',
   })
   const badgeUrl = `https://img.shields.io/static/v1?${params.toString()}`
   const safeAlt = escapeXml(alt || `${label} ${message}`)

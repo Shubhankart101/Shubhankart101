@@ -1,4 +1,4 @@
-import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUpRight,
@@ -12,11 +12,12 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { apiBaseUrl, createContact, getPlatformStatus, getProfile, getProject, getProjects, hasConfiguredApi, hasContactEndpoint } from './api.js'
-import { about, buildCaseStudy, career, certifications, enterpriseCaseStudies } from './data/portfolioContent.js'
+import { apiBaseUrl, createContact, getContributions, getGithubRepos, getPlatformStatus, getProfile, getProject, getProjects, hasConfiguredApi, hasContactEndpoint, loadStaticGithubRepos, loadStaticProfile } from './api.js'
+import { about, buildCaseStudy, career, enterpriseCaseStudies } from './data/portfolioContent.js'
 import { DESK_ATMOSPHERE_PRESETS, parsePortfolioDeepLink, ROLE_SPOTLIGHTS } from './data/deepLinks.js'
 import { ArchitectureMap } from './components/ArchitectureMap.jsx'
 import { GuestbookSection } from './components/GuestbookSection.jsx'
+import InteractiveResume from './components/InteractiveResume.jsx'
 import { MetaOpsDrawer } from './components/MetaOpsDrawer.jsx'
 import { TraceStepper } from './components/TraceStepper.jsx'
 import CommandPalette from './CommandPalette.jsx'
@@ -26,6 +27,7 @@ import DeskScene from './DeskScene.jsx'
 import RepositoryStats from './RepositoryStats.jsx'
 import SpotifyPlayer from './SpotifyPlayer.jsx'
 import XpLogin from './XpLogin.jsx'
+import { getIstClockParts } from './explore/secrets.js'
 import { sound } from './explore/sound.js'
 import './Portfolio.css'
 import './retro.css'
@@ -79,6 +81,11 @@ const fallbackProfile = {
   years_experience: 8,
   deployment_improvement: 35,
   incident_resolution_improvement: 25,
+  genai_scripting_reduction: 60,
+  credentials_count: 17,
+  public_repositories: 55,
+  source_repositories: 42,
+  contributions_last_year: 460,
 }
 const resumeUrl = hasConfiguredApi ? `${apiBaseUrl}/resume/` : `${import.meta.env.BASE_URL}RESUME.pdf`
 
@@ -149,7 +156,7 @@ function ProjectDialog({ slug, onClose, onCopyClone }) {
   )
 }
 
-function ResumeDialog({ profile, resumeUrl, onClose, onCopyEmail }) {
+function ResumeDialog({ profile, resumeUrl, onClose, onCopyEmail, onOpenProject, onNotify }) {
   useEffect(() => {
     function closeOnEscape(event) {
       if (event.key === 'Escape') onClose()
@@ -160,43 +167,21 @@ function ResumeDialog({ profile, resumeUrl, onClose, onCopyEmail }) {
 
   return (
     <div className="dialog-scrim" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section className="project-dialog resume-dialog mac-window" data-title="cv-preview.pdf" role="dialog" aria-modal="true" aria-labelledby="resume-dialog-title">
+      <section className="project-dialog resume-dialog mac-window" data-title="cv-interactive.pdf" role="dialog" aria-modal="true" aria-labelledby="resume-dialog-title">
         <button className="icon-button dialog-close" type="button" onClick={onClose} aria-label="Close resume preview"><X size={20} /></button>
-        <p className="eyebrow">CURRICULUM VITAE · AT A GLANCE</p>
+        <p className="eyebrow">INTERACTIVE CURRICULUM VITAE · ATS VERIFIED</p>
         <h2 id="resume-dialog-title">{about.name}</h2>
         <p className="dialog-summary">{about.role} · {about.location}</p>
-        <div className="resume-sheet">
-          <div>
-            <h3>Experience</h3>
-            <ul>
-              {career.map((item) => (
-                <li key={item.year}><strong>{item.period || item.year} · {item.role} ({item.org}):</strong> {item.detail}</li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h3>Enterprise Case Studies</h3>
-            <ul>
-              {enterpriseCaseStudies.map((cs) => (
-                <li key={cs.id}><strong>{cs.title} ({cs.duration}):</strong> {cs.metrics.join(' · ')}</li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h3>Selected Certifications (17 Verified)</h3>
-            <ul>
-              {certifications.slice(0, 9).map((cert) => (
-                <li key={cert.name}>{cert.name} <span className="optional-label">{cert.valid}</span></li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div className="dialog-actions">
-          <a className="button button-dark" href={resumeUrl} download>Download PDF <Download size={16} /></a>
-          <button className="button button-secondary" type="button" onClick={() => onCopyEmail?.(profile.email)}>
-            <Copy size={15} /> Copy email
-          </button>
-        </div>
+        <InteractiveResume
+          profile={profile}
+          resumeUrl={resumeUrl}
+          onCopyEmail={onCopyEmail}
+          onNotify={onNotify}
+          onOpenProject={(slug) => {
+            onClose()
+            onOpenProject?.(slug)
+          }}
+        />
       </section>
     </div>
   )
@@ -235,6 +220,7 @@ export default function Portfolio() {
   const [toastMessage, setToastMessage] = useState('')
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [deskProjects, setDeskProjects] = useState([])
+  const [liveEnv, setLiveEnv] = useState(() => sound.getEnvironment?.() || { timeMode: 'auto', timePeriod: 'day', weatherMode: 'auto', weather: 'clear', weatherMeta: {} })
   const [platformStatus, setPlatformStatus] = useState({ status: 'ONLINE', sha: 'main', updatedAt: '' })
   const [exploring, setExploring] = useState(false)
   const [loggedIn, setLoggedIn] = useState(() => {
@@ -316,6 +302,11 @@ export default function Portfolio() {
     return () => controller.abort()
   }, [])
 
+  useEffect(() => {
+    sound.startLiveWeatherSync?.()
+    return sound.subscribeEnvironment?.((nextEnv) => setLiveEnv(nextEnv))
+  }, [])
+
   const toastTimerRef = useRef(null)
 
   useEffect(() => () => window.clearTimeout(toastTimerRef.current), [])
@@ -358,11 +349,92 @@ export default function Portfolio() {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  useEffect(() => {
-    const controller = new AbortController()
-    getProfile({ signal: controller.signal }).then(setProfile).catch(() => {})
-    return () => controller.abort()
+  const handleRepoSummaryChange = useCallback((summary) => {
+    if (!summary || !summary.repositories) return
+    const baseYears = Math.max(8, getIstClockParts().year - 2018)
+    setProfile((prev) => ({
+      ...prev,
+      years_experience: Math.max(baseYears, Number(prev.years_experience) || baseYears),
+      public_repositories: summary.repositories,
+      source_repositories: summary.sourceRepositories,
+      stars: summary.stars,
+    }))
   }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    const controller = new AbortController()
+    const baseYears = Math.max(8, getIstClockParts().year - 2018)
+
+    const loadProfileData = () =>
+      getProfile({ signal: controller.signal }).catch((error) => {
+        if (error?.name === 'AbortError') throw error
+        return loadStaticProfile({ signal: controller.signal, cache: 'no-cache' })
+      })
+
+    loadProfileData()
+      .then((nextProfile) => {
+        if (!cancelled && nextProfile) {
+          setProfile((prev) => ({
+            ...prev,
+            ...nextProfile,
+            years_experience: Math.max(baseYears, Number(nextProfile.years_experience) || baseYears),
+          }))
+        }
+      })
+      .catch(() => {})
+
+    async function refreshContributionsAnd3DRepos() {
+      let contrib = null
+      try {
+        contrib = await getContributions?.({ signal: controller.signal })
+      } catch {
+        contrib = null
+      }
+      if (!cancelled && contrib?.totalContributions) {
+        setProfile((prev) => ({
+          ...prev,
+          years_experience: Math.max(baseYears, Number(prev.years_experience) || baseYears),
+          contributions_last_year: Number(contrib.totalContributions),
+        }))
+      }
+      if (!deskOnly) return
+      let repos = null
+      try {
+        repos = await getGithubRepos({ signal: controller.signal })
+      } catch (err) {
+        if (err?.name === 'AbortError') return
+        try {
+          repos = await loadStaticGithubRepos({ signal: controller.signal, cache: 'no-cache' })
+        } catch {
+          repos = null
+        }
+      }
+      if (!cancelled && Array.isArray(repos) && repos.length > 0) {
+        const sourceCount = repos.filter((r) => !r.isFork).length
+        const starsCount = repos.reduce((sum, r) => sum + (Number(r.stars) || 0), 0)
+        setProfile((prev) => ({
+          ...prev,
+          years_experience: Math.max(baseYears, Number(prev.years_experience) || baseYears),
+          public_repositories: repos.length,
+          source_repositories: sourceCount,
+          stars: starsCount,
+        }))
+      }
+    }
+
+    refreshContributionsAnd3DRepos()
+    const timer = window.setInterval(refreshContributionsAnd3DRepos, 300_000)
+    const onOnline = () => refreshContributionsAnd3DRepos()
+    window.addEventListener('online', onOnline)
+
+    return () => {
+      cancelled = true
+      controller.abort()
+      window.clearInterval(timer)
+      window.removeEventListener('online', onOnline)
+    }
+  }, [deskOnly])
 
   useEffect(() => {
     const updateProgress = () => {
@@ -510,6 +582,7 @@ export default function Portfolio() {
             <div className="hero-actions">
               {webgl && <button className="button button-dark" type="button" onClick={() => switchView(false)}>Open new 3D desk →</button>}
               <a className={webgl ? 'button button-secondary' : 'button button-dark'} href="#work">See my work</a>
+              <button className="button button-secondary" type="button" onClick={() => setResumeOpen(true)}>Interactive CV</button>
               {!webgl && <a className="button button-secondary" href={`mailto:${profile.email}`}>Let's talk</a>}
             </div>
             {spotlight && (
@@ -531,16 +604,25 @@ export default function Portfolio() {
               </div>
             )}
             <dl className="hero-stats" aria-label="Career highlights">
-              <div><dt>Experience</dt><dd>{profile.years_experience}+ yrs</dd></div>
-              <div><dt>Deployments</dt><dd>{profile.deployment_improvement}% faster</dd></div>
-              <div><dt>Incidents</dt><dd>{profile.incident_resolution_improvement}% faster</dd></div>
-              <div><dt>GenAI Scripting</dt><dd>60% less scripting</dd></div>
-              <div><dt>Credentials</dt><dd>17 credentials</dd></div>
+              <div><dt>Experience</dt><dd>{profile.years_experience ?? 8}+ yrs</dd></div>
+              <div><dt>Deployments</dt><dd>{profile.deployment_improvement ?? 35}% faster</dd></div>
+              <div><dt>Incidents</dt><dd>{profile.incident_resolution_improvement ?? 25}% faster</dd></div>
+              <div>
+                <dt>Public Repos</dt>
+                <dd title={`${profile.source_repositories ?? 42} original · ${profile.contributions_last_year ?? 460}+ contribs/yr`}>
+                  {profile.public_repositories ?? 55} repos
+                </dd>
+              </div>
+              <div><dt>Credentials</dt><dd>{profile.credentials_count ?? 17} credentials</dd></div>
             </dl>
             <section className="atmosphere-studio mac-window" id="studio" data-title="3d-atmosphere-studio.sys" aria-labelledby="studio-heading">
               <div className="studio-head">
                 <div>
-                  <p className="eyebrow">LIVE 3D REALISM · SIMULATION STUDIO</p>
+                  <p className="eyebrow">
+                    LIVE 3D REALISM · {liveEnv.weatherMeta?.temperatureC !== null && liveEnv.weatherMeta?.temperatureC !== undefined
+                      ? `${liveEnv.weatherMeta.locationLabel}: ${liveEnv.weatherMeta.temperatureC}°C ${liveEnv.weatherMeta.conditionLabel}`
+                      : `REAL-TIME SHIFT: ${(liveEnv.timePeriod || 'day').toUpperCase()} · ${(liveEnv.weather || 'clear').toUpperCase()}`}
+                  </p>
                   <h2 id="studio-heading">3D Desk Simulation &amp; Atmosphere Studio</h2>
                 </div>
                 <a
@@ -552,13 +634,37 @@ export default function Portfolio() {
                 </a>
               </div>
               <div className="studio-presets" role="group" aria-label="3D simulation atmosphere presets">
+                <button
+                  type="button"
+                  className={`workbench-pill${liveEnv.weatherMode === 'auto' && liveEnv.timeMode === 'auto' ? ' is-active' : ''}`}
+                  aria-pressed={liveEnv.weatherMode === 'auto' && liveEnv.timeMode === 'auto'}
+                  onClick={() => {
+                    sound.setEnvironment?.({ timeMode: 'auto', weather: 'auto' })
+                    showToast('Synced docked 3D desk to live real-time weather & clock')
+                  }}
+                >
+                  Live Weather (Auto)
+                </button>
+                <button
+                  type="button"
+                  className="workbench-pill"
+                  onClick={() => {
+                    sound.useLocalBrowserWeather?.()
+                    showToast('Updating live weather from browser location')
+                  }}
+                >
+                  Use My City GPS
+                </button>
                 {DESK_ATMOSPHERE_PRESETS.map((preset) => (
                   <button
                     key={preset.id}
                     type="button"
                     className={`workbench-pill${activePreset.id === preset.id ? ' is-active' : ''}`}
                     aria-pressed={activePreset.id === preset.id}
-                    onClick={() => setSelectedPresetId(preset.id)}
+                    onClick={() => {
+                      setSelectedPresetId(preset.id)
+                      sound.setEnvironment?.({ timeMode: preset.time, weather: preset.weather })
+                    }}
                   >
                     {preset.title} ({preset.shortLabel})
                   </button>
@@ -637,7 +743,7 @@ export default function Portfolio() {
           onSelectProject={(slug) => setActiveProject(slug)}
         />
 
-        <RepositoryStats />
+        <RepositoryStats onSummaryChange={handleRepoSummaryChange} />
 
         <section className="experience-band" id="experience" aria-labelledby="experience-title">
           <div className="section-wrap experience-inner">
@@ -802,6 +908,7 @@ export default function Portfolio() {
             projects={projects}
             profile={profile}
             resumeUrl={resumeUrl}
+            env={liveEnv}
             onOpenProject={(slug) => setActiveProject(slug)}
             terminalOpen={terminalOpen}
             onTerminalChange={setTerminalOpen}
@@ -848,6 +955,8 @@ export default function Portfolio() {
           resumeUrl={resumeUrl}
           onClose={() => setResumeOpen(false)}
           onCopyEmail={(addr) => copyToClipboard(addr, 'Email')}
+          onOpenProject={(slug) => setActiveProject(slug)}
+          onNotify={showToast}
         />
       )}
       <CommandPalette

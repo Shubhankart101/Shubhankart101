@@ -1,4 +1,11 @@
-import { resolveTimePeriod, TIME_MODES, WEATHER_MODES } from './secrets.js'
+import {
+  DEFAULT_WEATHER_COORDS,
+  fetchLiveWeather,
+  resolveTimePeriod,
+  resolveWeather,
+  TIME_MODES,
+  WEATHER_MODES,
+} from './secrets.js'
 
 // Tiny sound kit: UI blips use lightweight Web Audio cues;
 // office ambience, mainframe hum, rain & log-on tracks use real recorded CC0 audio assets.
@@ -11,7 +18,20 @@ let ambientBlocked = false
 
 let envTimeMode = 'auto'
 let envTimePeriod = resolveTimePeriod('auto')
-let envWeather = 'clear'
+let envWeatherMode = 'auto'
+let envLiveWeather = 'clear'
+let envWeather = resolveWeather('auto', 'clear')
+let envWeatherMeta = {
+  temperatureC: null,
+  windKmh: null,
+  conditionLabel: 'Syncing Live',
+  locationLabel: DEFAULT_WEATHER_COORDS.label,
+  updatedAt: '',
+  source: 'init',
+}
+let envWeatherCoords = { ...DEFAULT_WEATHER_COORDS }
+let weatherTimer = 0
+let weatherStarted = false
 let typingActiveUntil = 0
 
 const ambientLayers = {
@@ -55,9 +75,41 @@ function notifyAmbience() {
   ambientListeners.forEach((listener) => listener(ambientOn))
 }
 
+function getEnvironmentSnapshot() {
+  return {
+    timeMode: envTimeMode,
+    timePeriod: envTimePeriod,
+    weatherMode: envWeatherMode,
+    weather: envWeather,
+    liveWeather: envLiveWeather,
+    weatherMeta: { ...envWeatherMeta },
+  }
+}
+
 function notifyEnvironment() {
-  const snapshot = { timeMode: envTimeMode, timePeriod: envTimePeriod, weather: envWeather }
+  const snapshot = getEnvironmentSnapshot()
   envListeners.forEach((listener) => listener(snapshot))
+}
+
+async function performWeatherFetch(coords = envWeatherCoords) {
+  const result = await fetchLiveWeather(coords)
+  envLiveWeather = result.weather || 'clear'
+  envWeatherMeta = {
+    temperatureC: result.temperatureC,
+    windKmh: result.windKmh,
+    conditionLabel: result.conditionLabel,
+    locationLabel: result.locationLabel || coords.label,
+    updatedAt: result.updatedAt,
+    source: result.source,
+  }
+  const prevResolved = envWeather
+  envWeather = resolveWeather(envWeatherMode, envLiveWeather)
+  if (prevResolved !== envWeather) {
+    if (ambientElements) applyAmbientLayerGains({ smooth: true })
+    else if (ambientOn && !muted && ambientMode !== 'off') syncAmbientAudio({ smooth: true })
+  }
+  notifyEnvironment()
+  return getEnvironmentSnapshot()
 }
 
 function stopActiveCue() {
@@ -448,16 +500,59 @@ export const sound = {
       }
     }
     if (weather !== undefined && WEATHER_MODES.includes(weather)) {
-      envWeather = weather
+      envWeatherMode = weather
+      envWeather = resolveWeather(envWeatherMode, envLiveWeather)
     }
     if (ambientElements) applyAmbientLayerGains({ smooth: true })
     else if (ambientOn && !muted && ambientMode !== 'off') syncAmbientAudio({ smooth: true })
     notifyEnvironment()
     notifyAmbience()
-    return { timeMode: envTimeMode, timePeriod: envTimePeriod, weather: envWeather }
+    return getEnvironmentSnapshot()
   },
   getEnvironment() {
-    return { timeMode: envTimeMode, timePeriod: envTimePeriod, weather: envWeather }
+    return getEnvironmentSnapshot()
+  },
+  startLiveWeatherSync() {
+    if (typeof window === 'undefined') return undefined
+    if (!weatherStarted) {
+      weatherStarted = true
+      performWeatherFetch(envWeatherCoords)
+      weatherTimer = window.setInterval(() => {
+        performWeatherFetch(envWeatherCoords)
+      }, 5 * 60 * 1000)
+    }
+    return () => {
+      if (weatherTimer) window.clearInterval(weatherTimer)
+      weatherTimer = 0
+      weatherStarted = false
+    }
+  },
+  refreshLiveWeather() {
+    return performWeatherFetch(envWeatherCoords)
+  },
+  useLocalBrowserWeather() {
+    envWeatherMode = 'auto'
+    envWeather = resolveWeather('auto', envLiveWeather)
+    notifyEnvironment()
+    if (typeof navigator === 'undefined' || !navigator.geolocation?.getCurrentPosition) {
+      return performWeatherFetch(envWeatherCoords)
+    }
+    return new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          envWeatherCoords = {
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+            label: 'Your Location',
+          }
+          resolve(await performWeatherFetch(envWeatherCoords))
+        },
+        async () => {
+          resolve(await performWeatherFetch(envWeatherCoords))
+        },
+        { timeout: 5000, maximumAge: 300000 },
+      )
+    })
   },
   getLayerVolumes() {
     return {

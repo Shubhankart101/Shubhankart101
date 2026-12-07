@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   createContact,
   getGithubRepos,
   getSpotifyData,
   hasConfiguredApi,
   hasContactEndpoint,
+  loadStaticGithubRepos,
 } from '../api.js'
 import { filterRepositories, summarizeRepositories } from '../repositoryStats.js'
 import { certifications, runbooks, skillChips, stages } from './content.js'
@@ -71,19 +72,44 @@ export function ApproachApp() {
 }
 
 export function GitHubApp() {
-  const { status, data: allRepos, error } = useLoad(getGithubRepos)
+  const { status, data: initialRepos, error } = useLoad(getGithubRepos)
+  const [liveRepos, setLiveRepos] = useState(null)
+  const [snapshotFallback, setSnapshotFallback] = useState(null)
+  const [scope, setScope] = useState('featured')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState('updated')
-  if (status === 'loading') return <p className="s7-muted">Dialling api.github.com…</p>
-  if (status === 'error') return <div className="s7-doc"><p>{error}</p><a className="s7-button" href={githubFallback} target="_blank" rel="noreferrer">Open GitHub ↗</a></div>
-  const data = allRepos.filter((repo) => isFeatured(repo.name))
+
+  useEffect(() => {
+    if (status === 'error' && !snapshotFallback && typeof loadStaticGithubRepos === 'function') {
+      const controller = new AbortController()
+      loadStaticGithubRepos({ signal: controller.signal, cache: 'no-cache' })
+        .then((list) => { if (Array.isArray(list) && list.length) setSnapshotFallback(list) })
+        .catch(() => {})
+      return () => controller.abort()
+    }
+    return undefined
+  }, [status, snapshotFallback])
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      getGithubRepos().then(setLiveRepos).catch(() => {})
+    }, 300_000)
+    return () => window.clearInterval(interval)
+  }, [])
+
+  const sourceRepos = liveRepos ?? initialRepos ?? snapshotFallback
+  if (status === 'loading' && !sourceRepos) return <p className="s7-muted">Dialling api.github.com…</p>
+  if (!sourceRepos && status === 'error') return <div className="s7-doc"><p>{error}</p><a className="s7-button" href={githubFallback} target="_blank" rel="noreferrer">Open GitHub ↗</a></div>
+
+  const allSummary = summarizeRepositories(sourceRepos)
+  const data = scope === 'all' ? sourceRepos : sourceRepos.filter((repo) => isFeatured(repo.name))
   const summary = summarizeRepositories(data)
   const repos = filterRepositories(data, { query, sort })
   const top = summary.languages.slice(0, 5)
   return (
     <div className="s7-app">
       <dl className="s7-stats">
-        {[['Featured', summary.repositories], ['Stars', summary.stars], ['Forks', summary.forks], ['Languages', summary.languages.length]].map(([label, value]) => (
+        {[['Public', allSummary.repositories], ['Featured', summary.repositories], ['Stars', allSummary.stars], ['Languages', allSummary.languages.length]].map(([label, value]) => (
           <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
         ))}
       </dl>
@@ -93,7 +119,14 @@ export function GitHubApp() {
         ))}
       </div>
       <div className="s7-toolbar">
-        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Filter featured repos…" aria-label="Filter repositories" />
+        <button
+          type="button"
+          className="s7-button"
+          onClick={() => setScope((prev) => (prev === 'featured' ? 'all' : 'featured'))}
+        >
+          {scope === 'featured' ? `All (${allSummary.repositories})` : 'Featured only'}
+        </button>
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Filter ${scope} repos…`} aria-label="Filter repositories" />
         <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort repositories">
           <option value="updated">Recently updated</option><option value="stars">Stars</option><option value="name">Name</option>
         </select>

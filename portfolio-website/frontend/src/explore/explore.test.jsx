@@ -10,7 +10,8 @@ import { computeCameraFraming, focusReducer, htmlScreenEventHandlers, isPropInte
 import { buildFileSystem, completeShellInput, runShell } from './shell.js'
 import { CARTS, createOps, createSnake, stepOps, stepSnake, turnSnake } from './games.js'
 import { getIncidentActionOutput, INCIDENT_SCENARIOS } from './incidents.js'
-import { DESK_SECRETS, getSkyPalette, GOLDEN_DISK_PROJECT, hasAllSecrets, unlockSecret } from './secrets.js'
+import { buildArchitectureGraph } from '../data/concierge.js'
+import { DESK_SECRETS, getIstClockParts, getSkyPalette, GOLDEN_DISK_PROJECT, hasAllSecrets, mapWmoCodeToWeather, resolveWeather, SOVIET_TELEMETRY_NODES as TELEMETRY_NODES, unlockSecret } from './secrets.js'
 import { sound } from './sound.js'
 import System7 from './System7.jsx'
 import RolodexCard from './RolodexCard.jsx'
@@ -38,6 +39,7 @@ vi.mock('../api.js', () => ({
   getContributions: vi.fn(async () => null),
   getSpotifyData: vi.fn(() => new Promise(() => {})),
   getGithubRepos: vi.fn(),
+  loadStaticGithubRepos: vi.fn(async () => { throw new Error('no static snap') }),
 }))
 
 describe('Soviet Windows log-on screen', () => {
@@ -491,16 +493,29 @@ describe('System 7 desktop', () => {
     expect(screen.getByRole('region', { name: 'MacTerminal' })).toBeInTheDocument()
   })
 
-  it('simulates all 6 Mainframe livesite incidents, interactive 80s office sound mixer, and Soviet screensaver commands', async () => {
+  it('simulates all 10 Mainframe livesite incidents, real-time weather mapping, and README architecture parity', async () => {
     const user = userEvent.setup()
 
-    // All 6 scenarios have diagnostics, drain/failover, and resolution steps.
-    expect(INCIDENT_SCENARIOS).toHaveLength(6)
+    // All 10 scenarios have diagnostics, drain/failover, and resolution steps.
+    expect(INCIDENT_SCENARIOS).toHaveLength(10)
     INCIDENT_SCENARIOS.forEach((sc) => {
       expect(getIncidentActionOutput('inspect', sc.id).lines.length).toBeGreaterThan(0)
       expect(getIncidentActionOutput('drain', sc.id).lines.length).toBeGreaterThan(0)
       expect(getIncidentActionOutput('resolve', sc.id).resolved).toBe(true)
     })
+
+    // Real-time WMO weather codes map accurately & Auto mode resolves to detected live weather.
+    expect(mapWmoCodeToWeather(0)).toBe('clear')
+    expect(mapWmoCodeToWeather(61)).toBe('rain')
+    expect(mapWmoCodeToWeather(95)).toBe('storm')
+    expect(mapWmoCodeToWeather(73)).toBe('snow')
+    expect(resolveWeather('auto', 'storm')).toBe('storm')
+    expect(resolveWeather('snow', 'rain')).toBe('snow')
+
+    // Architecture graph mirrors README's 5 ecosystem pillars (10 + 7 + 8 + 11 + 3 = 39 repos).
+    const archGraph = buildArchitectureGraph(projects)
+    expect(archGraph.map((node) => node.repos.length)).toEqual([10, 7, 8, 11, 3])
+    expect(archGraph[0].label).toBe('Cloud, DevOps & MSFDE Labs')
 
     // Mainframe focus spot works cleanly.
     expect(focusReducer(['desk'], { type: 'focus', id: 'mainframe' })).toEqual(['desk', 'mainframe'])
@@ -560,5 +575,34 @@ describe('System 7 desktop', () => {
     await user.click(screen.getByRole('button', { name: 'Audio Off' }))
     expect(sound.getAmbienceMode()).toBe('off')
     expect(audWin).toHaveTextContent('Interactive Cubicle Layers')
+  })
+
+  it('tracks IST Asia/Kolkata midnight calendar rollover and expands Soviet telemetry capitals to 12 nodes', async () => {
+    const beforeIstMidnight = getIstClockParts(new Date('2026-12-07T18:29:59Z'))
+    const afterIstMidnight = getIstClockParts(new Date('2026-12-07T18:30:00Z'))
+    expect(beforeIstMidnight.dayKey).toBe('2026-12-07')
+    expect(beforeIstMidnight.timeLabel).toBe('23:59:59')
+    expect(afterIstMidnight.dayKey).toBe('2026-12-08')
+    expect(afterIstMidnight.timeLabel).toBe('00:00:00')
+    expect(afterIstMidnight.daysInMonth).toBe(31)
+
+    // Cold War / Soviet CRT screensaver includes 12 capitals (MSK, BER, WAW, PRG, BON, PAR, LON, WDC, HAV, DEL, PEK, TYO).
+    expect(TELEMETRY_NODES).toHaveLength(12)
+    expect(TELEMETRY_NODES.map((n) => n.code)).toEqual(
+      expect.arrayContaining(['MSK', 'BER', 'WAW', 'PRG', 'BON', 'PAR', 'LON', 'WDC', 'HAV', 'DEL', 'PEK', 'TYO']),
+    )
+
+    // GitHubApp keeps Featured default & expands to All Public on click.
+    const user = userEvent.setup()
+    const repo = (name, language) => ({
+      name, url: `https://github.com/Shubhankart101/${name}`, description: '', language,
+      stars: 2, forks: 1, watchers: 1, openIssues: 0, updatedAt: '2026-10-10T12:00:00Z', isFork: false, isArchived: false,
+    })
+    getGithubRepos.mockResolvedValue([repo('DevTrack', 'Python'), repo('spring-petclinic', 'CSS')])
+    render(<GitHubApp />)
+    expect(await screen.findByRole('link', { name: 'DevTrack' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'spring-petclinic' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /All \(2\)/i }))
+    expect(screen.getByRole('link', { name: 'spring-petclinic' })).toBeInTheDocument()
   })
 })

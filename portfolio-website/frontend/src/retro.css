@@ -148,7 +148,7 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 .hero-copy h1 { margin: 0; color: var(--on-room); font: 700 76px/.98 var(--display); letter-spacing: 0; text-wrap: balance; }
 .hero-summary { max-width: 440px; margin: 0; color: var(--on-room-2); font-size: 16px; font-weight: 400; line-height: 26px; }
 .hero-actions { justify-content: flex-start; gap: 16px; padding-top: 6px; }
-.hero-stats { width: fit-content; display: grid; grid-template-columns: repeat(3, auto); margin: 12px 0 0; padding: 0; border: 1px solid #000; outline: 1px solid var(--room-line); box-shadow: 4px 4px 0 #000; color: var(--win-ink); background: var(--win-paper); }
+.hero-stats { width: 100%; max-width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); margin: 12px 0 0; padding: 0; border: 1px solid #000; outline: 1px solid var(--room-line); box-shadow: 4px 4px 0 #000; color: var(--win-ink); background: var(--win-paper); }
 .hero-stats div { display: grid; justify-items: start; gap: 2px; padding: 9px 18px; border-right: 1px solid var(--platinum-2); }
 .hero-stats div:last-child { border-right: 0; }
 .hero-stats dt { color: var(--win-ink-2); font-size: 11px; }
@@ -380,10 +380,19 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 .floppy-rack.is-beat .floppy:nth-child(6) { animation-delay: 1s; }
 .floppy-rack.is-beat .floppy:nth-child(7) { animation-delay: 1.2s; }
 
-.desk-mug { position: absolute; right: calc(50% + var(--u) * 31); bottom: calc(var(--u) * 13); width: calc(var(--u) * 6); height: calc(var(--u) * 7); padding-top: calc(var(--u) * 1.8); border: 1px solid #000; border-radius: 0 0 calc(var(--u) * 1) calc(var(--u) * 1); color: #111; background: linear-gradient(90deg, #d8d1bf, #f4efe1 40%, #cfc7b3); font: 600 calc(var(--u) * .85) / 1.1 var(--mono); text-align: center; }
+.desk-mug { position: absolute; right: calc(50% + var(--u) * 31); bottom: calc(var(--u) * 13); width: calc(var(--u) * 6); height: calc(var(--u) * 7); padding: calc(var(--u) * 1.4) 0 0; border: 1px solid #000; border-radius: 0 0 calc(var(--u) * 1) calc(var(--u) * 1); color: #111; background: linear-gradient(90deg, #d8d1bf, #f4efe1 40%, #cfc7b3); font: 600 calc(var(--u) * .85) / 1.1 var(--mono); text-align: center; cursor: var(--hand); transition: transform 180ms ease; }
+.desk-mug:active { transform: translateY(calc(var(--u) * -.8)) rotate(-8deg); }
 .desk-mug::before { position: absolute; top: calc(var(--u) * 1.2); right: calc(var(--u) * -2.2); width: calc(var(--u) * 2); height: calc(var(--u) * 3.2); border: calc(var(--u) * .6) solid #e6dfcd; border-left: 0; border-radius: 0 calc(var(--u) * 1.2) calc(var(--u) * 1.2) 0; content: ''; }
-.desk-mug::after { position: absolute; bottom: 100%; left: 30%; width: calc(var(--u) * 2.4); height: calc(var(--u) * 4); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .22), transparent); content: ''; animation: steam 3s ease-in-out infinite; }
-.desk-cube { position: absolute; right: calc(50% + var(--u) * 33); bottom: calc(var(--u) * 1); width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); border: calc(var(--u) * .35) solid #111; border-radius: calc(var(--u) * .5); background: linear-gradient(90deg, transparent 32%, #111 32% 35%, transparent 35% 65%, #111 65% 68%, transparent 68%), linear-gradient(transparent 32%, #111 32% 35%, transparent 35% 65%, #111 65% 68%, transparent 68%), linear-gradient(90deg, #c8402f 33%, #e8a33d 0 66%, #3a6ea5 0) top / 100% 34% no-repeat, linear-gradient(90deg, #4f9d5d 33%, #f3ead4 0 66%, #c8402f 0) center / 100% 34% no-repeat, linear-gradient(90deg, #e8a33d 33%, #3a6ea5 0 66%, #4f9d5d 0) bottom / 100% 34% no-repeat; transform: rotate(-9deg); }
+.desk-mug::after { position: absolute; bottom: 100%; left: 30%; width: calc(var(--u) * 2.4); height: calc(var(--u) * 4); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .28), transparent); content: ''; animation: steam 3s ease-in-out infinite; }
+.desk-cube { position: absolute; right: calc(50% + var(--u) * 33); bottom: calc(var(--u) * 1); width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); padding: 0; border: calc(var(--u) * .35) solid #111; border-radius: calc(var(--u) * .5); background: linear-gradient(90deg, transparent 32%, #111 32% 35%, transparent 35% 65%, #111 65% 68%, transparent 68%), linear-gradient(transparent 32%, #111 32% 35%, transparent 35% 65%, #111 65% 68%, transparent 68%), linear-gradient(90deg, #c8402f 33%, #e8a33d 0 66%, #3a6ea5 0) top / 100% 34% no-repeat, linear-gradient(90deg, #4f9d5d 33%, #f3ead4 0 66%, #c8402f 0) center / 100% 34% no-repeat, linear-gradient(90deg, #e8a33d 33%, #3a6ea5 0 66%, #4f9d5d 0) bottom / 100% 34% no-repeat; transform: rotate(-9deg); cursor: var(--hand); transition: transform 280ms cubic-bezier(.22, 1.28, .36, 1); }
+.desk.is-period-night .desk-room { filter: brightness(.82) saturate(1.1); }
+.desk-weather-fx { position: absolute; inset: 0; pointer-events: none; opacity: .45; }
+.desk-weather-fx.is-rain, .desk-weather-fx.is-storm { background: repeating-linear-gradient(-15deg, rgba(165, 210, 255, .22) 0 1px, transparent 1px 18px); animation: desk-rain-slide .6s linear infinite; }
+.desk-weather-fx.is-snow { background-image: radial-gradient(circle, rgba(255, 255, 255, .55) 1.5px, transparent 2px); background-size: 28px 28px; animation: desk-snow-fall 3.2s linear infinite; }
+.mac-window .resume-kpis dd, .mac-window .resume-role-toggle strong { color: var(--win-ink); }
+.mac-window .resume-role-card { border-color: #000; background: #fff; }
+.mac-window .resume-kpis div { border-color: #000; background: #fff; }
+.mac-window .runbook-cli-form input { border-color: #000; }
 
 .desk-caption { position: absolute; z-index: 8; bottom: 14px; left: 16px; display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 10px; border: 1px solid var(--room-line); color: var(--on-room); background: rgba(15, 14, 13, .82); font-size: 12px; }
 .desk-caption span { width: 8px; height: 8px; background: var(--accent-bright); }
@@ -420,6 +429,8 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 @keyframes eq { to { height: 100%; } }
 @keyframes disk-bob { 50% { transform: translateY(calc(var(--u) * -1.2)); } }
 @keyframes steam { 50% { opacity: .3; transform: translateY(calc(var(--u) * -1)) scaleX(1.2); } }
+@keyframes desk-rain-slide { to { background-position: 0 36px; } }
+@keyframes desk-snow-fall { to { background-position: 14px 56px; } }
 
 @media (max-width: 1280px) {
   .hero-copy h1 { font-size: 64px; }

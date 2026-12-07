@@ -2,6 +2,7 @@ import io
 import json
 import sys
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -17,11 +18,14 @@ from scripts.profile_cards import (
 from scripts.update_repository_stats import (
     END_MARKER,
     START_MARKER,
+    build_profile_snapshot,
     fetch_repositories,
     normalize_repository,
+    render_profile_metrics_strip,
     render_readme_section,
     replace_marked_section,
     summarize_repositories,
+    sync_resume_markdown,
 )
 
 
@@ -149,6 +153,37 @@ class RepositoryStatsTests(unittest.TestCase):
         self.assertEqual(open_url.call_count, 2)
         self.assertIn("page=2", open_url.call_args_list[1].args[0].full_url)
         self.assertEqual(open_url.call_args_list[0].args[0].get_header("Authorization"), "Bearer test-token")
+
+    def test_build_profile_snapshot_and_sync_resume_markdown(self):
+        snapshot = build_profile_snapshot(
+            self.repositories,
+            featured_count=39,
+            contributions_last_year=512,
+            now=datetime(2027, 1, 15, 10, 0, tzinfo=timezone.utc),
+        )
+        self.assertEqual(snapshot["years_experience"], 9)
+        self.assertEqual(snapshot["public_repositories"], 3)
+        self.assertEqual(snapshot["source_repositories"], 2)
+        self.assertEqual(snapshot["stars"], 10)
+        self.assertEqual(snapshot["contributions_last_year"], 512)
+
+        strip = render_profile_metrics_strip(snapshot)
+        self.assertIn("Public%20Repos-3%20(2%20orig)", strip)
+        self.assertIn("Contributions-512%2B%20yr", strip)
+        self.assertIn("Experience-9%2B%20yrs", strip)
+        self.assertIn("L3%20MTTR-25%25%20faster", strip)
+
+        sample_md = (
+            "8+ Years Experience\n"
+            "with **8+ years of experience**\n"
+            "### Selected Open-Source & Forward Deployed Blueprints (old)\n"
+            "## CERTIFICATIONS & CREDENTIALS (16 VERIFIED)\n"
+        )
+        synced = sync_resume_markdown(sample_md, snapshot)
+        self.assertIn("9+ Years Experience", synced)
+        self.assertIn("**9+ years of experience**", synced)
+        self.assertIn("(3 public repos · 2 original · [github.com/Shubhankart101]", synced)
+        self.assertIn("## CERTIFICATIONS & CREDENTIALS (17 VERIFIED)", synced)
 
 
 class ProfileCardsTests(unittest.TestCase):

@@ -82,6 +82,21 @@ export function getProfile({ signal } = {}) {
   return request('profile/', { signal }).then((profile) => requireObject(profile, 'Profile'))
 }
 
+export async function loadStaticProfile({ signal, cache = 'default' } = {}) {
+  const response = await fetch(`${import.meta.env.BASE_URL}profile.json`, { signal, cache })
+  if (!response.ok) throw new Error('Static profile snapshot is unavailable.')
+  const payload = await response.json().catch(() => null)
+  return requireObject(payload, 'Profile')
+}
+
+export async function loadStaticGithubRepos({ signal, cache = 'default' } = {}) {
+  const response = await fetch(`${import.meta.env.BASE_URL}repos.json`, { signal, cache })
+  if (!response.ok) throw new Error('Static repository snapshot is unavailable.')
+  const payload = await response.json().catch(() => null)
+  if (!Array.isArray(payload)) throw new Error('Static repository snapshot is invalid.')
+  return payload
+}
+
 export function getProjects({ q = '', category = 'All', signal } = {}) {
   const params = new URLSearchParams()
   if (q.trim()) params.set('q', q.trim())

@@ -30,11 +30,11 @@ test.describe('portfolio browser smoke tests', () => {
     })
     expect(untransformedVisible).toBe(false)
 
-    // Interactive Architecture Map, Retro Guestbook, and live status badge work cleanly in Legacy view.
+    // Interactive Architecture Map mirrors README.md pillars & wraps cleanly without horizontal overflow.
     const archHeading = page.getByRole('heading', { name: /interactive architecture map/i })
     await archHeading.scrollIntoViewIfNeeded()
     await expect(archHeading).toBeVisible()
-    await page.getByRole('button', { name: /cloud & iac/i }).click()
+    await page.getByRole('button', { name: /cloud, devops & msfde labs/i }).click()
 
     // Ensure every Architecture Map card and text wraps strictly inside its .arch-detail mac-window container.
     const archOverflow = await page.evaluate(() => {
@@ -42,14 +42,23 @@ test.describe('portfolio browser smoke tests', () => {
       if (!box) return false
       const boxRect = box.getBoundingClientRect()
       if (box.scrollWidth > box.clientWidth + 2) return true
-      return [...box.querySelectorAll('.arch-repo-node, .arch-repo-top strong')].some((el) => {
+      return [...box.querySelectorAll('.arch-repo-node, .arch-repo-top strong, .arch-chip')].some((el) => {
         const r = el.getBoundingClientRect()
         return r.right > boxRect.right + 1 || el.scrollWidth > el.clientWidth + 2
       })
     })
     expect(archOverflow).toBe(false)
 
-    await page.getByRole('button', { name: /agentic ai & rag/i }).click()
+    await page.getByRole('button', { name: /rag & mcp systems/i }).click()
+
+    // Interactive CV modal switches lenses cleanly in Legacy view.
+    await page.getByRole('button', { name: /interactive cv/i }).click()
+    const cvDialog = page.getByRole('dialog')
+    await expect(cvDialog).toBeVisible()
+    await cvDialog.getByRole('button', { name: /microsoft fde/i }).click()
+    await cvDialog.getByRole('tab', { name: /credentials \(17\)/i }).click()
+    await expect(cvDialog.getByText(/GitHub Copilot \(GH-300\)/i)).toBeVisible()
+    await cvDialog.getByRole('button', { name: 'Close resume preview' }).click()
 
     await page.getByLabel('Visitor name').fill('E2E Verifier')
     await page.getByLabel('Guestbook note').fill('Verified Architecture Map and retro Guestbook in Playwright!')
@@ -95,6 +104,8 @@ test.describe('portfolio browser smoke tests', () => {
     await deskIndexHead.click()
     await expect(deskIndexHead).toHaveAttribute('aria-expanded', 'true')
     await expect(page.locator('.hud-index ul')).toBeVisible()
+    await expect(page.locator('.hud-index')).toContainText('Calendar & IST')
+    await expect(page.locator('.hud-index')).toContainText('Black IP phone (right)')
     await deskIndexHead.click()
     await expect(deskIndexHead).toHaveAttribute('aria-expanded', 'false')
 

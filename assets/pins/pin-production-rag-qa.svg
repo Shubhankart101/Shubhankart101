@@ -1,6 +1,6 @@
 <svg width="420" height="140" viewBox="0 0 420 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pin-title-production-rag-qa pin-desc-production-rag-qa">
   <title id="pin-title-production-rag-qa">production-rag-qa</title>
-  <desc id="pin-desc-production-rag-qa">Permission-aware production RAG Q&amp;A over company documents with Azure Terraform infra, CI/CD and eval...</desc>
+  <desc id="pin-desc-production-rag-qa">Permission-aware production Retrieval-Augmented Generation Q&amp;A platform over enterprise documents wit...</desc>
   <style>
     .repo-title { font: 600 16px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #63b3ed; }
     .desc { font: 400 12.5px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #9da7b3; }
@@ -18,7 +18,7 @@
       <text x="24" y="13.5" text-anchor="middle" class="pill">Public</text>
     </g>
   </g>
-  <text x="24" y="60" class="desc"><tspan x="24" dy="0">Permission-aware production RAG Q&amp;A over company</tspan><tspan x="24" dy="1.35em">documents with Azure Terraform infra, CI/CD and eval...</tspan></text>
+  <text x="24" y="60" class="desc"><tspan x="24" dy="0">Permission-aware production Retrieval-Augmented</tspan><tspan x="24" dy="1.35em">Generation Q&amp;A platform over enterprise documents wit...</tspan></text>
   <g transform="translate(24, 114)">
     <circle cx="5" cy="-4" r="5" fill="#3572A5"/>
     <text x="16" y="0" class="meta">Python</text>

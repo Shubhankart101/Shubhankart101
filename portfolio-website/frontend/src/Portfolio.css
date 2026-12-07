@@ -1,4 +1,4 @@
-:root { color-scheme: dark; color: #e9f0f3; background: #0b1219; letter-spacing: 0; font-family: 'DM Sans', sans-serif; --paper: #111b24; --white: #f4f7f2; --ink: #e9f0f3; --muted: #a4b2bd; --line: #2b3b47; --green: #d7f56a; --blue: #78a8ff; --coral: #ff896a; --teal: #58d1c5; --surface: #15222d; --surface-alt: #1a2a35; --deep: #09121a; --display: 'Space Grotesk', sans-serif; }
+:root { color-scheme: dark; color: #e9f0f3; background: #0b1219; letter-spacing: 0; font-family: 'Source Sans 3', 'Segoe UI', Calibri, Arial, sans-serif; --paper: #111b24; --white: #f4f7f2; --ink: #e9f0f3; --muted: #a4b2bd; --line: #2b3b47; --green: #d7f56a; --blue: #78a8ff; --coral: #ff896a; --teal: #58d1c5; --surface: #15222d; --surface-alt: #1a2a35; --deep: #09121a; --display: 'Space Grotesk', sans-serif; }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; min-height: 100vh; font-size: 16px; line-height: 1.5; }
 button, input, textarea { font: inherit; }

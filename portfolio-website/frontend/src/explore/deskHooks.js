@@ -8,7 +8,7 @@ export const useDesk = () => useContext(DeskContext)
 export const HoverContext = createContext(false)
 export const useHovered = () => useContext(HoverContext)
 
-export const PIXEL_FONT = '"Pixelify Sans", "IBM Plex Mono", monospace'
+export const PIXEL_FONT = '"Source Serif 4", Georgia, serif'
 export const MONO_FONT = '"IBM Plex Mono", monospace'
 
 export function createCanvasTexture(width, height) {

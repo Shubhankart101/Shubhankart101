@@ -309,3 +309,6 @@
 .s7-mf-actions { display: flex; flex-wrap: wrap; gap: 4px; }
 .s7-mf-log { margin: 0; padding: 7px 8px; max-height: 120px; overflow: auto; border: 1px solid #000; background: #0a0f0a; color: #6fe65f; font: 10.5px/1.4 var(--mono); white-space: pre-wrap; }
 
+
+/* UI chrome stays in the clean sans; serif is reserved for headings. */
+.hud-btn, .hud-env-pill, .hud-index li button, .hud-index li a, .prop-bubble, .s7-menubar, .s7-menu > button, .s7-dropdown button, .s7-title, .s7-button, .s7-btn, .rolo-action { font-family: var(--sans); }

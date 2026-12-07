@@ -35,14 +35,14 @@
   --teal: var(--accent-bright);
   --blue: var(--accent-bright);
   --coral: var(--lamp);
-  --display: 'Inter', 'Segoe UI', Calibri, Arial, sans-serif;
-  --mono: 'Inter', 'Segoe UI', Calibri, Arial, sans-serif;
+  --display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sans: 'Source Sans 3', 'Segoe UI', Calibri, Arial, sans-serif;
+  --mono: var(--sans);
   --code: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
 
   color: var(--on-room);
   background: var(--room);
-  font-family: var(--mono);
-  font-feature-settings: 'cv11', 'ss01';
+  font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -530,3 +530,6 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
   .brand-mark { width: 28px; }
   .cmd-trigger, .resume-link { padding-inline: 7px; }
 }
+
+/* Serif is for headings; controls and UI chrome stay in the clean sans. */
+button, .button, .hud-btn, .hud-env-pill, .cmd-trigger, .resume-link, .workbench-pill, .category-button, .delivery-tab, .s7-button, .s7-btn, .s7-menubar, .s7-menu > button, .s7-dropdown button, .s7-title, .hud-index li button, .hud-index li a, .prop-bubble, .explore-trigger, .view-switch-btn, .brand, .main-nav a, .rolo-action { font-family: var(--sans); }

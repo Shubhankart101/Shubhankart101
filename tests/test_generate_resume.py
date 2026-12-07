@@ -36,10 +36,13 @@ REQUIRED_ATS_TOKENS = (
     "Wipro",
     "AAPC",
     "Mindtree",
-    "U.S. Bank",
+    "US Bank",
     "Aberdeen Standard Investments",
-    "Microsoft Certified Trainer",
     "Terraform Associate (003)",
+    "Reading Technical Books",
+    "Horology",
+    "Motorcycle Restoration",
+    "Cobertura",
     "IGNOU",
     "UPES",
     "Airtel",
@@ -59,8 +62,8 @@ EXPECTED_MD_HEADINGS = (
     "## PROFESSIONAL EXPERIENCE",
     "## KEY ENTERPRISE & FORWARD DEPLOYED PROJECTS",
     "## CERTIFICATIONS & CREDENTIALS (17 VERIFIED)",
-    "## TECHNICAL ENABLEMENT & OPEN-SOURCE LEADERSHIP",
-    "## EDUCATION & INTERNSHIP",
+    "## INTERNSHIPS",
+    "## EDUCATION",
     "## ADDITIONAL INFORMATION",
 )
 
@@ -140,9 +143,9 @@ class GenerateResumeTests(unittest.TestCase):
 
             # Verify logical top-to-bottom section sequence
             p1_positions = [
-                page1_text.index("PROFESSIONAL SUMMARY"),
-                page1_text.index("CORE TECHNICAL COMPETENCIES"),
-                page1_text.index("PROFESSIONAL EXPERIENCE"),
+                page1_text.index("PROFILE SUMMARY"),
+                page1_text.index("KEY SKILLS & COMPETENCIES"),
+                page1_text.index("WORK EXPERIENCE"),
                 page1_text.index("Technical Lead · Microsoft Certified Forward Deployed Engineer — Wipro"),
                 page1_text.index("DevOps Engineer — AAPC"),
                 page1_text.index("Engineer — Mindtree Limited"),
@@ -150,10 +153,9 @@ class GenerateResumeTests(unittest.TestCase):
             self.assertEqual(p1_positions, sorted(p1_positions), "Page 1 sections must appear in logical order")
 
             p2_positions = [
-                page2_text.index("KEY ENTERPRISE & FORWARD DEPLOYED PROJECTS"),
-                page2_text.index("CERTIFICATIONS & CREDENTIALS (17 VERIFIED)"),
-                page2_text.index("TECHNICAL ENABLEMENT & OPEN-SOURCE LEADERSHIP"),
-                page2_text.index("EDUCATION, INTERNSHIP & ADDITIONAL INFORMATION"),
+                page2_text.index("PROJECTS"),
+                page2_text.index("CERTIFICATIONS (17 VERIFIED)"),
+                page2_text.index("INTERNSHIP, EDUCATION & ADDITIONAL INFORMATION"),
             ]
             self.assertEqual(p2_positions, sorted(p2_positions), "Page 2 sections must appear in logical order")
 

@@ -30,14 +30,14 @@
 
 # Hi, I'm Shubhankar 👋🏾 👨🏽‍💻
 
-I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, with **8+ years** of experience turning complex cloud delivery and operations problems into dependable production systems. Across **Azure** and **AWS**, I design repeatable **Terraform** and **Ansible** automation, build **CI/CD** pipelines, lead **Level 3** incident resolution, and engineer **Agentic AI / RAG** platforms. I completed the **Microsoft Certified Forward Deployed Engineering Program** to become one of the first **Microsoft Certified Forward Deployed Engineers** for **Wipro**, building on **5 years as a Microsoft Certified Trainer** helping engineers bridge cloud theory and production delivery.
+I'm a **Technical Lead & Microsoft Certified Forward Deployed Engineer** based in New Delhi, India, with **8+ years** of experience designing and delivering cloud-agnostic DevOps solutions across **Azure** and **AWS**. I completed the **Microsoft Certified Forward Deployed Engineering Program** to become one of the first **Microsoft Certified Forward Deployed Engineers** for **Wipro**. Across **Azure DevOps, GitHub Actions, GitLab CI/CD, Terraform, Ansible, Docker, Kubernetes, Azure Monitor/App Insights, CloudWatch, Bash, PowerShell, and Python**, I automate multi-cloud delivery (**35% faster deployments**), build GenAI-assisted Ansible tooling (**60% less manual scripting**), and lead Level 3 incident resolution (**25% faster resolution**).
 
 <p>
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&duration=3000&pause=900&color=63B3ED&vCenter=true&width=720&height=30&lines=Cloud+delivery+that+works+in+the+real+world.;Infrastructure+as+Code+%7C+CI%2FCD+%7C+Agentic+AI+%26+MCP.;Microsoft+Certified+Forward+Deployed+Engineer+%40+Wipro." alt="Typing animation" />
 </p>
 
 <p align="center">
-  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&role=fde"><img src="https://img.shields.io/badge/Microsoft_Certified_FDE-Wipro_Pioneer_Cohort-0078D4?style=flat-square&logo=microsoft&logoColor=white" alt="Microsoft Certified Forward Deployed Engineer — Wipro Pioneer Cohort" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&role=fde"><img src="https://img.shields.io/badge/Microsoft_Certified_FDE-Wipro_First_Cohort-0078D4?style=flat-square&logo=microsoft&logoColor=white" alt="Microsoft Certified Forward Deployed Engineer — Wipro First Cohort" /></a>
   <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#credentials"><img src="https://img.shields.io/badge/GH--300-GitHub_Copilot_Certified-1f6feb?style=flat-square&logo=githubcopilot&logoColor=white" alt="Microsoft Certified: GitHub Copilot (GH-300)" /></a>
   <a href="https://github.com/Shubhankart101/msfde-uc004-healthcare-lab"><img src="https://img.shields.io/badge/FDE_Lab-Healthcare_Cloud_%26_AI-0f766e?style=flat-square&logo=microsoftazure&logoColor=white" alt="MSFDE Healthcare Reference Lab" /></a>
   <a href="https://github.com/Shubhankart101/msfde-uc007-fs-lab"><img src="https://img.shields.io/badge/FDE_Lab-Financial_Services_Zero--Trust-7C3AED?style=flat-square&logo=terraform&logoColor=white" alt="MSFDE Financial Services Reference Lab" /></a>
@@ -48,7 +48,7 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 - 💼 Technical Lead & **Microsoft Certified Forward Deployed Engineer** at **Wipro** *(previously **AAPC** and **Mindtree / Microsoft VSO Engineering Operations**)*
 - 📈 Improved infrastructure deployment speed by **35%**, reduced complex incident resolution time by **25%**, and cut manual scripting effort by **60%** via GenAI-powered Ansible tooling
 - 🤖 Building production **RAG**, **LangGraph**, **MCP**, **Django**, and **.NET** cloud-native systems with **Terraform** and **CI/CD** eval gates
-- 🎓 **Microsoft Certified Forward Deployed Engineer** *(Wipro Pioneer)* · **Microsoft Certified Trainer (5 yrs)** · **GH-300: GitHub Copilot** · DevOps Engineer Expert · Azure Solutions Architect Expert · Terraform Associate (003)
+- 🎓 **Microsoft Certified Forward Deployed Engineer** *(Wipro first cohort)* · **GitHub Copilot (GH-300)** · DevOps Engineer Expert · Azure Solutions Architect Expert · Agentic AI Business Solutions Architect · Terraform Associate (003)
 - 💬 Ask me about **Azure, Terraform, Ansible, Kubernetes, CI/CD, or Agentic AI** — or read my [**ATS Resume**](RESUME.md) ([**PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf))
 
 <p align="center">
@@ -88,7 +88,7 @@ I'm an **Azure DevOps Engineer & Technical Lead** based in New Delhi, India, wit
 - 💼 Connecting on [**LinkedIn**](https://www.linkedin.com/in/shubhankarthapliyal) & [**X**](https://x.com/Shubhankar71721)
 - 📄 Reading my [**ATS Resume**](RESUME.md) or downloading the [**PDF version**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf)
 - 📬 Reaching out via [**Email**](mailto:shubhankar.thapliyal@gmail.com) or [**Phone (+91 9760624933)**](tel:+919760624933)
-- 🏍️ Outside work: technical blogging, horology, motorcycle restoration, adventure touring & exploring cuisines
+- 🏍️ Hobbies: reading technical books, horology, motorcycle restoration
 
 <br clear="both" />
 
@@ -637,9 +637,9 @@ flowchart LR
 <details>
 <summary><strong>🎯 Current Direction, Industry Focus &amp; DevOps Delivery Cycle</strong></summary>
 
-- **Forward Deployed Engineering Milestone:** Completed the **Microsoft Certified Forward Deployed Engineering Program**, becoming one of the first **Microsoft Certified Forward Deployed Engineers** at **Wipro**—pairing Azure, **GH-300: GitHub Copilot**, &amp; Agentic AI / MCP engineering ([`msfde-uc004-healthcare-lab`](https://github.com/Shubhankart101/msfde-uc004-healthcare-lab) · [`msfde-uc007-fs-lab`](https://github.com/Shubhankart101/msfde-uc007-fs-lab)) with customer-facing implementation, Level 3 troubleshooting (`25%` faster resolution), and GenAI Ansible automation (`60%` less manual scripting).
-- **Enterprise Delivery Scope:** *U.S. Bank GenAI Ansible Generator (18m)* · *U.S. Bank Ansible Shared Roles (20m)* · *Aberdeen Standard Investments (24+ apps)* · *Microsoft VSO 24x7 Engineering Ops* · *Microsoft Certified FDE Reference Labs*.
-- **Industries:** BFSI (Banking, Financial Services & Insurance), Healthcare, and Technology.
+- **Forward Deployed Engineering Milestone:** Completed the **Microsoft Certified Forward Deployed Engineering Program**, becoming one of the first **Microsoft Certified Forward Deployed Engineers** at **Wipro**—combining Azure DevOps, **GitHub Copilot (GH-300)**, **Terraform**, **Ansible**, &amp; **Level 3** incident engineering (**35% faster deployments**, **25% faster L3 resolution**, **60% less manual scripting** via the US Bank GenAI Ansible Playbook Generator).
+- **Enterprise Projects:** *Ansible Playbook Generator | US Bank (18m)* · *Ansible Automation Team | US Bank (20m)* · *Novel Approaches for Data Transmission in Financial Institutions (24m)* · *ASI-CSP / Data Bridge / Data Lab FMC | Aberdeen Standard Investments (23m, 24+ apps)* · *Azure DevOps CI/CD Java &amp; Python (2m)* · *Jenkins &amp; Docker PHP CI/CD w/ Cobertura (1m)* · *MS VSO 24x7 Engineering Operations | Microsoft (10m)*.
+- **Education &amp; Internship:** **M.A | Political Science** *(IGNOU, Delhi 2025 · 61%)* · **B.Tech / B.E. | Electronics** *(UPES, Dehradun 2017)* · **GSM and Communication Intern — Airtel** *(3 Months · Vikaspuri MSC New Delhi &amp; UP East Lucknow)*.
 
 <p align="center">
   <img src="devops-methodology-loop.gif" width="680" alt="Animated DevOps methodology loop: plan, code, build, test, release, deploy, operate, improve" />

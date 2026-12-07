@@ -370,16 +370,14 @@ def build_header_flowables(styles: dict, metrics: dict) -> list:
         "<b>25% Lower</b> L3 MTTR &nbsp;&middot;&nbsp; "
         "<b>60% Less</b> Scripting"
     )
+    tagline = "Wipro First Cohort: Microsoft Certified Forward Deployed Engineer · GH-300: GitHub Copilot · Multi-Cloud &amp; Agentic AI"
     return [
         Paragraph("Shubhankar Thapliyal", styles["name"]),
         Paragraph(
             "TECHNICAL LEAD &nbsp;|&nbsp; MICROSOFT CERTIFIED FORWARD DEPLOYED ENGINEER &nbsp;|&nbsp; AZURE DEVOPS &amp; AGENTIC AI",
             styles["role"],
         ),
-        Paragraph(
-            "Wipro Pioneer Cohort: Microsoft Certified Forward Deployed Engineer · Microsoft Certified Trainer (5 Years) · GH-300: GitHub Copilot",
-            styles["tagline"],
-        ),
+        Paragraph(tagline, styles["tagline"]),
         Paragraph(f"{contact_line_1}<br/>{contact_line_2}", styles["contact"]),
         Paragraph(kpi_text, styles["kpi_strip"]),
     ]
@@ -394,19 +392,20 @@ def build_story(styles: dict) -> list:
     orig = int(metrics.get("source_repositories") or 42)
     story = build_header_flowables(styles, metrics)
 
-    # Page 1: Summary, Competencies, and Professional Experience
+    # Page 1: Profile Summary, Key Skills & Competencies, and Work Experience
     story.extend(
         section_block(
-            "PROFESSIONAL SUMMARY",
+            "PROFILE SUMMARY",
             [
                 Paragraph(
-                    "Technical Lead, Azure DevOps specialist, and <b>Microsoft Certified Forward Deployed Engineer</b> "
-                    "(graduate of the <b>Microsoft Certified Forward Deployed Engineering Program</b> — among <b>Wipro's pioneer cohort</b>) "
-                    f"with <b>{years}+ years of experience</b> architecting, automating, and operating multi-cloud infrastructure, Agentic AI platforms, "
-                    "and enterprise CI/CD systems across <b>Microsoft Azure</b> and <b>AWS</b>. Combines embedded customer-facing solution engineering "
-                    "with live-site SRE rigor across <b>Terraform, Ansible, Docker, Kubernetes (AKS), GitHub Actions, GitLab CI/CD, LangGraph, and MCP</b>—"
-                    "delivering <b>35% faster provisioning</b>, <b>25% faster L3 incident resolution</b>, and <b>60% lower manual scripting effort</b>, "
-                    f"backed by <b>5 years as a Microsoft Certified Trainer</b>, <b>{certs} verified credentials</b> (including <b>GH-300: GitHub Copilot</b>), and <b>{repos} public GitHub repos ({orig} original)</b>.",
+                    "Results-driven DevOps Engineer, Technical Lead, and <b>Microsoft Certified Forward Deployed Engineer</b> "
+                    "(completed the <b>Microsoft Certified Forward Deployed Engineering Program</b> — one of <b>Wipro's first cohort</b>) "
+                    f"with <b>{years}+ years of experience</b> designing, automating, and managing cloud-agnostic solutions across <b>Azure and AWS</b>. "
+                    "Adept at building resilient CI/CD pipelines using <b>Azure DevOps, GitHub, and GitLab</b>, implementing Infrastructure as Code (IaC) with "
+                    "<b>Terraform and Ansible</b>, and orchestrating containerized workloads via <b>Docker and Kubernetes</b>. Skilled in monitoring via "
+                    "<b>Azure Monitor, App Insights, and CloudWatch</b>, scripting in <b>Bash, PowerShell, and Python</b>, and delivering embedded "
+                    "<b>Agentic AI / LangGraph / MCP</b> engineering—cutting deployment times by <b>35%</b>, reducing Level 3 incident resolution time by <b>25%</b>, "
+                    f"backed by <b>{certs} verified credentials</b> (including <b>GH-300: GitHub Copilot</b>) and <b>{repos} public GitHub repos ({orig} original)</b>.",
                     styles["body"],
                 )
             ],
@@ -415,15 +414,15 @@ def build_story(styles: dict) -> list:
     )
 
     skills_rows = [
-        ("Cloud Platforms & Forward Deployed", "Microsoft Azure (AKS, App Services, Data Factory, Key Vault, Static Web Apps), AWS, Hybrid Cloud, Linux, Hyper-V, VMware, Customer Production Delivery"),
-        ("IaC & Configuration Management", "Terraform (Modular IaC, State & Drift Governance), Ansible (Enterprise Shared Roles & Playbooks), Helm, ARM Templates, AWS CloudFormation"),
-        ("CI/CD & AI-Assisted Engineering", "Azure DevOps (YAML & Classic Pipelines, Repos, Deployment Slots, Agent Pools), GitHub Actions, GitHub Copilot (GH-300), GitLab CI/CD, Jenkins, Cobertura"),
-        ("Containers, AI & Programming", "Docker, Kubernetes (AKS), Python (Django, FastAPI), LangGraph, GenAI / Agentic AI, Grounded RAG & CI Evals, MCP (FastMCP), C# (.NET 8/9), TypeScript, React, Node.js, PowerShell, Bash/Shell"),
-        ("Observability, SRE & Data Stores", "Azure Monitor, Application Insights, AWS CloudWatch, Grafana, Prometheus, Datadog, Azure Key Vault, ITIL Incident/Change Mgmt, L3 RCA, MS SQL Server, PostgreSQL, MySQL, MongoDB, Airflow"),
+        ("Cloud Platforms & Virtualization", "Microsoft Azure (App Services, Data Factory, AKS, Key Vault), AWS, Hybrid Cloud, Linux, Hyper-V, VMware"),
+        ("CI/CD & Source Control", "Azure DevOps (YAML & Classic Pipelines, Repos, Deployment Slots, Agent Pools), GitHub, GitLab CI/CD, Jenkins, Cobertura"),
+        ("IaC & Configuration Management", "Terraform (Modular IaC, State & Drift Governance), Ansible (Enterprise Shared Roles & Playbooks), Infrastructure Automation"),
+        ("Containers, Monitoring & Ops", "Docker, Kubernetes, Azure Monitor, App Insights, AWS CloudWatch, Grafana, Datadog, Load Balancing, ITIL Incident/Change Mgmt"),
+        ("Scripting, Databases & Agentic AI", "Bash, PowerShell, Python, Node.js, C# (.NET 8/9), LangGraph, MCP, GitHub Copilot (GH-300), MS SQL Server, MySQL, MongoDB, Apache Airflow"),
     ]
     story.extend(
         section_block(
-            "CORE TECHNICAL COMPETENCIES",
+            "KEY SKILLS & COMPETENCIES",
             [Paragraph(f"<b>{cat}:</b> {vals}", styles["skill_row"]) for cat, vals in skills_rows],
             styles,
         )
@@ -435,10 +434,11 @@ def build_story(styles: dict) -> list:
             "Wipro",
             "Aug 2025 – Present",
             [
-                "Completed the <b>Microsoft Certified Forward Deployed Engineering Program</b> to become one of <b>Wipro's pioneer Microsoft Certified Forward Deployed Engineers</b>, embedding with enterprise stakeholders to ship production Azure, IaC, and Agentic AI / MCP architectures.",
-                "Architected modular <b>Terraform</b> lifecycle governance and standardized enterprise <b>Ansible shared roles</b> across <b>Azure and AWS</b>, accelerating infrastructure provisioning by <b>35%</b> and eliminating configuration drift.",
-                "Led enhancement of an enterprise <b>GenAI-powered Ansible Playbook Generator</b> (Python, LangGraph, Node.js) integrated with <b>GitLab CI/CD</b> quality gates, reducing manual playbook authoring effort by <b>60%</b> and raising deployment accuracy by <b>45%</b>.",
-                "Engineered automated <b>GitLab CI/CD pipelines</b> for validation, compliance testing, and continuous delivery of hybrid cloud automation assets, while serving as <b>Level 3 escalation lead</b> and cutting complex incident MTTR by <b>25%</b>.",
+                "Completed the <b>Microsoft Certified Forward Deployed Engineering Program</b> to become one of <b>Wipro's first Microsoft Certified Forward Deployed Engineers</b>, delivering embedded customer Azure, IaC, and Agentic AI / MCP architectures.",
+                "Architected shared <b>Ansible roles</b> supporting multi-cloud environments (<b>AWS and Azure</b>), reducing configuration drift.",
+                "Leveraged <b>Terraform</b> for multi-cloud infrastructure provisioning, accelerating deployments by <b>35%</b>.",
+                "Automated multi-stage <b>GitLab CI/CD</b> pipelines for infrastructure validation and delivery, and enhanced an enterprise <b>GenAI-powered Ansible Generator</b> cutting manual scripting by <b>60%</b> and raising accuracy by <b>45%</b>.",
+                "Managed <b>Level 3 escalations</b>, performing deep root cause analysis and reducing incident resolution times by <b>25%</b>.",
             ],
             styles,
         ),
@@ -447,10 +447,12 @@ def build_story(styles: dict) -> list:
             "AAPC",
             "May 2021 – Aug 2025",
             [
-                "Designed and governed multi-stage <b>CI/CD pipelines</b> in <b>Azure DevOps and GitHub Actions</b>, significantly increasing release velocity and deployment reliability across healthcare production applications.",
-                "Automated multi-cloud infrastructure provisioning via <b>Terraform</b> and configuration management via <b>Ansible</b> across <b>Azure and AWS</b> for deterministic, repeatable environment builds.",
-                "Containerized enterprise workloads with <b>Docker</b> and orchestrated production <b>Kubernetes (AKS)</b> clusters with load balancing and high availability while hardening IAM, network topology, and cloud spend.",
-                "Authored <b>PowerShell and Bash</b> automation tooling and proactive observability/load-balancing strategies across <b>Linux</b>, databases, and virtualization platforms (Hyper-V, VMware) to streamline SDLC operations.",
+                "Implemented CI/CD workflows via <b>Azure DevOps and GitHub</b>, significantly increasing deployment frequency and software reliability.",
+                "Automated cloud provisioning and configuration management using <b>Terraform and Ansible</b> across <b>Azure and AWS</b>.",
+                "Containerized enterprise applications using <b>Docker</b> and managed orchestrated deployments using <b>Kubernetes</b>.",
+                "Developed automation tools in <b>Bash and PowerShell</b>, reducing manual operations.",
+                "Implemented proactive monitoring and load-balancing strategies across <b>Linux</b>, virtualization, and database infrastructure.",
+                "Collaborated with cross-functional engineering teams to optimize and standardize <b>SDLC automation</b>.",
             ],
             styles,
         ),
@@ -459,97 +461,108 @@ def build_story(styles: dict) -> list:
             "Mindtree Limited",
             "Apr 2018 – May 2021",
             [
-                "Executed <b>ITIL-aligned incident, change, and problem management</b> across enterprise <b>Azure and AWS</b> estates while upholding strict availability SLAs.",
-                "Delivered <b>24x7 Microsoft VSO / Azure DevOps Engineering Operations</b> and supported <b>Aberdeen Standard Investments (ASI)</b> platforms (<b>Data Bridge, Data Lab, FMC</b>), conducting health assessments across <b>24+ applications</b>.",
-                "Developed <b>Python and Shell</b> operational automation scripts and managed data integration workflows across <b>MS SQL Server, MySQL, and MongoDB</b>, partnering cross-functionally to resolve systemic bottlenecks.",
+                "Executed <b>ITIL-based incident, change, and service management</b> across <b>Azure and AWS</b> environments, maintaining high SLAs.",
+                "Delivered <b>Azure DevOps Engineering Operations</b>, supporting <b>ASI Azure projects</b> including <b>Data Bridge, Data Lab, and FMC</b>.",
+                "Created operational automation scripts using <b>Python and Shell</b> to reduce repetitive operational toil.",
+                "Managed data integration workflows and operational support across <b>MS SQL Server, MySQL, and MongoDB</b>.",
+                "Analyzed performance bottlenecks and coordinated cross-functional efforts to resolve complex system issues.",
             ],
             styles,
         ),
     ]
-    story.extend(section_block("PROFESSIONAL EXPERIENCE", experience_blocks, styles))
+    story.extend(section_block("WORK EXPERIENCE", experience_blocks, styles))
 
     # Intentional clean break to Page 2
     story.append(PageBreak())
 
-    # Page 2: Enterprise Projects, Open-Source Blueprints, Certifications, Enablement & Education
+    # Page 2: Projects (all 7 canonical + open-source), Certifications (17), Internship & Education
     project_blocks = [
         build_entry_block(
-            "Ansible Playbook Generator | U.S. Bank",
+            "Ansible Playbook Generator | US Bank",
             "GenAI & IaC",
             "18 Months",
             [
-                "Led architecture of an autonomous GenAI-powered Ansible Playbook Generator using <b>Python, LangGraph, Node.js, and Generative AI</b> integrated with <b>GitLab CI/CD</b> quality gates, dynamically resolving role dependencies, validations, and error handling.",
-                "Reduced manual scripting effort by <b>60%</b>, improved deployment accuracy by <b>45%</b>, and accelerated delivery cycles by <b>35%</b> through self-service enterprise templates and compliance-checked recommendations.",
+                "Led development and architectural enhancement of an AI-powered Ansible Playbook Generator using <b>Python, LangGraph, Node.js, and Generative AI</b> integrated with <b>GitLab CI/CD</b>—dynamically resolving dependencies, validations, and error handling.",
+                "Cut manual scripting effort by <b>60%</b>, improved deployment accuracy by <b>45%</b>, and accelerated delivery timelines by <b>35%</b> through intelligent automation and compliance-driven recommendations.",
             ],
             styles,
         ),
         build_entry_block(
-            "Enterprise Ansible Automation Standardization | U.S. Bank",
+            "Ansible Automation Team | US Bank",
             "Platform Engineering",
             "20 Months",
             [
-                "Directed enterprise standardization across multiple engineering teams by designing a centralized <b>Ansible shared-role repository</b> for provisioning, OS patching, configuration, and deployment integrated with <b>GitLab CI/CD</b>—cutting manual ops effort by <b>40%</b> and accelerating deployments by <b>35%</b>.",
+                "Designed and implemented a centralized <b>Ansible shared-role repository</b> standardized across engineering teams for provisioning, patching, configuration, and deployment with <b>GitLab CI/CD</b>, reducing manual effort by <b>40%</b> and speeding deployments by <b>35%</b>.",
             ],
             styles,
         ),
         build_entry_block(
-            "Novel Approaches for Data Transmission in Financial Institutions | Enterprise BFSI",
+            "Novel Approaches for Data Transmission in Financial Institutions",
             "Data & Cloud",
             "24 Months",
             [
-                "Designed a scalable cloud-native financial data transmission framework built with <b>Apache Airflow</b> and <b>Azure Data Factory</b>, automating secure ingestion, schema validation, dependency orchestration, scheduling, and end-to-end monitoring.",
+                "Designed a cloud-native financial data transmission framework built with <b>Apache Airflow</b> and <b>Azure Data Factory</b>, automating scheduling, validation, dependency management, and monitoring for scalable enterprise workflows.",
             ],
             styles,
         ),
         build_entry_block(
-            "ASI Central Services Platform (Data Bridge / Data Lab / FMC)",
+            "ASI-CSP Azure T&M / ASI Data Bridge T&M / Azure Data Lab Support FMC",
             "Aberdeen Standard Investments",
-            "23 Months · Azure",
+            "23 Months",
             [
-                "Delivered cloud operations for the Central Services Platform managing enterprise financial data pipelines, <b>Microsoft SQL Server</b> estates, and <b>Azure DevOps</b> processes; performed architecture health assessments across <b>24+ applications</b> to mitigate operational risk.",
+                "Delivered cloud operations for the Central Services Platform managing enterprise financial data systems across Azure services, <b>MS SQL Server</b>, and <b>Azure DevOps</b> processes.",
+                "Conducted application health assessments across <b>24+ applications</b>, ensuring infrastructure reliability and mitigating operational risk.",
             ],
             styles,
         ),
         build_entry_block(
-            "MS VSO 24x7 Engineering Operations",
+            "Implementing DevOps Pipelines on Azure DevOps for Java and Python Repositories",
+            "Azure DevOps",
+            "2 Months",
+            [
+                "Designed and built Classic Release and YAML CI/CD pipelines via <b>Azure Repos</b> deploying Java and Python apps to <b>Azure App Services</b>.",
+                "Managed deployment environments using <b>deployment slots</b>, Microsoft-hosted and self-hosted <b>agent pools</b>, and post-deployment telemetry.",
+            ],
+            styles,
+        ),
+        build_entry_block(
+            "CI/CD Automation for PHP Web Application Using Jenkins and Docker",
+            "Jenkins & Docker",
+            "1 Month",
+            [
+                "Integrated <b>Jenkins</b> with GitHub to automatically trigger builds upon code commits and validate PHP application health.",
+                "Implemented automated unit tests, code coverage tracking with <b>Cobertura</b>, and containerized deployments using <b>Docker</b>.",
+            ],
+            styles,
+        ),
+        build_entry_block(
+            "MS VSO Engineering Operations",
             "Microsoft",
-            "10 Months · SRE",
+            "10 Months",
             [
-                "Provided <b>24x7 live-site support</b> for <b>Azure DevOps Services (VSTS/VSO)</b>, leading critical incident bridge calls, Root Cause Analysis (RCA), problem management, post-incident reviews, and executive stakeholder communications.",
+                "Delivered <b>24x7 operational support</b> for Visual Studio Team Services / Azure DevOps (VSTS/VSO) and led critical incident bridge calls with Root Cause Analysis (RCA).",
+                "Contributed to problem management, post-incident reviews, runbook documentation, and stakeholder communications.",
             ],
             styles,
         ),
         build_entry_block(
-            "CI/CD Modernization: Azure DevOps (Java & Python) & Jenkins/Docker (PHP)",
-            "Release Ops",
-            "3 Months · CI/CD",
-            [
-                "Built <b>Azure Repos</b> Classic & YAML pipelines deploying Java and Python apps to <b>Azure App Services</b> with deployment slots and self-hosted agent pools; implemented automated <b>Jenkins + Docker</b> pipelines with unit tests and <b>Cobertura</b> coverage gates.",
-            ],
-            styles,
-        ),
-        build_entry_block(
-            f'Forward Deployed, Agentic AI &amp; Full-Stack Blueprints ({link_html("https://github.com/Shubhankart101", "github.com/Shubhankart101")})',
+            f'Selected Open-Source &amp; FDE Blueprints ({link_html("https://github.com/Shubhankart101", "github.com/Shubhankart101")})',
             "",
             "Open Source",
             [
-                f'{link_html("https://github.com/Shubhankart101/msfde-uc004-healthcare-lab", "msfde-uc004-healthcare-lab")} &amp; {link_html("https://github.com/Shubhankart101/msfde-uc007-fs-lab", "msfde-uc007-fs-lab")} (Microsoft FDE Healthcare &amp; Financial Services architectures); '
-                f'{link_html("https://github.com/Shubhankart101/production-rag-qa", "production-rag-qa")} &amp; {link_html("https://github.com/Shubhankart101/DiscoverAndUseLocalMCP", "DiscoverAndUseLocalMCP")} (LangGraph RAG evals &amp; stdio MCP host); '
-                f'{link_html("https://github.com/Shubhankart101/DevTrack", "DevTrack")} (Django + Terraform Azure), {link_html("https://github.com/Shubhankart101/SubLedger", "SubLedger")} (FastAPI), {link_html("https://github.com/Shubhankart101/WEB_API_L3", "WEB_API_L1–L3")} (.NET 8/9 Clean Arch, 23 xUnit tests), '
-                f'{link_html("https://github.com/Shubhankart101/India-s-Journey", "India-s-Journey")}, &amp; {link_html("https://github.com/Shubhankart101/Shubhankart101", "Shubhankart101")} (Azure Static Web Apps via Terraform).',
+                f'{link_html("https://github.com/Shubhankart101/msfde-uc004-healthcare-lab", "msfde-uc004-healthcare-lab")}, {link_html("https://github.com/Shubhankart101/msfde-uc007-fs-lab", "msfde-uc007-fs-lab")} (Microsoft FDE blueprints); '
+                f'{link_html("https://github.com/Shubhankart101/production-rag-qa", "production-rag-qa")}, {link_html("https://github.com/Shubhankart101/DiscoverAndUseLocalMCP", "DiscoverAndUseLocalMCP")} (LangGraph RAG &amp; MCP); '
+                f'{link_html("https://github.com/Shubhankart101/DevTrack", "DevTrack")}, {link_html("https://github.com/Shubhankart101/SubLedger", "SubLedger")}, {link_html("https://github.com/Shubhankart101/WEB_API_L3", "WEB_API_L1–L3")}, {link_html("https://github.com/Shubhankart101/India-s-Journey", "India-s-Journey")}, &amp; {link_html("https://github.com/Shubhankart101/Shubhankart101", "Shubhankart101")}.',
             ],
             styles,
         ),
     ]
-    story.extend(section_block("KEY ENTERPRISE & FORWARD DEPLOYED PROJECTS", project_blocks, styles))
+    story.extend(section_block("PROJECTS", project_blocks, styles))
 
     cert_bullets = [
         bullet_paragraph(
-            "<b>Forward Deployed Program (Wipro Pioneer Cohort):</b> <b>Microsoft Certified Forward Deployed Engineer</b> — Completed the Microsoft Certified Forward Deployed Engineering Program (among Wipro's pioneer cohort).",
-            styles,
-        ),
-        bullet_paragraph(
-            "<b>AI &amp; IaC Specialist:</b> <b>Microsoft Certified: GitHub Copilot (GH-300)</b> <i>(Valid Aug 2028)</i> · <b>HashiCorp Certified: Terraform Associate (003)</b> <i>(Valid 2028)</i>.",
+            "<b>Forward Deployed &amp; Specialist (2028):</b> <b>Microsoft Certified Forward Deployed Engineer</b> (Wipro First Cohort · Microsoft Certified FDE Program) · "
+            "<b>Microsoft Certified: GitHub Copilot (GH-300)</b> (Aug 2028) · <b>HashiCorp Certified: Terraform Associate (003)</b> (2028).",
             styles,
         ),
         bullet_paragraph(
@@ -557,50 +570,35 @@ def build_story(styles: dict) -> list:
             styles,
         ),
         bullet_paragraph(
-            "<b>Microsoft Role-Based Associate (Valid 2028):</b> Azure Administrator Associate · Azure AI Apps and Agents Developer Associate · Machine Learning Operations (MLOps) Engineer Associate.",
+            "<b>Microsoft Role-Based Associate (2028):</b> Azure Administrator Associate · Azure AI Apps and Agents Developer Associate · Machine Learning Operations Engineer Associate.",
             styles,
         ),
         bullet_paragraph(
-            "<b>Microsoft Certified Fundamentals (5) &amp; Core Foundational (3):</b> Azure Fundamentals (AZ-900) · Azure Data Fundamentals (DP-900) · Azure AI Fundamentals (AI-900) · Power Platform Fundamentals (PL-900) · Security, Compliance, and Identity Fundamentals (SC-900) · Python For Everybody · GSM and Telecommunications · GSM and Communications.",
+            "<b>Microsoft Fundamentals &amp; Core Foundational (8):</b> Azure Fundamentals · Azure Data Fundamentals · Azure AI Fundamentals · Power Platform Fundamentals · "
+            "Security, Compliance, and Identity Fundamentals · Python For Everybody · GSM and Telecommunications · GSM and Communications.",
             styles,
         ),
     ]
-    story.extend(section_block(f"CERTIFICATIONS & CREDENTIALS ({certs} VERIFIED)", cert_bullets, styles))
-
-    enablement_bullets = [
-        bullet_paragraph(
-            "<b>Microsoft Certified Trainer (5 Years):</b> Designed and delivered enterprise workshops and production outage simulation labs across Azure, Azure DevOps, Terraform, Ansible, Kubernetes/Docker, scripting, and RCA across <b>BFSI</b>, <b>Healthcare</b>, and <b>Technology</b>.",
-            styles,
-        ),
-        bullet_paragraph(
-            "<b>7 Open-Source Interview &amp; Tiered Lab Curricula (150-Question Banks):</b> Authored beginner-to-advanced labs across Terraform, Ansible, Kubernetes/Docker, GitLab CI/CD, Python, PowerShell, and Shell/Bash.",
-            styles,
-        ),
-    ]
-    story.extend(section_block("TECHNICAL ENABLEMENT & OPEN-SOURCE LEADERSHIP", enablement_bullets, styles))
+    story.extend(section_block(f"CERTIFICATIONS ({certs} VERIFIED)", cert_bullets, styles))
 
     education_lines = [
         Paragraph(
-            "<b>M.A. | Political Science</b> — Indira Gandhi National Open University (IGNOU), Delhi <i>(2025 · 61%)</i> &nbsp;|&nbsp; "
-            "<b>B.Tech / B.E. | Electronics</b> — UPES, Dehradun <i>(2017 · Pass)</i>",
+            "<b>Internship — GSM and Communication, Airtel</b> <i>(3 Months · Airtel MSC Vikaspuri, New Delhi &amp; UP East, Lucknow)</i>: "
+            "Monitored 3G UMTS FDD KPIs (Throughput, BBH, NBH, Ec/Io Ratio, RSCP, RSSI) and analyzed data-mining classifiers on an IDS dataset.",
             styles["meta_line"],
         ),
         Paragraph(
-            "<b>Internship — GSM and Communication, Airtel</b> <i>(3 Months · Vikaspuri MSC, New Delhi &amp; UP East, Lucknow)</i>: "
-            "Monitored 3G UMTS FDD radio KPIs (Throughput, BBH, NBH, Ec/Io Ratio, RSCP, RSSI) and evaluated data-mining classifiers on an Intrusion Detection System (IDS) dataset.",
+            "<b>M.A | Political Science</b> — Indira Gandhi National Open University (IGNOU), Delhi <i>(2025 · Marks - 61%)</i> &nbsp;|&nbsp; "
+            "<b>B.Tech / B.E. | Electronics</b> — University of Petroleum and Energy Studies (UPES), Dehradun <i>(2017 · Pass)</i>",
             styles["meta_line"],
         ),
         Paragraph(
-            "<b>CBSE XII &amp; X (English):</b> 82% (2013, 2011) &nbsp;|&nbsp; "
-            "<b>Languages:</b> English, Hindi &nbsp;|&nbsp; <b>Interests:</b> Technical Blogging, Horology, Motorcycle Restoration",
-            styles["meta_line"],
-        ),
-        Paragraph(
-            "<b>Core Focus:</b> Microsoft Certified Forward Deployed Engineer · Technical Lead (Azure DevOps, Multi-Cloud IaC &amp; Agentic AI / MCP)",
+            "<b>12th (CBSE, English):</b> 82% (2013) &nbsp;|&nbsp; <b>10th (CBSE, English):</b> 82% (2011) &nbsp;|&nbsp; "
+            "<b>Languages:</b> English, Hindi &nbsp;|&nbsp; <b>Hobbies:</b> Reading Technical Books, Horology, Motorcycle Restoration",
             styles["meta_line"],
         ),
     ]
-    story.extend(section_block("EDUCATION, INTERNSHIP & ADDITIONAL INFORMATION", education_lines, styles))
+    story.extend(section_block("INTERNSHIP, EDUCATION & ADDITIONAL INFORMATION", education_lines, styles))
 
     return story
 

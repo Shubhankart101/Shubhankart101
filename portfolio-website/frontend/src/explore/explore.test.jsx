@@ -622,4 +622,21 @@ describe('System 7 desktop', () => {
     await user.click(screen.getByRole('button', { name: /All \(2\)/i }))
     expect(screen.getByRole('link', { name: 'spring-petclinic' })).toBeInTheDocument()
   })
+
+  it('displays canonical resume experience, education, internship, and hobbies in System 7 without trainer drift', async () => {
+    const user = userEvent.setup()
+    render(<System7 projects={projects} profile={profile} resumeUrl="/RESUME.pdf" onOpenProject={vi.fn()} />)
+
+    await user.dblClick(screen.getByRole('button', { name: 'About Me' }))
+    const aboutWin = screen.getByRole('region', { name: 'About Me' })
+    expect(aboutWin).toHaveTextContent(/Languages: English, Hindi/i)
+    expect(aboutWin).toHaveTextContent(/Reading Technical Books, Horology, Motorcycle Restoration/i)
+    expect(aboutWin).not.toHaveTextContent(/Microsoft Certified Trainer/i)
+
+    await user.dblClick(screen.getByRole('button', { name: 'Career' }))
+    await user.dblClick(screen.getByRole('button', { name: /2017 IGNOU/i }))
+    const eduDetail = screen.getByRole('region', { name: /2017 · IGNOU/i })
+    expect(eduDetail).toHaveTextContent(/GSM and Communication Internship/i)
+    expect(eduDetail).toHaveTextContent(/UPES Dehradun/i)
+  })
 })

@@ -135,8 +135,8 @@ export default function CredentialsAndLab({ profile = {}, onSelectSkill, onOpenP
           </div>
           <div className="cert-banner" aria-label="Forward Deployed Engineering and GH-300 summary">
             <div>
-              <strong>Wipro Pioneer Cohort · Microsoft Certified FDE · 5-Yr MCT</strong>
-              <span>{credsCount} Verified Credentials · Valid Through 2028 · Healthcare &amp; FS Reference Blueprints</span>
+              <strong>Wipro First Cohort · Microsoft Certified Forward Deployed Engineer</strong>
+              <span>{credsCount} Verified Credentials · GitHub Copilot (GH-300) · Expert &amp; Associate Valid Through 2028</span>
             </div>
             {onOpenProject && (
               <div className="cert-banner-actions">

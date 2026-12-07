@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { apiBaseUrl, createContact, getContributions, getGithubRepos, getPlatformStatus, getProfile, getProject, getProjects, hasConfiguredApi, hasContactEndpoint, loadStaticGithubRepos, loadStaticProfile } from './api.js'
-import { about, buildCaseStudy, career, enterpriseCaseStudies } from './data/portfolioContent.js'
+import { about, buildCaseStudy, career, education, enterpriseCaseStudies, internship } from './data/portfolioContent.js'
 import { DESK_ATMOSPHERE_PRESETS, parsePortfolioDeepLink, ROLE_SPOTLIGHTS } from './data/deepLinks.js'
 import { ArchitectureMap } from './components/ArchitectureMap.jsx'
 import { GuestbookSection } from './components/GuestbookSection.jsx'
@@ -771,6 +771,17 @@ export default function Portfolio() {
               <div className="contact-copy-row">
                 <a className="text-link" href={profile.linkedin} target="_blank" rel="noreferrer">Connect on LinkedIn <ArrowUpRight size={16} /></a>
                 <button className="workbench-pill" type="button" onClick={() => setResumeOpen(true)}>Preview CV</button>
+              </div>
+              <div className="mac-window" data-title="credentials-and-education.txt" style={{ padding: '0.85rem 1rem', marginTop: '1rem', fontSize: '0.88rem', lineHeight: 1.5 }}>
+                <p style={{ margin: '0 0 0.45rem' }}>
+                  <strong>Internship:</strong> {internship.title} ({internship.duration}) — {internship.location}. {internship.summary}
+                </p>
+                <p style={{ margin: '0 0 0.45rem' }}>
+                  <strong>Education:</strong> {education.map((edu) => `${edu.degree}, ${edu.school} (${edu.year} · ${edu.score})`).join(' · ')}
+                </p>
+                <p style={{ margin: 0 }}>
+                  <strong>Languages:</strong> {about.languages.join(', ')} &nbsp;·&nbsp; <strong>Hobbies:</strong> {about.hobbies.join(', ')}
+                </p>
               </div>
             </div>
             <ol className="career-list mac-window" data-title="experience.log" aria-label="Experience, newest first">

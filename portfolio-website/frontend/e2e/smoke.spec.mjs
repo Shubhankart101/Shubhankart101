@@ -51,11 +51,17 @@ test.describe('portfolio browser smoke tests', () => {
 
     await page.getByRole('button', { name: /rag & mcp systems/i }).click()
 
-    // Interactive CV modal switches lenses cleanly in Legacy view.
+    // Interactive CV modal switches lenses cleanly in Legacy view and mirrors canonical resume sections.
+    await expect(page.getByText(/GSM and Communication - Airtel/i).first()).toBeVisible()
+    await expect(page.getByText(/Reading Technical Books, Horology, Motorcycle Restoration/i).first()).toBeVisible()
     await page.getByRole('button', { name: /interactive cv/i }).click()
     const cvDialog = page.getByRole('dialog')
     await expect(cvDialog).toBeVisible()
     await cvDialog.getByRole('button', { name: /microsoft fde/i }).click()
+    await expect(cvDialog.getByRole('status')).toContainText(/Wipro First Cohort/i)
+    await cvDialog.getByRole('button', { name: /full profile/i }).click()
+    await cvDialog.getByRole('tab', { name: /case studies \(7\)/i }).click()
+    await expect(cvDialog.getByText(/Ansible Playbook Generator \| US Bank/i)).toBeVisible()
     await cvDialog.getByRole('tab', { name: /credentials \(17\)/i }).click()
     await expect(cvDialog.getByText(/GitHub Copilot \(GH-300\)/i)).toBeVisible()
     await cvDialog.getByRole('button', { name: 'Close resume preview' }).click()

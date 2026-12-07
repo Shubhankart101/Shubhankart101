@@ -3,7 +3,7 @@ export const ROLE_SPOTLIGHTS = {
     id: 'fde',
     label: 'Forward Deployment Engineer',
     headline: 'Tailored Spotlight: Forward Deployment Engineering',
-    pitch: 'Wipro pioneer Microsoft Certified FDE · 17 credentials · Healthcare & FS Azure reference labs, L3 incident ownership, Agentic RAG evals & MCP delivery.',
+    pitch: 'Wipro First Cohort Microsoft Certified FDE · 17 credentials · Cloud-agnostic Azure/AWS IaC, L3 incident ownership, Agentic RAG evals & MCP delivery.',
     searchQuery: 'RAG',
     archPillar: 'langgraph-agents',
   },

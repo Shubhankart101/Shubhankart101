@@ -202,7 +202,14 @@ export default function System7({
     if (win.id.startsWith('career:')) {
       const item = career.find((entry) => entry.year === win.id.split(':')[1])
       if (!item) return null
-      return <div className="s7-doc"><strong>{item.role}</strong><p className="s7-muted">{item.org} · {item.year}</p><p>{item.detail}</p></div>
+      return (
+        <div className="s7-doc">
+          <strong>{item.role}</strong>
+          <p className="s7-muted">{item.org} · {item.period || item.year}</p>
+          <p>{item.detail}</p>
+          {item.metrics?.length > 0 && <p className="s7-muted">Highlights: {item.metrics.join(' · ')}</p>}
+        </div>
+      )
     }
     if (kind === 'about') {
       const linkedinUrl = profile?.linkedin || 'https://www.linkedin.com/in/shubhankarthapliyal/'
@@ -210,7 +217,7 @@ export default function System7({
       const years = Number(profile?.years_experience) || 8
       const repos = Number(profile?.public_repositories) || 55
       const certs = Number(profile?.credentials_count) || 17
-      const contribs = Number(profile?.contributions_last_year) || 460
+      const contribs = Number(profile?.contributions_last_year) || 461
       return (
         <div className="s7-about">
           <img src={`${import.meta.env.BASE_URL}profile-image.jpg`} alt="" />
@@ -219,6 +226,7 @@ export default function System7({
             <p className="s7-muted">{about.role} · {years}+ yrs</p>
             <p>{about.bio}</p>
             <p className="s7-muted">{repos} public repos · {contribs}+ contribs/yr · {certs} verified credentials</p>
+            <p className="s7-muted">Languages: {about.languages.join(', ')} · Hobbies: {about.hobbies.join(', ')}</p>
             <p><a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn ↗</a> · <a href={githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a></p>
           </div>
         </div>
@@ -228,7 +236,7 @@ export default function System7({
       return (
         <div className="s7-grid">
           {career.map((item) => (
-            <IconButton key={item.year} id={`career:${item.year}`} label={`${item.year} ${item.org}`} kind="folder" selected={selected === `career:${item.year}`} onSelect={setSelected} onOpen={(id) => openWindow(id, { title: `${item.year} · ${item.org}`, w: 300, h: 150 })} />
+            <IconButton key={item.year} id={`career:${item.year}`} label={`${item.year} ${item.org}`} kind="folder" selected={selected === `career:${item.year}`} onSelect={setSelected} onOpen={(id) => openWindow(id, { title: `${item.year} · ${item.org}`, w: 360, h: 205 })} />
           ))}
         </div>
       )

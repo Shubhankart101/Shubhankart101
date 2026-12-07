@@ -4,34 +4,44 @@ import {
   about,
   career,
   certifications,
+  education,
   enterpriseCaseStudies,
+  internship,
   skillChips,
 } from '../data/portfolioContent.js'
 
 const LENSES = [
-  { id: 'all', label: 'Full Profile', blurb: 'Complete Azure DevOps, Technical Lead & Forward Deployed Engineering record.' },
-  { id: 'fde', label: 'Microsoft FDE', blurb: 'Wipro Pioneer Cohort · Customer-facing Azure Cloud + Agentic AI architectures (Healthcare & BFSI).' },
-  { id: 'devops', label: 'Azure & IaC Lead', blurb: '35% faster Terraform/Ansible provisioning, 24+ app audits, 24x7 MS VSO & U.S. Bank delivery.' },
-  { id: 'ai', label: 'Agentic AI & MCP', blurb: 'LangGraph bounded supervisors, CI groundedness eval gates, and local FastMCP tooling.' },
+  { id: 'all', label: 'Full Profile', blurb: 'Technical Lead & Microsoft Certified FDE · 8+ yrs across Azure, AWS, CI/CD, Terraform & Ansible.' },
+  { id: 'fde', label: 'Microsoft FDE', blurb: 'Wipro First Cohort (Microsoft Certified FDE Program) · Cloud-agnostic Azure/AWS & AI solutions.' },
+  { id: 'devops', label: 'Azure & IaC Lead', blurb: '35% faster Terraform deploys, 24+ ASI app assessments, 24x7 MS VSO & US Bank delivery.' },
+  { id: 'ai', label: 'GenAI & Automation', blurb: 'US Bank GenAI Ansible Playbook Generator (Python, LangGraph, Node.js, GitLab CI/CD).' },
 ]
 
 function buildAtsPlainText(lensId, metrics) {
   const lens = LENSES.find((item) => item.id === lensId) || LENSES[0]
   return [
     `${about.name.toUpperCase()} — ${about.role}`,
-    `${about.location} | ${about.email} | ${about.linkedin} | ${about.github}`,
+    `${about.location} | ${about.phone} | ${about.email} | ${about.linkedin} | ${about.github}`,
     `FOCUS (${lens.label}): ${lens.blurb}`,
     '',
-    'IMPACT HIGHLIGHTS:',
-    `- ${metrics.years}+ years across Cloud/IaC (35% faster provisioning), L3 Incident Resolution (25% faster MTTR), and GenAI Ansible automation (60% less scripting).`,
+    'PROFILE SUMMARY & IMPACT:',
+    `- ${metrics.years}+ years across Azure & AWS (35% faster deployments, 25% faster L3 resolution, 60% less scripting in US Bank GenAI Generator).`,
     `- ${metrics.repos} public GitHub repositories (${metrics.orig} original) and ${metrics.contribs}+ contributions/yr.`,
-    `- Completed Microsoft Certified Forward Deployed Engineering Program (Wipro Pioneer Cohort) & GitHub Copilot (GH-300) · ${metrics.certs} verified credentials.`,
+    `- Completed Microsoft Certified Forward Deployed Engineering Program (Wipro) & GitHub Copilot (GH-300) · ${metrics.certs} verified credentials.`,
     '',
-    'EXPERIENCE:',
+    'WORK EXPERIENCE:',
     ...career.map((item) => `- ${item.period || item.year} | ${item.role} @ ${item.org}: ${item.detail}`),
     '',
-    `KEY CERTIFICATIONS (${metrics.certs} VERIFIED):`,
+    'PROJECTS (7 CANONICAL):',
+    ...enterpriseCaseStudies.map((cs) => `- ${cs.title} (${cs.duration}): ${cs.summary}`),
+    '',
+    `CERTIFICATIONS (${metrics.certs} VERIFIED):`,
     ...certifications.map((cert) => `- ${cert.name} (${cert.valid})`),
+    '',
+    'INTERNSHIP & EDUCATION:',
+    `- ${internship.title} (${internship.duration}): ${internship.summary}`,
+    ...education.map((e) => `- ${e.degree} — ${e.school} (${e.year} · ${e.score})`),
+    `- Languages: ${about.languages.join(', ')} | Hobbies: ${about.hobbies.join(', ')}`,
   ].join('\n')
 }
 
@@ -70,9 +80,9 @@ export default function InteractiveResume({
   const filteredCases = lens === 'all'
     ? enterpriseCaseStudies
     : enterpriseCaseStudies.filter((cs) => {
-      if (lens === 'fde') return cs.id === 'msfde-labs' || cs.id === 'usbank-gen' || cs.id === 'msvso'
-      if (lens === 'devops') return cs.id !== 'msfde-labs' || cs.id === 'usbank-roles' || cs.id === 'aberdeen'
-      return cs.id === 'msfde-labs' || cs.id === 'usbank-gen'
+      if (lens === 'fde') return cs.id === 'usbank-gen' || cs.id === 'msvso' || cs.id === 'aberdeen' || cs.id === 'azdo-java-py'
+      if (lens === 'devops') return cs.id !== 'bfsi-data'
+      return cs.id === 'usbank-gen' || cs.id === 'bfsi-data' || cs.id === 'azdo-java-py'
     })
 
   const filteredCerts = lens === 'ai'
@@ -136,14 +146,16 @@ export default function InteractiveResume({
             <div><dt>Deploys</dt><dd>+35% · -60% AI</dd></div>
           </div>
           <div>
-            <h3>Core Delivery Pillars</h3>
+            <h3>Profile Summary &amp; Education</h3>
             <ul>
-              <li><strong>Forward Deployed Engineering:</strong> {about.bio}</li>
-              <li><strong>Key Blueprints:</strong> Microsoft FDE Healthcare &amp; Financial Services Labs, U.S. Bank GenAI Ansible Generator, Aberdeen 24+ App Health Audits, Microsoft VSO 24x7 Ops.</li>
+              <li><strong>Summary:</strong> {about.bio}</li>
+              <li><strong>Internship:</strong> {internship.title} ({internship.duration}) — {internship.summary}</li>
+              <li><strong>Education:</strong> {education.map((e) => `${e.degree} (${e.school}, ${e.year} · ${e.score})`).join(' · ')}</li>
+              <li><strong>Languages &amp; Hobbies:</strong> {about.languages.join(', ')} · {about.hobbies.join(', ')}</li>
             </ul>
           </div>
           <div>
-            <h3>Primary Technical Stack</h3>
+            <h3>Key Skills</h3>
             <div className={compact ? 's7-chips' : 'arch-chips'}>
               {skillChips.map((chip) => <span key={chip} className={compact ? '' : 'arch-chip'}>{chip}</span>)}
             </div>

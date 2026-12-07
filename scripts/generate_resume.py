@@ -59,7 +59,8 @@ def load_resume_metrics() -> dict:
 
 
 INK = colors.HexColor("#0F172A")
-ACCENT = colors.HexColor("#0369A1")
+ACCENT = colors.HexColor("#1F3A6E")
+SOFT_RULE = colors.HexColor("#C5D0E3")
 BODY = colors.HexColor("#1E293B")
 MUTED = colors.HexColor("#475569")
 RULE = colors.HexColor("#94A3B8")
@@ -148,11 +149,11 @@ def build_styles(fonts: dict[str, str]) -> dict[str, ParagraphStyle]:
         return ParagraphStyle(name, parent=base["Normal"], alignment=TA_LEFT, **kwargs)
 
     return {
-        "name": style("Name", fontName=bold, fontSize=22, leading=28, textColor=INK, spaceAfter=3),
+        "name": style("Name", fontName=bold, fontSize=24, leading=30, textColor=ACCENT, spaceAfter=4),
         "headline": style("Headline", fontName=bold, fontSize=10.2, leading=13, textColor=ACCENT, spaceAfter=1),
         "tagline": style("Tagline", fontName=ital, fontSize=8.8, leading=11.6, textColor=MUTED, spaceAfter=2),
         "contact": style("Contact", fontName=reg, fontSize=8.8, leading=12, textColor=BODY),
-        "section": style("Section", fontName=bold, fontSize=10.6, leading=13, textColor=INK, spaceBefore=4.5, spaceAfter=0),
+        "section": style("Section", fontName=bold, fontSize=10.6, leading=13, textColor=ACCENT, spaceBefore=4.5, spaceAfter=0),
         "body": style("Body", fontName=reg, fontSize=8.8, leading=11.8),
         "skill": style("Skill", fontName=reg, fontSize=8.7, leading=11.6, spaceAfter=1.8),
         "entry": style("Entry", fontName=bold, fontSize=9.6, leading=12.6, textColor=INK, spaceBefore=5.0, spaceAfter=1.2),
@@ -172,7 +173,7 @@ def section_block(title: str, flowables: list, styles: dict) -> list:
     """Standard heading plus a hairline rule, kept together with the first content block."""
     header = [
         Paragraph(title, styles["section"]),
-        HRFlowable(width="100%", thickness=0.9, color=RULE, spaceBefore=1.5, spaceAfter=3.5),
+        HRFlowable(width="100%", thickness=0.9, color=ACCENT, spaceBefore=1.5, spaceAfter=3.5),
     ]
     if not flowables:
         return header
@@ -267,7 +268,7 @@ class ResumeDocTemplate(BaseDocTemplate):
         self.page_fill_ratios.append(round(used, 4))
 
 
-def link_html(url: str, label: str, hex_color: str = "#0369A1") -> str:
+def link_html(url: str, label: str, hex_color: str = "#1F3A6E") -> str:
     return f'<a href="{url}" color="{hex_color}">{label}</a>'
 
 
@@ -301,6 +302,7 @@ def build_header(styles: dict, metrics: dict) -> list:
         ),
         Paragraph(contact_1, styles["contact"]),
         Paragraph(contact_2, styles["contact"]),
+        HRFlowable(width="100%", thickness=0.6, color=SOFT_RULE, spaceBefore=3, spaceAfter=2),
     ]
 
 

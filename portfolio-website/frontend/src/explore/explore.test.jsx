@@ -536,6 +536,11 @@ describe('System 7 desktop', () => {
     // Mainframe & Calendar focus spots work cleanly.
     expect(focusReducer(['desk'], { type: 'focus', id: 'mainframe' })).toEqual(['desk', 'mainframe'])
     expect(focusReducer(['desk'], { type: 'focus', id: 'calendar' })).toEqual(['desk', 'calendar'])
+    expect(focusReducer(['desk'], { type: 'focus', id: 'wallclock' })).toEqual(['desk', 'wallclock'])
+    expect(isPropInteractive('explore', 'wallclock', { child: false })).toBe(false)
+    expect(isPropInteractive('explore', 'calendar', { child: false })).toBe(false)
+    expect(SPOTS.wallclock.target[1]).toBeGreaterThan(1.0)
+    expect(SPOTS.wallclock.position[1]).toBeGreaterThan(1.0)
 
     // Interactive 80s/90s office audio mixer presets & layers update cleanly.
     sound.unlock()

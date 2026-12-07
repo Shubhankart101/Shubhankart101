@@ -1372,7 +1372,7 @@ function WallIstClockAndCalendar() {
       bubbleAt={[0, 0.24, 0.05]}
       onSelect={() => {
         sound.blip(880)
-        desk.focus('calendar')
+        desk.focus('wallclock')
       }}
     >
       {/* Brushed brass station analog clock mounted eye-level above Macintosh */}

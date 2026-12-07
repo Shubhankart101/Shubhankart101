@@ -10,7 +10,8 @@ export const SPOTS = {
   radio: { label: 'Radio', parent: 'desk', position: [-0.98, 0.5, 0.04], target: [-0.98, 0.455, -0.39] },
   shelf: { label: 'The shelf', parent: 'desk', position: [1.0, 0.9, 0.72], target: [1.4, 0.72, -0.44] },
   mainframe: { label: 'The Mainframe', parent: 'desk', position: [-1.02, 0.5, 0.36], target: [-1.66, 0.31, -0.34] },
-  calendar: { label: 'Calendar & IST Clock', parent: 'desk', position: [-0.32, 0.76, 0.55], target: [-0.36, 0.55, -0.42] },
+  calendar: { label: 'Desk Watch & Calendar', parent: 'desk', position: [-0.36, 0.24, 0.62], target: [-0.485, 0.078, 0.19] },
+  wallclock: { label: 'Wall Watch & Calendar', parent: 'desk', position: [-0.348, 1.055, -0.12], target: [-0.348, 1.045, -0.804] },
 }
 
 // Site mode: the camera follows the section being read.
@@ -35,13 +36,13 @@ export function computeCameraFraming(spotId, aspect) {
   const safeAspect = Math.max(0.25, Number(aspect) || 1)
   const fov = safeAspect < 0.95 ? Math.min(56, 40 + (0.95 - safeAspect) * 32) : 40
   const maxPull = spotId === 'mac' ? 1.75 : spotId === 'desk' ? 1.55 : 1.7
-  const ratio = spotId === 'mac' ? 0.82 : spotId === 'desk' ? 0.98 : 1.02
+  const ratio = spotId === 'mac' ? 0.82 : spotId === 'desk' ? 0.98 : (spotId === 'wallclock' || spotId === 'calendar') ? 0.88 : 1.02
   const pullBack = Math.min(maxPull, Math.max(1, ratio / safeAspect))
   return { fov, pullBack }
 }
 
 export const PROP_HIT_SCALE = 1.25
-export const CONTAINER_SPOTS = ['mac', 'rack', 'games', 'crt', 'shelf', 'radio', 'rolodex', 'mainframe']
+export const CONTAINER_SPOTS = ['mac', 'rack', 'games', 'crt', 'shelf', 'radio', 'rolodex', 'mainframe', 'calendar', 'wallclock']
 
 export function isPropInteractive(mode, top, { enabled = true, child = false } = {}) {
   return mode === 'explore' && Boolean(enabled) && (Boolean(child) || !CONTAINER_SPOTS.includes(top))

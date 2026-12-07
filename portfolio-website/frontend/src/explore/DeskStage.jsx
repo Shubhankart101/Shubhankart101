@@ -28,7 +28,7 @@ const KEYBOARD_SPOTS = {
   6: 'radio',
   7: 'shelf',
   8: 'mainframe',
-  9: 'calendar',
+  9: 'wallclock',
 }
 
 // Everything on the old page has a home on the desk; the index makes each one discoverable.
@@ -43,7 +43,8 @@ const INDEX = [
   { label: 'Credentials', hint: 'Shelf binders', app: 'credentials' },
   { label: 'Music', hint: 'Radio on the TV', spot: 'radio' },
   { label: 'Contact', hint: 'Rolodex', spot: 'rolodex' },
-  { label: 'Calendar & IST', hint: 'Desk & Wall IST Clock', spot: 'calendar' },
+  { label: 'Wall Watch & IST', hint: 'Station dial & calendar', spot: 'wallclock' },
+  { label: 'Calendar & IST', hint: 'Desk flip cal & watch', spot: 'calendar' },
   { label: 'Write to me', hint: 'Black IP phone (right)', app: 'mail' },
   { label: 'Games', hint: 'Console', spot: 'games' },
   { label: 'Terminal', hint: 'Mac', app: 'terminal' },
@@ -60,6 +61,7 @@ const CAPTIONS = {
   radio: 'Tuned in to my Spotify rotation',
   mainframe: 'ES-1840 Mainframe · simulate live-site outages',
   calendar: 'Today in IST (Asia/Kolkata) · auto-flips at 00:00 IST',
+  wallclock: 'Station dial watch, digital IST readout & wall calendar',
 }
 
 const HINTS = {
@@ -72,7 +74,8 @@ const HINTS = {
   shelf: 'The rocket wiggles, the planet jumps, the robot is a doorway',
   radio: 'Press ▶ on the radio to listen · ◀◀ ▶▶ change station · it keeps playing while you explore',
   mainframe: 'Click the front CRT screen to open the 10-scenario simulator or inject an outage below',
-  calendar: 'Live Indian Standard Time (+05:30) desk flip calendar, station dial clock, and digital readout',
+  calendar: 'Live Indian Standard Time (+05:30) desk flip calendar, brass analog watch, and digital strip',
+  wallclock: 'Live IST ticking station watch, digital readout, and wall calendar (press Esc to step back)',
 }
 
 function readInitialEnv() {

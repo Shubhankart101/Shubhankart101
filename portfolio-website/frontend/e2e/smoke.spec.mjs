@@ -119,8 +119,16 @@ test.describe('portfolio browser smoke tests', () => {
     await expect(deskIndexHead).toHaveAttribute('aria-expanded', 'true')
     await expect(page.locator('.hud-index ul')).toBeVisible()
     await expect(page.locator('.hud-index')).toContainText('Calendar & IST')
+    await expect(page.locator('.hud-index')).toContainText('Wall Watch & IST')
     await expect(page.locator('.hud-index')).toContainText('Black IP phone (right)')
-    await deskIndexHead.click()
+    await page.getByRole('button', { name: /wall watch & ist/i }).click()
+    await expect(page.locator('.hud-caption')).toContainText('Station dial watch')
+    await expect(page.getByRole('button', { name: /^Back/ })).toBeEnabled()
+    await page.getByRole('button', { name: /^Back/ }).click()
+    await expect(page.getByRole('button', { name: /^Back/ })).toBeDisabled()
+    if (await deskIndexHead.getAttribute('aria-expanded') === 'true') {
+      await deskIndexHead.click()
+    }
     await expect(deskIndexHead).toHaveAttribute('aria-expanded', 'false')
 
     await expect(page.getByRole('button', { name: /lamp on/i })).toBeVisible()

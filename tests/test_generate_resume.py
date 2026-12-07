@@ -1,15 +1,28 @@
+import importlib.util
 import re
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from pypdf import PdfReader
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import scripts.generate_resume as gr
+HAS_PYPDF = importlib.util.find_spec("pypdf") is not None
+HAS_REPORTLAB = importlib.util.find_spec("reportlab") is not None
+HAS_PDF_DEPS = HAS_PYPDF and HAS_REPORTLAB
+PRIMARY_PDF = ROOT / "RESUME.pdf"
+FRONTEND_PUBLIC_PDF = ROOT / "portfolio-website" / "frontend" / "public" / "RESUME.pdf"
+
+if HAS_PYPDF:
+    from pypdf import PdfReader
+else:
+    PdfReader = None
+
+if HAS_REPORTLAB:
+    import scripts.generate_resume as gr
+else:
+    gr = None
 
 REQUIRED_ATS_TOKENS = (
     "Shubhankar Thapliyal",
@@ -74,10 +87,10 @@ class GenerateResumeTests(unittest.TestCase):
             self.assertIn(token, content, f"RESUME.md missing required ATS token: {token}")
 
     def test_synced_pdfs_exist_and_have_exact_byte_parity(self):
-        self.assertTrue(gr.PRIMARY_PDF.is_file(), "Root RESUME.pdf must exist")
-        self.assertTrue(gr.FRONTEND_PUBLIC_PDF.is_file(), "Frontend public RESUME.pdf must exist")
-        primary_bytes = gr.PRIMARY_PDF.read_bytes()
-        public_bytes = gr.FRONTEND_PUBLIC_PDF.read_bytes()
+        self.assertTrue(PRIMARY_PDF.is_file(), "Root RESUME.pdf must exist")
+        self.assertTrue(FRONTEND_PUBLIC_PDF.is_file(), "Frontend public RESUME.pdf must exist")
+        primary_bytes = PRIMARY_PDF.read_bytes()
+        public_bytes = FRONTEND_PUBLIC_PDF.read_bytes()
         self.assertTrue(primary_bytes.startswith(b"%PDF-"))
         self.assertEqual(
             primary_bytes,
@@ -85,6 +98,7 @@ class GenerateResumeTests(unittest.TestCase):
             "RESUME.pdf and portfolio-website/frontend/public/RESUME.pdf must be byte-identical",
         )
 
+    @unittest.skipUnless(HAS_PDF_DEPS, "Requires reportlab and pypdf")
     def test_generate_pdf_produces_two_ats_ordered_image_free_pages(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             temp_pdf = Path(tmp_dir) / "RESUME.pdf"
@@ -146,14 +160,16 @@ class GenerateResumeTests(unittest.TestCase):
             for token in REQUIRED_ATS_TOKENS:
                 self.assertIn(token, normalized_full_text, f"RESUME.pdf missing required ATS token: {token}")
 
+    @unittest.skipUnless(HAS_PYPDF, "Requires pypdf")
     def test_committed_pdf_matches_expected_two_page_ats_content(self):
-        reader = PdfReader(str(gr.PRIMARY_PDF))
+        reader = PdfReader(str(PRIMARY_PDF))
         self.assertEqual(len(reader.pages), 2)
         raw_combined = "\n".join(page.extract_text() for page in reader.pages)
         normalized_combined = re.sub(r"\s+", " ", raw_combined)
         for token in REQUIRED_ATS_TOKENS:
             self.assertIn(token, normalized_combined, f"Committed RESUME.pdf missing ATS token: {token}")
 
+    @unittest.skipUnless(HAS_PDF_DEPS, "Requires reportlab and pypdf")
     def test_helvetica_fallback_preserves_two_page_layout(self):
         orig_register = gr.register_fonts
         try:

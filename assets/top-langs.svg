@@ -1,6 +1,6 @@
 <svg width="495" height="195" viewBox="0 0 495 195" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="langs-title langs-desc">
   <title id="langs-title">Most Used Languages</title>
-  <desc id="langs-desc">Python 50.7%, JavaScript 32.6%, CSS 6.7%, C# 4.5%, HCL 3.4%, HTML 2.1%</desc>
+  <desc id="langs-desc">Python 50.6%, JavaScript 32.7%, CSS 6.7%, C# 4.5%, HCL 3.4%, HTML 2.1%</desc>
   <style>
     .header { font: 600 17px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #63b3ed; }
     .lang-name { font: 500 12.5px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #c9d1d9; }
@@ -17,10 +17,10 @@
   <g transform="translate(25, 58)">
     <rect x="0" y="0" width="445" height="8" rx="4" fill="#21262d"/>
     <g clip-path="url(#progress-clip)">
-      <rect x="0.00" y="0" width="225.57" height="8" fill="#3572A5"/><rect x="225.57" y="0" width="145.04" height="8" fill="#f1e05a"/><rect x="370.62" y="0" width="29.98" height="8" fill="#663399"/><rect x="400.60" y="0" width="19.91" height="8" fill="#7355dd"/><rect x="420.50" y="0" width="15.14" height="8" fill="#844FBA"/><rect x="435.65" y="0" width="9.35" height="8" fill="#e34c26"/>
+      <rect x="0.00" y="0" width="225.29" height="8" fill="#3572A5"/><rect x="225.29" y="0" width="145.37" height="8" fill="#f1e05a"/><rect x="370.67" y="0" width="29.99" height="8" fill="#663399"/><rect x="400.65" y="0" width="19.88" height="8" fill="#7355dd"/><rect x="420.53" y="0" width="15.12" height="8" fill="#844FBA"/><rect x="435.66" y="0" width="9.34" height="8" fill="#e34c26"/>
     </g>
     <g transform="translate(0, 28)">
-      <g transform="translate(0, 0)"><g transform="translate(0, 0)"><circle cx="5" cy="6" r="5" fill="#3572A5"/><text x="16" y="10" class="lang-name">Python 50.69%</text></g><g transform="translate(0, 28)"><circle cx="5" cy="6" r="5" fill="#f1e05a"/><text x="16" y="10" class="lang-name">JavaScript 32.59%</text></g><g transform="translate(0, 56)"><circle cx="5" cy="6" r="5" fill="#663399"/><text x="16" y="10" class="lang-name">CSS 6.74%</text></g></g>
+      <g transform="translate(0, 0)"><g transform="translate(0, 0)"><circle cx="5" cy="6" r="5" fill="#3572A5"/><text x="16" y="10" class="lang-name">Python 50.63%</text></g><g transform="translate(0, 28)"><circle cx="5" cy="6" r="5" fill="#f1e05a"/><text x="16" y="10" class="lang-name">JavaScript 32.67%</text></g><g transform="translate(0, 56)"><circle cx="5" cy="6" r="5" fill="#663399"/><text x="16" y="10" class="lang-name">CSS 6.74%</text></g></g>
       <g transform="translate(225, 0)"><g transform="translate(0, 0)"><circle cx="5" cy="6" r="5" fill="#7355dd"/><text x="16" y="10" class="lang-name">C# 4.47%</text></g><g transform="translate(0, 28)"><circle cx="5" cy="6" r="5" fill="#844FBA"/><text x="16" y="10" class="lang-name">HCL 3.40%</text></g><g transform="translate(0, 56)"><circle cx="5" cy="6" r="5" fill="#e34c26"/><text x="16" y="10" class="lang-name">HTML 2.10%</text></g></g>
     </g>
   </g>

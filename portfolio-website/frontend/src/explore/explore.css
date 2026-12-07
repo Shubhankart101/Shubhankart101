@@ -199,10 +199,21 @@
 .rolo-action { display: inline-block; padding: 4px 14px; border: 1px solid #000; color: #fff; background: #0b6f6f; box-shadow: 2px 2px 0 #000; font: 700 13px var(--display); text-decoration: none; text-transform: uppercase; cursor: var(--hand); }
 .rolo-action:hover { background: #111; }
 
+.hud-more { display: contents; }
+.hud-more-toggle { display: none; }
+.hud-btn:focus-visible, .hud-env-pill:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+.hud-btn.is-ringing { background: #ffe08a; }
+.hud-btn.is-ringing .hud-ring-icon { display: inline-block; animation: hud-ring-shake 0.5s ease-in-out infinite; }
+@keyframes hud-ring-shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-18deg); } 40% { transform: rotate(18deg); } 60% { transform: rotate(-12deg); } 80% { transform: rotate(12deg); } }
+@media (prefers-reduced-motion: reduce) { .hud-btn.is-ringing .hud-ring-icon { animation: none; } }
+
 @media (max-width: 900px), (pointer: coarse) {
   .hud-caption.is-touch-hidden { display: none; }
 }
 @media (max-width: 760px) {
+  .hud-more-toggle { display: inline-block; }
+  .hud-more { display: none; }
+  .hud-more.is-open { display: contents; }
   .hud-header { top: max(10px, env(safe-area-inset-top, 0px)); right: 10px; left: 10px; gap: 5px; }
   .hud-top { flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   .hud-right { flex-wrap: nowrap; gap: 6px; flex: 0 0 auto; }

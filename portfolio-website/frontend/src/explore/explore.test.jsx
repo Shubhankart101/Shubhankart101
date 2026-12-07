@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import XpLogin from '../XpLogin.jsx'
 import { getGithubRepos } from '../api.js'
@@ -437,6 +437,7 @@ describe('System 7 desktop', () => {
     await user.click(screen.getByRole('button', { name: 'File' }))
     await user.click(screen.getByRole('button', { name: 'Calculator' }))
     const calcWin = screen.getByRole('region', { name: 'Calculator' })
+    await screen.findByTestId('s7-calc-display')
     await user.click(calcWin.querySelector('button:nth-child(5)')) // '7'
     await user.click(calcWin.querySelector('button:nth-child(4)')) // '*'
     await user.click(calcWin.querySelector('button:nth-child(11)')) // '6'
@@ -446,18 +447,18 @@ describe('System 7 desktop', () => {
     // Activity Monitor via Help menu shows secrets count
     await user.click(screen.getByRole('button', { name: 'Help' }))
     await user.click(screen.getByRole('button', { name: /desk secrets/i }))
-    expect(screen.getByRole('region', { name: 'Activity Monitor' })).toHaveTextContent('Desk Secrets Discovered: 1 / 5')
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Activity Monitor' })).toHaveTextContent('Desk Secrets Discovered: 1 / 5'))
 
     // Pixel Paint opens from File menu
     await user.click(screen.getByRole('button', { name: 'File' }))
     await user.click(screen.getByRole('button', { name: 'Pixel Paint' }))
     const paintWin = screen.getByRole('region', { name: 'Pixel Paint' })
-    expect(paintWin).toHaveTextContent('Export PNG')
+    await waitFor(() => expect(paintWin).toHaveTextContent('Export PNG'))
 
     // Guestbook desktop window signs a new note
     await user.dblClick(screen.getByRole('button', { name: 'Guestbook' }))
     const gbWin = screen.getByRole('region', { name: 'Desk Guestbook' })
-    expect(gbWin).toHaveTextContent('Ops Bot')
+    await waitFor(() => expect(gbWin).toHaveTextContent('Ops Bot'))
     await user.type(gbWin.querySelector('input[aria-label="Guestbook name"]'), 'Maya')
     await user.type(gbWin.querySelector('input[aria-label="Guestbook note"]'), 'Awesome OS simulator!')
     await user.click(gbWin.querySelector('button[type="submit"]'))
@@ -470,7 +471,7 @@ describe('System 7 desktop', () => {
 
     await user.click(screen.getByRole('button', { name: 'View' }))
     await user.click(screen.getByRole('button', { name: 'Soviet CRT Screensaver' }))
-    const saverBtn = screen.getByRole('button', { name: /soviet crt starfield screensaver/i })
+    const saverBtn = await screen.findByRole('button', { name: /soviet crt starfield screensaver/i })
     expect(saverBtn).toBeInTheDocument()
     await user.click(saverBtn)
     expect(screen.queryByRole('button', { name: /soviet crt starfield screensaver/i })).not.toBeInTheDocument()
@@ -508,7 +509,7 @@ describe('System 7 desktop', () => {
     // Platform Telemetry window opens via File menu.
     await user.click(screen.getByRole('button', { name: 'File' }))
     await user.click(screen.getByRole('button', { name: 'Platform Telemetry' }))
-    expect(screen.getByRole('region', { name: 'Platform Telemetry' })).toHaveTextContent('azurerm_static_web_app')
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Platform Telemetry' })).toHaveTextContent('azurerm_static_web_app'))
 
     // 3AM Outage Drill triggers incident handler & opens MacTerminal.
     await user.click(screen.getByRole('button', { name: 'File' }))
@@ -592,6 +593,7 @@ describe('System 7 desktop', () => {
     await user.click(screen.getByRole('button', { name: 'File' }))
     await user.click(screen.getByRole('button', { name: 'Mainframe ES-1840' }))
     const mfWin = screen.getByRole('region', { name: 'Mainframe ES-1840' })
+    await screen.findByRole('button', { name: 'Inject Outage' })
     await user.click(mfWin.querySelector('button[aria-pressed] + button + button')) // 3rd scenario: TLS Cert Expired
     await user.click(screen.getByRole('button', { name: 'Inject Outage' }))
     expect(onTriggerIncident).toHaveBeenCalledWith('cert-expiry')
@@ -604,6 +606,7 @@ describe('System 7 desktop', () => {
     await user.click(screen.getByRole('button', { name: 'File' }))
     await user.click(screen.getByRole('button', { name: 'Office Audio Mixer' }))
     const audWin = screen.getByRole('region', { name: 'Office Audio Mixer' })
+    await screen.findByRole('button', { name: '80s Office Loop' })
     expect(audWin).toHaveTextContent(/Office Audio Engine:/i)
     await user.click(screen.getByRole('button', { name: '80s Office Loop' }))
     expect(sound.getAmbienceMode()).toBe('office')

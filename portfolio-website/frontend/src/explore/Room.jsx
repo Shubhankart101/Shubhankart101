@@ -1757,7 +1757,24 @@ export function DeskCalendarAndClock() {
   )
 }
 
-function drawPhoneLcd(ctx, w, h, incident, timeShort) {
+function drawPhoneLcd(ctx, w, h, incident, timeShort, ringing = false) {
+  if (ringing) {
+    ctx.fillStyle = '#3a2a05'
+    ctx.fillRect(0, 0, w, h)
+    ctx.strokeStyle = '#ffcf4a'
+    ctx.lineWidth = 3
+    ctx.strokeRect(2, 2, w - 4, h - 4)
+    ctx.fillStyle = '#ffe08a'
+    ctx.font = `700 13px ${MONO_FONT}`
+    ctx.fillText(`EXT 4207 · ${timeShort} IST`, 10, 22)
+    ctx.fillStyle = '#ffffff'
+    ctx.font = `700 17px ${PIXEL_FONT}`
+    ctx.fillText('INCOMING CALL', 10, 48)
+    ctx.fillStyle = '#ffe08a'
+    ctx.font = `600 11px ${MONO_FONT}`
+    ctx.fillText('Click the phone to answer', 10, 68)
+    return
+  }
   ctx.fillStyle = incident?.active ? '#2b0d0c' : '#0b2232'
   ctx.fillRect(0, 0, w, h)
   ctx.strokeStyle = incident?.active ? '#ff594a' : '#2f7296'
@@ -1788,9 +1805,16 @@ export function Phone() {
   const lamp = useRef()
   const openTimerRef = useRef(0)
   const [istTime, setIstTime] = useState(() => getIstClockParts(new Date()).timeShort)
+  const [ringing, setRinging] = useState(false)
 
   useEffect(() => {
-    const onRing = () => { ringUntil.current = now() + 2.2 }
+    let stopTimer = 0
+    const onRing = () => {
+      ringUntil.current = now() + 2.2
+      setRinging(true)
+      window.clearTimeout(stopTimer)
+      stopTimer = window.setTimeout(() => setRinging(false), 2200)
+    }
     window.addEventListener(PHONE_RING_EVENT, onRing)
     const timer = window.setInterval(() => {
       const next = getIstClockParts(new Date()).timeShort
@@ -1798,6 +1822,7 @@ export function Phone() {
     }, 15000)
     return () => {
       window.removeEventListener(PHONE_RING_EVENT, onRing)
+      window.clearTimeout(stopTimer)
       window.clearInterval(timer)
       window.clearTimeout(openTimerRef.current)
     }
@@ -1806,8 +1831,8 @@ export function Phone() {
   const lcdTex = useCanvasTexture(
     220,
     80,
-    (ctx, w, h) => drawPhoneLcd(ctx, w, h, desk.incident, istTime),
-    [Boolean(desk.incident?.active), desk.incident?.scenarioId, istTime],
+    (ctx, w, h) => drawPhoneLcd(ctx, w, h, desk.incident, istTime, ringing),
+    [Boolean(desk.incident?.active), desk.incident?.scenarioId, istTime, ringing],
   )
 
   useFrame(({ clock }) => {
@@ -1833,7 +1858,7 @@ export function Phone() {
       const ringing = left > 0
       // Classic bell rhythm: two short bursts, then a pause.
       const burst = ringing && (now() * 2.5) % 1 < 0.6
-      const shake = burst ? Math.sin(now() * 70) * 0.012 : 0
+      const shake = burst && !prefersReducedMotion() ? Math.sin(now() * 70) * 0.012 : 0
       body.current.position.x = shake
       body.current.rotation.z = shake * 1.5
       if (ringing && handset.current && t > 1.55) {

@@ -53,6 +53,19 @@ A:\> LOAD PROFILE.EXE
 
 </details>
 
+<details>
+<summary><strong>[ NOW ] What I'm working on, and three short case studies</strong></summary>
+
+**Now:** building and certifying forward-deployed cloud and agentic AI delivery on Azure (Terraform, GitHub Actions, AKS) alongside the hands-on labs listed below, and keeping this 3D desk portfolio current. *Latest resume: [RESUME.md](RESUME.md).*
+
+| Case study | Problem | Approach | Result |
+| :--- | :--- | :--- | :--- |
+| **Delivery pipelines** *(client work, no public URL)* | Slow, manual releases | Standardized CI/CD with Azure DevOps and GitHub Actions plus IaC | Deployments **35% faster** |
+| **L3 incident response** *(client work, no public URL)* | Long time to diagnose production incidents | Runbooks, monitoring (Azure Monitor, App Insights) and scripted triage | L3 incidents resolved **25% faster**, manual scripting **60% less** |
+| **[Production RAG Q&A](https://github.com/Shubhankart101/production-rag-qa)** | Agent loops and stale context | Bounded step budgets, isolated thread memory, citation checks, CI evals | Reproducible reference build you can clone and run |
+
+</details>
+
 # `C:\> WHOAMI`
 
 **Technical Lead and Microsoft Certified Forward Deployed Engineer at Wipro**, one of the first in the cohort. Based in New Delhi, I have spent **8+ years** delivering cloud-agnostic DevOps on **Azure** and **AWS**: **Azure DevOps, GitHub Actions, GitLab CI/CD, Terraform, Ansible, Docker, Kubernetes, Azure Monitor/App Insights, CloudWatch, Bash, PowerShell and Python**.

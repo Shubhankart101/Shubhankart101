@@ -1,13 +1,23 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { TraceStepper } from '../components/TraceStepper.jsx'
 import InteractiveResume from '../components/InteractiveResume.jsx'
 import { ApproachApp, CredentialsApp, GitHubApp, MailApp, MusicApp, ProjectsApp } from './apps.jsx'
 import { about, buildCaseStudy, career } from './content.js'
 import MacTerminal from './MacTerminal.jsx'
-import { ActivityMonitorApp, ArchitectureApp, AudioMixerApp, CalculatorApp, GuestbookApp, MainframeApp, PaintApp, TelemetryApp } from './s7Extras.jsx'
 import { IconButton } from './s7kit.jsx'
 import { sound } from './sound.js'
-import { SovietScreensaver } from './SovietScreensaver.jsx'
+
+// Heavier desk accessories load on first open so the initial desk render stays light.
+const lazyNamed = (name) => lazy(() => import('./s7Extras.jsx').then((m) => ({ default: m[name] })))
+const ActivityMonitorApp = lazyNamed('ActivityMonitorApp')
+const ArchitectureApp = lazyNamed('ArchitectureApp')
+const AudioMixerApp = lazyNamed('AudioMixerApp')
+const CalculatorApp = lazyNamed('CalculatorApp')
+const GuestbookApp = lazyNamed('GuestbookApp')
+const MainframeApp = lazyNamed('MainframeApp')
+const PaintApp = lazyNamed('PaintApp')
+const TelemetryApp = lazyNamed('TelemetryApp')
+const SovietScreensaver = lazy(() => import('./SovietScreensaver.jsx').then((m) => ({ default: m.SovietScreensaver })))
 
 export const SCREEN_W = 640
 export const SCREEN_H = 480
@@ -449,10 +459,10 @@ export default function System7({
             <span className="s7-title">{win.title}</span>
             <button type="button" className="s7-zoom" onPointerDown={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()} onClick={() => update(win.id, { zoomed: !win.zoomed, rolled: false })} aria-label={`Zoom ${win.title}`} />
           </header>
-          {!win.rolled && <div className="s7-body">{renderContent(win)}</div>}
+          {!win.rolled && <div className="s7-body"><Suspense fallback={<p className="s7-muted">Loading…</p>}>{renderContent(win)}</Suspense></div>}
         </section>
       ))}
-      {saver && <SovietScreensaver onWake={() => resetIdle()} />}
+      {saver && <Suspense fallback={null}><SovietScreensaver onWake={() => resetIdle()} /></Suspense>}
     </div>
   )
 }

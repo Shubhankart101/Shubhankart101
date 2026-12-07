@@ -151,6 +151,14 @@ test.describe('portfolio browser smoke tests', () => {
     }
     await expect(deskIndexHead).toHaveAttribute('aria-expanded', 'false')
 
+    // Secondary controls collapse behind "More" on phones; Ring Phone animates its HUD icon and phone LCD.
+    await expect(page.getByRole('button', { name: /lamp on/i })).toBeHidden()
+    await page.getByRole('button', { name: /^More/ }).click()
+    const ringBtn = page.getByRole('button', { name: 'Ring the desk phone' })
+    await ringBtn.click()
+    await expect(ringBtn).toHaveClass(/is-ringing/)
+    await expect(ringBtn).not.toHaveClass(/is-ringing/, { timeout: 5000 })
+
     await expect(page.getByRole('button', { name: /lamp on/i })).toBeVisible()
     await expect(page.getByRole('button', { name: /desk secrets progress/i })).toContainText('★ 0/5')
     await page.getByRole('button', { name: /lamp on/i }).click()
@@ -238,6 +246,32 @@ test.describe('portfolio browser smoke tests', () => {
     await expect(page.getByRole('button', { name: 'Copy link to this scene' })).toBeVisible()
     await page.keyboard.press('w')
     await expect(page.locator('.hud-env').getByRole('group', { name: 'Weather', exact: true }).getByRole('button', { name: 'Snow' })).toHaveAttribute('aria-pressed', 'true')
+    expect(errors).toEqual([])
+  })
+
+  test('System 7 overlay stays hidden in the desk overview and appears only when the Mac is focused', async ({ page }) => {
+    test.setTimeout(240_000)
+    const errors = []
+    page.on('pageerror', (err) => errors.push(err.message))
+    await page.setViewportSize({ width: 1666, height: 766 })
+    await page.goto('/?classic=1')
+    await page.waitForSelector('aside.desk-3d canvas')
+    await page.waitForTimeout(1500)
+
+    const screenVisible = () => page.evaluate(() => {
+      const node = document.querySelector('.s7')
+      return Boolean(node) && getComputedStyle(node.parentElement).visibility !== 'hidden'
+    })
+    expect(await screenVisible()).toBe(false)
+
+    await page.getByRole('button', { name: /switch to new 3d desk view/i }).click()
+    await page.waitForSelector('main.desk-3d.is-exploring canvas')
+    await page.waitForTimeout(1500)
+    expect(await screenVisible()).toBe(false)
+
+    await page.keyboard.press('1')
+    await expect(page.locator('.hud-crumbs')).toContainText('My Macintosh')
+    await expect.poll(screenVisible, { timeout: 10_000 }).toBe(true)
     expect(errors).toEqual([])
   })
 })

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { DeskContext, stepCameraRig } from './deskHooks.js'
@@ -14,10 +14,11 @@ import { getIncidentScenario, getNextIncidentScenarioId, INCIDENT_SCENARIOS } fr
 import { GOLDEN_DISK_PROJECT, hasAllSecrets, readUnlockedSecrets, resolveTimePeriod, TIME_MODES, unlockSecret, WEATHER_MODES } from './secrets.js'
 import { sound } from './sound.js'
 import { copySceneLink, detectQualityTier, getSkylineFxEnabled, setSkylineFxEnabled, setSkylineLowFx, useReducedMotion, useSkylineFx } from './scenePrefs.js'
-import { SovietScreensaver } from './SovietScreensaver.jsx'
 import { about } from './content.js'
 import { isFeatured } from './featured.js'
 import './explore.css'
+
+const SovietScreensaver = lazy(() => import('./SovietScreensaver.jsx').then((m) => ({ default: m.SovietScreensaver })))
 
 const KEYBOARD_SPOTS = {
   0: 'desk',
@@ -306,6 +307,18 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const [ambienceMode, setAmbienceMode] = useState(() => sound.getAmbienceMode?.() || 'off')
   const [idleSaver, setIdleSaver] = useState(false)
   const reducedMotion = useReducedMotion()
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [phoneRinging, setPhoneRinging] = useState(false)
+  const ringTimerRef = useRef(0)
+  const ringPhone = useCallback(() => {
+    sound.unlock?.()
+    sound.triggerOfficeCue?.('bell')
+    window.dispatchEvent(new CustomEvent(PHONE_RING_EVENT))
+    setPhoneRinging(true)
+    window.clearTimeout(ringTimerRef.current)
+    ringTimerRef.current = window.setTimeout(() => setPhoneRinging(false), 2200)
+  }, [])
+  useEffect(() => () => window.clearTimeout(ringTimerRef.current), [])
   const [quality, setQuality] = useState(detectQualityTier)
   const [announcement, setAnnouncement] = useState('')
   const lowQuality = quality === 'low'
@@ -722,21 +735,22 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                 </button>
                 <button type="button" className="hud-btn" onClick={() => openApp('audio')} aria-label="Open 80s office audio mixer">Mix</button>
                 <button type="button" className="hud-btn" onClick={copyLink} aria-label="Copy link to this scene">Copy link<span className="hud-btn-kbd"> · C</span></button>
-                <button type="button" className="hud-btn" aria-pressed={lowQuality} onClick={toggleQuality} aria-label="Low power graphics">{lowQuality ? 'Low FX' : 'High FX'}</button>
-                <button type="button" className="hud-btn" aria-pressed={skylineFx} disabled={lowQuality} onClick={toggleSkylineFx} aria-label="Skyline effects">{skylineFx ? 'Skyline FX on' : 'Skyline FX off'}</button>
-                <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
-                <button
-                  type="button"
-                  className="hud-btn"
-                  onClick={() => {
-                    sound.unlock?.()
-                    sound.triggerOfficeCue?.('bell')
-                    window.dispatchEvent(new CustomEvent(PHONE_RING_EVENT))
-                  }}
-                  aria-label="Ring the desk phone"
-                >
-                  📞 Ring Phone
+                <button type="button" className="hud-btn hud-more-toggle" aria-expanded={moreOpen} aria-controls="hud-more-group" onClick={() => setMoreOpen((open) => !open)}>
+                  {moreOpen ? 'Less ▴' : 'More ▾'}
                 </button>
+                <div id="hud-more-group" className={`hud-more${moreOpen ? ' is-open' : ''}`}>
+                  <button type="button" className="hud-btn" aria-pressed={lowQuality} onClick={toggleQuality} aria-label="Low power graphics">{lowQuality ? 'Low FX' : 'High FX'}</button>
+                  <button type="button" className="hud-btn" aria-pressed={skylineFx} disabled={lowQuality} onClick={toggleSkylineFx} aria-label="Skyline effects">{skylineFx ? 'Skyline FX on' : 'Skyline FX off'}</button>
+                  <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
+                  <button
+                    type="button"
+                    className={`hud-btn${phoneRinging ? ' is-ringing' : ''}`}
+                    onClick={ringPhone}
+                    aria-label="Ring the desk phone"
+                  >
+                    <span className="hud-ring-icon" aria-hidden="true">📞</span> Ring Phone
+                  </button>
+                </div>
                 <button type="button" className="hud-btn" onClick={() => openApp('monitor')} aria-label="Desk secrets progress">★ {unlockedSecrets.length}/5</button>
                 <button
                   type="button"
@@ -851,7 +865,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
           <p className="hud-hint">{HINTS[top]}</p>
         </div>
       )}
-      {mode === 'explore' && idleSaver && <SovietScreensaver fullScreen onWake={() => setIdleSaver(false)} />}
+      {mode === 'explore' && idleSaver && <Suspense fallback={null}><SovietScreensaver fullScreen onWake={() => setIdleSaver(false)} /></Suspense>}
     </div>
   )
 }

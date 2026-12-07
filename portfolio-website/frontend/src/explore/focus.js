@@ -48,6 +48,10 @@ export function isPropInteractive(mode, top, { enabled = true, child = false } =
   return mode === 'explore' && Boolean(enabled) && (Boolean(child) || !CONTAINER_SPOTS.includes(top))
 }
 
+export function isMacScreenVisible(mode, top) {
+  return mode === 'explore' && top === 'mac'
+}
+
 export const LAMP_HITBOX = {
   position: [-0.62, 0, -0.5],
   hit: [0.24, 0.62, 0.2],

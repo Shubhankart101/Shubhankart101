@@ -6,7 +6,7 @@ import XpLogin from '../XpLogin.jsx'
 import { getGithubRepos } from '../api.js'
 import { GitHubApp } from './apps.jsx'
 import { TouchHud } from './DeskStage.jsx'
-import { computeCameraFraming, focusReducer, htmlScreenEventHandlers, isPropInteractive, LAMP_HITBOX, PROP_HIT_SCALE, SPOTS } from './focus.js'
+import { computeCameraFraming, focusReducer, htmlScreenEventHandlers, isMacScreenVisible, isPropInteractive, LAMP_HITBOX, PROP_HIT_SCALE, SPOTS } from './focus.js'
 import { buildFileSystem, completeShellInput, runShell } from './shell.js'
 import { CARTS, createOps, createSnake, stepOps, stepSnake, turnSnake } from './games.js'
 import { getIncidentActionOutput, INCIDENT_SCENARIOS } from './incidents.js'
@@ -49,6 +49,14 @@ describe('Soviet Windows log-on screen', () => {
     expect(screen.queryByRole('button', { name: /guest/i })).not.toBeInTheDocument()
     act(() => tracks.end.anthem())
     expect(await screen.findByRole('button', { name: /guest/i })).toBeInTheDocument()
+  })
+
+  describe('Macintosh screen visibility', () => {
+    it('only shows the interactive System 7 layer when the Mac is focused', () => {
+      expect(isMacScreenVisible('site', 'desk')).toBe(false)
+      expect(isMacScreenVisible('explore', 'desk')).toBe(false)
+      expect(isMacScreenVisible('explore', 'mac')).toBe(true)
+    })
   })
 
   it('waits for Kalinka to finish before the log-on screen, and for the anthem before the desk', async () => {

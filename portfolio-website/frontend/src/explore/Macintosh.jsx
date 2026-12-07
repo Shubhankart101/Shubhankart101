@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { MONO_FONT, PIXEL_FONT, useCanvasReady, useCanvasTexture, useDesk } from './deskHooks.js'
-import { htmlScreenEventHandlers } from './focus.js'
+import { htmlScreenEventHandlers, isMacScreenVisible } from './focus.js'
 import { DeskHtml, Part, Prop, RoundPart } from './kit.jsx'
 import { sound } from './sound.js'
 import { crtFlicker, cursorVisible } from './motion.js'
@@ -21,10 +21,8 @@ const now = () => performance.now() / 1000
 export function Macintosh() {
   const desk = useDesk()
   const ready = useCanvasReady()
-  const focused = desk.mode === 'explore' && desk.top === 'mac'
-  // HTML is a DOM layer over the canvas, so it cannot be hidden by props in front of it.
-  // Only show it from viewpoints where nothing can overlap the screen.
-  const showScreen = ['desk', 'mac'].includes(desk.spot)
+  const focused = isMacScreenVisible(desk.mode, desk.top)
+  const showScreen = focused
   const chassisRef = useRef()
   const shutterRef = useRef()
   const plungerRef = useRef()

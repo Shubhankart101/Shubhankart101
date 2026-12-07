@@ -182,7 +182,10 @@ class GenerateResumeTests(unittest.TestCase):
                 fallback_pdf = Path(tmp_dir) / "fallback.pdf"
                 metrics = gr.generate_pdf(fallback_pdf)
                 self.assertEqual(metrics["pages"], 2)
-                self.assertEqual(len(PdfReader(str(fallback_pdf)).pages), 2)
+                reader = PdfReader(str(fallback_pdf))
+                self.assertEqual(len(reader.pages), 2)
+                first_line = next(line.strip() for line in reader.pages[0].extract_text().splitlines() if line.strip())
+                self.assertEqual(first_line, "Shubhankar Thapliyal")
         finally:
             gr.register_fonts = orig_register
 

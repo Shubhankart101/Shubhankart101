@@ -105,7 +105,7 @@ def build_styles(fonts: dict[str, str]) -> dict[str, ParagraphStyle]:
             fontSize=21.5,
             leading=24.0,
             textColor=NAVY,
-            spaceAfter=1.5,
+            spaceAfter=4.5,
         ),
         "role": ParagraphStyle(
             "ResumeRole",

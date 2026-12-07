@@ -141,9 +141,10 @@ export default function InteractiveResume({
         <div className="resume-sheet" role="tabpanel">
           <div className={compact ? 's7-stats' : 'resume-kpis'}>
             <div><dt>Experience</dt><dd>{metrics.years}+ yrs</dd></div>
-            <div><dt>Public Repos</dt><dd>{metrics.repos} ({metrics.orig})</dd></div>
-            <div><dt>Contribs</dt><dd>{metrics.contribs}+</dd></div>
-            <div><dt>Deploys</dt><dd>+35% · -60% AI</dd></div>
+            <div><dt>IaC Deploys</dt><dd>35% faster</dd></div>
+            <div><dt>GenAI Scripting</dt><dd>60% less</dd></div>
+            <div><dt>L3 Resolution</dt><dd>25% lower</dd></div>
+            <div><dt>Certs &amp; Repos</dt><dd>{metrics.certs} · {metrics.repos} ({metrics.orig})</dd></div>
           </div>
           <div>
             <h3>Profile Summary &amp; Education</h3>

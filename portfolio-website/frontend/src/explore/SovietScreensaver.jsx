@@ -401,7 +401,7 @@ export function SovietScreensaver({ fullScreen = false, onWake }) {
       const reduced = prefersReducedMotion()
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
       lastTime = now
-      const t = (now - start) / 1000
+      const t = Math.max(0, (now - start) / 1000)
       const w = viewW
       const h = viewH
       const minDim = Math.min(w, h)
@@ -548,7 +548,7 @@ export function SovietScreensaver({ fullScreen = false, onWake }) {
       const subSize = Math.max(9.5, Math.min(Math.round(11 * scale), Math.floor(w / 37)))
       const bottomPad = Math.max(20, Math.round(24 * scale))
 
-      const activeCapital = TELEMETRY_NODES[Math.floor(t / 2.2) % TELEMETRY_NODES.length]
+      const activeCapital = TELEMETRY_NODES[Math.abs(Math.floor(t / 2.2)) % TELEMETRY_NODES.length] || TELEMETRY_NODES[0]
       ctx.textAlign = 'center'
       ctx.fillStyle = '#ffc648'
       ctx.font = `700 ${headlineSize}px monospace`

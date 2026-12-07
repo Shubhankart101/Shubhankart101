@@ -529,6 +529,11 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
 
   const setHovered = useCallback((next) => {
     clearToken.current += 1
+    if (!next?.id) {
+      hoveredRef.current = null
+      setHoveredState(null)
+      return
+    }
     if (hoveredRef.current?.id === next.id) return
     hoveredRef.current = next
     sound.hover()

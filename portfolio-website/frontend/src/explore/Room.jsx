@@ -18,6 +18,40 @@ import { sound } from './sound.js'
 
 const WOOD = '#a8763f'
 const now = () => performance.now() / 1000
+const _moteDummy = new THREE.Object3D()
+const _cubeAxes = {
+  x: new THREE.Vector3(1, 0, 0),
+  y: new THREE.Vector3(0, 1, 0),
+  z: new THREE.Vector3(0, 0, 1),
+}
+const _cubeQuat = new THREE.Quaternion()
+const _cubePos = new THREE.Vector3()
+const CUBE_MOVES = [
+  { axis: 'y', layer: 1, dir: 1 },
+  { axis: 'x', layer: 1, dir: -1 },
+  { axis: 'z', layer: 1, dir: 1 },
+  { axis: 'y', layer: -1, dir: -1 },
+  { axis: 'x', layer: -1, dir: 1 },
+  { axis: 'z', layer: -1, dir: -1 },
+]
+const LAMP_MOTE_COUNT = 16
+const DIAL_SEQUENCE = [4, 1, 9, 7]
+
+function rotateCubieCoord(cubie, axis, dir) {
+  const { gx, gy, gz } = cubie
+  if (axis === 'x') {
+    cubie.gy = dir > 0 ? -gz : gz
+    cubie.gz = dir > 0 ? gy : -gy
+  } else if (axis === 'y') {
+    cubie.gx = dir > 0 ? gz : -gz
+    cubie.gz = dir > 0 ? -gx : gx
+  } else {
+    cubie.gx = dir > 0 ? -gy : gy
+    cubie.gy = dir > 0 ? gx : -gx
+  }
+  _cubeQuat.setFromAxisAngle(_cubeAxes[axis], dir * (Math.PI / 2))
+  cubie.quat.premultiply(_cubeQuat)
+}
 
 function drawLoopPoster(ctx, w, h) {
   ctx.fillStyle = '#13212b'; ctx.fillRect(0, 0, w, h)
@@ -280,10 +314,24 @@ function Partition({ length, position, rotationY = 0, fabric }) {
 }
 
 function StickyNote({ id = 'sticky', position, notes, text, color, rotation = 0 }) {
+  const desk = useDesk()
   const list = notes?.length ? notes : [text || '']
   const [index, setIndex] = useState(0)
+  const hingeRef = useRef()
+  const flippedAt = useRef(-10)
   const activeText = list[index % list.length]
   const texture = useCanvasTexture(160, 160, drawStickyNote(activeText, color), [activeText, color])
+
+  useFrame(({ clock }) => {
+    if (!hingeRef.current) return
+    const t = clock.elapsedTime
+    const age = now() - flippedAt.current
+    const peel = age >= 0 && age < 0.55 ? Math.sin((age / 0.55) * Math.PI) * 0.42 * Math.exp(-age * 2.5) : 0
+    const draftGain = desk?.weather === 'storm' ? 2.1 : desk?.weather === 'rain' ? 1.45 : 1
+    const flutter = (Math.sin(t * 2.1 + position[0] * 3) * 0.025 + Math.sin(t * 3.9 + position[0]) * 0.012) * draftGain
+    hingeRef.current.rotation.x = -0.045 - Math.abs(flutter) - peel
+  })
+
   return (
     <Prop
       id={id}
@@ -293,11 +341,14 @@ function StickyNote({ id = 'sticky', position, notes, text, color, rotation = 0 
       hit={[0.1, 0.1, 0.03]}
       bubbleAt={[0, 0.08, 0.02]}
       onSelect={() => {
+        flippedAt.current = now()
         sound.blip(740)
         setIndex((current) => (current + 1) % list.length)
       }}
     >
-      <Part geometry={<planeGeometry args={[0.09, 0.09]} />} material={<meshStandardMaterial map={texture} roughness={0.95} />} />
+      <group ref={hingeRef} position={[0, 0.045, 0]}>
+        <Part position={[0, -0.045, 0]} geometry={<planeGeometry args={[0.09, 0.09]} />} material={<meshStandardMaterial map={texture} side={THREE.DoubleSide} roughness={0.95} />} />
+      </group>
     </Prop>
   )
 }
@@ -582,10 +633,26 @@ export function Lights() {
 export function Lamp() {
   const { lampOn, toggleLamp } = useDesk()
   const target = useMemo(() => new THREE.Object3D(), [])
+  const armRef = useRef()
+  const shadeRef = useRef()
+  const chainRef = useRef()
   const bulbMatRef = useRef()
   const spotRef = useRef()
   const bounceRef = useRef()
+  const motesRef = useRef()
   const stateRef = useRef({ prev: lampOn, toggledAt: -10 })
+
+  const moteSeeds = useMemo(
+    () =>
+      Array.from({ length: LAMP_MOTE_COUNT }, (_, idx) => ({
+        phase: idx * 0.43,
+        rx: 0.03 + ((idx * 17) % 10) * 0.011,
+        rz: 0.03 + ((idx * 23) % 10) * 0.011,
+        speed: 0.25 + (idx % 5) * 0.09,
+        scale: 0.7 + (idx % 4) * 0.25,
+      })),
+    [],
+  )
 
   useEffect(() => {
     if (stateRef.current.prev !== lampOn) {
@@ -594,8 +661,9 @@ export function Lamp() {
     }
   }, [lampOn])
 
-  useFrame((_, rawDelta) => {
+  useFrame(({ clock }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05)
+    const t = clock.elapsedTime
     const age = now() - stateRef.current.toggledAt
     let factor = lampOn ? 1 : 0
     if (lampOn && age >= 0 && age < 0.45) {
@@ -612,6 +680,43 @@ export function Lamp() {
     if (bounceRef.current) {
       bounceRef.current.intensity = THREE.MathUtils.damp(bounceRef.current.intensity, factor * 1.1, speed, delta)
     }
+
+    // Mechanical pull-chain yank + gooseneck shade nod
+    const springImpulse = age >= 0 && age < 1.3 ? Math.sin(age * 16) * Math.exp(-age * 4.5) : 0
+    if (armRef.current) {
+      armRef.current.rotation.z = -0.12 - springImpulse * 0.045
+    }
+    if (shadeRef.current) {
+      shadeRef.current.rotation.z = -springImpulse * 0.09
+    }
+    if (chainRef.current) {
+      const pullDrop = age >= 0 && age < 0.24 ? Math.sin((age / 0.24) * Math.PI) * -0.022 : 0
+      chainRef.current.position.y = -0.09 + pullDrop
+      chainRef.current.rotation.z = springImpulse * 0.32 + Math.sin(t * 1.2) * 0.02
+    }
+
+    if (motesRef.current) {
+      const showMotes = lampOn || factor > 0.08
+      motesRef.current.visible = showMotes
+      if (showMotes) {
+        for (let i = 0; i < LAMP_MOTE_COUNT; i += 1) {
+          const seed = moteSeeds[i]
+          const u = (t * seed.speed * 0.35 + seed.phase) % 1
+          const y = -0.12 - u * 0.48
+          const spread = 0.04 + u * 0.16
+          _moteDummy.position.set(
+            Math.cos(t * 0.8 + seed.phase) * spread + (seed.rx - 0.07),
+            y,
+            Math.sin(t * 0.72 + seed.phase) * spread + (seed.rz - 0.07),
+          )
+          const fade = Math.sin(u * Math.PI) * seed.scale
+          _moteDummy.scale.setScalar(fade)
+          _moteDummy.updateMatrix()
+          motesRef.current.setMatrixAt(i, _moteDummy.matrix)
+        }
+        motesRef.current.instanceMatrix.needsUpdate = true
+      }
+    }
   })
 
   return (
@@ -619,14 +724,29 @@ export function Lamp() {
       <primitive object={target} position={[0.6, 0, 0.62]} />
       <Part position={[0, 0.015, 0]} geometry={<cylinderGeometry args={[0.09, 0.1, 0.03, 32]} />} color="#26221e" roughness={0.4} />
       <Part position={[0, 0.36, 0]} geometry={<cylinderGeometry args={[0.012, 0.012, 0.7, 12]} />} color="#2f2a25" metalness={0.4} roughness={0.4} />
-      <group position={[0, 0.71, 0]} rotation={[0, -0.5, -0.12]}>
+      <group ref={armRef} position={[0, 0.71, 0]} rotation={[0, -0.5, -0.12]}>
         <Part position={[0.19, 0, 0]} rotation-z={Math.PI / 2} geometry={<cylinderGeometry args={[0.011, 0.011, 0.38, 12]} />} color="#2f2a25" metalness={0.4} roughness={0.4} />
-        <group position={[0.38, -0.03, 0]}>
+        <group ref={shadeRef} position={[0.38, -0.03, 0]}>
           <Part position={[0, -0.03, 0]} geometry={<coneGeometry args={[0.085, 0.13, 32, 1, true]} />} material={<meshStandardMaterial color="#1e1a17" side={THREE.DoubleSide} roughness={0.5} />} />
           <mesh position={[0, -0.085, 0]}>
             <sphereGeometry args={[0.034, 16, 16]} />
             <meshStandardMaterial ref={bulbMatRef} color="#fff3d6" emissive="#ffd98a" emissiveIntensity={lampOn ? 4 : 0} />
           </mesh>
+          {/* Brass beaded pull-switch chain */}
+          <group ref={chainRef} position={[-0.045, -0.09, 0.02]}>
+            <mesh position={[0, -0.035, 0]}>
+              <cylinderGeometry args={[0.0018, 0.0018, 0.07, 6]} />
+              <meshStandardMaterial color="#d4b36a" metalness={0.7} roughness={0.3} />
+            </mesh>
+            <mesh position={[0, -0.074, 0]}>
+              <sphereGeometry args={[0.006, 8, 8]} />
+              <meshStandardMaterial color="#e3c578" metalness={0.7} roughness={0.25} />
+            </mesh>
+          </group>
+          <instancedMesh ref={motesRef} args={[null, null, LAMP_MOTE_COUNT]} frustumCulled={false}>
+            <sphereGeometry args={[0.0028, 6, 6]} />
+            <meshBasicMaterial color="#ffedc2" transparent opacity={0.32} depthWrite={false} />
+          </instancedMesh>
           <spotLight
             ref={spotRef}
             position={[0, -0.08, 0]}
@@ -834,27 +954,52 @@ export function Mug() {
   const label = useCanvasTexture(256, 96, drawMugLabel)
   const [sips, setSips] = useState(0)
   const cupRef = useRef()
+  const liquidRef = useRef()
   const steamRef = useRef()
   const steamBurstAt = useRef(-10)
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
     const dt = now() - steamBurstAt.current
-    const boost = Math.max(0, 1 - dt / 1.8)
+    const boost = Math.max(0, 1 - dt / 2.2)
     if (cupRef.current) {
-      cupRef.current.rotation.z = dt >= 0 && dt < 0.65 ? Math.sin(dt * 14) * 0.12 * Math.exp(-dt * 4.5) : 0
-      cupRef.current.position.y = dt >= 0 && dt < 0.45 ? Math.sin((dt / 0.45) * Math.PI) * 0.012 : 0
+      if (dt >= 0 && dt < 0.88) {
+        if (dt < 0.56) {
+          // Lift up toward user + sip tilt
+          const arc = Math.sin((dt / 0.56) * Math.PI)
+          cupRef.current.position.y = 0.004 + arc * 0.052
+          cupRef.current.rotation.z = arc * 0.34
+          cupRef.current.rotation.x = arc * 0.09
+        } else {
+          // Settle bounce back onto cork coaster
+          const setT = dt - 0.56
+          const bounce = Math.abs(Math.sin(setT * 24)) * Math.exp(-setT * 11) * 0.009
+          cupRef.current.position.y = 0.004 + bounce
+          cupRef.current.rotation.z = Math.sin(setT * 22) * Math.exp(-setT * 10) * 0.08
+          cupRef.current.rotation.x = 0
+        }
+      } else {
+        cupRef.current.position.y = 0.004
+        cupRef.current.rotation.z = 0
+        cupRef.current.rotation.x = 0
+      }
+    }
+    if (liquidRef.current) {
+      const sloshAge = Math.max(0, dt - 0.35)
+      const slosh = dt >= 0.35 && sloshAge < 2.2 ? Math.exp(-sloshAge * 2.2) : 0
+      liquidRef.current.rotation.x = -Math.PI / 2 + Math.sin(t * 7.5) * 0.08 * slosh
+      liquidRef.current.rotation.y = Math.cos(t * 6.2) * 0.06 * slosh
     }
     const group = steamRef.current
     if (!group) return
     group.children.forEach((puff, index) => {
-      const phase = (t * (0.42 + boost * 0.55) + index * 0.25) % 1
-      puff.position.y = 0.105 + phase * (0.11 + boost * 0.07)
-      puff.position.x = Math.sin(t * 1.9 + index * 1.7) * 0.013 + Math.cos(t * 3.1 + index) * 0.004
-      puff.position.z = Math.cos(t * 1.5 + index * 2.1) * 0.01
-      const scale = 0.55 + Math.sin(phase * Math.PI) * (0.72 + boost * 0.5)
-      puff.scale.set(scale, scale * 1.28, scale)
+      const phase = (t * (0.4 + boost * 0.52) + index / group.children.length) % 1
+      puff.position.y = 0.108 + phase * (0.13 + boost * 0.08)
+      puff.position.x = Math.sin(t * 2.0 + index * 1.4 + phase * 4) * (0.008 + phase * 0.012)
+      puff.position.z = Math.cos(t * 1.6 + index * 1.9 + phase * 3.5) * (0.007 + phase * 0.01)
+      const scale = 0.45 + Math.sin(phase * Math.PI) * (0.68 + boost * 0.48)
+      puff.scale.set(scale * 0.9, scale * 1.65, scale * 0.9)
       if (puff.material) {
-        puff.material.opacity = Math.sin(phase * Math.PI) * (0.24 + boost * 0.16)
+        puff.material.opacity = Math.sin(phase * Math.PI) * (0.21 + boost * 0.16)
       }
     })
   })
@@ -873,20 +1018,28 @@ export function Mug() {
         sound.blip(260)
       }}
     >
-      <group ref={cupRef}>
+      {/* Cork coaster anchored directly on the blotter */}
+      <mesh position={[0, 0.002, 0]} receiveShadow>
+        <cylinderGeometry args={[0.052, 0.054, 0.004, 24]} />
+        <meshStandardMaterial color="#7d5a34" roughness={0.92} />
+      </mesh>
+      <group ref={cupRef} position={[0, 0.004, 0]}>
         <Part position={[0, 0.05, 0]} geometry={<cylinderGeometry args={[0.042, 0.038, 0.1, 28]} />} color="#efe8d8" roughness={0.35} />
         <mesh position={[0, 0.052, 0]}>
           <cylinderGeometry args={[0.0425, 0.0395, 0.05, 28, 1, true, -0.75, 1.5]} />
           <meshStandardMaterial map={label} transparent roughness={0.35} />
         </mesh>
         <Part position={[0.046, 0.052, 0]} geometry={<torusGeometry args={[0.025, 0.007, 10, 20]} />} color="#efe8d8" roughness={0.35} />
-        <mesh position={[0, 0.094, 0]} rotation-x={-Math.PI / 2}><circleGeometry args={[0.037, 24]} /><meshStandardMaterial color="#3b2416" roughness={0.2} /></mesh>
+        <mesh ref={liquidRef} position={[0, 0.094, 0]} rotation-x={-Math.PI / 2}>
+          <circleGeometry args={[0.037, 24]} />
+          <meshStandardMaterial color="#3b2416" roughness={0.18} metalness={0.08} />
+        </mesh>
       </group>
       <group ref={steamRef}>
-        {[0, 1, 2, 3].map((index) => (
+        {[0, 1, 2, 3, 4, 5].map((index) => (
           <mesh key={index} position={[0, 0.11, 0]}>
-            <sphereGeometry args={[0.011, 8, 8]} />
-            <meshBasicMaterial color="#eef6ff" transparent opacity={0.24} depthWrite={false} />
+            <sphereGeometry args={[0.01, 8, 8]} />
+            <meshBasicMaterial color="#eef6ff" transparent opacity={0.21} depthWrite={false} />
           </mesh>
         ))}
       </group>
@@ -896,44 +1049,139 @@ export function Mug() {
 
 const FACE_COLORS = ['#c41e3a', '#ff5800', '#f4f4f4', '#ffd500', '#009e60', '#0051ba']
 
-function Cubie({ position, materials }) {
-  return (
-    <mesh position={position} material={materials} castShadow>
-      <boxGeometry args={[0.024, 0.024, 0.024]} />
-      <Glow />
-    </mesh>
-  )
-}
-
 export function Cube() {
-  const ref = useRef()
-  const spin = useRef({ start: -10, from: 0 })
-  const palette = useMemo(() => [...FACE_COLORS.map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.35 })), new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.5 })], [])
+  const wholeRef = useRef()
+  const cubieRefs = useRef([])
+  const palette = useMemo(
+    () => [
+      ...FACE_COLORS.map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.35 })),
+      new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.5 }),
+    ],
+    [],
+  )
+
   const cubies = useMemo(() => {
     const black = palette[6]
     const list = []
-    for (let x = -1; x <= 1; x += 1) for (let y = -1; y <= 1; y += 1) for (let z = -1; z <= 1; z += 1) {
-      list.push({ key: `${x}${y}${z}`, position: [x * 0.026, y * 0.026, z * 0.026], materials: [x === 1 ? palette[0] : black, x === -1 ? palette[1] : black, y === 1 ? palette[2] : black, y === -1 ? palette[3] : black, z === 1 ? palette[4] : black, z === -1 ? palette[5] : black] })
+    for (let x = -1; x <= 1; x += 1) {
+      for (let y = -1; y <= 1; y += 1) {
+        for (let z = -1; z <= 1; z += 1) {
+          list.push({
+            key: `${x}${y}${z}`,
+            init: [x, y, z],
+            position: [x * 0.026, y * 0.026, z * 0.026],
+            materials: [
+              x === 1 ? palette[0] : black,
+              x === -1 ? palette[1] : black,
+              y === 1 ? palette[2] : black,
+              y === -1 ? palette[3] : black,
+              z === 1 ? palette[4] : black,
+              z === -1 ? palette[5] : black,
+            ],
+          })
+        }
+      }
     }
     return list
   }, [palette])
+
+  const twistState = useRef(null)
+  const ensureTwistState = () => {
+    if (!twistState.current) {
+      twistState.current = {
+        moveIdx: 0,
+        activeMove: null,
+        start: -10,
+        pieces: cubies.map((c) => ({ gx: c.init[0], gy: c.init[1], gz: c.init[2], quat: new THREE.Quaternion() })),
+      }
+    }
+    return twistState.current
+  }
+
+  const finalizeActiveTurn = () => {
+    const s = ensureTwistState()
+    if (!s.activeMove) return
+    const { axis, layer, dir } = s.activeMove
+    for (let i = 0; i < s.pieces.length; i += 1) {
+      const piece = s.pieces[i]
+      if (piece[`g${axis}`] === layer) {
+        rotateCubieCoord(piece, axis, dir)
+      }
+      const mesh = cubieRefs.current[i]
+      if (mesh) {
+        mesh.position.set(piece.gx * 0.026, piece.gy * 0.026, piece.gz * 0.026)
+        mesh.quaternion.copy(piece.quat)
+      }
+    }
+    s.activeMove = null
+  }
+
   useFrame(() => {
-    if (!ref.current) return
-    const t = Math.min(1, Math.max(0, (now() - spin.current.start) / 0.52))
-    const spring = t >= 1 ? 1 : 1 - Math.exp(-8.5 * t) * Math.cos(13 * t)
-    ref.current.rotation.y = spin.current.from + spring * (Math.PI / 2)
-    ref.current.position.y = t < 1 ? Math.sin(t * Math.PI) * 0.018 * (1 - t) : 0
+    const s = ensureTwistState()
+    if (!s.activeMove) {
+      if (wholeRef.current) {
+        wholeRef.current.position.y = 0
+        wholeRef.current.rotation.x = 0
+      }
+      return
+    }
+    const rawT = Math.min(1, Math.max(0, (now() - s.start) / 0.36))
+    if (rawT >= 1) {
+      finalizeActiveTurn()
+      if (wholeRef.current) {
+        wholeRef.current.position.y = 0
+        wholeRef.current.rotation.x = 0
+      }
+      return
+    }
+    const spring = 1 - Math.exp(-10 * rawT) * Math.cos(13.5 * rawT)
+    const { axis, layer, dir } = s.activeMove
+    const angle = spring * dir * (Math.PI / 2)
+    _cubeQuat.setFromAxisAngle(_cubeAxes[axis], angle)
+    for (let i = 0; i < s.pieces.length; i += 1) {
+      const piece = s.pieces[i]
+      const mesh = cubieRefs.current[i]
+      if (!mesh || piece[`g${axis}`] !== layer) continue
+      _cubePos.set(piece.gx * 0.026, piece.gy * 0.026, piece.gz * 0.026).applyAxisAngle(_cubeAxes[axis], angle)
+      mesh.position.copy(_cubePos)
+      mesh.quaternion.multiplyQuaternions(_cubeQuat, piece.quat)
+    }
+    if (wholeRef.current) {
+      wholeRef.current.position.y = Math.sin(rawT * Math.PI) * 0.016
+      wholeRef.current.rotation.x = Math.sin(rawT * Math.PI) * 0.1
+    }
   })
+
   return (
     <Prop
       id="cube"
-      name="Rubik's cube · give it a twist"
+      name="Rubik's cube · twist a slice"
       position={[-0.34, 0.039, 0.0]}
       hit={[0.09, 0.09, 0.09]}
       bubbleAt={[0, 0.1, 0]}
-      onSelect={() => { spin.current = { start: now(), from: ref.current?.rotation.y ?? 0 }; sound.blip(990) }}
+      onSelect={() => {
+        finalizeActiveTurn()
+        const s = ensureTwistState()
+        s.activeMove = CUBE_MOVES[s.moveIdx % CUBE_MOVES.length]
+        s.moveIdx += 1
+        s.start = now()
+        sound.blip(990)
+      }}
     >
-      <group ref={ref} rotation-y={0.5}>{cubies.map((cubie) => <Cubie key={cubie.key} position={cubie.position} materials={cubie.materials} />)}</group>
+      <group ref={wholeRef} rotation-y={0.5}>
+        {cubies.map((cubie, idx) => (
+          <mesh
+            key={cubie.key}
+            ref={(node) => { cubieRefs.current[idx] = node }}
+            position={cubie.position}
+            material={cubie.materials}
+            castShadow
+          >
+            <boxGeometry args={[0.024, 0.024, 0.024]} />
+            <Glow />
+          </mesh>
+        ))}
+      </group>
     </Prop>
   )
 }
@@ -943,6 +1191,7 @@ export function Phone() {
   const desk = useDesk()
   const handset = useRef()
   const cord = useRef()
+  const keyRefs = useRef([])
   const liftedAt = useRef(-10)
   const lamp = useRef()
   const openTimerRef = useRef(0)
@@ -964,6 +1213,19 @@ export function Phone() {
         handset.current.position.y = 0.082
         handset.current.rotation.z = 0
       }
+    }
+    // Sequential touch-tone keypad cascade during handset lift
+    for (let k = 0; k < keyRefs.current.length; k += 1) {
+      const mesh = keyRefs.current[k]
+      if (!mesh) continue
+      let depth = 0
+      for (let step = 0; step < DIAL_SEQUENCE.length; step += 1) {
+        if (DIAL_SEQUENCE[step] === k) {
+          const kAge = t - (0.1 + step * 0.11)
+          if (kAge >= 0 && kAge < 0.09) depth = Math.sin((kAge / 0.09) * Math.PI) * 0.003
+        }
+      }
+      mesh.position.y = 0.062 - depth
     }
     if (cord.current) {
       const swayBoost = t >= 0 && t < 1.8 ? Math.exp(-t * 1.8) * 0.18 : 0
@@ -995,7 +1257,12 @@ export function Phone() {
     >
       <Part position={[0, 0.03, 0]} rotation-x={-0.18} geometry={<boxGeometry args={[0.2, 0.05, 0.18]} />} color={beige} roughness={0.5} />
       {Array.from({ length: 12 }, (_, key) => (
-        <mesh key={key} position={[-0.03 + (key % 3) * 0.022, 0.062, 0.045 - Math.floor(key / 3) * 0.02 + 0.03]} rotation-x={-0.18}>
+        <mesh
+          key={key}
+          ref={(n) => { keyRefs.current[key] = n }}
+          position={[-0.03 + (key % 3) * 0.022, 0.062, 0.045 - Math.floor(key / 3) * 0.02 + 0.03]}
+          rotation-x={-0.18}
+        >
           <boxGeometry args={[0.016, 0.006, 0.014]} />
           <meshStandardMaterial color="#f4efe1" roughness={0.4} />
         </mesh>
@@ -1019,12 +1286,22 @@ export function Phone() {
 }
 
 export function Headphones() {
-  const { muted, focus } = useDesk()
+  const { muted, radio, focus } = useDesk()
+  const cupRefs = useRef([])
+  useFrame(({ clock }) => {
+    const active = !muted && radio && !radio.paused
+    const t = clock.elapsedTime
+    cupRefs.current.forEach((cup, side) => {
+      if (!cup) return
+      const beat = active ? 1 + Math.max(0, Math.sin(t * 13 + side * 0.4)) * 0.07 : 1
+      cup.scale.set(beat, 1, beat)
+    })
+  })
   return (
     <Prop id="headphones" name="Headphones · tune in on the radio" position={[0.64, 0, 0.5]} rotation-y={0.5} onSelect={() => focus('radio')} hit={[0.24, 0.07, 0.16]} hitAt={[0, 0.03, 0.03]} bubbleAt={[0, 0.12, 0]}>
       <Part position={[0, 0.012, 0]} rotation-x={-Math.PI / 2} geometry={<torusGeometry args={[0.085, 0.011, 10, 32, Math.PI]} />} color="#2b2b2b" roughness={0.4} />
-      {[-0.085, 0.085].map((x) => (
-        <group key={x} position={[x, 0.02, 0]}>
+      {[-0.085, 0.085].map((x, side) => (
+        <group key={x} ref={(n) => { cupRefs.current[side] = n }} position={[x, 0.02, 0]}>
           <Part geometry={<cylinderGeometry args={[0.042, 0.042, 0.035, 28]} />} color="#262626" roughness={0.5} />
           <mesh position={[0, 0.019, 0]}><cylinderGeometry args={[0.032, 0.032, 0.004, 24]} /><meshStandardMaterial color={muted ? '#555' : '#c8402f'} /></mesh>
         </group>
@@ -1053,7 +1330,11 @@ export function Mainframe() {
   const desk = useDesk()
   const reelLeft = useRef()
   const reelRight = useRef()
-  const alarmLed = useRef()
+  const tensionArmRef = useRef()
+  const fanRef = useRef()
+  const needleRef = useRef()
+  const leverRef = useRef()
+  const ledRefs = useRef([])
   const focused = desk.mode === 'explore' && desk.top === 'mainframe'
   const active = Boolean(desk.incident?.active)
   const scenarioId = desk.incident?.scenarioId || 'aks-oom'
@@ -1068,14 +1349,34 @@ export function Mainframe() {
 
   useFrame(({ clock }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05)
-    const speed = desk.incident?.active ? 3.8 : 1.15
+    const t = clock.elapsedTime
+    const speed = active ? 3.8 : 1.15
     if (reelLeft.current) reelLeft.current.rotation.z -= delta * speed
     if (reelRight.current) reelRight.current.rotation.z -= delta * (speed * 0.92)
-    if (alarmLed.current) {
-      alarmLed.current.emissiveIntensity = desk.incident?.active
-        ? (Math.floor(clock.elapsedTime * 5) % 2 ? 4.5 : 0.4)
-        : 0.2
+    if (tensionArmRef.current) {
+      tensionArmRef.current.rotation.z = Math.sin(t * (active ? 18 : 5.5)) * (active ? 0.14 : 0.04)
     }
+    if (fanRef.current) {
+      fanRef.current.rotation.z -= delta * (active ? 18 : 7.5)
+    }
+    if (needleRef.current) {
+      const targetAngle = active
+        ? -0.52 + Math.sin(t * 21) * 0.14 + Math.cos(t * 13) * 0.06
+        : 0.18 + Math.sin(t * 3.1) * 0.08
+      needleRef.current.rotation.z = THREE.MathUtils.damp(needleRef.current.rotation.z, targetAngle, 12, delta)
+    }
+    if (leverRef.current) {
+      leverRef.current.rotation.x = THREE.MathUtils.damp(leverRef.current.rotation.x, active ? -0.58 : 0.55, 16, delta)
+    }
+    ledRefs.current.forEach((led, idx) => {
+      if (!led) return
+      if (active) {
+        led.emissiveIntensity = idx < 2 ? (Math.floor(t * 6 + idx) % 2 ? 4.4 : 0.4) : 0.2
+      } else {
+        const chase = Math.floor(t * 3.2) % 6 === idx
+        led.emissiveIntensity = idx >= 4 ? (chase ? 3.0 : 1.5) : (chase ? 1.6 : 0.22)
+      }
+    })
   })
 
   return (
@@ -1110,12 +1411,24 @@ export function Mainframe() {
           </group>
         ))}
 
-        {/* Front LED diagnostic strip */}
-        {[-0.1, -0.06, -0.02, 0.02, 0.06, 0.1].map((x, idx) => (
+        {/* Bouncing magnetic tape tension arm */}
+        <group ref={tensionArmRef} position={[0, 0.402, 0.174]}>
+          <mesh position={[0, 0.014, 0]}>
+            <boxGeometry args={[0.006, 0.032, 0.004]} />
+            <meshStandardMaterial color="#9ea5ad" metalness={0.65} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0.03, 0.002]} rotation-x={Math.PI / 2}>
+            <cylinderGeometry args={[0.006, 0.006, 0.006, 12]} />
+            <meshStandardMaterial color="#e2632b" roughness={0.4} />
+          </mesh>
+        </group>
+
+        {/* Front LED diagnostic chase bank */}
+        {[-0.1, -0.06, -0.02, 0.02, 0.06].map((x, idx) => (
           <mesh key={x} position={[x, 0.355, 0.172]}>
             <boxGeometry args={[0.022, 0.014, 0.008]} />
             <meshStandardMaterial
-              ref={idx === 0 ? alarmLed : undefined}
+              ref={(n) => { ledRefs.current[idx] = n }}
               color={idx < 2 ? '#e03b2c' : idx < 4 ? '#f3a33d' : '#4ec970'}
               emissive={idx < 2 ? '#ff2a14' : idx < 4 ? '#ffa726' : '#3fb950'}
               emissiveIntensity={idx >= 4 && !active ? 2 : 0.4}
@@ -1123,10 +1436,45 @@ export function Mainframe() {
           </mesh>
         ))}
 
-        {/* Front vent louvers */}
-        {[0.06, 0.09, 0.12].map((y) => (
-          <Part key={y} position={[0, y, 0.17]} geometry={<boxGeometry args={[0.26, 0.012, 0.006]} />} color="#141618" roughness={0.8} />
-        ))}
+        {/* Analog VU Load Gauge Meter (Left lower bay) */}
+        <group position={[-0.078, 0.092, 0.168]}>
+          <mesh>
+            <boxGeometry args={[0.095, 0.06, 0.006]} />
+            <meshStandardMaterial color="#efe8d8" roughness={0.35} />
+          </mesh>
+          <mesh position={[0.024, 0.016, 0.004]}>
+            <boxGeometry args={[0.032, 0.008, 0.002]} />
+            <meshStandardMaterial color="#e03b2c" />
+          </mesh>
+          <group ref={needleRef} position={[0, -0.02, 0.006]}>
+            <mesh position={[0, 0.022, 0]}>
+              <boxGeometry args={[0.003, 0.042, 0.002]} />
+              <meshStandardMaterial color="#18191b" />
+            </mesh>
+          </group>
+        </group>
+
+        {/* Spinning lower exhaust cooling fan behind vent louvers (Right lower bay) */}
+        <group position={[0.075, 0.092, 0.165]}>
+          <mesh rotation-x={Math.PI / 2}>
+            <cylinderGeometry args={[0.042, 0.042, 0.006, 20]} />
+            <meshStandardMaterial color="#101214" roughness={0.85} />
+          </mesh>
+          <group ref={fanRef} position={[0, 0, 0.004]}>
+            {[0, Math.PI / 2].map((ang) => (
+              <mesh key={ang} rotation-z={ang}>
+                <boxGeometry args={[0.074, 0.012, 0.003]} />
+                <meshStandardMaterial color="#6a7178" metalness={0.5} roughness={0.4} />
+              </mesh>
+            ))}
+          </group>
+          {[-0.022, 0, 0.022].map((vy) => (
+            <mesh key={vy} position={[0, vy, 0.009]}>
+              <boxGeometry args={[0.092, 0.006, 0.003]} />
+              <meshStandardMaterial color="#181a1d" />
+            </mesh>
+          ))}
+        </group>
       </Prop>
 
       {/* Interactive CRT & Tape controls when focused on the Mainframe */}
@@ -1151,7 +1499,7 @@ export function Mainframe() {
         child
         enabled={focused}
         name={active ? 'Fault switch · active alert (click -> console)' : 'Fault switch · inject random SEV-1'}
-        position={[0.11, 0.355, 0.178]}
+        position={[0.11, 0.355, 0.176]}
         hit={[0.07, 0.06, 0.04]}
         bubbleAt={[0, 0.08, 0.02]}
         onSelect={() => {
@@ -1160,10 +1508,20 @@ export function Mainframe() {
           desk.openApp('mainframe')
         }}
       >
-        <mesh>
-          <boxGeometry args={[0.026, 0.03, 0.015]} />
-          <meshStandardMaterial color="#e2632b" roughness={0.4} />
+        <mesh rotation-x={Math.PI / 2}>
+          <cylinderGeometry args={[0.009, 0.009, 0.008, 12]} />
+          <meshStandardMaterial color="#b9c0c8" metalness={0.7} roughness={0.3} />
         </mesh>
+        <group ref={leverRef} position={[0, 0, 0.004]} rotation-x={0.55}>
+          <mesh position={[0, 0.012, 0]}>
+            <cylinderGeometry args={[0.004, 0.004, 0.024, 10]} />
+            <meshStandardMaterial color="#e2632b" roughness={0.35} />
+          </mesh>
+          <mesh position={[0, 0.024, 0]}>
+            <sphereGeometry args={[0.007, 10, 10]} />
+            <meshStandardMaterial color="#e2632b" roughness={0.35} />
+          </mesh>
+        </group>
       </Prop>
     </group>
   )

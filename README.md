@@ -5,27 +5,27 @@
 </p>
 
 <p align="center">
-  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/"><img src="https://img.shields.io/badge/🖥️_3D_Retro_Desk-Launch_System_7-b3201b?style=for-the-badge&logo=microsoftazure&logoColor=white" alt="Launch 3D Retro Desk & System 7 OS on Azure" /></a>
-  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1"><img src="https://img.shields.io/badge/🌐_Legacy_View-Classic_Portfolio-0b6f6f?style=for-the-badge&logo=react&logoColor=white" alt="Open Legacy Portfolio View" /></a>
-  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#architecture"><img src="https://img.shields.io/badge/🧩_Topology-Architecture_Map-1f6feb?style=for-the-badge" alt="Open Interactive Architecture Map" /></a>
-  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#guestbook"><img src="https://img.shields.io/badge/💬_Guestbook-Sign_Live-2ea44f?style=for-the-badge" alt="Sign the Live Retro Guestbook" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/"><img src="https://img.shields.io/badge/3D_Desk-System_7-b3201b?style=for-the-badge&logo=microsoftazure&logoColor=white" alt="Launch 3D Retro Desk & System 7 OS on Azure" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1"><img src="https://img.shields.io/badge/Legacy-Classic_View-0b6f6f?style=for-the-badge&logo=react&logoColor=white" alt="Open Legacy Portfolio View" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#architecture"><img src="https://img.shields.io/badge/Topology-Arch_Map-1f6feb?style=for-the-badge" alt="Open Interactive Architecture Map" /></a>
+  <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1#guestbook"><img src="https://img.shields.io/badge/Guestbook-Sign_Live-2ea44f?style=for-the-badge" alt="Sign the Live Retro Guestbook" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/deploy-azure-static-web-app.yml"><img src="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/deploy-azure-static-web-app.yml/badge.svg" alt="Deploy portfolio to Azure Static Web Apps" /></a>
-  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/e2e-smoke.yml"><img src="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/e2e-smoke.yml/badge.svg" alt="Portfolio Browser Smoke Tests" /></a>
-  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-repository-stats.yml"><img src="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-repository-stats.yml/badge.svg" alt="Update Repository Stats" /></a>
-  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-spotify.yml"><img src="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-spotify.yml/badge.svg" alt="Update Spotify Card" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/deploy-azure-static-web-app.yml"><img src="https://img.shields.io/github/actions/workflow/status/Shubhankart101/Shubhankart101/deploy-azure-static-web-app.yml?branch=main&style=flat-square&labelColor=161b22&logo=microsoftazure&logoColor=white&label=Azure%20SWA" alt="Deploy portfolio to Azure Static Web Apps" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/e2e-smoke.yml"><img src="https://img.shields.io/github/actions/workflow/status/Shubhankart101/Shubhankart101/e2e-smoke.yml?branch=main&style=flat-square&labelColor=161b22&logo=playwright&logoColor=white&label=Smoke%20E2E" alt="Portfolio Browser Smoke Tests" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-repository-stats.yml"><img src="https://img.shields.io/github/actions/workflow/status/Shubhankart101/Shubhankart101/update-repository-stats.yml?branch=main&style=flat-square&labelColor=161b22&logo=githubactions&logoColor=white&label=Repo%20Stats" alt="Update Repository Stats" /></a>
+  <a href="https://github.com/Shubhankart101/Shubhankart101/actions/workflows/update-spotify.yml"><img src="https://img.shields.io/github/actions/workflow/status/Shubhankart101/Shubhankart101/update-spotify.yml?branch=main&style=flat-square&labelColor=161b22&logo=spotify&logoColor=white&label=Spotify%20Sync" alt="Update Spotify Card" /></a>
 </p>
 
 <p align="center">
-  <a href="#-interactive-3d-desk--system-7-explorer"><img src="https://img.shields.io/badge/🕹️_3D_Desk_Guide-0d1117?style=flat-square" alt="Jump to 3D Desk Guide" /></a>
-  <a href="#-github-snapshot"><img src="https://img.shields.io/badge/📊_Snapshot-0d1117?style=flat-square" alt="Jump to GitHub Snapshot" /></a>
-  <a href="#-top-repositories"><img src="https://img.shields.io/badge/📌_Projects-0d1117?style=flat-square" alt="Jump to Top Repositories" /></a>
-  <a href="#-interactive-architecture--ecosystem-map"><img src="https://img.shields.io/badge/🧩_Architecture-0d1117?style=flat-square" alt="Jump to Architecture Map" /></a>
-  <a href="#-interactive-ops--ai-triage-simulator"><img src="https://img.shields.io/badge/⚡_Triage_Lab-0d1117?style=flat-square" alt="Jump to Interactive Ops & AI Triage Simulator" /></a>
-  <a href="#-on-repeat"><img src="https://img.shields.io/badge/🎧_Spotify_Deck-1DB954?style=flat-square&logo=spotify&logoColor=white" alt="Jump to Spotify Deck" /></a>
-  <a href="#-guestbook--connect"><img src="https://img.shields.io/badge/💬_Visitor_Wall-1f6feb?style=flat-square" alt="Jump to Guestbook Visitor Wall" /></a>
+  <a href="#-interactive-3d-desk--system-7-explorer"><img src="https://img.shields.io/badge/3D_Desk-Guide-b3201b?style=flat-square&labelColor=161b22" alt="Jump to 3D Desk Guide" /></a>
+  <a href="#-github-snapshot"><img src="https://img.shields.io/badge/GitHub-Snapshot-1f6feb?style=flat-square&labelColor=161b22" alt="Jump to GitHub Snapshot" /></a>
+  <a href="#-top-repositories"><img src="https://img.shields.io/badge/Top-Projects-0b6f6f?style=flat-square&labelColor=161b22" alt="Jump to Top Repositories" /></a>
+  <a href="#-interactive-architecture--ecosystem-map"><img src="https://img.shields.io/badge/System-Architecture-6e40c9?style=flat-square&labelColor=161b22" alt="Jump to Architecture Map" /></a>
+  <a href="#-interactive-ops--ai-triage-simulator"><img src="https://img.shields.io/badge/Ops-Triage_Lab-d97706?style=flat-square&labelColor=161b22" alt="Jump to Interactive Ops & AI Triage Simulator" /></a>
+  <a href="#-on-repeat"><img src="https://img.shields.io/badge/Audio-Spotify-1DB954?style=flat-square&labelColor=161b22&logo=spotify&logoColor=white" alt="Jump to Spotify Deck" /></a>
+  <a href="#-guestbook--connect"><img src="https://img.shields.io/badge/Wall-Guestbook-2ea44f?style=flat-square&labelColor=161b22" alt="Jump to Guestbook Visitor Wall" /></a>
 </p>
 
 # Hi, I'm Shubhankar 👋🏾 👨🏽‍💻

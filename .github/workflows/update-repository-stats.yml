@@ -16,6 +16,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: repo-stats-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -38,4 +42,5 @@ jobs:
           git add README.md portfolio-website/frontend/public/repos.json assets/
           git diff --cached --quiet && exit 0
           git commit -m "Update GitHub repository statistics"
+          git pull --rebase --autostash origin main
           git push

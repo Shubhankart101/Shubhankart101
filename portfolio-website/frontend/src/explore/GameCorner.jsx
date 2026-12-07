@@ -90,6 +90,15 @@ function CRT() {
     })
   }, [setEscapeHandler, deskTop])
 
+  const lightRef = useRef()
+  const dialRefs = useRef([])
+  const cartClicks = useRef(0)
+  const prevCart = useRef(desk.cart)
+  useEffect(() => {
+    if (desk.cart && desk.cart !== prevCart.current) cartClicks.current += 1
+    prevCart.current = desk.cart
+  }, [desk.cart])
+
   const unlockSecretRef = useRef(desk.unlockSecret)
   useEffect(() => {
     unlockSecretRef.current = desk.unlockSecret
@@ -266,6 +275,17 @@ function CRT() {
       dest.drawImage(canvas, 0, 0)
     }
     markTextureDirty(texture)
+
+    if (lightRef.current) {
+      const flicker = Math.sin(t * 95) * 0.025
+      const goal = state.status === 'glitch' ? 0.68 : state.status === 'playing' ? 0.44 + flicker : 0.34
+      lightRef.current.intensity = THREE.MathUtils.damp(lightRef.current.intensity, goal, 16, delta)
+    }
+    dialRefs.current.forEach((dial, idx) => {
+      if (!dial) return
+      const goal = idx === 0 ? cartClicks.current * (Math.PI / 3) : (state.status === 'playing' ? 0.45 : -0.25)
+      dial.rotation.z = THREE.MathUtils.damp(dial.rotation.z, goal, 14, delta)
+    })
   })
 
   return (
@@ -277,8 +297,19 @@ function CRT() {
           <planeGeometry args={[0.3, 0.225]} />
           <meshBasicMaterial map={texture} toneMapped={false} />
         </mesh>
-        {[0.12, 0.15].map((x) => <mesh key={x} position={[x, 0.045, 0.181]}><cylinderGeometry args={[0.009, 0.009, 0.01, 12]} /><meshStandardMaterial color="#555" /></mesh>)}
-        <pointLight position={[0, 0.21, 0.35]} intensity={0.35} distance={1.2} color="#7fb8ff" />
+        {[0.12, 0.15].map((x, idx) => (
+          <group key={x} ref={(n) => { dialRefs.current[idx] = n }} position={[x, 0.045, 0.182]}>
+            <mesh rotation-x={Math.PI / 2}>
+              <cylinderGeometry args={[0.009, 0.009, 0.01, 12]} />
+              <meshStandardMaterial color="#555" metalness={0.4} roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 0.005, 0.005]}>
+              <boxGeometry args={[0.002, 0.008, 0.002]} />
+              <meshStandardMaterial color="#e0e6ec" />
+            </mesh>
+          </group>
+        ))}
+        <pointLight ref={lightRef} position={[0, 0.21, 0.35]} intensity={0.35} distance={1.2} color="#7fb8ff" />
       </Prop>
     </group>
   )
@@ -306,17 +337,19 @@ function Cart({ cart, index }) {
   const inserted = desk.cart === cart.id
   const id = `cart:${cart.id}`
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05)
     const group = ref.current
     if (!group) return
     const hovered = desk.hovered?.id === id
     const goal = inserted ? seated : home
-    group.position.x = THREE.MathUtils.damp(group.position.x, goal.x, 6, delta)
-    group.position.z = THREE.MathUtils.damp(group.position.z, goal.z, 6, delta)
-    const lift = !inserted && hovered ? 0.05 : 0
+    group.position.x = THREE.MathUtils.damp(group.position.x, goal.x, 7, delta)
+    group.position.z = THREE.MathUtils.damp(group.position.z, goal.z, 7, delta)
+    const lift = !inserted && hovered ? 0.05 + Math.sin(clock.elapsedTime * 3.5) * 0.003 : 0
     const travelling = group.position.distanceTo(goal) > 0.02
-    group.position.y = THREE.MathUtils.damp(group.position.y, goal.y + lift + (travelling && inserted ? 0.08 : 0), 6, delta)
-    group.rotation.y = THREE.MathUtils.damp(group.rotation.y, inserted ? -Math.PI / 2 : HOLDER_ROTATION, 6, delta)
+    group.position.y = THREE.MathUtils.damp(group.position.y, goal.y + lift + (travelling ? 0.09 : 0), 8, delta)
+    group.rotation.y = THREE.MathUtils.damp(group.rotation.y, inserted ? -Math.PI / 2 : HOLDER_ROTATION, 8, delta)
+    group.rotation.x = THREE.MathUtils.damp(group.rotation.x, travelling ? 0.18 : 0, 10, delta)
   })
 
   return (
@@ -332,16 +365,86 @@ function Cart({ cart, index }) {
 
 function Console() {
   const desk = useDesk()
+  const flapRef = useRef()
+  const padRef = useRef()
+  const btnRefs = useRef([])
+  const powerLedRef = useRef()
+  const activeKey = useRef({ tiltX: 0, tiltZ: 0, press: 0 })
+
+  useEffect(() => {
+    if (desk.mode !== 'explore' || desk.top !== 'crt') return undefined
+    const down = (event) => {
+      if (event.code === 'ArrowLeft' || event.code === 'KeyA') activeKey.current.tiltZ = 0.06
+      if (event.code === 'ArrowRight' || event.code === 'KeyD') activeKey.current.tiltZ = -0.06
+      if (event.code === 'ArrowUp' || event.code === 'KeyW') activeKey.current.tiltX = -0.06
+      if (event.code === 'ArrowDown' || event.code === 'KeyS') activeKey.current.tiltX = 0.06
+      if (event.code === 'Space' || event.code === 'Enter') activeKey.current.press = 1
+    }
+    const up = (event) => {
+      if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(event.code)) activeKey.current.tiltZ = 0
+      if (['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(event.code)) activeKey.current.tiltX = 0
+      if (event.code === 'Space' || event.code === 'Enter') activeKey.current.press = 0
+    }
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+    }
+  }, [desk.mode, desk.top])
+
+  useFrame(({ clock }, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05)
+    if (flapRef.current) {
+      flapRef.current.rotation.x = THREE.MathUtils.damp(flapRef.current.rotation.x, desk.cart ? -0.92 : 0, 14, delta)
+    }
+    if (padRef.current) {
+      const idleRock = desk.cart ? Math.sin(clock.elapsedTime * 2.2) * 0.015 : 0
+      padRef.current.rotation.z = THREE.MathUtils.damp(padRef.current.rotation.z, activeKey.current.tiltZ + idleRock, 18, delta)
+      padRef.current.rotation.x = THREE.MathUtils.damp(padRef.current.rotation.x, activeKey.current.tiltX, 18, delta)
+    }
+    btnRefs.current.forEach((btn, idx) => {
+      if (!btn) return
+      const pressed = activeKey.current.press && idx === 0 ? 0.0185 : 0.022
+      btn.position.y = THREE.MathUtils.damp(btn.position.y, pressed, 28, delta)
+    })
+    if (powerLedRef.current) {
+      powerLedRef.current.emissiveIntensity = desk.cart ? 2.4 + Math.sin(clock.elapsedTime * 4) * 0.4 : 0.5
+    }
+  })
+
   return (
     <Prop id="games" name="Games" enabled={desk.top !== 'games'} onSelect={() => desk.focus('games')} position={CONSOLE_POSITION.toArray()} hit={[0.3, 0.09, 0.22]} hitAt={[0, 0.04, 0]} bubbleAt={[0, 0.16, 0]}>
       <RoundPart args={[0.3, 0.07, 0.22]} radius={0.015} position={[0, 0.035, 0]} color="#cfcac2" roughness={0.55} />
       <Part position={[0, 0.072, -0.02]} geometry={<boxGeometry args={[0.16, 0.01, 0.05]} />} color="#8f8a82" />
       <Part position={[0, 0.074, -0.02]} geometry={<boxGeometry args={[0.13, 0.008, 0.02]} />} color="#1d1b19" />
+      {/* Hinged cartridge dust flap */}
+      <group ref={flapRef} position={[0, 0.079, -0.01]}>
+        <mesh position={[0, 0, -0.01]}>
+          <boxGeometry args={[0.128, 0.004, 0.02]} />
+          <meshStandardMaterial color="#7d776e" roughness={0.5} />
+        </mesh>
+      </group>
+      {/* Power status LED */}
+      <mesh position={[-0.125, 0.052, 0.111]}>
+        <boxGeometry args={[0.012, 0.006, 0.003]} />
+        <meshStandardMaterial ref={powerLedRef} color="#ff4747" emissive="#ff3b3b" emissiveIntensity={0.5} />
+      </mesh>
       {[-0.08, 0.08].map((x, index) => <Part key={x} position={[x, 0.074, 0.06]} geometry={<boxGeometry args={[0.035, 0.01, 0.022]} />} color={index ? '#7d6aa8' : '#8f8a82'} />)}
-      <group position={[0.2, 0, 0.12]} rotation-y={0.4}>
+      <group ref={padRef} position={[0.2, 0, 0.12]} rotation-y={0.4}>
         <RoundPart args={[0.12, 0.02, 0.05]} radius={0.01} position={[0, 0.01, 0]} color="#cfcac2" />
+        {/* Controller D-Pad */}
+        <mesh position={[-0.032, 0.022, 0]}><boxGeometry args={[0.024, 0.005, 0.008]} /><meshStandardMaterial color="#2a2926" /></mesh>
+        <mesh position={[-0.032, 0.022, 0]}><boxGeometry args={[0.008, 0.005, 0.024]} /><meshStandardMaterial color="#2a2926" /></mesh>
         {['#c8402f', '#4f9d5d', '#3a6ea5', '#e8a33d'].map((color, index) => (
-          <mesh key={color} position={[0.03 + (index % 2) * 0.014, 0.022, -0.008 + Math.floor(index / 2) * 0.014]}><cylinderGeometry args={[0.005, 0.005, 0.004, 10]} /><meshStandardMaterial color={color} /></mesh>
+          <mesh
+            key={color}
+            ref={(n) => { btnRefs.current[index] = n }}
+            position={[0.03 + (index % 2) * 0.014, 0.022, -0.008 + Math.floor(index / 2) * 0.014]}
+          >
+            <cylinderGeometry args={[0.005, 0.005, 0.004, 10]} />
+            <meshStandardMaterial color={color} />
+          </mesh>
         ))}
       </group>
     </Prop>

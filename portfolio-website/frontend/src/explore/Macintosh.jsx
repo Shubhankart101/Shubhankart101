@@ -23,33 +23,67 @@ export function Macintosh() {
   // HTML is a DOM layer over the canvas, so it cannot be hidden by props in front of it.
   // Only show it from viewpoints where nothing can overlap the screen.
   const showScreen = ['desk', 'mac'].includes(desk.spot)
+  const chassisRef = useRef()
+  const shutterRef = useRef()
+  const plungerRef = useRef()
   const driveLedRef = useRef()
   const diskPulseUntil = useRef(-10)
+  const ejectPulseUntil = useRef(-10)
+  const prevSlug = useRef(desk.browserSlug)
 
   useEffect(() => {
-    if (desk.browserSlug) diskPulseUntil.current = now() + 0.85
+    if (desk.browserSlug) {
+      diskPulseUntil.current = now() + 0.85
+    } else if (prevSlug.current && !desk.browserSlug) {
+      ejectPulseUntil.current = now() + 0.45
+    }
+    prevSlug.current = desk.browserSlug
   }, [desk.browserSlug])
 
-  useFrame(({ clock }) => {
-    if (!driveLedRef.current) return
+  useFrame(({ clock }, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05)
     const t = clock.elapsedTime
     const flying = Boolean(desk.flying)
     const reading = now() < diskPulseUntil.current
-    if (flying) {
-      const flightAge = now() - desk.flying.start
-      // Seek/head click rhythm once floppy approaches & seats into drive
-      const pulse = flightAge > 0.55 ? (Math.sin(t * 38) > 0 ? 4.2 : 0.4) : 1.4
-      driveLedRef.current.emissiveIntensity = pulse
-    } else if (reading) {
-      driveLedRef.current.emissiveIntensity = Math.sin(t * 28) > -0.2 ? 3.4 : 0.3
-    } else {
-      driveLedRef.current.emissiveIntensity = 0.15
+    const ejecting = now() < ejectPulseUntil.current
+    const flightAge = flying ? now() - desk.flying.start : -1
+
+    if (driveLedRef.current) {
+      if (flying) {
+        // Seek/head click rhythm once floppy approaches & seats into drive
+        driveLedRef.current.emissiveIntensity = flightAge > 0.55 ? (Math.sin(t * 38) > 0 ? 4.2 : 0.4) : 1.4
+      } else if (reading || ejecting) {
+        driveLedRef.current.emissiveIntensity = Math.sin(t * 28) > -0.2 ? 3.4 : 0.3
+      } else {
+        driveLedRef.current.emissiveIntensity = 0.15
+      }
+    }
+
+    if (shutterRef.current) {
+      const flapOpen = (flying && flightAge > 0.48 && flightAge < 1.06) || ejecting
+      const flapGoal = flapOpen ? -1.18 : 0
+      shutterRef.current.rotation.x = THREE.MathUtils.damp(shutterRef.current.rotation.x, flapGoal, 22, delta)
+    }
+
+    if (plungerRef.current) {
+      const plungerGoal = ejecting ? 0.238 : 0.242
+      plungerRef.current.position.z = THREE.MathUtils.damp(plungerRef.current.position.z, plungerGoal, 28, delta)
+    }
+
+    if (chassisRef.current) {
+      // Micro chassis impact thump when floppy locks into drive bay
+      const latchAge = flightAge - 0.82
+      const thump = flying && latchAge > 0 && latchAge < 0.28
+        ? Math.sin(latchAge * 36) * Math.exp(-latchAge * 14) * 0.0032
+        : 0
+      chassisRef.current.position.y = thump
     }
   })
 
   return (
     <Prop id="mac" name="My Macintosh" enabled={!focused} onSelect={() => desk.focus('mac')} position={MAC_POSITION.toArray()} hit={[0.48, 0.62, 0.5]} hitAt={[0, 0.31, 0]} bubbleAt={[0, 0.68, 0]}>
       <group
+        ref={chassisRef}
         onClick={focused ? (event) => event.stopPropagation() : undefined}
         onPointerOver={focused ? (event) => event.stopPropagation() : undefined}
       >
@@ -94,6 +128,18 @@ export function Macintosh() {
           </DeskHtml>}
         </group>
         <Part position={[SLOT_OFFSET.x, SLOT_OFFSET.y, 0.241]} geometry={<boxGeometry args={[0.13, 0.012, 0.006]} />} color="#1e1b18" />
+        {/* Hinged 3.5-inch floppy dust shutter flap */}
+        <group ref={shutterRef} position={[SLOT_OFFSET.x, SLOT_OFFSET.y + 0.005, 0.244]}>
+          <mesh position={[0, -0.005, 0]}>
+            <boxGeometry args={[0.122, 0.01, 0.002]} />
+            <meshStandardMaterial color="#2a2723" metalness={0.35} roughness={0.45} />
+          </mesh>
+        </group>
+        {/* Mechanical disk eject plunger button */}
+        <mesh ref={plungerRef} position={[SLOT_OFFSET.x - 0.056, SLOT_OFFSET.y - 0.016, 0.242]}>
+          <boxGeometry args={[0.014, 0.008, 0.006]} />
+          <meshStandardMaterial color="#c4b99d" roughness={0.5} />
+        </mesh>
         {/* Floppy drive access LED */}
         <mesh position={[SLOT_OFFSET.x + 0.052, SLOT_OFFSET.y - 0.016, 0.242]}>
           <boxGeometry args={[0.018, 0.006, 0.004]} />
@@ -211,11 +257,54 @@ export function Keyboard() {
 
 export function Mouse() {
   const desk = useDesk()
+  const bodyRef = useRef()
+  const clickBtnRef = useRef()
+  const lastHoverAt = useRef(-10)
+  const prevHover = useRef(desk.hovered?.id)
+
+  useEffect(() => {
+    if (desk.hovered?.id !== prevHover.current) {
+      prevHover.current = desk.hovered?.id
+      lastHoverAt.current = now()
+    }
+  }, [desk.hovered?.id])
+
+  useFrame(({ pointer }, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05)
+    const canGlide = desk.mode === 'explore' && (desk.top === 'desk' || desk.top === 'mac')
+    const goalX = canGlide ? THREE.MathUtils.clamp(pointer.x * 0.042, -0.042, 0.042) : 0
+    const goalZ = canGlide ? THREE.MathUtils.clamp(-pointer.y * 0.045, -0.045, 0.045) : 0
+    if (bodyRef.current) {
+      bodyRef.current.position.x = THREE.MathUtils.damp(bodyRef.current.position.x, goalX, 11, delta)
+      bodyRef.current.position.z = THREE.MathUtils.damp(bodyRef.current.position.z, goalZ, 11, delta)
+      bodyRef.current.rotation.y = THREE.MathUtils.damp(bodyRef.current.rotation.y, goalX * 1.6, 12, delta)
+    }
+    if (clickBtnRef.current) {
+      const clickAge = now() - lastHoverAt.current
+      const clicking = (clickAge >= 0 && clickAge < 0.09) || sound.isTypingActive?.()
+      clickBtnRef.current.position.y = THREE.MathUtils.damp(clickBtnRef.current.position.y, clicking ? 0.0314 : 0.033, 30, delta)
+    }
+  })
+
   return (
-    <Prop id="mouse" name="Mouse · opens the Mac" position={[0.42, 0, 0.24]} rotation-y={-0.15} onSelect={() => desk.focus('mac')} hit={[0.08, 0.04, 0.12]} hitAt={[0, 0.02, 0]} bubbleAt={[0, 0.08, 0]}>
-      <RoundPart args={[0.07, 0.032, 0.11]} radius={0.012} position={[0, 0.016, 0]} color={BEIGE} />
-      <mesh position={[0, 0.033, -0.03]}><boxGeometry args={[0.055, 0.002, 0.035]} /><meshStandardMaterial color="#b3a88c" /></mesh>
-    </Prop>
+    <group position={[0.42, 0, 0.24]} rotation-y={-0.15}>
+      {/* Vintage slate desk mousepad */}
+      <mesh position={[0, 0.001, 0]} rotation-x={-Math.PI / 2} receiveShadow>
+        <planeGeometry args={[0.19, 0.23]} />
+        <meshStandardMaterial color="#1f3b47" roughness={0.92} />
+      </mesh>
+      <Prop id="mouse" name="Mouse · opens the Mac" onSelect={() => desk.focus('mac')} hit={[0.09, 0.045, 0.13]} hitAt={[0, 0.02, 0]} bubbleAt={[0, 0.08, 0]}>
+        <group ref={bodyRef}>
+          <RoundPart args={[0.07, 0.032, 0.11]} radius={0.012} position={[0, 0.016, 0]} color={BEIGE} />
+          <mesh ref={clickBtnRef} position={[0, 0.033, -0.03]}><boxGeometry args={[0.055, 0.002, 0.035]} /><meshStandardMaterial color="#b3a88c" /></mesh>
+          {/* ADB mouse cord tail extending toward rear bus */}
+          <mesh position={[-0.015, 0.012, -0.085]} rotation={[Math.PI / 2, 0, 0.22]}>
+            <cylinderGeometry args={[0.0025, 0.0025, 0.09, 8]} />
+            <meshStandardMaterial color="#aba189" roughness={0.65} />
+          </mesh>
+        </group>
+      </Prop>
+    </group>
   )
 }
 
@@ -267,7 +356,7 @@ function Floppy({ project, index, count }) {
   const isFlying = desk.flying?.slug === project.slug
   const inserted = desk.browserSlug === project.slug
 
-  useFrame((_, rawDelta) => {
+  useFrame(({ clock }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05)
     const group = ref.current
     if (!group) return
@@ -298,10 +387,11 @@ function Floppy({ project, index, count }) {
     }
     group.visible = !inserted
     const hovered = desk.hovered?.id === id
+    const hoverFloat = hovered ? Math.sin(clock.elapsedTime * 3.4 + index * 0.7) * 0.003 : 0
     group.position.x = THREE.MathUtils.damp(group.position.x, home.x, 12, delta)
     group.position.z = THREE.MathUtils.damp(group.position.z, home.z, 12, delta)
-    group.position.y = THREE.MathUtils.damp(group.position.y, home.y + (hovered ? 0.125 : 0), 14, delta)
-    group.rotation.x = 0
+    group.position.y = THREE.MathUtils.damp(group.position.y, home.y + (hovered ? 0.125 + hoverFloat : 0), 14, delta)
+    group.rotation.x = THREE.MathUtils.damp(group.rotation.x, hovered ? 0.04 : 0, 12, delta)
     group.rotation.z = THREE.MathUtils.damp(group.rotation.z, 0, 14, delta)
     group.rotation.y = THREE.MathUtils.damp(group.rotation.y, hovered ? 0.65 : 0, 14, delta)
   })

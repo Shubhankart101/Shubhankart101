@@ -168,15 +168,40 @@ export function Radio() {
   const { radio } = desk
   const focused = desk.mode === 'explore' && desk.top === 'radio'
   const cones = useRef([])
+  const spoolLeft = useRef()
+  const spoolRight = useRef()
+  const eqLeds = useRef([])
+  const antennaRef = useRef()
+  const tuneWhipAt = useRef(-10)
 
-  // Speaker cones thump while music plays.
-  useFrame(({ clock }) => {
+  useEffect(() => {
+    tuneWhipAt.current = clockNow()
+  }, [radio.index, radio.paused])
+
+  // Speaker cones, cassette spools, signal EQ bars, and whip antenna react to playback & tuning.
+  useFrame(({ clock }, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05)
     const t = clock.elapsedTime
     cones.current.forEach((cone, side) => {
       if (!cone) return
-      const beat = radio.paused ? 1 : 1 + Math.max(0, Math.sin(t * 13 + side)) * 0.14 * (0.6 + 0.4 * Math.sin(t * 2.1))
+      const beat = radio.paused ? 1 : 1 + Math.max(0, Math.sin(t * 13 + side)) * 0.15 * (0.65 + 0.35 * Math.sin(t * 2.1))
       cone.scale.set(beat, 1, beat)
     })
+    if (!radio.paused) {
+      if (spoolLeft.current) spoolLeft.current.rotation.z -= delta * 3.8
+      if (spoolRight.current) spoolRight.current.rotation.z -= delta * 4.5
+    }
+    eqLeds.current.forEach((led, idx) => {
+      if (!led) return
+      const active = !radio.paused && Math.sin(t * (7 + idx * 1.9) + idx * 1.2) > -0.15
+      led.emissiveIntensity = active ? 2.8 : 0.12
+    })
+    if (antennaRef.current) {
+      const whipAge = clockNow() - tuneWhipAt.current
+      const whip = whipAge >= 0 && whipAge < 1.1 ? Math.sin(whipAge * 26) * Math.exp(-whipAge * 3.8) * 0.14 : 0
+      const musicVib = !radio.paused ? Math.sin(t * 16) * 0.008 : 0
+      antennaRef.current.rotation.z = -0.45 + whip + musicVib
+    }
   })
 
   return (
@@ -193,11 +218,39 @@ export function Radio() {
             </group>
           </group>
         ))}
+        {/* Cassette tape bay window with visible turning spools & hardware LED VU bar */}
+        <Part position={[0, 0.062, 0.0522]} geometry={<boxGeometry args={[0.104, 0.024, 0.002]} />} color="#141414" roughness={0.3} />
+        {[-0.026, 0.026].map((sx, idx) => (
+          <group key={sx} ref={idx === 0 ? spoolLeft : spoolRight} position={[sx, 0.062, 0.054]}>
+            <mesh rotation-x={Math.PI / 2}>
+              <cylinderGeometry args={[0.0085, 0.0085, 0.002, 12]} />
+              <meshStandardMaterial color="#e6dfd1" roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 0, 0.0014]}>
+              <boxGeometry args={[0.013, 0.0025, 0.001]} />
+              <meshStandardMaterial color="#302b28" />
+            </mesh>
+          </group>
+        ))}
+        {[-0.056, -0.046, -0.036, -0.026, -0.016].map((lx, idx) => (
+          <mesh key={lx} position={[lx + 0.036, 0.024, 0.053]}>
+            <boxGeometry args={[0.007, 0.005, 0.002]} />
+            <meshStandardMaterial
+              ref={(node) => { eqLeds.current[idx] = node }}
+              color={idx >= 4 ? '#ff5f56' : idx >= 3 ? '#ffbd2e' : '#3fb950'}
+              emissive={idx >= 4 ? '#ff5f56' : idx >= 3 ? '#ffbd2e' : '#3fb950'}
+              emissiveIntensity={0.12}
+            />
+          </mesh>
+        ))}
         <Part position={[0, 0.112, 0.0525]} geometry={<boxGeometry args={[LCD_W + 0.012, LCD_H + 0.012, 0.002]} />} color="#b9b1a0" metalness={0.5} roughness={0.35} />
         <Lcd radio={radio} />
         <Part position={[0, 0.2, -0.01]} rotation-z={Math.PI / 2} geometry={<cylinderGeometry args={[0.008, 0.008, 0.24, 12]} />} color="#2a2522" />
         {[-0.12, 0.12].map((x) => <Part key={x} position={[x, 0.185, -0.01]} geometry={<boxGeometry args={[0.012, 0.03, 0.012]} />} color="#2a2522" />)}
-        <Part position={[0.16, 0.26, -0.03]} rotation-z={-0.45} geometry={<cylinderGeometry args={[0.003, 0.003, 0.2, 8]} />} color="#cfcfcf" metalness={0.8} roughness={0.25} />
+        <group ref={antennaRef} position={[0.12, 0.17, -0.03]} rotation-z={-0.45}>
+          <Part position={[0, 0.095, 0]} geometry={<cylinderGeometry args={[0.003, 0.003, 0.2, 8]} />} color="#cfcfcf" metalness={0.8} roughness={0.25} />
+          <mesh position={[0, 0.195, 0]}><sphereGeometry args={[0.006, 10, 10]} /><meshStandardMaterial color="#e0e6ec" metalness={0.85} roughness={0.2} /></mesh>
+        </group>
         <pointLight position={[0, 0.112, 0.09]} intensity={radio.paused ? 0.05 : 0.18} distance={0.35} color="#b4d27c" />
       </Prop>
       <Key id="radio-prev" name="◀◀ Previous station" symbol="◀◀" x={-0.045} enabled={focused} onPress={() => radio.tune(-1)} />

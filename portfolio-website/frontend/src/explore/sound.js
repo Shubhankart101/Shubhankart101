@@ -45,6 +45,8 @@ const ambientLayers = {
   crickets: true,
   wind: true,
   thunder: true,
+  clock: true,
+  cooler: true,
 }
 
 const PREFS_KEY = 'desk-audio-prefs'
@@ -86,6 +88,8 @@ const AMBIENT_TRACKS = {
   crickets: { src: '/audio/ambience-crickets.mp3', weight: 0.3, mode: 'scene' },
   wind: { src: '/audio/ambience-wind.mp3', weight: 0.35, mode: 'scene' },
   thunder: { src: '/audio/ambience-thunder.mp3', weight: 0.4, mode: 'scene' },
+  clock: { src: '/audio/ambience-clock.mp3', weight: 0.12, mode: 'scene' },
+  cooler: { src: '/audio/ambience-cooler.mp3', weight: 0.15, mode: 'scene' },
 }
 
 // Which outdoor bed plays for a given time of day and weather (office mode only).
@@ -97,6 +101,9 @@ export function getSceneLayerWeight(key, timePeriod, weather) {
     case 'crickets': return timePeriod === 'night' && !wet && weather !== 'snow' ? 0.28 : 0
     case 'wind': return weather === 'snow' ? 0.4 : weather === 'storm' ? 0.3 : 0
     case 'thunder': return weather === 'storm' ? 0.4 : 0
+    // The wall clock is easiest to hear in the quiet late hours; the water cooler burbles during the working day.
+    case 'clock': return timePeriod === 'night' ? 0.22 : timePeriod === 'dusk' ? 0.14 : 0.08
+    case 'cooler': return timePeriod === 'day' || timePeriod === 'morning' ? 0.16 : 0.05
     default: return 0
   }
 }

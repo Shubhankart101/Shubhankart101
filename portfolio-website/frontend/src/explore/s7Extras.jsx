@@ -666,6 +666,8 @@ export function AudioMixerApp() {
             ['crickets', 'Night Crickets'],
             ['wind', 'Winter Wind'],
             ['thunder', 'Storm Thunder'],
+            ['clock', 'Wall Clock Tick'],
+            ['cooler', 'Water Cooler Bubbles'],
           ].map(([key, label]) => (
             <button
               key={key}

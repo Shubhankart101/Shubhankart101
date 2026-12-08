@@ -226,6 +226,92 @@ function Baseboards() {
   )
 }
 
+function CoffeeStation() {
+  return (
+    <group position={[3.45, FLOOR_Y, -3.05]}>
+      <mesh position={[0, 0.42, 0]} castShadow receiveShadow raycast={noRaycast}>
+        <boxGeometry args={[0.62, 0.05, 0.42]} />
+        <Std color="#a8763f" />
+      </mesh>
+      {[[-0.27, -0.17], [0.27, -0.17], [-0.27, 0.17], [0.27, 0.17]].map(([x, z]) => (
+        <mesh key={`${x}${z}`} position={[x, 0.2, z]} raycast={noRaycast}>
+          <boxGeometry args={[0.04, 0.4, 0.04]} />
+          <Std color="#5b4a3a" />
+        </mesh>
+      ))}
+      <mesh position={[-0.12, 0.62, 0]} castShadow raycast={noRaycast}>
+        <boxGeometry args={[0.26, 0.34, 0.24]} />
+        <Std color="#2b2b2f" roughness={0.45} />
+      </mesh>
+      <mesh position={[-0.12, 0.56, 0.125]} raycast={noRaycast}>
+        <planeGeometry args={[0.18, 0.1]} />
+        <Std color="#101012" />
+      </mesh>
+      <mesh position={[-0.12, 0.52, 0.04]} raycast={noRaycast}>
+        <cylinderGeometry args={[0.05, 0.04, 0.1, 12]} />
+        <meshStandardMaterial color="#cfe7ee" transparent opacity={0.6} roughness={0.15} />
+      </mesh>
+      {[0.14, 0.22].map((x, i) => (
+        <mesh key={x} position={[x, 0.485, 0.02 + i * 0.08]} castShadow raycast={noRaycast}>
+          <cylinderGeometry args={[0.032, 0.026, 0.065, 12]} />
+          <Std color={i ? '#c8402f' : '#f1efe6'} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+function ArchiveBoxes() {
+  return (
+    <group position={[-3.45, FLOOR_Y, -2.7]}>
+      {[[0, 0, 0, 0.5, 0.32, 0.38, '#b99565', 0.05], [0.04, 0.32, 0, 0.46, 0.3, 0.36, '#c7a574', -0.08], [-0.02, 0.62, 0.01, 0.4, 0.28, 0.34, '#b99565', 0.12]].map(([x, y, z, w, h, d, c, r], i) => (
+        <group key={i} position={[x, y + h / 2, z]} rotation-y={r}>
+          <mesh castShadow receiveShadow raycast={noRaycast}>
+            <boxGeometry args={[w, h, d]} />
+            <Std color={c} roughness={0.9} />
+          </mesh>
+          <mesh position={[0, h * 0.1, d / 2 + 0.002]} raycast={noRaycast}>
+            <planeGeometry args={[w * 0.4, h * 0.3]} />
+            <Std color="#efe8d8" />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+function MiniPlant() {
+  return (
+    <group position={[1.62, FLOOR_Y, 0.95]}>
+      <mesh position={[0, 0.14, 0]} castShadow raycast={noRaycast}>
+        <cylinderGeometry args={[0.13, 0.1, 0.28, 14]} />
+        <Std color="#e5dfd0" />
+      </mesh>
+      {[[0, 0.4, 0, 0.17], [-0.09, 0.32, 0.05, 0.12], [0.1, 0.34, -0.04, 0.12]].map(([x, y, z, r], i) => (
+        <mesh key={i} position={[x, y, z]} castShadow raycast={noRaycast}>
+          <icosahedronGeometry args={[r, 1]} />
+          <Std color={i % 2 ? '#4a8552' : '#3a6e42'} flatShading roughness={0.85} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+function Thermostat() {
+  return (
+    <group position={[-0.8, 0.5, -3.53]}>
+      <mesh raycast={noRaycast}>
+        <boxGeometry args={[0.14, 0.14, 0.03]} />
+        <Std color="#ece8dc" />
+      </mesh>
+      <mesh position={[0, 0.02, 0.017]} raycast={noRaycast}>
+        <planeGeometry args={[0.08, 0.04]} />
+        <meshStandardMaterial color="#9fd6a8" emissive="#6fbf7c" emissiveIntensity={0.6} />
+      </mesh>
+    </group>
+  )
+}
+
 export function OfficeDetails() {
   const low = detectQualityTier() === 'low'
   return (
@@ -237,6 +323,10 @@ export function OfficeDetails() {
       <FilingCabinet />
       <CoatRack />
       <Baseboards />
+      <CoffeeStation />
+      <ArchiveBoxes />
+      <MiniPlant />
+      <Thermostat />
       {!low && <CeilingFixtures />}
     </group>
   )

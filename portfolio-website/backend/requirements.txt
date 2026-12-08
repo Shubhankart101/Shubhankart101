@@ -1,4 +1,4 @@
-Django>=5.2,<6.1
+Django>=6.1.4,<6.2
 djangorestframework>=3.16,<4
 dj-database-url>=2.3,<3
 gunicorn>=23,<24

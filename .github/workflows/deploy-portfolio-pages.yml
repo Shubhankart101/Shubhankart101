@@ -45,7 +45,7 @@ jobs:
           cp portfolio-website/frontend/public/devops-methodology-loop.gif site/
           cp portfolio-website/frontend/public/profile-image.jpg site/
           cp RESUME.pdf site/
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
       - id: deployment

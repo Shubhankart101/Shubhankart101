@@ -17,8 +17,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
     BaseDocTemplate,
+    Flowable,
     Frame,
-    HRFlowable,
     KeepTogether,
     PageBreak,
     PageTemplate,
@@ -60,9 +60,12 @@ def load_resume_metrics() -> dict:
     return defaults
 
 
-INK = colors.HexColor("#0F172A")
-ACCENT = colors.HexColor("#1F3A6E")
-SOFT_RULE = colors.HexColor("#C5D0E3")
+INK = colors.HexColor("#0B2545")
+ACCENT = colors.HexColor("#0B7285")
+ACCENT_HEX = "#0B7285"
+HIGHLIGHT = colors.HexColor("#F59E0B")
+TINT = colors.HexColor("#E3F4F6")
+SOFT_RULE = colors.HexColor("#9FD3DB")
 BODY = colors.HexColor("#1E293B")
 MUTED = colors.HexColor("#475569")
 RULE = colors.HexColor("#94A3B8")
@@ -151,11 +154,11 @@ def build_styles(fonts: dict[str, str]) -> dict[str, ParagraphStyle]:
         return ParagraphStyle(name, parent=base["Normal"], alignment=TA_LEFT, **kwargs)
 
     return {
-        "name": style("Name", fontName=bold, fontSize=24, leading=30, textColor=ACCENT, spaceAfter=4),
+        "name": style("Name", fontName=bold, fontSize=25, leading=30, textColor=INK, spaceAfter=9),
         "headline": style("Headline", fontName=bold, fontSize=10.2, leading=13, textColor=ACCENT, spaceAfter=1),
         "tagline": style("Tagline", fontName=ital, fontSize=8.8, leading=11.6, textColor=MUTED, spaceAfter=2),
         "contact": style("Contact", fontName=reg, fontSize=8.8, leading=12, textColor=BODY),
-        "section": style("Section", fontName=bold, fontSize=10.6, leading=13, textColor=ACCENT, spaceBefore=4.5, spaceAfter=0),
+        "section": style("Section", fontName=bold, fontSize=10.8, leading=13, textColor=ACCENT, spaceBefore=4.5, spaceAfter=0),
         "body": style("Body", fontName=reg, fontSize=8.8, leading=11.8),
         "skill": style("Skill", fontName=reg, fontSize=8.7, leading=11.6, spaceAfter=1.8),
         "entry": style("Entry", fontName=bold, fontSize=9.6, leading=12.6, textColor=INK, spaceBefore=5.0, spaceAfter=1.2),
@@ -166,16 +169,41 @@ def build_styles(fonts: dict[str, str]) -> dict[str, ParagraphStyle]:
             leading=11.4,
             leftIndent=12,
             bulletIndent=2,
+            bulletColor=ACCENT,
             spaceAfter=1.3,
         ),
     }
 
 
+class SectionRule(Flowable):
+    """Teal hairline with a short amber lead-in; purely graphical, so it adds no extractable text."""
+
+    def __init__(self, width=None, space_before=1.5, space_after=3.5):
+        super().__init__()
+        self.rule_width = width
+        self.space_before = space_before
+        self.space_after = space_after
+
+    def wrap(self, avail_width, avail_height):
+        self.width = self.rule_width or avail_width
+        self.height = self.space_before + 2.4 + self.space_after
+        return self.width, self.height
+
+    def draw(self):
+        y = self.space_after
+        self.canv.setStrokeColor(ACCENT)
+        self.canv.setLineWidth(0.8)
+        self.canv.line(0, y + 0.8, self.width, y + 0.8)
+        self.canv.setStrokeColor(HIGHLIGHT)
+        self.canv.setLineWidth(2.4)
+        self.canv.line(0, y + 0.8, 0.55 * inch, y + 0.8)
+
+
 def section_block(title: str, flowables: list, styles: dict) -> list:
-    """Standard heading plus a hairline rule, kept together with the first content block."""
+    """Standard heading plus an accent rule, kept together with the first content block."""
     header = [
         Paragraph(title, styles["section"]),
-        HRFlowable(width="100%", thickness=0.9, color=ACCENT, spaceBefore=1.5, spaceAfter=3.5),
+        SectionRule(),
     ]
     if not flowables:
         return header
@@ -192,21 +220,28 @@ def entry_block(title: str, org: str, date_label: str, bullets: list[str], style
     """One-line 'Title - Company | Dates' header followed by verb-led bullets."""
     head = title if not org else f"{title} \u2014 {org}"
     if date_label:
-        head = f'{head} <font color="#475569" name="{styles["bullet"].fontName}">| {date_label}</font>'
+        head = f'{head} <font color="{ACCENT_HEX}" name="{styles["entry"].fontName}">| {date_label}</font>'
     items = [Paragraph(head, styles["entry"])]
     items.extend(bullet(text, styles) for text in bullets)
     return KeepTogether(items)
 
 
 def skill_line(category: str, values: str, styles: dict) -> Paragraph:
-    return Paragraph(f"<b>{category}:</b> {values}", styles["skill"])
+    return Paragraph(f'<font color="{ACCENT_HEX}"><b>{category}:</b></font> {values}', styles["skill"])
 
 
 def draw_top_accent(canvas, doc):
-    """Thin accent bar across the top of every page."""
+    """Two-tone bar across the top of every page, plus a tinted band behind the page-1 header."""
     canvas.saveState()
+    bar_h = 0.09 * inch
     canvas.setFillColor(ACCENT)
-    canvas.rect(0, LETTER[1] - 0.09 * inch, LETTER[0], 0.09 * inch, fill=1, stroke=0)
+    canvas.rect(0, LETTER[1] - bar_h, LETTER[0], bar_h, fill=1, stroke=0)
+    canvas.setFillColor(HIGHLIGHT)
+    canvas.rect(LETTER[0] * 0.78, LETTER[1] - bar_h, LETTER[0] * 0.22, bar_h, fill=1, stroke=0)
+    band_h = getattr(doc, "header_band_height", 0)
+    if canvas.getPageNumber() == 1 and band_h:
+        canvas.setFillColor(TINT)
+        canvas.rect(0, LETTER[1] - bar_h - band_h, LETTER[0], band_h, fill=1, stroke=0)
     canvas.restoreState()
 
 
@@ -269,7 +304,7 @@ class ResumeDocTemplate(BaseDocTemplate):
         self.page_fill_ratios.append(round(used, 4))
 
 
-def link_html(url: str, label: str, hex_color: str = "#1F3A6E") -> str:
+def link_html(url: str, label: str, hex_color: str = ACCENT_HEX) -> str:
     return f'<a href="{url}" color="{hex_color}">{label}</a>'
 
 
@@ -304,7 +339,7 @@ def build_header(styles: dict, metrics: dict) -> list:
         Paragraph(contact_1, styles["contact"]),
         Paragraph(contact_2, styles["contact"]),
         Paragraph(f"Updated {datetime.now():%B %Y}", styles["tagline"]),
-        HRFlowable(width="100%", thickness=0.6, color=SOFT_RULE, spaceBefore=3, spaceAfter=2),
+        Spacer(1, 5),
     ]
 
 
@@ -631,6 +666,15 @@ def generate_pdf(output_path: Path, compact: bool = False, total_pages: int = 2)
         keywords=RESUME_KEYWORDS,
     )
     story = build_story(styles, compact=compact)
+    # Size the tinted header band to the real header height so it hugs the contact lines.
+    header_items = build_header(styles, load_resume_metrics())
+    header_height = sum(
+        item.wrap(CONTENT_WIDTH, 1000)[1]
+        + getattr(getattr(item, "style", None), "spaceBefore", 0)
+        + getattr(getattr(item, "style", None), "spaceAfter", 0)
+        for item in header_items
+    )
+    doc.header_band_height = MARGIN_TOP - 0.09 * inch + header_height + 6
     doc.build(story)
     return {
         "pages": len(doc.page_fill_ratios),

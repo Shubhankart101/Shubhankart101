@@ -23,7 +23,7 @@ jobs:
       )
     steps:
       - name: Checkout profile
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Process IssueOps safely
         id: issueops

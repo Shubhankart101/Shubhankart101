@@ -32,7 +32,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/configure-pages@v5
       - name: Assemble static portfolio backup
         run: |
@@ -45,7 +45,7 @@ jobs:
           cp portfolio-website/frontend/public/devops-methodology-loop.gif site/
           cp portfolio-website/frontend/public/profile-image.jpg site/
           cp RESUME.pdf site/
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
       - id: deployment

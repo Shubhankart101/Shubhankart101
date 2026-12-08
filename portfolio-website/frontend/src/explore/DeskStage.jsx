@@ -284,7 +284,7 @@ const SHORTCUTS = [
   ['Esc', 'Go back'], ['?', 'Show or hide this list'],
 ]
 
-function ShortcutsDialog({ onClose }) {
+export function ShortcutsDialog({ onClose }) {
   const closeRef = useRef(null)
   useEffect(() => {
     closeRef.current?.focus()
@@ -816,7 +816,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
               </div>
             </div>
             {soundHint && !ambienceOn && !muted && (
-              <p className="hud-hint" role="status">Tip: turn on “80s Office” for the room’s sound. The outdoor beds follow the weather and time of day. Press ? for shortcuts.</p>
+              <p className="hud-sound-tip" role="status">Tip: turn on “80s Office” for the room’s sound. The outdoor beds follow the weather and time of day. Press ? for shortcuts.</p>
             )}
             {helpOpen && <ShortcutsDialog onClose={() => setHelpOpen(false)} />}
             <div className="hud-env" role="region" aria-label="Office time and weather">

@@ -2,6 +2,7 @@ export const about = {
   name: 'Shubhankar Thapliyal',
   role: 'Technical Lead · Microsoft Certified Forward Deployed Engineer',
   location: 'New Delhi, India',
+  availability: 'Open to Cloud / DevOps Engineer roles · India, Remote · 90-day notice period',
   phone: '+91 9760624933',
   email: 'shubhankar.thapliyal@gmail.com',
   linkedin: 'https://www.linkedin.com/in/shubhankarthapliyal',

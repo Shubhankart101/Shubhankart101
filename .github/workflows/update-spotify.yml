@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: bot-commits
+  cancel-in-progress: false
+
 jobs:
   update-spotify:
     runs-on: ubuntu-latest

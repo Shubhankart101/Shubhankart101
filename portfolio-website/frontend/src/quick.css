@@ -5,7 +5,8 @@
 .quick h3 { margin: 0; font-size: 16px; }
 .quick h3 small { margin-left: 8px; color: #4a5560; font-weight: 500; }
 .quick-role { margin: 4px 0 0; font-size: 18px; font-weight: 600; }
-.quick-meta { margin: 2px 0 16px; color: #4a5560; }
+.quick-meta { margin: 2px 0 4px; color: #4a5560; }
+.quick-available { margin: 0 0 16px; color: #004d4d; font-weight: 600; }
 .quick-cta { display: flex; flex-wrap: wrap; gap: 8px; }
 .quick-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid #14202b; border-radius: 6px; color: #14202b; background: #fff; font-weight: 600; text-decoration: none; }
 .quick-btn:hover, .quick-btn:focus-visible { background: #e8f1f1; }

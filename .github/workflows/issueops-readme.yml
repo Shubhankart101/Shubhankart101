@@ -8,6 +8,10 @@ permissions:
   contents: write
   issues: write
 
+concurrency:
+  group: bot-commits
+  cancel-in-progress: false
+
 jobs:
   handle-readme-issueops:
     runs-on: ubuntu-latest

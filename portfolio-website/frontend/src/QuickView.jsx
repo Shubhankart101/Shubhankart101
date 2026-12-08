@@ -25,6 +25,7 @@ export default function QuickView() {
         <h1>{about.name}</h1>
         <p className="quick-role">{about.role}</p>
         <p className="quick-meta">{about.location} · {about.highlights[0].value} experience{role ? ` · Focus: ${role.label}` : ''}</p>
+        <p className="quick-available">{about.availability}</p>
         <nav className="quick-cta" aria-label="Contact and downloads">
           <a className="quick-btn quick-btn-primary" href={`mailto:${about.email}`}>Email me</a>
           <a className="quick-btn" href={about.linkedin} rel="noreferrer">LinkedIn</a>

@@ -156,6 +156,7 @@ code { padding: 1px 5px; border: 1px solid var(--room-line); color: var(--phosph
 .status-square { width: 8px; height: 8px; margin-top: 6px; flex: 0 0 auto; background: var(--accent-bright); animation: status-blink 1.6s steps(2, jump-none) infinite; }
 .hero-copy h1 { margin: 0; color: var(--on-room); font: 700 76px/.98 var(--display); letter-spacing: 0; text-wrap: balance; }
 .hero-summary { max-width: 440px; margin: 0; color: var(--on-room-2); font-size: 16px; font-weight: 400; line-height: 26px; }
+.hero-availability { max-width: 440px; margin: 10px 0 0; color: var(--on-room-2); font-size: 14px; font-weight: 600; line-height: 22px; }
 .hero-actions { justify-content: flex-start; gap: 16px; padding-top: 6px; }
 .hero-stats { width: 100%; max-width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); margin: 12px 0 0; padding: 0; border: 1px solid #000; outline: 1px solid var(--room-line); box-shadow: 4px 4px 0 #000; color: var(--win-ink); background: var(--win-paper); }
 .hero-stats div { display: grid; justify-items: start; gap: 2px; padding: 9px 18px; border-right: 1px solid var(--platinum-2); }

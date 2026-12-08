@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: repo-stats-${{ github.ref }}
+  group: bot-commits
   cancel-in-progress: false
 
 jobs:

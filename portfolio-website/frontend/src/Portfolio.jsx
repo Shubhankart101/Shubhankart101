@@ -713,6 +713,7 @@ export default function Portfolio() {
             <p className="hero-status"><span className="status-square" aria-hidden="true" />Microsoft Certified Forward Deployed Engineer · Wipro · New Delhi, India</p>
             <h1 id="hero-title">Shubhankar Thapliyal</h1>
             <p className="hero-summary">Technical Lead and Azure DevOps specialist with 8+ years shipping cloud and Agentic AI platforms across Azure and AWS, built to stay dependable in production.</p>
+            <p className="hero-availability">{about.availability}</p>
             <div className="hero-actions">
               {webgl && <button className="button button-dark" type="button" onClick={() => switchView(false)}>Open new 3D desk →</button>}
               <a className={webgl ? 'button button-secondary' : 'button button-dark'} href="#work">See my work</a>

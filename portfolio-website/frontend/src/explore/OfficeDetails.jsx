@@ -54,7 +54,7 @@ function Whiteboard() {
   }, [])
   useEffect(() => () => texture.dispose(), [texture])
   return (
-    <group position={[-3.4, 0.95, -3.5]}>
+    <group position={[-1.38, 0.86, -0.815]} scale={0.46}>
       <mesh raycast={noRaycast}>
         <boxGeometry args={[1.5, 0.78, 0.04]} />
         <Std color="#b9b9b4" metalness={0.5} />
@@ -299,7 +299,7 @@ function MiniPlant() {
 
 function Thermostat() {
   return (
-    <group position={[-0.8, 0.5, -3.53]}>
+    <group position={[-0.98, 0.58, -0.82]}>
       <mesh raycast={noRaycast}>
         <boxGeometry args={[0.14, 0.14, 0.03]} />
         <Std color="#ece8dc" />
@@ -308,6 +308,60 @@ function Thermostat() {
         <planeGeometry args={[0.08, 0.04]} />
         <meshStandardMaterial color="#9fd6a8" emissive="#6fbf7c" emissiveIntensity={0.6} />
       </mesh>
+    </group>
+  )
+}
+
+function BadgeHook() {
+  return (
+    <group position={[-1.75, 1.02, -0.82]}>
+      <mesh raycast={noRaycast}>
+        <cylinderGeometry args={[0.012, 0.012, 0.03, 8]} />
+        <Std color="#8a8a8a" metalness={0.6} />
+      </mesh>
+      <mesh position={[0, -0.12, 0.004]} raycast={noRaycast}>
+        <boxGeometry args={[0.004, 0.22, 0.004]} />
+        <Std color="#0b6f6f" />
+      </mesh>
+      <mesh position={[0, -0.27, 0.006]} castShadow raycast={noRaycast}>
+        <boxGeometry args={[0.085, 0.12, 0.006]} />
+        <Std color="#f4f1e8" />
+      </mesh>
+      <mesh position={[0, -0.245, 0.01]} raycast={noRaycast}>
+        <planeGeometry args={[0.05, 0.05]} />
+        <Std color="#8ea2ff" />
+      </mesh>
+      <mesh position={[0, -0.3, 0.01]} raycast={noRaycast}>
+        <planeGeometry args={[0.06, 0.012]} />
+        <Std color="#3a3a3a" />
+      </mesh>
+    </group>
+  )
+}
+
+function Corkboard() {
+  return (
+    <group position={[1.0, 1.1, -0.82]}>
+      <mesh raycast={noRaycast}>
+        <boxGeometry args={[0.36, 0.26, 0.02]} />
+        <Std color="#8a5a35" />
+      </mesh>
+      <mesh position={[0, 0, 0.012]} raycast={noRaycast}>
+        <planeGeometry args={[0.33, 0.23]} />
+        <Std color="#c89a62" roughness={1} />
+      </mesh>
+      {[[-0.09, 0.04, '#f4f1e8', 0.05], [0.07, 0.05, '#ffd9e2', -0.08], [0.0, -0.05, '#e3f4f6', 0.03]].map(([x, y, c, r], i) => (
+        <group key={i} position={[x, y, 0.016]} rotation-z={r}>
+          <mesh raycast={noRaycast}>
+            <planeGeometry args={[0.1, 0.075]} />
+            <Std color={c} />
+          </mesh>
+          <mesh position={[0, 0.03, 0.003]} raycast={noRaycast}>
+            <sphereGeometry args={[0.009, 8, 6]} />
+            <Std color="#c8402f" />
+          </mesh>
+        </group>
+      ))}
     </group>
   )
 }
@@ -327,6 +381,8 @@ export function OfficeDetails() {
       <ArchiveBoxes />
       <MiniPlant />
       <Thermostat />
+      <BadgeHook />
+      <Corkboard />
       {!low && <CeilingFixtures />}
     </group>
   )

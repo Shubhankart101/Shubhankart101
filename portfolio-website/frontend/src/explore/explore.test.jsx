@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import XpLogin from '../XpLogin.jsx'
 import { getGithubRepos } from '../api.js'
 import { GitHubApp } from './apps.jsx'
-import { TouchHud } from './DeskStage.jsx'
+import { ShortcutsDialog, TouchHud } from './DeskStage.jsx'
 import { computeCameraFraming, focusReducer, htmlScreenEventHandlers, isMacScreenVisible, isPropInteractive, LAMP_HITBOX, PROP_HIT_SCALE, SPOTS } from './focus.js'
 import { buildFileSystem, completeShellInput, runShell } from './shell.js'
 import { CARTS, createOps, createSnake, stepOps, stepSnake, turnSnake } from './games.js'
@@ -41,6 +41,20 @@ vi.mock('../api.js', () => ({
   getGithubRepos: vi.fn(),
   loadStaticGithubRepos: vi.fn(async () => { throw new Error('no static snap') }),
 }))
+
+describe('Keyboard shortcuts dialog', () => {
+  it('lists shortcuts and closes on Escape without reaching other key handlers', () => {
+    const onClose = vi.fn()
+    const outer = vi.fn()
+    window.addEventListener('keydown', outer)
+    render(<ShortcutsDialog onClose={onClose} />)
+    expect(screen.getByRole('dialog', { name: /keyboard shortcuts/i })).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(outer).not.toHaveBeenCalled()
+    window.removeEventListener('keydown', outer)
+  })
+})
 
 describe('Soviet Windows log-on screen', () => {
   it('plays the anthem over the log-off screen, then returns to the Guest log-on', async () => {

@@ -2,28 +2,10 @@
   "configured": true,
   "rangeLabel": "LAST 4 WEEKS",
   "nowPlaying": {
-    "isPlaying": true,
-    "track": {
-      "id": "0TL0LFcwIBF5eX7arDIKxY",
-      "uri": "spotify:track:0TL0LFcwIBF5eX7arDIKxY",
-      "name": "Husn",
-      "artists": "Anuv Jain",
-      "album": "Husn",
-      "durationMs": 217894,
-      "imageUrl": "https://i.scdn.co/image/ab67616d000048510d3449f333a83a25feb423f8",
-      "url": "https://open.spotify.com/track/0TL0LFcwIBF5eX7arDIKxY"
-    }
+    "isPlaying": false,
+    "track": null
   },
-  "lastPlayed": {
-    "id": "0TL0LFcwIBF5eX7arDIKxY",
-    "uri": "spotify:track:0TL0LFcwIBF5eX7arDIKxY",
-    "name": "Husn",
-    "artists": "Anuv Jain",
-    "album": "Husn",
-    "durationMs": 217894,
-    "imageUrl": "https://i.scdn.co/image/ab67616d000048510d3449f333a83a25feb423f8",
-    "url": "https://open.spotify.com/track/0TL0LFcwIBF5eX7arDIKxY"
-  },
+  "lastPlayed": null,
   "topTracks": [
     {
       "id": "1ju7EsSGvRybSNEsRvc7qY",
@@ -56,16 +38,6 @@
       "url": "https://open.spotify.com/track/6otiaV2fagE3s8IvP6WkwG"
     },
     {
-      "id": "5DgY6Ab0vpyUMKnY9ubFOF",
-      "uri": "spotify:track:5DgY6Ab0vpyUMKnY9ubFOF",
-      "name": "Hukum - Thalaivar Alappara",
-      "artists": "Anirudh Ravichander, Super Subu",
-      "album": "Jailer (Original Motion Picture Soundtrack)",
-      "durationMs": 207647,
-      "imageUrl": "https://i.scdn.co/image/ab67616d000048516d7009c6abdb966deac1fa86",
-      "url": "https://open.spotify.com/track/5DgY6Ab0vpyUMKnY9ubFOF"
-    },
-    {
       "id": "0TL0LFcwIBF5eX7arDIKxY",
       "uri": "spotify:track:0TL0LFcwIBF5eX7arDIKxY",
       "name": "Husn",
@@ -74,6 +46,16 @@
       "durationMs": 217894,
       "imageUrl": "https://i.scdn.co/image/ab67616d000048510d3449f333a83a25feb423f8",
       "url": "https://open.spotify.com/track/0TL0LFcwIBF5eX7arDIKxY"
+    },
+    {
+      "id": "5DgY6Ab0vpyUMKnY9ubFOF",
+      "uri": "spotify:track:5DgY6Ab0vpyUMKnY9ubFOF",
+      "name": "Hukum - Thalaivar Alappara",
+      "artists": "Anirudh Ravichander, Super Subu",
+      "album": "Jailer (Original Motion Picture Soundtrack)",
+      "durationMs": 207647,
+      "imageUrl": "https://i.scdn.co/image/ab67616d000048516d7009c6abdb966deac1fa86",
+      "url": "https://open.spotify.com/track/5DgY6Ab0vpyUMKnY9ubFOF"
     }
   ]
 }

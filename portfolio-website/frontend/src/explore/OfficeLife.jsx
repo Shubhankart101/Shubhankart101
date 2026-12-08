@@ -5,6 +5,7 @@ import { useDesk } from './deskHooks.js'
 import { arrivalFactor, blinkScale, breathe, gaitPose, keystroke } from './locomotion.js'
 import { getEnvironmentProfile, resolveTimePeriod } from './secrets.js'
 import { detectQualityTier, useSkylineFx } from './scenePrefs.js'
+import { OfficeDetails } from './OfficeDetails.jsx'
 import { paperFeed, screenPage } from './motion.js'
 import { generateSkylineLayout, selectSkylineFlickerWindows } from './skyline.js'
 
@@ -1119,7 +1120,7 @@ export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, l
       <NeighborWorkstation active={showNeighbor || !lampOn} />
       <PrinterStation />
       <OfficePlant />
-
+      <OfficeDetails />
       {showNeighbor && <DeskNeighbor />}
 
       {showWalkerAlex && (

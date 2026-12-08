@@ -69,6 +69,13 @@ A:\> LOAD PROFILE.EXE
 Printable and paste-friendly resume: [1-page PDF](RESUME-1PAGE.pdf) · [2-page PDF](RESUME.pdf) · [plain text](RESUME.md).
 
 <!-- RECENT_UPDATES_START -->
+**Recent updates**
+
+- `2026-12-08` Add Dependabot auto-merge, backend CI, README recent updates and 3D view accessibility fixes ([`982b9aa`](https://github.com/Shubhankart101/Shubhankart101/commit/982b9aa))
+- `2026-12-08` Serialize bot commits in one concurrency group; add availability line ([`d100e69`](https://github.com/Shubhankart101/Shubhankart101/commit/d100e69))
+- `2026-12-08` Fix sound tip overriding the desk hint bar; shrink two music tracks; test shortcuts dialog ([`75cc1e9`](https://github.com/Shubhankart101/Shubhankart101/commit/75cc1e9))
+- `2026-12-08` Add role-tailored quick view, print styles, shortcuts overlay, Dependabot, link-check and Lighthouse CI ([`553cb99`](https://github.com/Shubhankart101/Shubhankart101/commit/553cb99))
+- `2026-12-08` Add quick recruiter view, axe a11y + bundle budget CI, audio mixer/prefs, contact CTA, plain-text resume ([`f1c9088`](https://github.com/Shubhankart101/Shubhankart101/commit/f1c9088))
 <!-- RECENT_UPDATES_END -->
 
 </details>

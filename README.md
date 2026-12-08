@@ -54,6 +54,34 @@ A:\> LOAD PROFILE.EXE
 </details>
 
 <details>
+<summary><strong>[ MIXER ] Pick any time of day × weather: 16 clickable scenes</strong></summary>
+
+Each cell opens the live 3D desk already set to that atmosphere, with the matching recorded outdoor ambience (turn sound on from the HUD).
+
+| Time ↓ / Weather → | ☀️ Clear | 🌧️ Rain | ⛈️ Storm | ❄️ Snow |
+| :--- | :---: | :---: | :---: | :---: |
+| **🌅 Morning** | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=morning&weather=clear) | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=morning&weather=rain) | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=morning&weather=storm) | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=morning&weather=snow) |
+| **🏙️ Day** | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=day&weather=clear) | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=day&weather=rain) | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=day&weather=storm) | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=day&weather=snow) |
+| **🌇 Dusk** | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=dusk&weather=clear) | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=dusk&weather=rain) | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=dusk&weather=storm) | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=dusk&weather=snow) |
+| **🌃 Night** | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=clear) | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=rain) | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=storm) | [Open](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=snow) |
+
+</details>
+
+<details>
+<summary><strong>[ ASK ] One-click questions: each opens a pre-filled GitHub issue the concierge bot answers</strong></summary>
+
+| Ask me about... | Click to send |
+| :--- | :--- |
+| How I cut deployment time by 35% | [💬 Ask](https://github.com/Shubhankart101/Shubhankart101/issues/new?template=ask-concierge.yml&title=Ask%3A+How+did+you+cut+deployment+time+by+35%25%3F) |
+| My Terraform and Ansible approach | [💬 Ask](https://github.com/Shubhankart101/Shubhankart101/issues/new?template=ask-concierge.yml&title=Ask%3A+What+is+your+Terraform+and+Ansible+approach%3F) |
+| Agentic AI, LangGraph and MCP work | [💬 Ask](https://github.com/Shubhankart101/Shubhankart101/issues/new?template=ask-concierge.yml&title=Ask%3A+What+Agentic+AI+and+MCP+work+have+you+shipped%3F) |
+| Availability and notice period | [💬 Ask](https://github.com/Shubhankart101/Shubhankart101/issues/new?template=ask-concierge.yml&title=Ask%3A+What+is+your+availability+and+notice+period%3F) |
+
+**Recruiter fast lane:** the one-screen quick view tailored to a role: [DevOps](https://shubhankart101.github.io/Shubhankart101/?mode=quick&role=devops) · [Agentic AI](https://shubhankart101.github.io/Shubhankart101/?mode=quick&role=ai) · [Cloud](https://shubhankart101.github.io/Shubhankart101/?mode=quick&role=cloud)
+
+</details>
+
+<details>
 <summary><strong>[ NOW ] What I'm working on, and three short case studies</strong></summary>
 
 **Now:** building and certifying forward-deployed cloud and agentic AI delivery on Azure (Terraform, GitHub Actions, AKS) alongside the hands-on labs listed below, and keeping this 3D desk portfolio current. *Latest resume: [RESUME.md](RESUME.md).*

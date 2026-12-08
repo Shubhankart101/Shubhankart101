@@ -68,6 +68,9 @@ A:\> LOAD PROFILE.EXE
 
 Printable and paste-friendly resume: [1-page PDF](RESUME-1PAGE.pdf) · [2-page PDF](RESUME.pdf) · [plain text](RESUME.md).
 
+<!-- RECENT_UPDATES_START -->
+<!-- RECENT_UPDATES_END -->
+
 </details>
 
 # `C:\> WHOAMI`

@@ -23,6 +23,7 @@ from scripts.update_repository_stats import (
     normalize_repository,
     render_profile_metrics_strip,
     render_readme_section,
+    render_recent_updates,
     replace_marked_section,
     summarize_repositories,
     sync_resume_markdown,
@@ -30,6 +31,12 @@ from scripts.update_repository_stats import (
 
 
 class RepositoryStatsTests(unittest.TestCase):
+    def test_recent_updates_render_links_and_empty_state(self):
+        block = render_recent_updates([("abc1234", "2026-12-08", "Add availability line")])
+        self.assertIn("2026-12-08", block)
+        self.assertIn("Add availability line", block)
+        self.assertIn("/commit/abc1234", block)
+        self.assertEqual(render_recent_updates([]), "_No recent updates yet._")
     def setUp(self):
         self.repositories = [
             {

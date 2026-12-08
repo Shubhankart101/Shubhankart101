@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -26,6 +27,9 @@ START_MARKER = "<!-- GITHUB_REPO_STATS_START -->"
 END_MARKER = "<!-- GITHUB_REPO_STATS_END -->"
 PROFILE_METRICS_START = "<!-- PROFILE_METRICS_START -->"
 PROFILE_METRICS_END = "<!-- PROFILE_METRICS_END -->"
+RECENT_UPDATES_START = "<!-- RECENT_UPDATES_START -->"
+RECENT_UPDATES_END = "<!-- RECENT_UPDATES_END -->"
+BOT_AUTHORS = ("github-actions", "dependabot")
 IST_TZ = timezone(timedelta(hours=5, minutes=30))
 CAREER_START_YEAR = 2018
 API_URL = f"https://api.github.com/users/{USERNAME}/repos"
@@ -297,8 +301,50 @@ def write_if_changed(path, content):
     return False
 
 
-def refresh_readme_text(readme, repositories, profile_snapshot):
+def get_recent_commits(limit=5, repo_root=None):
+    """Return the latest human commits as (sha, date, subject), skipping bots and merges."""
+    try:
+        output = subprocess.run(
+            ["git", "log", "--no-merges", "-n", "60", "--format=%h%x1f%as%x1f%an%x1f%s"],
+            cwd=repo_root or Path(__file__).resolve().parent.parent,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    commits = []
+    for line in output.splitlines():
+        parts = line.split("\x1f")
+        if len(parts) != 4:
+            continue
+        sha, date, author, subject = parts
+        if any(bot in author.lower() for bot in BOT_AUTHORS) or subject.startswith("Merge "):
+            continue
+        commits.append((sha, date, subject))
+        if len(commits) == limit:
+            break
+    return commits
+
+
+def render_recent_updates(commits):
+    if not commits:
+        return "_No recent updates yet._"
+    lines = ["**Recent updates**", ""]
+    for sha, date, subject in commits:
+        lines.append(f"- `{date}` {markdown_cell(subject)} ([`{sha}`](https://github.com/{USERNAME}/{USERNAME}/commit/{sha}))")
+    return "\n".join(lines)
+
+
+def refresh_readme_text(readme, repositories, profile_snapshot, recent_commits=None):
     updated = replace_marked_section(readme, render_readme_section(repositories))
+    if recent_commits is not None and RECENT_UPDATES_START in updated and RECENT_UPDATES_END in updated:
+        updated = replace_marked_section(
+            updated,
+            render_recent_updates(recent_commits),
+            start_marker=RECENT_UPDATES_START,
+            end_marker=RECENT_UPDATES_END,
+        )
     if PROFILE_METRICS_START in updated and PROFILE_METRICS_END in updated:
         updated = replace_marked_section(
             updated,
@@ -326,7 +372,7 @@ def refresh_readme_only(token=None):
         contributions_last_year=contribs_last_year,
     )
     readme = README_PATH.read_text(encoding="utf-8")
-    changed = write_if_changed(README_PATH, refresh_readme_text(readme, repositories, profile_snapshot))
+    changed = write_if_changed(README_PATH, refresh_readme_text(readme, repositories, profile_snapshot, get_recent_commits()))
     print(f"Fetched {len(repositories)} public repositories. README updated: {changed}.")
 
 
@@ -366,7 +412,7 @@ def main():
     profile_changed = write_if_changed(PROFILE_JSON_PATH, profile_json)
 
     readme = README_PATH.read_text(encoding="utf-8")
-    updated_readme = refresh_readme_text(readme, repositories, profile_snapshot)
+    updated_readme = refresh_readme_text(readme, repositories, profile_snapshot, get_recent_commits())
     readme_changed = write_if_changed(README_PATH, updated_readme)
 
     resume_changed = False

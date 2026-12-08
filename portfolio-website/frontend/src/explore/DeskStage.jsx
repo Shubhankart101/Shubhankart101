@@ -287,16 +287,25 @@ const SHORTCUTS = [
 export function ShortcutsDialog({ onClose }) {
   const closeRef = useRef(null)
   useEffect(() => {
+    const opener = document.activeElement
     closeRef.current?.focus()
     // Capture phase so Esc closes this dialog instead of also navigating the desk back.
     const onKey = (event) => {
+      if (event.key === 'Tab') {
+        event.preventDefault()
+        closeRef.current?.focus()
+        return
+      }
       if (event.key !== 'Escape' && event.key !== '?') return
       event.preventDefault()
       event.stopImmediatePropagation()
       onClose()
     }
     window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      if (opener instanceof HTMLElement && opener !== document.body) opener.focus()
+    }
   }, [onClose])
   return (
     <div className="hud-help" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
@@ -757,6 +766,12 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
         </DeskContext.Provider>
       </Canvas>
       <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
+      {mode === 'explore' && (
+        <p className="sr-only">
+          Interactive 3D developer desk. Every spot on the desk is also reachable from the Desk index and the toolbar with the keyboard.
+          Press the question mark key for shortcuts, or use Switch to legacy view for a plain text version of this portfolio.
+        </p>
+      )}
 
       {mode === 'site' && <p className="stage-site-hint"><span aria-hidden="true" />The desk · click to take it for a spin</p>}
 

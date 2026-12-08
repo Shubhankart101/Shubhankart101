@@ -38,3 +38,30 @@ test('quick view tailors to ?role=, fits a phone without sideways scroll, and pr
   await page.emulateMedia({ media: 'print' })
   await expect(page.locator('.quick-cta')).toBeHidden()
 })
+
+test('3D desk HUD is keyboard operable and has no serious accessibility violations', async ({ page }) => {
+  test.setTimeout(240_000)
+  await page.route('**/api/**', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }))
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/?classic=1')
+  await page.getByRole('button', { name: /switch to new 3d desk view/i }).click()
+  await page.waitForSelector('main.desk-3d.is-exploring canvas')
+  await expect(page.locator('.hud-crumbs')).toBeVisible()
+  await expect(page.getByText(/interactive 3d developer desk/i).first()).toBeAttached()
+
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).exclude('canvas').analyze()
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => `${v.id}: ${v.nodes[0]?.target?.join(' ')} ${v.nodes[0]?.any?.[0]?.message}`)).toEqual([])
+
+  // The shortcuts dialog opens from the keyboard, takes focus, closes on Escape and hands focus back.
+  const opener = page.getByRole('button', { name: /shortcuts/i })
+  await opener.focus()
+  await page.keyboard.press('?')
+  const dialog = page.getByRole('dialog', { name: /keyboard shortcuts/i })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(opener).toBeFocused()
+})

@@ -151,9 +151,9 @@ test.describe('portfolio browser smoke tests', () => {
     }
     await expect(deskIndexHead).toHaveAttribute('aria-expanded', 'false')
 
-    // Secondary controls collapse behind "More" on phones; Ring Phone animates its HUD icon and phone LCD.
+    // All secondary controls live in the Menu dropdown; Ring Phone animates its HUD icon and phone LCD.
     await expect(page.getByRole('button', { name: /lamp on/i })).toBeHidden()
-    await page.getByRole('button', { name: /^More/ }).click()
+    await page.getByRole('button', { name: /menu/i }).click()
     const ringBtn = page.getByRole('button', { name: 'Ring the desk phone' })
     await ringBtn.click()
     await expect(ringBtn).toHaveClass(/is-ringing/)
@@ -174,6 +174,7 @@ test.describe('portfolio browser smoke tests', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true)
 
     // Time and weather selections survive switching between the two views.
+    await page.getByRole('button', { name: /menu/i }).click()
     await page.getByRole('button', { name: 'Switch to legacy view' }).click()
     await expect(page.locator('.site-shell')).toHaveAttribute('data-time-period', 'night')
     await expect(page.locator('.site-shell')).toHaveAttribute('data-weather', 'storm')
@@ -183,6 +184,8 @@ test.describe('portfolio browser smoke tests', () => {
     await page.waitForSelector('main.desk-3d.is-exploring canvas')
     await expect(page.getByRole('group', { name: 'Time of day' }).getByRole('button', { name: 'Night' })).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByRole('group', { name: 'Weather' }).getByRole('button', { name: 'Storm' })).toHaveAttribute('aria-pressed', 'true')
+    const hudMenu = page.locator('.hud-more-toggle')
+    await hudMenu.click()
     const deskAudioToggle = page.getByRole('button', { name: '80s Office off' })
     await expect(deskAudioToggle).toHaveAttribute('aria-pressed', 'false')
     await deskAudioToggle.click()
@@ -210,6 +213,7 @@ test.describe('portfolio browser smoke tests', () => {
     await page.waitForTimeout(900)
     await audWin.getByRole('button', { name: 'Test Keyboard Clatter' }).dispatchEvent('click')
     await audWin.getByRole('button', { name: 'Test Printer Zip' }).dispatchEvent('click')
+    if (await hudMenu.getAttribute('aria-expanded') !== 'true') await hudMenu.click()
     await page.getByRole('button', { name: 'Mainframe Drill' }).click()
     await expect(page.getByRole('button', { name: /active outage/i })).toBeVisible()
 
@@ -243,6 +247,7 @@ test.describe('portfolio browser smoke tests', () => {
     await expect(saver).not.toBeVisible()
 
     // 3D keyboard shortcuts and the copy-link control share the same environment state.
+    if (await hudMenu.getAttribute('aria-expanded') !== 'true') await hudMenu.click()
     await expect(page.getByRole('button', { name: 'Copy link to this scene' })).toBeVisible()
     await page.keyboard.press('w')
     await expect(page.locator('.hud-env').getByRole('group', { name: 'Weather', exact: true }).getByRole('button', { name: 'Snow' })).toHaveAttribute('aria-pressed', 'true')

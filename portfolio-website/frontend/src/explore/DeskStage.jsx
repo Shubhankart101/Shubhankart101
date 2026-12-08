@@ -351,6 +351,14 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const reducedMotion = useReducedMotion()
   const [moreOpen, setMoreOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
+  useEffect(() => {
+    if (!moreOpen || helpOpen) return undefined
+    const onKey = (event) => { if (event.key === 'Escape') setMoreOpen(false) }
+    const onDown = (event) => { if (!event.target.closest?.('.hud-right')) setMoreOpen(false) }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', onDown)
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', onDown) }
+  }, [moreOpen, helpOpen])
   const [soundHint, setSoundHint] = useState(false)
   useEffect(() => {
     if (mode !== 'explore') return undefined
@@ -786,12 +794,16 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                 {stack.map((id) => <li key={id}>{SPOTS[id].label}</li>)}
               </ol>
               <div className="hud-right">
+                <button type="button" className="hud-btn" onClick={back} disabled={stack.length < 2}>Back<span className="hud-btn-kbd"> · Esc</span></button>
+                <button type="button" className="hud-btn hud-more-toggle" aria-expanded={moreOpen} aria-controls="hud-more-group" onClick={() => setMoreOpen((open) => !open)}>
+                  {moreOpen ? '✕ Menu' : '☰ Menu'}
+                </button>
+                <div id="hud-more-group" className={`hud-more${moreOpen ? ' is-open' : ''}`} role="group" aria-label="Controls menu">
                 {onOpenClassic && (
                   <button type="button" className="hud-btn hud-view-switch" onClick={() => { resetExploreActivity(); sound.back(); onOpenClassic() }} aria-label="Switch to legacy view">
                     ← Legacy view
                   </button>
                 )}
-                <button type="button" className="hud-btn" onClick={back} disabled={stack.length < 2}>Back<span className="hud-btn-kbd"> · Esc</span></button>
                 <button type="button" className="hud-btn" aria-pressed={!muted} onClick={toggleMute}>{muted ? 'Sound off' : 'Sound on'}</button>
                 <button type="button" className="hud-btn" aria-pressed={ambienceOn} onClick={() => { setSoundHint(false); toggleAmbience() }}>
                   {ambienceOn ? (ambienceMode === 'rain' ? 'Rain on' : '80s Office on') : '80s Office off'}
@@ -799,10 +811,6 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                 <button type="button" className="hud-btn" onClick={() => openApp('audio')} aria-label="Open 80s office audio mixer">Mix</button>
                 <button type="button" className="hud-btn" onClick={copyLink} aria-label="Copy link to this scene">Copy link<span className="hud-btn-kbd"> · C</span></button>
                 {profile?.email && <a className="hud-btn hud-btn-primary hud-contact" href={`mailto:${profile.email}`}>Contact me</a>}
-                <button type="button" className="hud-btn hud-more-toggle" aria-expanded={moreOpen} aria-controls="hud-more-group" onClick={() => setMoreOpen((open) => !open)}>
-                  {moreOpen ? 'Less ▴' : 'More ▾'}
-                </button>
-                <div id="hud-more-group" className={`hud-more${moreOpen ? ' is-open' : ''}`}>
                   <button type="button" className="hud-btn" aria-pressed={lowQuality} onClick={toggleQuality} aria-label="Low power graphics">{lowQuality ? 'Low FX' : 'High FX'}</button>
                   <button type="button" className="hud-btn" aria-pressed={skylineFx} disabled={lowQuality} onClick={toggleSkylineFx} aria-label="Skyline effects">{skylineFx ? 'Skyline FX on' : 'Skyline FX off'}</button>
                   <button type="button" className="hud-btn" aria-pressed={lampOn} onClick={toggleLamp}>{lampOn ? 'Lamp on' : 'Lamp off'}</button>
@@ -815,7 +823,6 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                     <span className="hud-ring-icon" aria-hidden="true">📞</span> Ring Phone
                   </button>
                   <button type="button" className="hud-btn" aria-haspopup="dialog" onClick={() => setHelpOpen(true)}>Shortcuts<span className="hud-btn-kbd"> · ?</span></button>
-                </div>
                 <button type="button" className="hud-btn" onClick={() => openApp('monitor')} aria-label="Desk secrets progress">★ {unlockedSecrets.length}/5</button>
                 <button
                   type="button"
@@ -828,6 +835,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                   {incident.active ? '🔴 Active Outage' : 'Mainframe Drill'}
                 </button>
                 {onLogOff && <button type="button" className="hud-btn" onClick={() => { resetExploreActivity(); sound.back(); onLogOff() }}>Log off</button>}
+                                </div>
               </div>
             </div>
             {soundHint && !ambienceOn && !muted && (

@@ -53,6 +53,7 @@ test('3D desk HUD is keyboard operable and has no serious accessibility violatio
   expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => `${v.id}: ${v.nodes[0]?.target?.join(' ')} ${v.nodes[0]?.any?.[0]?.message}`)).toEqual([])
 
   // The shortcuts dialog opens from the keyboard, takes focus, closes on Escape and hands focus back.
+  await page.getByRole('button', { name: /menu/i }).click()
   const opener = page.getByRole('button', { name: /shortcuts/i })
   await opener.focus()
   await page.keyboard.press('?')

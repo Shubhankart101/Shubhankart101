@@ -15,18 +15,22 @@
 
 .hud { position: absolute; z-index: 100; inset: 0; pointer-events: none; }
 .hud-header { position: absolute; top: 14px; right: 16px; left: 16px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
-.hud-top { display: flex; align-items: center; gap: 12px; width: 100%; }
-.hud-right { display: flex; gap: 8px; margin-left: auto; }
+.hud-top { display: flex; align-items: center; gap: 6px; width: 100%; }
+.hud-right { display: flex; gap: 6px; margin-left: auto; }
 .hud-env { align-self: flex-end; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; max-width: 100%; pointer-events: none; }
 .hud-env-group { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; max-width: 100%; padding: 3px 6px; border: 1px solid var(--room-line); border-radius: 6px; background: rgba(15, 14, 13, .82); pointer-events: auto; }
 .hud-env-label { padding-right: 3px; color: var(--on-room-2); font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
 .hud-env-pill { padding: 3px 7px; border: 1px solid transparent; border-radius: 4px; color: var(--on-room-2); background: transparent; font: 700 11px var(--display); cursor: var(--hand); }
 .hud-env-pill:hover { color: var(--on-room); border-color: var(--room-line); }
 .hud-env-pill.is-active { border-color: #000; color: var(--win-ink); background: var(--win-paper); box-shadow: 1px 1px 0 #000; }
-.hud-btn { padding: 7px 12px; border: 1px solid #000; color: var(--win-ink); background: var(--win-paper); box-shadow: 2px 2px 0 #000; font: 700 13px var(--display); cursor: var(--hand); pointer-events: auto; }
+.hud-btn { padding: 4px 9px; border: 1px solid #000; color: var(--win-ink); background: var(--win-paper); box-shadow: 1px 1px 0 #000; font: 700 11.5px/1.2 var(--display); white-space: nowrap; cursor: var(--hand); pointer-events: auto; }
 a.hud-btn { display: inline-block; text-decoration: none; }
 .hud-btn:hover:not(:disabled) { color: var(--win-paper); background: var(--accent-fill); }
 .hud-btn:disabled { opacity: .45; cursor: default; }
+@media (min-width: 761px) and (max-width: 1180px) {
+  .hud-top { gap: 3px; }
+  .hud-btn { padding: 3px 5px; font-size: 10px; }
+}
 .hud-btn[aria-pressed="false"] { color: var(--on-room-2); background: var(--room-2); border-color: var(--room-line); }
 .hud-crumbs { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .hud-crumbs li { padding: 4px 10px; border: 1px solid var(--room-line); border-radius: 999px; color: var(--on-room-2); background: rgba(15, 14, 13, .8); font: 12px var(--mono); }
@@ -200,8 +204,9 @@ a.hud-btn { display: inline-block; text-decoration: none; }
 .rolo-action { display: inline-block; padding: 4px 14px; border: 1px solid #000; color: #fff; background: #0b6f6f; box-shadow: 2px 2px 0 #000; font: 700 13px var(--display); text-decoration: none; text-transform: uppercase; cursor: var(--hand); }
 .rolo-action:hover { background: #111; }
 
-.hud-more { display: contents; }
-.hud-more-toggle { display: none; }
+.hud-more { display: none; }
+.hud-more.is-open { position: fixed; z-index: 130; top: 52px; right: 12px; width: 220px; max-height: calc(100dvh - 70px); overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding: 8px; border: 1px solid #000; background: var(--win-paper); box-shadow: 4px 4px 0 #000; pointer-events: auto; }
+.hud-more.is-open .hud-btn { width: 100%; justify-content: flex-start; text-align: left; }
 .hud-btn:focus-visible, .hud-env-pill:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
 .hud-btn.is-ringing { background: #ffe08a; }
 .hud-btn.is-ringing .hud-ring-icon { display: inline-block; animation: hud-ring-shake 0.5s ease-in-out infinite; }
@@ -212,9 +217,7 @@ a.hud-btn { display: inline-block; text-decoration: none; }
   .hud-caption.is-touch-hidden { display: none; }
 }
 @media (max-width: 760px) {
-  .hud-more-toggle { display: inline-block; }
-  .hud-more { display: none; }
-  .hud-more.is-open { display: contents; }
+  .hud-more.is-open { top: max(52px, calc(env(safe-area-inset-top, 0px) + 46px)); right: 10px; }
   .hud-header { top: max(10px, env(safe-area-inset-top, 0px)); right: 10px; left: 10px; gap: 5px; }
   .hud-top { flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   .hud-right { flex-wrap: nowrap; gap: 6px; flex: 0 0 auto; }

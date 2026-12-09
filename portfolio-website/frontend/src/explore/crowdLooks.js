@@ -16,6 +16,12 @@ const NYC = {
   neighbor: { shirtColor: '#5c7659', pantsColor: '#2d333d', skinColor: '#e2b494', hairColor: '#3d2b1f', headset: true, propType: 'coffee', hood: true },
   lateEngineer: { shirtColor: '#2b3a55', pantsColor: '#3b5578', skinColor: '#dcb08e', hairColor: '#30241c', hairStyle: 'short', glasses: true, propType: 'phone', hood: true, shoeColor: SNEAKER },
   lateElena: { shirtColor: '#7b3e6b', pantsColor: '#1f232a', skinColor: '#e2b494', hairColor: '#2c1d18', hairStyle: 'bun', silhouette: 'feminine', skirt: true, propType: 'coffee', jacketColor: '#1f232a' },
+  neighbor2: { shirtColor: '#3f5f8a', pantsColor: '#2d333d', skinColor: '#a9744f', hairColor: '#15110f', hairStyle: 'short', glasses: true, headset: true, hood: true },
+  sofia: { shirtColor: '#b8445a', pantsColor: '#2b3140', skinColor: '#c58d66', hairColor: '#1a1210', hairStyle: 'bob', silhouette: 'feminine', jacketColor: '#d7d2c6', shoeColor: SNEAKER },
+  omar: { shirtColor: '#2f3b4a', pantsColor: '#3b5578', skinColor: '#8a5a3a', hairColor: '#120e0c', hairStyle: 'short', facialHair: 'beard', hood: true, shoeColor: SNEAKER },
+  lena: { shirtColor: '#5e8a74', pantsColor: '#2d333d', skinColor: '#f0c8a8', hairColor: '#7a4a2a', hairStyle: 'ponytail', silhouette: 'feminine', glasses: true, jacketColor: '#26282d', shoeColor: '#2a2a2e' },
+  ravi: { shirtColor: '#e8e4d8', pantsColor: '#222831', skinColor: '#b07a50', hairColor: '#17120f', hairStyle: 'short', jacketColor: '#4a4f5a', tieColor: '#2a4a7a', shoeColor: '#2a2a2e' },
+  nina: { shirtColor: '#d9a441', pantsColor: '#3a3f4c', skinColor: '#e3bb92', hairColor: '#2a1a14', hairStyle: 'bun', silhouette: 'feminine', propType: 'clipboard', hood: true, shoeColor: SNEAKER },
 }
 
 const MOSCOW = {
@@ -29,6 +35,12 @@ const MOSCOW = {
   neighbor: { shirtColor: '#e6e0d0', jacketColor: '#5a5248', tieColor: '#4a1e1e', pantsColor: '#3a3530', skinColor: '#e8c2a2', hairColor: '#5a4636', glasses: true, facialHair: 'mustache', propType: 'tea' },
   lateEngineer: { shirtColor: '#d9d4c6', jacketColor: '#3a3d44', tieColor: '#3a2020', pantsColor: '#3a3d44', skinColor: '#e6c0a0', hairColor: '#3a2c22', hairStyle: 'short', glasses: true, propType: 'newspaper', hat: 'ushanka', hatColor: '#3a2e24', shoeColor: LEATHER },
   lateElena: { shirtColor: '#efe6d6', jacketColor: '#4a3a5a', pantsColor: '#2e2a28', skinColor: '#f0cdb0', hairColor: '#3a2418', hairStyle: 'bun', silhouette: 'feminine', skirt: true, propType: 'tea', shoeColor: LEATHER },
+  neighbor2: { shirtColor: '#d8d2c2', jacketColor: '#46484c', tieColor: '#2c3a2c', pantsColor: '#3a3d44', skinColor: '#e4bc9a', hairColor: '#8a8680', hairStyle: 'short', glasses: true, propType: 'tea' },
+  sofia: { shirtColor: '#efe6d6', jacketColor: '#6a2a3a', pantsColor: '#2e2a28', skinColor: '#f2d0b4', hairColor: '#8a5a2a', hairStyle: 'bun', silhouette: 'feminine', skirt: true, badgeColor: '#c8102e', shoeColor: LEATHER },
+  omar: { shirtColor: '#e3ded0', jacketColor: '#3a3a36', tieColor: '#6a1a1a', pantsColor: '#3a3a36', skinColor: '#e6bd9c', hairColor: '#2c2018', hairStyle: 'short', facialHair: 'mustache', hat: 'ushanka', hatColor: '#3a2e24', shoeColor: LEATHER },
+  lena: { shirtColor: '#e9e2cf', jacketColor: '#3a5a4a', pantsColor: '#3a5a4a', skinColor: '#eac3a2', hairColor: '#4a3020', hairStyle: 'bob', silhouette: 'feminine', skirt: true, glasses: true, badgeColor: '#c8102e', shoeColor: LEATHER },
+  ravi: { shirtColor: '#dcd8cc', jacketColor: '#2a3140', tieColor: '#3a2a5a', pantsColor: '#2a3140', skinColor: '#ecc8a8', hairColor: '#6a5a4a', hairStyle: 'short', hat: 'fedora', hatColor: '#2a2622', facialHair: 'mustache', shoeColor: LEATHER },
+  nina: { shirtColor: '#f1ebdf', jacketColor: '#7a4a3a', pantsColor: '#3e3a36', skinColor: '#f0cdb0', hairColor: '#d8b06a', hairStyle: 'bob', silhouette: 'feminine', skirt: true, propType: 'folder', badgeColor: '#c8102e', shoeColor: LEATHER },
 }
 
 export const CROWD_IDS = Object.keys(NYC)

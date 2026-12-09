@@ -11,7 +11,7 @@ Outside-the-window scene beds are CC0 (public domain) recordings from OpenGameAr
 | `ambience-wind.mp3` | https://opengameart.org/content/wind1 | Luke.RUSTLTD | CC0 |
 | `ambience-clock.mp3` | https://opengameart.org/content/ticking-clock-0 | AntumDeluge | CC0 |
 | `ambience-cooler.mp3` | https://opengameart.org/content/bubble-sound-effects (`bubbles-loop1-amp.wav`) | BMacZero | CC0 |
-| `ambience-siren.mp3` | https://opengameart.org/content/sirens-and-alarm-noise (low-passed to sound distant) | see page | CC0 |
+| `ambience-siren.mp3` | https://commons.wikimedia.org/wiki/File:NYPD_siren_in_New_York_City_-2011.theora.ogv (real street recording; audio extracted, low-passed, faded and padded with silence into a 24 s loop) | Kevin.B (Kyah117) | CC BY-SA 3.0 |
 | `ambience-murmur.mp3` | https://opengameart.org/content/crowd-shoutingspeaking-ambience (band-passed to a murmur) | see page | CC0 |
 | `ambience-elevator.mp3` | https://opengameart.org/content/elevator-ding (spaced into a ~31 s loop) | see page | CC0 |
 

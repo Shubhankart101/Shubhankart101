@@ -1007,7 +1007,7 @@ export default function Portfolio() {
                 <a className="text-link" href={profile.linkedin} target="_blank" rel="noreferrer">Connect on LinkedIn <ArrowUpRight size={16} /></a>
                 <button className="workbench-pill" type="button" onClick={() => setResumeOpen(true)}>Preview CV</button>
               </div>
-              <div className="mac-window" data-title="credentials-and-education.txt" style={{ padding: '0.85rem 1rem', marginTop: '1rem', fontSize: '0.88rem', lineHeight: 1.5 }}>
+              <div className="mac-window" data-title="credentials-and-education.txt" style={{ '--win-pad': '0.85rem', paddingInline: '1rem', paddingBottom: '0.85rem', marginTop: '1rem', fontSize: '0.88rem', lineHeight: 1.5 }}>
                 <p style={{ margin: '0 0 0.6rem' }}>
                   <strong>Internship:</strong> {internship.title} ({internship.duration}){internship.location ? ` — ${internship.location}` : ''}. {internship.summary}
                 </p>

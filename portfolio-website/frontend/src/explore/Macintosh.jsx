@@ -8,6 +8,111 @@ import { sound } from './sound.js'
 import { crtFlicker, cursorVisible } from './motion.js'
 import { detectQualityTier, prefersReducedMotion } from './scenePrefs.js'
 import System7, { SCREEN_W } from './System7.jsx'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+
+const KEY_GEOMETRY = new RoundedBoxGeometry(0.031, 0.016, 0.031, 2, 0.005)
+
+function keyPositions() {
+  const list = []
+  for (let row = 0; row < 4; row += 1) for (let col = 0; col < 14; col += 1) list.push([-0.245 + col * 0.0377 + (row % 2) * 0.01, -0.055 + row * 0.037])
+  return list
+}
+
+const LEGENDS = {
+  nyc: [
+    ['esc', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'del'],
+    ['tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
+    ['caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'ret', ''],
+    ['shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'shift', 'opt', 'cmd'],
+  ],
+  moscow: [
+    ['Esc', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'ВК'],
+    ['Tab', 'Й', 'Ц', 'У', 'К', 'Е', 'Н', 'Г', 'Ш', 'Щ', 'З', 'Х', 'Ъ', '\\'],
+    ['РУС', 'Ф', 'Ы', 'В', 'А', 'П', 'Р', 'О', 'Л', 'Д', 'Ж', 'Э', 'Ввод', ''],
+    ['Shift', 'Я', 'Ч', 'С', 'М', 'И', 'Т', 'Ь', 'Б', 'Ю', '.', 'Shift', 'Alt', ''],
+  ],
+}
+
+// Printed keycap legends and a soft top highlight, laid just above the key grid.
+function drawKeyLegends(ctx, w, h, soviet) {
+  ctx.clearRect(0, 0, w, h)
+  const sx = w / 0.56
+  const sz = h / 0.14
+  const rows = soviet ? LEGENDS.moscow : LEGENDS.nyc
+  const keys = keyPositions()
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  keys.forEach(([x, z], i) => {
+    const px = (x - 0.005 + 0.28) * sx
+    const pz = (z - 0.0005 + 0.07) * sz
+    const kw = 0.026 * sx
+    const kh = 0.026 * sz
+    ctx.fillStyle = soviet ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.28)'
+    ctx.beginPath()
+    ctx.roundRect(px - kw / 2, pz - kh / 2, kw, kh, 5)
+    ctx.fill()
+    const label = rows[Math.floor(i / 14)][i % 14]
+    if (!label) return
+    ctx.fillStyle = soviet ? '#d9d6cc' : '#4a4538'
+    ctx.font = `${label.length > 2 ? 600 : 700} ${label.length > 2 ? 15 : 24}px ${MONO_FONT}`
+    ctx.fillText(label, px, pz + 1)
+  })
+}
+
+// CRT glass: a diagonal reflection and darker, rounded corners.
+function drawScreenGlass(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h)
+  const vignette = ctx.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, w * 0.62)
+  vignette.addColorStop(0, 'rgba(0,0,0,0)')
+  vignette.addColorStop(1, 'rgba(0,0,0,0.42)')
+  ctx.fillStyle = vignette
+  ctx.fillRect(0, 0, w, h)
+  const sheen = ctx.createLinearGradient(0, 0, w, h)
+  sheen.addColorStop(0, 'rgba(255,255,255,0.22)')
+  sheen.addColorStop(0.28, 'rgba(255,255,255,0.05)')
+  sheen.addColorStop(0.5, 'rgba(255,255,255,0)')
+  ctx.fillStyle = sheen
+  ctx.beginPath()
+  ctx.moveTo(0, 0)
+  ctx.lineTo(w * 0.62, 0)
+  ctx.lineTo(0, h * 0.7)
+  ctx.closePath()
+  ctx.fill()
+}
+
+// Lower case front: recessed drive bay, panel seams and the model wordmark.
+function drawCaseFront(ctx, w, h, soviet) {
+  ctx.clearRect(0, 0, w, h)
+  const sx = w / 0.455
+  const sy = h / 0.19
+  ctx.strokeStyle = soviet ? 'rgba(0,0,0,0.35)' : 'rgba(80,68,44,0.4)'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.moveTo(0, 4)
+  ctx.lineTo(w, 4)
+  ctx.moveTo(0, h - 5)
+  ctx.lineTo(w, h - 5)
+  ctx.stroke()
+  const bayX = (0.08 + 0.2275) * sx
+  const bayY = (0.095 - 0.045 + 0.0) * sy + h * 0.02
+  const g = ctx.createLinearGradient(0, bayY - 26, 0, bayY + 26)
+  g.addColorStop(0, soviet ? 'rgba(0,0,0,0.45)' : 'rgba(70,58,36,0.5)')
+  g.addColorStop(1, soviet ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.35)')
+  ctx.fillStyle = g
+  ctx.beginPath()
+  ctx.roundRect(bayX - 0.085 * sx, bayY - 0.026 * sy, 0.17 * sx, 0.052 * sy, 6)
+  ctx.fill()
+  if (!soviet) {
+    ctx.fillStyle = '#5b5444'
+    ctx.font = `italic 600 30px Georgia, serif`
+    ctx.textAlign = 'right'
+    ctx.fillText('Macintosh', w - 26, h - 22)
+    ;['#61bb46', '#fdb827', '#f5821f', '#e03a3e', '#963d97', '#009ddc'].forEach((c, i) => {
+      ctx.fillStyle = c
+      ctx.fillRect(26 + i * 9, h - 40, 7, 16)
+    })
+  }
+}
 
 export const MAC_POSITION = new THREE.Vector3(0, 0, -0.18)
 export const SLOT_OFFSET = new THREE.Vector3(0.08, 0.14, 0.242)
@@ -56,6 +161,8 @@ export function Macintosh() {
   const soviet = desk.city === 'moscow'
   const look = soviet ? CASES.moscow : CASES.nyc
   const badge = useCanvasTexture(256, 72, drawSovietBadge)
+  const glass = useCanvasTexture(256, 192, drawScreenGlass)
+  const caseFront = useCanvasTexture(1024, 428, (ctx, w, h) => drawCaseFront(ctx, w, h, soviet), [soviet])
 
   useEffect(() => {
     if (desk.browserSlug) {
@@ -135,6 +242,12 @@ export function Macintosh() {
             <meshBasicMaterial ref={flickerRef} color="#000000" transparent opacity={0.04} depthWrite={false} toneMapped={false} />
           </mesh>
           {!showScreen && (
+            <mesh position={[0, 0, 0.0074]} raycast={() => null}>
+              <planeGeometry args={[SCREEN_WIDTH, SCREEN_WIDTH * 0.75]} />
+              <meshBasicMaterial map={glass} transparent depthWrite={false} toneMapped={false} />
+            </mesh>
+          )}
+          {!showScreen && (
             <mesh ref={cursorRef} position={[-0.1, 0.07, 0.0072]} raycast={() => null}>
               <planeGeometry args={[0.018, 0.03]} />
               <meshBasicMaterial color={look.cursor} toneMapped={false} />
@@ -168,6 +281,10 @@ export function Macintosh() {
             />
           </DeskHtml>}
         </group>
+        <mesh position={[0, 0.135, 0.2402]} raycast={() => null}>
+          <planeGeometry args={[0.455, 0.19]} />
+          <meshStandardMaterial map={caseFront} transparent roughness={0.6} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} />
+        </mesh>
         <Part position={[SLOT_OFFSET.x, SLOT_OFFSET.y, 0.241]} geometry={<boxGeometry args={[0.13, 0.012, 0.006]} />} color="#1e1b18" />
         {/* Hinged 3.5-inch floppy dust shutter flap */}
         <group ref={shutterRef} position={[SLOT_OFFSET.x, SLOT_OFFSET.y + 0.005, 0.244]}>
@@ -197,6 +314,17 @@ export function Macintosh() {
         {[-0.1, -0.06, -0.02, 0.02, 0.06, 0.1].map((x) => (
           <mesh key={x} position={[x, 0.598, -0.05]}><boxGeometry args={[0.012, 0.004, 0.18]} /><meshStandardMaterial color={look.vents} /></mesh>
         ))}
+        {[-1, 1].map((side) => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <mesh key={`${side}-${i}`} position={[side * 0.2305, 0.5 - i * 0.026, 0.02]} raycast={() => null}>
+            <boxGeometry args={[0.003, 0.008, 0.2]} />
+            <meshStandardMaterial color={soviet ? '#2e3236' : '#8f8566'} roughness={0.8} />
+          </mesh>
+        )))}
+        {/* Carrying handle recess across the top rear */}
+        <mesh position={[0, 0.593, -0.17]} raycast={() => null}>
+          <boxGeometry args={[0.16, 0.006, 0.03]} />
+          <meshStandardMaterial color={soviet ? '#40454a' : '#a89e82'} roughness={0.7} />
+        </mesh>
       </group>
     </Prop>
   )
@@ -208,11 +336,7 @@ const KEY_Y = 0.044
 
 export function Keyboard() {
   const desk = useDesk()
-  const keys = useMemo(() => {
-    const list = []
-    for (let row = 0; row < 4; row += 1) for (let col = 0; col < 14; col += 1) list.push([-0.245 + col * 0.0377 + (row % 2) * 0.01, -0.055 + row * 0.037])
-    return list
-  }, [])
+  const keys = useMemo(() => keyPositions(), [])
   const keysRef = useRef()
   const spaceRef = useRef()
   const keyAnimRef = useRef(null)
@@ -294,14 +418,29 @@ export function Keyboard() {
     }
   })
   const soviet = desk.city === 'moscow'
+  const legends = useCanvasTexture(1120, 280, (ctx, w, h) => drawKeyLegends(ctx, w, h, soviet), [soviet])
+  const cable = useMemo(() => new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.12, 0.022, -0.108),
+    new THREE.Vector3(0.14, 0.012, -0.15),
+    new THREE.Vector3(0.07, 0.008, -0.2),
+    new THREE.Vector3(0.0, 0.02, -0.25),
+  ]), [])
   return (
     <Prop id="keyboard" name="Keyboard · opens the Mac" position={[0, 0.005, 0.2]} rotation-x={0.04} onSelect={() => desk.focus('mac')} hit={[0.62, 0.06, 0.22]} hitAt={[0, 0.025, 0]} bubbleAt={[0, 0.1, 0]}>
       <RoundPart args={[0.62, 0.04, 0.22]} radius={0.012} position={[0, 0.02, 0]} color={soviet ? CASES.moscow.body : BEIGE} />
       <instancedMesh ref={keysRef} args={[null, null, keys.length]} castShadow>
-        <boxGeometry args={[0.031, 0.016, 0.031]} />
-        <meshStandardMaterial color={soviet ? '#2c3035' : '#bdb196'} roughness={0.6} />
+        <primitive object={KEY_GEOMETRY} attach="geometry" />
+        <meshStandardMaterial color={soviet ? '#2c3035' : '#bdb196'} roughness={0.55} />
       </instancedMesh>
-      <mesh ref={spaceRef} position={[0, KEY_Y, 0.093]} castShadow><boxGeometry args={[0.22, 0.016, 0.03]} /><meshStandardMaterial color={soviet ? '#2c3035' : '#bdb196'} /></mesh>
+      <mesh ref={spaceRef} position={[0, KEY_Y, 0.093]} castShadow><boxGeometry args={[0.22, 0.016, 0.03]} /><meshStandardMaterial color={soviet ? '#2c3035' : '#bdb196'} roughness={0.55} /></mesh>
+      <mesh position={[0.005, KEY_Y + 0.0084, 0.0005]} rotation-x={-Math.PI / 2} raycast={() => null}>
+        <planeGeometry args={[0.56, 0.14]} />
+        <meshBasicMaterial map={legends} transparent depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh raycast={() => null}>
+        <tubeGeometry args={[cable, 24, 0.0035, 6, false]} />
+        <meshStandardMaterial color={soviet ? '#2a2d31' : '#a89e82'} roughness={0.7} />
+      </mesh>
     </Prop>
   )
 }

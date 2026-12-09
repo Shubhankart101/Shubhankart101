@@ -6,6 +6,7 @@ import {
   TIME_MODES,
   WEATHER_MODES,
 } from './secrets.js'
+import { crowdGain, getOfficeActivity, hourForEnvironment } from './officeActivity.js'
 
 // Tiny sound kit: UI blips use lightweight Web Audio cues;
 // office ambience, mainframe hum, rain & log-on tracks use real recorded CC0 audio assets.
@@ -34,6 +35,7 @@ let weatherTimer = 0
 let timeSyncTimer = 0
 let weatherStarted = false
 let typingActiveUntil = 0
+let lastActivityStep = -1
 
 const ambientLayers = {
   hvac: true,
@@ -73,10 +75,15 @@ function saveAudioPrefs() {
 if (typeof window !== 'undefined') loadAudioPrefs()
 
 const TIME_LAYER_WEIGHTS = {
-  morning: { hvac: 0.72, mainframe: 0.4, keyboards: 0.54, printer: 0.38 },
+  // Typing and printing follow the live headcount (see officeActivity.js), so only HVAC and the mainframe vary by period.
+  morning: { hvac: 0.72, mainframe: 0.4, keyboards: 0.62, printer: 0.44 },
   day: { hvac: 0.74, mainframe: 0.42, keyboards: 0.62, printer: 0.44 },
-  dusk: { hvac: 0.62, mainframe: 0.5, keyboards: 0.28, printer: 0.22 },
-  night: { hvac: 0.48, mainframe: 0.72, keyboards: 0.04, printer: 0.05 },
+  dusk: { hvac: 0.62, mainframe: 0.5, keyboards: 0.62, printer: 0.44 },
+  night: { hvac: 0.48, mainframe: 0.72, keyboards: 0.62, printer: 0.44 },
+}
+
+export function getCurrentOfficeActivity() {
+  return getOfficeActivity(hourForEnvironment(envTimeMode, envTimePeriod))
 }
 
 const AMBIENT_TRACKS = {
@@ -110,11 +117,12 @@ export function getSceneLayerWeight(key, timePeriod, weather) {
     case 'thunder': return weather === 'storm' ? 0.4 : 0
     // The wall clock is easiest to hear in the quiet late hours; the water cooler burbles during the working day.
     case 'clock': return timePeriod === 'night' ? 0.22 : timePeriod === 'dusk' ? 0.14 : 0.08
-    case 'cooler': return timePeriod === 'day' || timePeriod === 'morning' ? 0.16 : 0.05
+    case 'cooler': return 0.16
     // The city never sleeps (sirens), but colleague chatter and elevator rides follow the working day.
     case 'siren': return timePeriod === 'night' ? 0.2 : timePeriod === 'dusk' ? 0.16 : 0.1
-    case 'murmur': return timePeriod === 'day' ? 0.24 : timePeriod === 'morning' ? 0.18 : timePeriod === 'dusk' ? 0.1 : 0
-    case 'elevator': return timePeriod === 'day' || timePeriod === 'morning' ? 0.2 : timePeriod === 'dusk' ? 0.1 : 0
+    // Murmur, elevator and cooler are scaled by the office headcount in computeLayerVolume.
+    case 'murmur': return 0.26
+    case 'elevator': return 0.2
     default: return 0
   }
 }
@@ -283,11 +291,12 @@ function computeLayerVolume(key, spec) {
   }
   if (spec.mode === 'scene') {
     if (ambientMode !== 'office' || !ambientLayers[key]) return 0
-    return Math.max(0, Math.min(1, getSceneLayerWeight(key, envTimePeriod, envWeather) * ambientVolume))
+    const crowd = crowdGain(key, getCurrentOfficeActivity())
+    return Math.max(0, Math.min(1, getSceneLayerWeight(key, envTimePeriod, envWeather) * crowd * ambientVolume))
   }
   if (!ambientLayers[key]) return 0
   const periodWeights = TIME_LAYER_WEIGHTS[envTimePeriod] || TIME_LAYER_WEIGHTS.day
-  const weight = periodWeights[key] ?? spec.weight
+  const weight = (periodWeights[key] ?? spec.weight) * crowdGain(key, getCurrentOfficeActivity())
   return Math.max(0, Math.min(1, weight * ambientVolume))
 }
 
@@ -478,10 +487,31 @@ function playTrack(src, { volume = 0.8, onEnd } = {}) {
   return (fade) => current.stop(fade)
 }
 
-// "Kalinka" plays over the boot screen; the log-on screen appears when it ends.
-export const playKalinka = (onEnd) => playTrack('/audio/kalinka.mp3', { volume: 0.75, onEnd })
+// Start-up and log-on music rotates through this playlist so no two sequences feel identical.
+// Add further tracks here once their licence allows redistribution (and credit them in public/audio/CREDITS.md).
+export const SOVIET_PLAYLIST = [
+  { src: '/audio/kalinka.mp3', title: 'KALINKA.WAV', volume: 0.75 },
+  { src: '/audio/anthem.mp3', title: 'ANTHEM.WAV', volume: 0.8 },
+]
+
+// Boots cycle through the playlist in order (Kalinka first); the log-on tune is whichever track follows.
+let bootCursor = 0
+export function nextBootTrack() {
+  const item = SOVIET_PLAYLIST[bootCursor % SOVIET_PLAYLIST.length]
+  bootCursor += 1
+  return item
+}
+export function trackAfter(item) {
+  const index = SOVIET_PLAYLIST.indexOf(item)
+  return SOVIET_PLAYLIST[(index + 1) % SOVIET_PLAYLIST.length]
+}
+
+// Plays the given playlist entry; the caller advances when it ends.
+export const playPlaylistTrack = (item, onEnd) => playTrack(item.src, { volume: item.volume, onEnd })
+// "Kalinka" is the classic boot tune; the log-on screen appears when it ends.
+export const playKalinka = (onEnd) => playPlaylistTrack(SOVIET_PLAYLIST[0], onEnd)
 // The State Anthem of the USSR plays after Guest logs in; the desk opens when it ends.
-export const playAnthem = (onEnd) => playTrack('/audio/anthem.mp3', { volume: 0.8, onEnd })
+export const playAnthem = (onEnd) => playPlaylistTrack(SOVIET_PLAYLIST[1], onEnd)
 
 export const sound = {
   isMuted: () => muted,
@@ -600,7 +630,9 @@ export const sound = {
       timeSyncTimer = window.setInterval(() => {
         if (envTimeMode !== 'auto') return
         const nextPeriod = resolveTimePeriod('auto')
-        if (nextPeriod !== envTimePeriod) {
+        const nextActivity = Math.round(getCurrentOfficeActivity() * 20)
+        if (nextPeriod !== envTimePeriod || nextActivity !== lastActivityStep) {
+          lastActivityStep = nextActivity
           envTimePeriod = nextPeriod
           if (ambientElements) applyAmbientLayerGains({ smooth: true })
           else if (ambientOn && !muted && ambientMode !== 'off') syncAmbientAudio({ smooth: true })

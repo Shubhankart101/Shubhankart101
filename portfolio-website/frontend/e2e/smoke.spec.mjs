@@ -119,9 +119,10 @@ test.describe('portfolio browser smoke tests', () => {
     await page.getByRole('button', { name: /skip/i }).click()
     await page.getByRole('button', { name: /turn off computer/i }).click()
     await page.getByRole('button', { name: /safe to turn off your computer/i }).click()
-    await expect(page.getByRole('status', { name: 'Starting up' })).toContainText('KALINKA.WAV')
-    await page.getByRole('button', { name: /skip/i }).click()
-    await page.getByRole('link', { name: /open legacy view/i }).click()
+    // The boot tune rotates through the playlist, so a second boot may play a different track.
+    await expect(page.getByRole('status', { name: 'Starting up' })).toContainText(/(KALINKA|ANTHEM)\.WAV/)
+        await page.getByRole('button', { name: /skip/i }).click()
+        await page.getByRole('link', { name: /open legacy view/i }).click()
 
     await expect(page.getByRole('heading', { name: 'Shubhankar Thapliyal' })).toBeVisible()
     const overflows = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)

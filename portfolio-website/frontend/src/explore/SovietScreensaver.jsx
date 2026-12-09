@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SOVIET_TELEMETRY_NODES as TELEMETRY_NODES } from './secrets.js'
+import { SAVER_MODES, SCREENSAVERS, getScreensaverPref, resolveScreensaver } from './screensaverModes.js'
 import './SovietScreensaver.css'
 
 function formatIstClock(date) {
@@ -77,7 +78,7 @@ function createScanlinePattern(ctx) {
   }
 }
 
-export function SovietScreensaver({ fullScreen = false, onWake }) {
+function CosmosSaver({ fullScreen = false, onWake }) {
   const hostRef = useRef(null)
   const canvasRef = useRef(null)
 
@@ -598,4 +599,88 @@ export function SovietScreensaver({ fullScreen = false, onWake }) {
       <span className="sr-only">ЭВМ СОЮЗ-1989 · Click or move pointer to resume session</span>
     </button>
   )
+}
+
+function ModeSaver({ variant, fullScreen = false, onWake }) {
+  const hostRef = useRef(null)
+  const canvasRef = useRef(null)
+  const mode = SAVER_MODES[variant]
+  const meta = SCREENSAVERS.find((item) => item.id === variant)
+
+  useEffect(() => {
+    if (!fullScreen) return undefined
+    const wake = (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      onWake?.()
+    }
+    window.addEventListener('keydown', wake, { capture: true })
+    return () => window.removeEventListener('keydown', wake, { capture: true })
+  }, [fullScreen, onWake])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const host = hostRef.current
+    let ctx = null
+    try { ctx = canvas?.getContext('2d') } catch { return undefined }
+    if (!canvas || !host || !ctx) return undefined
+
+    let rafId = 0
+    let w = 640
+    let h = 437
+    let state = null
+    const start = performance.now()
+    const reduced = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+
+    const sync = () => {
+      const rect = host.getBoundingClientRect()
+      w = Math.max(260, Math.round(rect.width || (fullScreen ? window.innerWidth : 640)))
+      h = Math.max(200, Math.round(rect.height || (fullScreen ? window.innerHeight : 437)))
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr)
+        canvas.height = Math.round(h * dpr)
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      state = mode.init(w, h)
+    }
+
+    const frame = () => {
+      const t = reduced() ? 2.4 : (performance.now() - start) / 1000
+      mode.draw(ctx, w, h, t, state)
+      if (!reduced()) rafId = window.requestAnimationFrame(frame)
+    }
+
+    sync()
+    const onResize = () => { sync(); if (reduced()) frame() }
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null
+    observer?.observe(host)
+    window.addEventListener('resize', onResize)
+    rafId = window.requestAnimationFrame(frame)
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      observer?.disconnect()
+      window.removeEventListener('resize', onResize)
+    }
+  }, [mode, fullScreen])
+
+  return (
+    <button
+      ref={hostRef}
+      type="button"
+      className={fullScreen ? 'soviet-saver is-global' : 's7-screensaver soviet-saver'}
+      aria-label={`Soviet CRT ${meta.name} screensaver, click to wake`}
+      onClick={() => onWake?.()}
+    >
+      <canvas ref={canvasRef} className="soviet-saver-canvas" />
+      <span className="soviet-saver-scan" aria-hidden="true" />
+      <span className="sr-only">{meta.blurb} · Click or move pointer to resume session</span>
+    </button>
+  )
+}
+
+// Uses the screensaver chosen in the System 7 View menu (or a random one when set to shuffle).
+export function SovietScreensaver({ variant, ...props }) {
+  const [resolved] = useState(() => variant || resolveScreensaver(getScreensaverPref()))
+  return resolved === 'cosmos' ? <CosmosSaver {...props} /> : <ModeSaver variant={resolved} {...props} />
 }

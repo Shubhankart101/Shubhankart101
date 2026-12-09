@@ -6,6 +6,7 @@ import { about, buildCaseStudy, career } from './content.js'
 import MacTerminal from './MacTerminal.jsx'
 import { IconButton } from './s7kit.jsx'
 import { sound } from './sound.js'
+import { SCREENSAVERS, setScreensaverPref } from './screensaverModes.js'
 
 // Heavier desk accessories load on first open so the initial desk render stays light.
 const lazyNamed = (name) => lazy(() => import('./s7Extras.jsx').then((m) => ({ default: m[name] })))
@@ -416,6 +417,12 @@ export default function System7({
               <button type="button" onClick={() => { setTheme('green'); setMenu(null) }}>Theme: Green UNIX</button>
               <button type="button" onClick={() => { setTheme('amber'); setMenu(null) }}>Theme: Amber CRT</button>
               <button type="button" onClick={() => { setMenu(null); setSaver(true) }}>Soviet CRT Screensaver</button>
+              {SCREENSAVERS.map((item) => (
+                <button key={item.id} type="button" title={item.blurb} onClick={() => { setScreensaverPref(item.id); setMenu(null); setSaver(true) }}>
+                  {`Saver: ${item.name}`}
+                </button>
+              ))}
+              <button type="button" title="A different screensaver each time" onClick={() => { setScreensaverPref('shuffle'); setMenu(null); setSaver(true) }}>Saver: Shuffle all five</button>
             </div>
           )}
         </div>

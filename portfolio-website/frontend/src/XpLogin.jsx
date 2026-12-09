@@ -1,15 +1,44 @@
 import { useEffect, useRef, useState } from 'react'
-import { playAnthem, playKalinka, sound } from './explore/sound.js'
+import { nextBootTrack, playPlaylistTrack, SOVIET_PLAYLIST, sound, trackAfter } from './explore/sound.js'
+import { LoadingSteps, MemoryTest } from './BootSequence.jsx'
 import './XpLogin.css'
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-const BOOT_POST_STAGES = [
-  { code: 'OK', text: 'CHECKING 640K EXTENDED MEMORY ... OK', delay: '0s' },
-  { code: 'RDY', text: 'MOUNTING TAPE ES-1840 ... READY', delay: '1.15s' },
-  { code: 'SYN', text: 'AZURE TELEMETRY LINK ... SYNCED', delay: '2.3s' },
-  { code: 'RUN', text: 'LOADING SOVIET WINDOWS KERNEL...', delay: '3.45s' },
+const KERNEL_STEPS = [
+  'Initialising ES-1840 memory controller',
+  'Probing SVGA adapter 1024K',
+  'Mounting tape ES-1840',
+  'Starting Soviet Windows kernel',
+  'Loading display and font drivers',
+  'Linking Azure telemetry',
+  'Starting network services',
+  'Preparing log-on screen',
 ]
+const LOGON_STEPS = [
+  'Authenticating Guest (no password required)',
+  'Loading personal settings',
+  'Mapping network drives',
+  'Restoring desktop and open windows',
+  'Starting background services',
+  'Opening your desk',
+]
+const LOGOFF_STEPS = [
+  'Closing open windows',
+  'Saving desktop layout',
+  'Writing personal settings to tape',
+  'Disconnecting network drives',
+  'Releasing session',
+]
+
+function useClock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 15000)
+    return () => window.clearInterval(id)
+  }, [])
+  return now
+}
 
 const EQ_BARS = [
   { id: 0, h: 0.48, d: 0 },
@@ -107,6 +136,8 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
   const phaseRef = useRef(phase)
   const timers = useRef([])
   const stopMusic = useRef(() => {})
+  const [track, setTrack] = useState(SOVIET_PLAYLIST[0])
+  const clock = useClock()
 
   const updatePhase = (next) => {
     setPhase((prev) => {
@@ -123,7 +154,7 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
     const unsubscribe = sound.subscribe?.((nextMuted) => setMuted(Boolean(nextMuted)))
     // Logging off: the anthem plays over "Logging off…", then the Guest log-on screen returns.
     if (phaseRef.current === 'logoff') {
-      stopMusic.current = playAnthem(() => updatePhase((current) => (current === 'logoff' ? 'login' : current)))
+      stopMusic.current = playPlaylistTrack(SOVIET_PLAYLIST[1], () => updatePhase((current) => (current === 'logoff' ? 'login' : current)))
     }
     const list = timers.current
     return () => {
@@ -150,13 +181,19 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
   }
 
   // Browsers only allow sound after a click, so the PC starts with its power button.
-  // The boot screen lasts exactly as long as Kalinka.
+  // The boot screen lasts exactly as long as the boot tune, which rotates through the playlist.
+  function startBoot() {
+    const bootTune = nextBootTrack()
+    setTrack(bootTune)
+    updatePhase('boot')
+    stopMusic.current = playPlaylistTrack(bootTune, () => updatePhase((current) => (current === 'boot' ? 'login' : current)))
+  }
+
   function powerOn() {
     if (phase !== 'off') return
     sound.unlock?.()
     if (!reducedMotion()) setWarmupKey((n) => n + 1)
-    updatePhase('boot')
-    stopMusic.current = playKalinka(() => updatePhase((current) => (current === 'boot' ? 'login' : current)))
+    startBoot()
   }
 
   function skipBoot() {
@@ -177,7 +214,9 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
     sound.unlock?.()
     stopMusic.current(0.3)
     updatePhase('welcome')
-    stopMusic.current = playAnthem(enterDesk)
+    const welcomeTune = trackAfter(track)
+    setTrack(welcomeTune)
+    stopMusic.current = playPlaylistTrack(welcomeTune, enterDesk)
   }
 
   function skipAnthem() {
@@ -190,8 +229,7 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
     sound.unlock?.()
     stopMusic.current?.()
     if (!reducedMotion()) setWarmupKey((n) => n + 1)
-    updatePhase('boot')
-    stopMusic.current = playKalinka(() => updatePhase((current) => (current === 'boot' ? 'login' : current)))
+    startBoot()
   }
 
   const powered = phase !== 'off' && phase !== 'shutdown'
@@ -232,6 +270,7 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
           <div className="xp-boot-bios" aria-hidden="true">
             <span>AMIBIOS-SU (C) 1989 ЭВМ-1989 · REV 4.02</span>
             <span>CPU: K1810VM86 · SVGA 1024K</span>
+            <MemoryTest />
           </div>
           <div className="xp-boot-main">
             <div className="xp-boot-brand">
@@ -242,21 +281,13 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
               <div className="xp-boot-bar" aria-hidden="true">
                 <span className="xp-boot-track"><i /><i /><i /><i /></span>
               </div>
-              <ul className="xp-boot-ticker" aria-label="Kernel boot diagnostics">
-                {BOOT_POST_STAGES.map((stage) => (
-                  <li key={stage.code} style={{ '--post-delay': stage.delay }}>
-                    <span className="xp-boot-badge" aria-hidden="true">{stage.code}</span>
-                    <span className="xp-boot-line">{stage.text}</span>
-                    <span className="xp-boot-cursor" aria-hidden="true" />
-                  </li>
-                ))}
-              </ul>
+              <LoadingSteps steps={KERNEL_STEPS} stepMs={1500} label="Kernel boot diagnostics" />
             </div>
             <div className="xp-boot-eq-wrap">
               <AcousticEqualizer
                 active
                 muted={muted}
-                label="KALINKA.WAV · PCM AUDIO"
+                label={`${track.title} · PCM AUDIO`}
                 onToggleMute={toggleAudioMute}
               />
             </div>
@@ -289,12 +320,16 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
         <div className="xp-login-sheen" aria-hidden="true" />
         <header className="xp-top">
           <span className="xp-top-badge" aria-hidden="true">ЭВМ-1989 · WORKSTATION OS</span>
+          <p className="sw-clock" aria-hidden="true">
+            {clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            <small>{clock.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</small>
+          </p>
           <div className="xp-top-eq">
             <AcousticEqualizer
               active={welcome || loggingOffNow}
               muted={muted}
               compact
-              label={welcome || loggingOffNow ? 'ANTHEM.WAV' : 'TAPE DECK READY'}
+              label={welcome || loggingOffNow ? track.title : 'TAPE DECK READY'}
               onToggleMute={toggleAudioMute}
             />
           </div>
@@ -308,6 +343,7 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
               <div className="xp-boot-bar" aria-hidden="true">
                 <span className="xp-boot-track"><i /><i /><i /><i /></span>
               </div>
+              <LoadingSteps steps={LOGOFF_STEPS} stepMs={1500} label="Logging off" />
               <AcousticEqualizer
                 active
                 muted={muted}
@@ -323,10 +359,11 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
               <div className="xp-boot-bar" aria-hidden="true">
                 <span className="xp-boot-track"><i /><i /><i /><i /></span>
               </div>
+              <LoadingSteps steps={LOGON_STEPS} stepMs={1700} label="Welcome" />
               <AcousticEqualizer
                 active={phase === 'welcome'}
                 muted={muted}
-                label="ANTHEM.WAV · TAPE DECK B"
+                label={`${track.title} · TAPE DECK B`}
                 onToggleMute={toggleAudioMute}
               />
               {phase === 'welcome' && <button type="button" className="sw-skip" onClick={skipAnthem}>Skip to the desk ▸</button>}
@@ -345,6 +382,7 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
                   <span className="xp-user-pic"><HammerSickle /></span>
                   <span className="xp-user-name">Guest<small lang="ru">Товарищ · Microsoft FDE Guest Desk</small></span>
                 </button>
+                <p className="sw-password">Password: (none required) · Caps Lock off</p>
               </section>
             </>
           )}

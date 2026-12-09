@@ -23,11 +23,14 @@ const projects = [
 const profile = { email: 'me@example.com', linkedin: 'https://linkedin.com/in/me', github: 'https://github.com/me' }
 
 const tracks = vi.hoisted(() => ({ end: {} }))
-vi.mock('./sound.js', async (importOriginal) => ({
-  ...(await importOriginal()),
-  playKalinka: (onEnd) => { tracks.end.kalinka = onEnd; return () => {} },
-  playAnthem: (onEnd) => { tracks.end.anthem = onEnd; return () => {} },
-}))
+vi.mock('./sound.js', async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    nextBootTrack: () => actual.SOVIET_PLAYLIST[0],
+    playPlaylistTrack: (item, onEnd) => { tracks.end[item.title.split('.')[0].toLowerCase()] = onEnd; return () => {} },
+  }
+})
 
 vi.mock('../api.js', () => ({
   hasConfiguredApi: false,

@@ -49,7 +49,7 @@ A:\> LOAD PROFILE.EXE
 | **Just curious** | [🌧️ Rainy dusk](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=dusk&weather=rain) · [❄️ Snow night](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=snow) | Change the weather outside the office window |
 | **Want to talk** | [📞 Pick up the desk phone](https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=mail) | Opens the mail window; in the desk HUD use **📞 Ring Phone** to hear it ring |
 
-> **Keyboard cheat-sheet inside the desk:** `Esc` back · `C` copy link · `I` Soviet screensaver · `1`-`9` jump to a prop. Hit **📞 Ring Phone** in the top bar to make the phone shake and ring.
+> **Keyboard cheat-sheet inside the desk:** `Esc` back · `C` copy link · `I` Soviet screensaver · `1`-`9` jump to a prop. Hit **📞 Ring Phone** in the top bar to make the phone shake and ring. Pick one of five Soviet screensavers (Cosmos Vector, Sputnik-1, Air Defence Radar, Cyrillic Terminal Rain, Constructivist Posters, or Shuffle) from the System 7 **View** menu. Office sound follows a working day: busiest 9-5, thinning to a few sirens and a humming mainframe overnight.
 
 </details>
 

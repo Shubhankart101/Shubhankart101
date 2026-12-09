@@ -322,7 +322,7 @@ a.hud-btn { display: inline-block; text-decoration: none; }
 .s7-mf-status.is-crit { border-color: #b3261e; background: #fff1ef; }
 .s7-mf-badge { padding: 2px 6px; background: #b3261e; color: #fff; font: 700 10px var(--display); white-space: nowrap; }
 .s7-mf-actions { display: flex; flex-wrap: wrap; gap: 4px; }
-.s7-mf-log { margin: 0; padding: 7px 8px; max-height: 120px; overflow: auto; border: 1px solid #000; background: #0a0f0a; color: #6fe65f; font: 10.5px/1.4 var(--mono); white-space: pre-wrap; }
+.s7-mf-log { margin: 0; padding: 7px 8px; max-height: 230px; overflow: auto; border: 1px solid #000; background: #0a0f0a; color: #6fe65f; font: 10.5px/1.4 var(--mono); white-space: pre-wrap; }
 
 
 /* UI chrome stays in the clean sans; serif is reserved for headings. */

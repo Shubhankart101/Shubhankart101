@@ -10,6 +10,7 @@ import { computeCameraFraming, focusReducer, htmlScreenEventHandlers, isMacScree
 import { buildFileSystem, completeShellInput, runShell } from './shell.js'
 import { CARTS, createOps, createSnake, stepOps, stepSnake, turnSnake } from './games.js'
 import { getIncidentActionOutput, INCIDENT_SCENARIOS } from './incidents.js'
+import { INCIDENT_LESSONS } from './incidentLessons.js'
 import { buildArchitectureGraph } from '../data/concierge.js'
 import { DESK_SECRETS, getEnvironmentProfile, getIstClockParts, getSkyPalette, GOLDEN_DISK_PROJECT, hasAllSecrets, mapWmoCodeToWeather, resolveWeather, SOVIET_TELEMETRY_NODES as TELEMETRY_NODES, unlockSecret } from './secrets.js'
 import { sound } from './sound.js'
@@ -530,6 +531,30 @@ describe('System 7 desktop', () => {
     await user.click(screen.getByRole('button', { name: '3AM Outage Drill' }))
     expect(onTriggerIncident).toHaveBeenCalledOnce()
     expect(screen.getByRole('region', { name: 'MacTerminal' })).toBeInTheDocument()
+  })
+
+  it('teaches every livesite incident: concept, runbook, post-mortem and prevention', () => {
+    INCIDENT_SCENARIOS.forEach((sc) => {
+      const lesson = INCIDENT_LESSONS[sc.id]
+      expect(lesson, sc.id).toBeTruthy()
+      expect(lesson.steps.length).toBeGreaterThanOrEqual(3)
+      lesson.steps.forEach((step) => expect(step.why.length).toBeGreaterThan(10))
+      expect(lesson.fix.length).toBeGreaterThanOrEqual(2)
+      expect(lesson.prevention.length).toBeGreaterThanOrEqual(3)
+      expect(lesson.signals.length).toBeGreaterThanOrEqual(3)
+
+      expect(getIncidentActionOutput('explain', sc.id).lines.join('\n')).toContain('WHY IT HAPPENED')
+      expect(getIncidentActionOutput('runbook', sc.id).lines.join('\n')).toContain('INVESTIGATE')
+      const resolved = getIncidentActionOutput('resolve', sc.id)
+      expect(resolved.resolved).toBe(true)
+      expect(resolved.lines.join('\n')).toMatch(/ROOT CAUSE[\s\S]*HOW TO PREVENT IT[\s\S]*KEY TAKEAWAY/)
+      expect(getIncidentActionOutput('explain', sc.id).resolved).toBe(false)
+    })
+    expect(Object.keys(INCIDENT_LESSONS).sort()).toEqual(INCIDENT_SCENARIOS.map((sc) => sc.id).sort())
+
+    const learn = runShell('explain', { projects, incident: { active: true, scenarioId: 'db-deadlock' } })
+    expect(learn.lines.join('\n')).toContain('EXPLAIN: PG Pool Storm')
+    expect(learn.action).toBeUndefined()
   })
 
   it('simulates all 10 Mainframe livesite incidents, real-time weather mapping, and README architecture parity', async () => {

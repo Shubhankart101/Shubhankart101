@@ -1,3 +1,5 @@
+import { explainLines, postmortemLines, runbookLines } from './incidentLessons.js'
+
 export const INCIDENT_SCENARIOS = [
   {
     id: 'aks-oom',
@@ -223,25 +225,41 @@ export function getIncidentActionOutput(actionName, scenarioId = 'aks-oom') {
   const scenario = getIncidentScenario(scenarioId)
   const key = String(actionName || '').trim().toLowerCase()
   if (key === 'inspect' || key === 'describe' || key === 'logs' || key === 'diagnose') {
-    return { resolved: false, lines: scenario.diagnosticOutput }
+    return { resolved: false, lines: [...scenario.diagnosticOutput, '', 'Learn: "explain" says why this happens, "runbook" shows the steps.'] }
   }
   if (key === 'metrics' || key === 'top' || key === 'verify') {
     return { resolved: false, lines: [`TELEMETRY [${scenario.severity}] ${scenario.service}:`, scenario.metrics] }
   }
   if (key === 'drain' || key === 'failover' || key === 'isolate') {
-    return { resolved: false, lines: scenario.drainOutput }
+    return { resolved: false, lines: [...scenario.drainOutput, '', 'Traffic is safe for now. The fault is still there: run "resolve" to fix the cause.'] }
+  }
+  if (key === 'explain' || key === 'learn' || key === 'why') {
+    return { resolved: false, lines: explainLines(scenario) }
+  }
+  if (key === 'runbook' || key === 'steps' || key === 'howto') {
+    return { resolved: false, lines: runbookLines(scenario) }
+  }
+  if (key === 'postmortem' || key === 'review' || key === 'lessons') {
+    return { resolved: false, lines: postmortemLines(scenario) }
   }
   if (key === 'resolve' || key === 'rollback' || key === 'mitigate' || key === 'hotfix' || key === 'fix') {
     return {
       resolved: true,
-      lines: [scenario.resolvedMessage, 'Post-mortem logged cleanly in Mainframe Console & Activity Monitor.'],
+      lines: [scenario.resolvedMessage, '', ...postmortemLines(scenario)],
     }
   }
   return null
 }
 
+const ACTION_VERBS = ['explain', 'learn', 'why', 'runbook', 'steps', 'howto', 'postmortem', 'review', 'lessons']
+export const INCIDENT_LEARN_VERBS = ACTION_VERBS
+
 export function runIncidentCommand(rawCommand, scenarioId = 'aks-oom') {
   const normalized = String(rawCommand || '').trim().toLowerCase()
+
+  if (ACTION_VERBS.includes(normalized)) {
+    return getIncidentActionOutput(normalized, scenarioId)
+  }
 
   if (['resolve', 'rollback', 'mitigate', 'hotfix', 'fix'].includes(normalized) || normalized === 'terraform apply') {
     return getIncidentActionOutput('resolve', scenarioId)

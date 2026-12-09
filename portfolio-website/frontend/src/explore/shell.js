@@ -1,6 +1,6 @@
 import { answerPortfolioQuestion } from '../data/concierge.js'
 import { about, career, credentials } from './content.js'
-import { getIncidentScenario, INCIDENT_SCENARIOS, runIncidentCommand } from './incidents.js'
+import { getIncidentScenario, INCIDENT_LEARN_VERBS, INCIDENT_SCENARIOS, runIncidentCommand } from './incidents.js'
 import { DESK_SECRETS, readUnlockedSecrets } from './secrets.js'
 
 // A small shell over a virtual file system for MacTerminal.
@@ -141,7 +141,7 @@ export function runShell(input, { cwd = HOME, projects = [], profile = {}, secre
   const result = (lines, extra = {}) => ({ cwd, lines, ...extra })
 
   const activeScenarioId = incident?.scenarioId || INCIDENT_SCENARIOS[0].id
-  if (incident?.active || ['resolve', 'rollback', 'mitigate', 'inspect', 'metrics', 'drain', 'failover'].includes(command.toLowerCase())) {
+  if (incident?.active || ['resolve', 'rollback', 'mitigate', 'inspect', 'metrics', 'drain', 'failover', ...INCIDENT_LEARN_VERBS].includes(command.toLowerCase())) {
     const drillReply = runIncidentCommand(line, activeScenarioId)
     if (drillReply) {
       return result(
@@ -158,6 +158,7 @@ export function runShell(input, { cwd = HOME, projects = [], profile = {}, secre
       return result([
         'Commands: ls · cd · pwd · cat · open · ask · secrets · guestbook · mainframe · screensaver · clear',
         'DevOps:   terraform plan · kubectl get pods · drill [id] · inspect · drain · resolve · status',
+        'Learn:    explain · runbook · postmortem  (after "drill", they teach the active incident)',
       ])
     case 'drill':
     case 'pager': {
@@ -168,6 +169,7 @@ export function runShell(input, { cwd = HOME, projects = [], profile = {}, secre
         `Service: ${scenario.service}`,
         scenario.symptom,
         `Hint:    ${scenario.hint}`,
+        'Learn:   "explain" (why it happens) · "runbook" (steps) · "postmortem" (full review)',
       ], { action: { type: 'startIncident', id: scenario.id } })
     }
     case 'mainframe':

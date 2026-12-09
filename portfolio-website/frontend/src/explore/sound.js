@@ -47,6 +47,9 @@ const ambientLayers = {
   thunder: true,
   clock: true,
   cooler: true,
+  siren: true,
+  murmur: true,
+  elevator: true,
 }
 
 const PREFS_KEY = 'desk-audio-prefs'
@@ -90,6 +93,10 @@ const AMBIENT_TRACKS = {
   thunder: { src: '/audio/ambience-thunder.mp3', weight: 0.4, mode: 'scene' },
   clock: { src: '/audio/ambience-clock.mp3', weight: 0.12, mode: 'scene' },
   cooler: { src: '/audio/ambience-cooler.mp3', weight: 0.15, mode: 'scene' },
+  // New York office life: distant emergency sirens, a low murmur of colleagues, an elevator chime.
+  siren: { src: '/audio/ambience-siren.mp3', weight: 0.18, mode: 'scene' },
+  murmur: { src: '/audio/ambience-murmur.mp3', weight: 0.22, mode: 'scene' },
+  elevator: { src: '/audio/ambience-elevator.mp3', weight: 0.2, mode: 'scene' },
 }
 
 // Which outdoor bed plays for a given time of day and weather (office mode only).
@@ -104,6 +111,10 @@ export function getSceneLayerWeight(key, timePeriod, weather) {
     // The wall clock is easiest to hear in the quiet late hours; the water cooler burbles during the working day.
     case 'clock': return timePeriod === 'night' ? 0.22 : timePeriod === 'dusk' ? 0.14 : 0.08
     case 'cooler': return timePeriod === 'day' || timePeriod === 'morning' ? 0.16 : 0.05
+    // The city never sleeps (sirens), but colleague chatter and elevator rides follow the working day.
+    case 'siren': return timePeriod === 'night' ? 0.2 : timePeriod === 'dusk' ? 0.16 : 0.1
+    case 'murmur': return timePeriod === 'day' ? 0.24 : timePeriod === 'morning' ? 0.18 : timePeriod === 'dusk' ? 0.1 : 0
+    case 'elevator': return timePeriod === 'day' || timePeriod === 'morning' ? 0.2 : timePeriod === 'dusk' ? 0.1 : 0
     default: return 0
   }
 }
@@ -644,6 +655,9 @@ export const sound = {
       crickets: computeLayerVolume('crickets', AMBIENT_TRACKS.crickets),
       wind: computeLayerVolume('wind', AMBIENT_TRACKS.wind),
       thunder: computeLayerVolume('thunder', AMBIENT_TRACKS.thunder),
+      siren: computeLayerVolume('siren', AMBIENT_TRACKS.siren),
+      murmur: computeLayerVolume('murmur', AMBIENT_TRACKS.murmur),
+      elevator: computeLayerVolume('elevator', AMBIENT_TRACKS.elevator),
     }
   },
   subscribeEnvironment(listener) {

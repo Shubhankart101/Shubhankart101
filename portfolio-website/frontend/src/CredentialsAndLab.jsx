@@ -68,7 +68,7 @@ export default function CredentialsAndLab({ profile = {}, onSelectSkill, onOpenP
       }
     } else {
       setCmdOutput([
-        `Unknown triage verb "${raw}". Try: inspect | metrics | drain | resolve | rollback`,
+        `Unknown triage verb "${raw}". Try: inspect | metrics | drain | explain | runbook | postmortem | resolve`,
       ])
     }
     setDrillCmd('')
@@ -252,7 +252,7 @@ export default function CredentialsAndLab({ profile = {}, onSelectSkill, onOpenP
                       type="button"
                       className="workbench-pill is-active"
                       onClick={() => {
-                        setCmdOutput([])
+                        setCmdOutput(getIncidentActionOutput('resolve', activeScenario.id)?.lines || [])
                         setDrillStage('resolved')
                         markSolved(activeScenario.id)
                       }}
@@ -309,11 +309,23 @@ export default function CredentialsAndLab({ profile = {}, onSelectSkill, onOpenP
                   : drillStage === 'diagnosed'
                     ? runIncidentCommand('inspect', activeScenario.id)?.lines
                     : drillStage === 'resolved'
-                      ? [activeScenario.resolvedMessage]
-                      : [activeScenario.title, activeScenario.symptom, `Telemetry: ${activeScenario.metrics}`]
+                      ? getIncidentActionOutput('resolve', activeScenario.id)?.lines
+                      : [activeScenario.title, activeScenario.symptom, `Telemetry: ${activeScenario.metrics}`, '', 'New here? Press "Explain" to learn what is going on.']
                 return (
                   <>
-                    <pre className="runbook-drill-log" role="status">
+                    <div className="trace-controls" role="group" aria-label="Learn about this incident">
+                      {[['explain', 'Explain: Why?'], ['runbook', 'Runbook steps'], ['postmortem', 'Post-mortem']].map(([verb, label]) => (
+                        <button
+                          key={verb}
+                          type="button"
+                          className="workbench-pill"
+                          onClick={() => setCmdOutput(getIncidentActionOutput(verb, activeScenario.id)?.lines || [])}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <pre className="runbook-drill-log" role="status" tabIndex={0}>
                       <code>{(lines || []).join('\n')}</code>
                     </pre>
                     <form className="runbook-cli-form" onSubmit={handleRunCmd}>
@@ -321,7 +333,7 @@ export default function CredentialsAndLab({ profile = {}, onSelectSkill, onOpenP
                         type="text"
                         value={drillCmd}
                         onChange={(e) => setDrillCmd(e.target.value)}
-                        placeholder="Type command: inspect | metrics | drain | resolve"
+                        placeholder="Type: inspect | metrics | drain | explain | runbook | resolve"
                         aria-label="Run live triage command"
                       />
                       <button type="submit" className="workbench-pill">Run</button>

@@ -119,18 +119,32 @@ function CameraRig({ spotId, mode, calm, lowFx }) {
   return null
 }
 
-// Drops to the low-quality tier when the first seconds of rendering stay below ~24 fps.
+// Drops to the low-quality tier after two consecutive slow windows (< ~26 fps) once startup has settled.
+// Hidden tabs are ignored because the browser throttles them and would look slow.
 function PerfGuard({ onSlow }) {
-  const sample = useRef({ frames: 0, start: 0 })
+  const sample = useRef({ frames: 0, start: 0, slowWindows: 0, warmUntil: 0, done: false })
   useFrame(({ clock }) => {
     const current = sample.current
-    if (current.frames < 0) return
-    if (current.frames === 0) current.start = clock.elapsedTime
+    if (current.done) return
+    const now = clock.elapsedTime
+    if (document.hidden) {
+      current.frames = 0
+      current.slowWindows = 0
+      current.warmUntil = 0
+      return
+    }
+    if (current.warmUntil === 0) current.warmUntil = now + 2.5
+    if (now < current.warmUntil) return
+    if (current.frames === 0) current.start = now
     current.frames += 1
-    const elapsed = clock.elapsedTime - current.start
-    if (elapsed < 4) return
-    if (current.frames / elapsed < 24) onSlow()
-    current.frames = -1
+    const elapsed = now - current.start
+    if (elapsed < 3) return
+    current.slowWindows = current.frames / elapsed < 26 ? current.slowWindows + 1 : 0
+    current.frames = 0
+    if (current.slowWindows >= 2) {
+      current.done = true
+      onSlow()
+    }
   })
   return null
 }
@@ -763,7 +777,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     >
       <Canvas
         shadows={!lowQuality}
-        dpr={lowQuality ? [1, 1] : [1, 1.75]}
+        dpr={lowQuality ? [1, 1] : [1, 1.5]}
         frameloop="always"
         camera={{ fov: 40, near: 0.02, far: 20, position: SPOTS.desk.position }}
         gl={{ antialias: !lowQuality, powerPreference: lowQuality ? 'low-power' : 'high-performance' }}

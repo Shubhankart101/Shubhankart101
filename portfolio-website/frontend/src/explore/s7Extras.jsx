@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { addGuestbookEntry, getGuestbook, getWorkflowHealth } from '../api'
 import { buildArchitectureGraph } from '../data/concierge'
 import { getRuntimeSnapshot, PLATFORM_PIPELINES, TERRAFORM_RESOURCES } from '../data/telemetry'
@@ -12,7 +12,7 @@ export function PaintApp() {
   const [pixels, setPixels] = useState(() => Array(256).fill('#ffffff'))
   const [brush, setBrush] = useState('#111111')
   const [drawing, setDrawing] = useState(false)
-  const [notice, setNotice] = useState('Click or drag to sketch 16×16 icons.')
+  const [notice, setNotice] = useState('Click or drag to sketch 16Ã—16 icons.')
 
   const paintCell = (index) => {
     setPixels((prev) => {
@@ -42,7 +42,7 @@ export function PaintApp() {
       link.click?.()
     }
     sound.blip(720)
-    setNotice('Exported 128×128 PNG sketch.')
+    setNotice('Exported 128Ã—128 PNG sketch.')
   }
 
   return (
@@ -182,7 +182,7 @@ export function CalculatorApp() {
   }
 
   const keys = [
-    ['C', clearAll], ['±', toggleSign], ['/', () => pressOp('/')], ['*', () => pressOp('*')],
+    ['C', clearAll], ['Â±', toggleSign], ['/', () => pressOp('/')], ['*', () => pressOp('*')],
     ['7', () => pressDigit('7')], ['8', () => pressDigit('8')], ['9', () => pressDigit('9')], ['-', () => pressOp('-')],
     ['4', () => pressDigit('4')], ['5', () => pressDigit('5')], ['6', () => pressDigit('6')], ['+', () => pressOp('+')],
     ['1', () => pressDigit('1')], ['2', () => pressDigit('2')], ['3', () => pressDigit('3')], ['=', pressEquals],
@@ -246,7 +246,7 @@ export function ActivityMonitorApp({ secrets = [], incident, onTriggerIncident, 
       </div>
       {incident?.active && (
         <div className="s7-error" role="status">
-          Active Alert: Line 1 Pager triggered — inspect in MacTerminal!
+          Active Alert: Line 1 Pager triggered â€” inspect in MacTerminal!
         </div>
       )}
       <ul className="s7-monitor-list">
@@ -257,7 +257,7 @@ export function ActivityMonitorApp({ secrets = [], incident, onTriggerIncident, 
             <li key={pod.name} className="s7-pod-row">
               <div className="s7-pod-meta">
                 <code>{pod.name}</code>
-                <span>{cpu}% · {pod.mem}</span>
+                <span>{cpu}% Â· {pod.mem}</span>
               </div>
               <div className="s7-meter"><i style={{ width: `${cpu}%` }} /></div>
             </li>
@@ -274,7 +274,7 @@ export function ActivityMonitorApp({ secrets = [], incident, onTriggerIncident, 
             const done = unlockedSet.has(item.id)
             return (
               <li key={item.id} className={done ? 'is-done' : ''}>
-                <span>{done ? '[✓]' : '[ ]'} <b>{item.label}</b></span>
+                <span>{done ? '[âœ“]' : '[ ]'} <b>{item.label}</b></span>
                 <small>{done ? 'Unlocked!' : item.hint}</small>
               </li>
             )
@@ -318,7 +318,7 @@ export function ArchitectureApp({ projects = [], onOpenProject }) {
               <li key={repo.slug}>
                 <button type="button" onClick={() => onOpenProject?.(repo.slug)}>
                   <b className="s7-arch-title">{repo.title}</b>
-                  <span className="s7-arch-meta">{repo.category} · {(repo.stack || []).slice(0, 2).join(', ')}</span>
+                  <span className="s7-arch-meta">{repo.category} Â· {(repo.stack || []).slice(0, 2).join(', ')}</span>
                 </button>
               </li>
             ))}
@@ -418,7 +418,7 @@ export function TelemetryApp() {
   return (
     <div className="s7-monitor">
       <div className="s7-mini-note">
-        <b>Runtime:</b> {runtime.viewport} · WebGL: {runtime.webglRenderer}
+        <b>Runtime:</b> {runtime.viewport} Â· WebGL: {runtime.webglRenderer}
       </div>
       <div className="s7-secrets-box">
         <div className="s7-secrets-title">Terraform Infrastructure (infra/main.tf)</div>
@@ -452,6 +452,11 @@ export function MainframeApp({ incident, onTriggerIncident, onResolveIncident, o
   ])
 
   const scenario = getIncidentScenario(selectedId)
+  const logRef = useRef(null)
+  useEffect(() => {
+    const el = logRef.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [log])
   const isCurrentActive = Boolean(incident?.active) && incident?.scenarioId === scenario.id
   const isSolvedHere = solvedIds.includes(scenario.id)
 
@@ -459,7 +464,7 @@ export function MainframeApp({ incident, onTriggerIncident, onResolveIncident, o
     sound.blip(opName === 'resolve' ? 880 : 620)
     const out = getIncidentActionOutput(opName, scenario.id)
     if (!out) return
-    setLog((prev) => [...prev, `> ${opName.toUpperCase()} [${scenario.shortLabel}]`, ...out.lines].slice(-20))
+    setLog((prev) => [...prev, `> ${opName.toUpperCase()} [${scenario.shortLabel}]`, ...out.lines].slice(-90))
     if (out.resolved) {
       setSolvedIds((prev) => (prev.includes(scenario.id) ? prev : [...prev, scenario.id]))
       onResolveIncident?.()
@@ -483,10 +488,10 @@ export function MainframeApp({ incident, onTriggerIncident, onResolveIncident, o
               onClick={() => {
                 sound.click()
                 setSelectedId(item.id)
-                setLog((prev) => [...prev, `Loaded scenario: ${item.title}`].slice(-20))
+                setLog((prev) => [...prev, `Loaded scenario: ${item.title}`].slice(-90))
               }}
             >
-              {solved ? '✓ ' : ''}[{item.severity}] {item.shortLabel}
+              {solved ? 'âœ“ ' : ''}[{item.severity}] {item.shortLabel}
             </button>
           )
         })}
@@ -495,7 +500,7 @@ export function MainframeApp({ incident, onTriggerIncident, onResolveIncident, o
       <div className={`s7-mf-status ${isCurrentActive ? 'is-crit' : ''}`}>
         <div>
           <strong>{scenario.title}</strong>
-          <div className="s7-mini-note">{scenario.service} · {scenario.symptom}</div>
+          <div className="s7-mini-note">{scenario.service} Â· {scenario.symptom}</div>
         </div>
         <div className="s7-paint-actions">
           {!isCurrentActive ? (
@@ -504,7 +509,7 @@ export function MainframeApp({ incident, onTriggerIncident, onResolveIncident, o
               className="s7-btn"
               onClick={() => {
                 onTriggerIncident?.(scenario.id)
-                setLog((prev) => [...prev, `ALERT INJECTED: ${scenario.title}`, scenario.hint].slice(-20))
+                setLog((prev) => [...prev, `ALERT INJECTED: ${scenario.title}`, scenario.hint].slice(-90))
               }}
             >
               Inject Outage
@@ -512,7 +517,7 @@ export function MainframeApp({ incident, onTriggerIncident, onResolveIncident, o
           ) : (
             <span className="s7-mf-badge">LIVE ALERT</span>
           )}
-          <button type="button" className="s7-btn" onClick={onOpenTerminal}>MacTerminal →</button>
+          <button type="button" className="s7-btn" onClick={onOpenTerminal}>MacTerminal â†’</button>
         </div>
       </div>
 
@@ -524,8 +529,13 @@ export function MainframeApp({ incident, onTriggerIncident, onResolveIncident, o
           {isSolvedHere ? 'Re-Verify Patch' : 'Resolve / Rollback'}
         </button>
       </div>
+      <div className="s7-mf-actions" role="group" aria-label="Learn about this incident">
+        <button type="button" className="s7-btn" onClick={() => runOp('explain')}>Explain: Why?</button>
+        <button type="button" className="s7-btn" onClick={() => runOp('runbook')}>Runbook Steps</button>
+        <button type="button" className="s7-btn" onClick={() => runOp('postmortem')}>Post-mortem</button>
+      </div>
 
-      <pre className="s7-mf-log" aria-live="polite">
+      <pre className="s7-mf-log" aria-live="polite" ref={logRef} tabIndex={0}>
         <code>{log.join('\n')}</code>
       </pre>
     </div>
@@ -617,7 +627,7 @@ export function AudioMixerApp() {
       <div className="s7-secrets-box">
         <div className="s7-secrets-title">
           Shift &amp; Real-Time Weather ({profile.crowd.shiftLabel}
-          {meta.temperatureC !== null && meta.temperatureC !== undefined ? ` · ${meta.locationLabel} ${meta.temperatureC}°C ${meta.conditionLabel}` : ''})
+          {meta.temperatureC !== null && meta.temperatureC !== undefined ? ` Â· ${meta.locationLabel} ${meta.temperatureC}Â°C ${meta.conditionLabel}` : ''})
         </div>
         <div className="s7-mf-actions" role="group" aria-label="Shift time selector">
           {TIME_MODES.map((id) => (
@@ -668,6 +678,9 @@ export function AudioMixerApp() {
             ['thunder', 'Storm Thunder'],
             ['clock', 'Wall Clock Tick'],
             ['cooler', 'Water Cooler Bubbles'],
+            ['murmur', 'NYC Office Murmur'],
+            ['siren', 'Distant NYC Sirens'],
+            ['elevator', 'Elevator Chime'],
           ].map(([key, label]) => (
             <button
               key={key}
@@ -676,7 +689,7 @@ export function AudioMixerApp() {
               aria-pressed={Boolean(layers[key])}
               onClick={() => toggleLayer(key)}
             >
-              {layers[key] ? '✓ ' : ''}{label}
+              {layers[key] ? 'âœ“ ' : ''}{label}
             </button>
           ))}
         </div>

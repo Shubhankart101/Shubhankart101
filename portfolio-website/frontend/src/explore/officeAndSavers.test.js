@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { crowdGain, getOfficeActivity, hourForEnvironment } from './officeActivity.js'
 import { SAVER_MODES, SCREENSAVERS, resolveScreensaver } from './screensaverModes.js'
-import { SOVIET_PLAYLIST, nextBootTrack, trackAfter } from './sound.js'
+import { BOOT_PLAYLIST, LOGIN_TRACK, nextBootTrack } from './sound.js'
 
 function fakeContext() {
   const gradient = { addColorStop() {} }
@@ -63,10 +63,12 @@ describe('soviet screensavers', () => {
 })
 
 describe('boot playlist', () => {
-  it('starts with Kalinka, rotates, and gives the log-on a different tune', () => {
-    const first = nextBootTrack()
-    expect(first).toBe(SOVIET_PLAYLIST[0])
-    expect(trackAfter(first)).not.toBe(first)
-    expect(nextBootTrack()).toBe(SOVIET_PLAYLIST[1 % SOVIET_PLAYLIST.length])
+  it('rotates every boot song (never the anthem) and remembers its place across visits', () => {
+    const seen = BOOT_PLAYLIST.map(() => nextBootTrack())
+    expect(new Set(seen).size).toBe(BOOT_PLAYLIST.length)
+    expect(seen).not.toContain(LOGIN_TRACK)
+    expect(BOOT_PLAYLIST.map((t) => t.src)).not.toContain(LOGIN_TRACK.src)
+    const stored = Number(window.localStorage.getItem('boot-playlist-cursor'))
+    expect(nextBootTrack()).toBe(BOOT_PLAYLIST[stored])
   })
 })

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { nextBootTrack, playPlaylistTrack, SOVIET_PLAYLIST, sound, trackAfter } from './explore/sound.js'
+import { BOOT_PLAYLIST, LOGIN_TRACK, nextBootTrack, playPlaylistTrack, sound } from './explore/sound.js'
 import { LoadingSteps, MemoryTest } from './BootSequence.jsx'
 import './XpLogin.css'
 
@@ -136,7 +136,7 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
   const phaseRef = useRef(phase)
   const timers = useRef([])
   const stopMusic = useRef(() => {})
-  const [track, setTrack] = useState(SOVIET_PLAYLIST[0])
+  const [track, setTrack] = useState(BOOT_PLAYLIST[0])
   const clock = useClock()
 
   const updatePhase = (next) => {
@@ -152,9 +152,11 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
   useEffect(() => {
     onPrefetch?.()
     const unsubscribe = sound.subscribe?.((nextMuted) => setMuted(Boolean(nextMuted)))
-    // Logging off: the anthem plays over "Logging off…", then the Guest log-on screen returns.
+    // Logging off: the next boot song plays over "Logging off…", then the Guest log-on screen returns.
     if (phaseRef.current === 'logoff') {
-      stopMusic.current = playPlaylistTrack(SOVIET_PLAYLIST[1], () => updatePhase((current) => (current === 'logoff' ? 'login' : current)))
+      const logoffTune = nextBootTrack()
+      setTrack(logoffTune)
+      stopMusic.current = playPlaylistTrack(logoffTune, () => updatePhase((current) => (current === 'logoff' ? 'login' : current)))
     }
     const list = timers.current
     return () => {
@@ -214,9 +216,8 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
     sound.unlock?.()
     stopMusic.current(0.3)
     updatePhase('welcome')
-    const welcomeTune = trackAfter(track)
-    setTrack(welcomeTune)
-    stopMusic.current = playPlaylistTrack(welcomeTune, enterDesk)
+    setTrack(LOGIN_TRACK)
+    stopMusic.current = playPlaylistTrack(LOGIN_TRACK, enterDesk)
   }
 
   function skipAnthem() {
@@ -347,7 +348,7 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
               <AcousticEqualizer
                 active
                 muted={muted}
-                label="ANTHEM.WAV · SAVING TAPE"
+                label={`${track.title} · SAVING TAPE`}
                 onToggleMute={toggleAudioMute}
               />
               <button type="button" className="sw-skip" onClick={skipLogoff}>Skip ▸</button>

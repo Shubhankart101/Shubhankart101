@@ -487,31 +487,35 @@ function playTrack(src, { volume = 0.8, onEnd } = {}) {
   return (fade) => current.stop(fade)
 }
 
-// Start-up and log-on music rotates through this playlist so no two sequences feel identical.
-// Add further tracks here once their licence allows redistribution (and credit them in public/audio/CREDITS.md).
-export const SOVIET_PLAYLIST = [
+// Boot (and log-off) music rotates through these songs; credits live in public/audio/CREDITS.md.
+export const BOOT_PLAYLIST = [
   { src: '/audio/kalinka.mp3', title: 'KALINKA.WAV', volume: 0.75 },
-  { src: '/audio/anthem.mp3', title: 'ANTHEM.WAV', volume: 0.8 },
+  { src: '/audio/song-red-cavalry.mp3', title: 'REDCAVALRY.WAV', volume: 0.8 },
+  { src: '/audio/song-my-army.mp3', title: 'MYARMY.WAV', volume: 0.8 },
+  { src: '/audio/song-lets-go.mp3', title: 'LETSGO.WAV', volume: 0.8 },
+  { src: '/audio/song-red-army-strongest.mp3', title: 'REDARMY.WAV', volume: 0.8 },
+  { src: '/audio/song-partisan.mp3', title: 'PARTISAN.WAV', volume: 0.8 },
+  { src: '/audio/song-bella-ciao.mp3', title: 'BELLACIAO.WAV', volume: 0.8 },
 ]
+// The State Anthem of the USSR is reserved for logging in; the desk opens when it ends.
+export const LOGIN_TRACK = { src: '/audio/anthem.mp3', title: 'ANTHEM.WAV', volume: 0.8 }
 
-// Boots cycle through the playlist in order (Kalinka first); the log-on tune is whichever track follows.
-let bootCursor = 0
+// The rotation position persists, so every boot (and every return visit) plays the next song.
+const BOOT_CURSOR_KEY = 'boot-playlist-cursor'
+let bootCursor = (() => {
+  try { return Number.parseInt(window.localStorage.getItem(BOOT_CURSOR_KEY), 10) || 0 } catch { return 0 }
+})()
 export function nextBootTrack() {
-  const item = SOVIET_PLAYLIST[bootCursor % SOVIET_PLAYLIST.length]
-  bootCursor += 1
+  const item = BOOT_PLAYLIST[bootCursor % BOOT_PLAYLIST.length]
+  bootCursor = (bootCursor + 1) % BOOT_PLAYLIST.length
+  try { window.localStorage.setItem(BOOT_CURSOR_KEY, String(bootCursor)) } catch { /* private mode */ }
   return item
-}
-export function trackAfter(item) {
-  const index = SOVIET_PLAYLIST.indexOf(item)
-  return SOVIET_PLAYLIST[(index + 1) % SOVIET_PLAYLIST.length]
 }
 
 // Plays the given playlist entry; the caller advances when it ends.
 export const playPlaylistTrack = (item, onEnd) => playTrack(item.src, { volume: item.volume, onEnd })
-// "Kalinka" is the classic boot tune; the log-on screen appears when it ends.
-export const playKalinka = (onEnd) => playPlaylistTrack(SOVIET_PLAYLIST[0], onEnd)
-// The State Anthem of the USSR plays after Guest logs in; the desk opens when it ends.
-export const playAnthem = (onEnd) => playPlaylistTrack(SOVIET_PLAYLIST[1], onEnd)
+export const playKalinka = (onEnd) => playPlaylistTrack(BOOT_PLAYLIST[0], onEnd)
+export const playAnthem = (onEnd) => playPlaylistTrack(LOGIN_TRACK, onEnd)
 
 export const sound = {
   isMuted: () => muted,

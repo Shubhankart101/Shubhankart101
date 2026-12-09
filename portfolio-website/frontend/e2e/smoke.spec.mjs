@@ -119,8 +119,9 @@ test.describe('portfolio browser smoke tests', () => {
     await page.getByRole('button', { name: /skip/i }).click()
     await page.getByRole('button', { name: /turn off computer/i }).click()
     await page.getByRole('button', { name: /safe to turn off your computer/i }).click()
-    // The boot tune rotates through the playlist, so a second boot may play a different track.
-    await expect(page.getByRole('status', { name: 'Starting up' })).toContainText(/(KALINKA|ANTHEM)\.WAV/)
+    // The boot song rotates through the playlist, so a second boot plays a different track.
+    await expect(page.getByRole('status', { name: 'Starting up' })).toContainText(/[A-Z]+\.WAV/)
+    await expect(page.getByRole('status', { name: 'Starting up' })).not.toContainText('ANTHEM.WAV')
         await page.getByRole('button', { name: /skip/i }).click()
         await page.getByRole('link', { name: /open legacy view/i }).click()
 

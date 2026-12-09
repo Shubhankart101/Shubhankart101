@@ -19,13 +19,14 @@ describe('audio assets', () => {
 
   it('credits every outdoor bed', () => {
     const credits = readFileSync(join(audioDir, 'CREDITS.md'), 'utf8')
-    onDisk.filter((name) => name.startsWith('ambience-')).forEach((name) => expect(credits).toContain(name))
+    onDisk.filter((name) => name.startsWith('ambience-') || name.startsWith('song-')).forEach((name) => expect(credits).toContain(name))
   })
 
   it('keeps the ambient and cue loops small, since they download on every visit that turns sound on', () => {
     const MB = 1024 * 1024
-    const heavy = ['kalinka.mp3', 'anthem.mp3'] // easter-egg tracks, only fetched on demand
-    const loops = onDisk.filter((name) => !heavy.includes(name))
+    // Boot songs and the anthem stream on demand during boot/log-on, not with the ambient loops.
+    const heavy = (name) => ['kalinka.mp3', 'anthem.mp3'].includes(name) || name.startsWith('song-')
+    const loops = onDisk.filter((name) => !heavy(name))
     const total = loops.reduce((sum, name) => sum + statSync(join(audioDir, name)).size, 0)
     expect(total).toBeLessThan(6 * MB)
     loops.forEach((name) => expect(statSync(join(audioDir, name)).size, name).toBeLessThan(1.5 * MB))

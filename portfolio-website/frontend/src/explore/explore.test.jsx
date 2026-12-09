@@ -27,7 +27,7 @@ vi.mock('./sound.js', async (importOriginal) => {
   const actual = await importOriginal()
   return {
     ...actual,
-    nextBootTrack: () => actual.SOVIET_PLAYLIST[0],
+    nextBootTrack: () => actual.BOOT_PLAYLIST[0],
     playPlaylistTrack: (item, onEnd) => { tracks.end[item.title.split('.')[0].toLowerCase()] = onEnd; return () => {} },
   }
 })
@@ -61,11 +61,13 @@ describe('Keyboard shortcuts dialog', () => {
 })
 
 describe('Soviet Windows log-on screen', () => {
-  it('plays the anthem over the log-off screen, then returns to the Guest log-on', async () => {
+  it('plays a boot song (never the anthem) over the log-off screen, then returns to the Guest log-on', async () => {
+    tracks.end = {}
     render(<XpLogin onLogin={vi.fn()} loggingOff />)
     expect(screen.getByRole('status', { name: 'Logging off' })).toHaveTextContent('до свидания')
     expect(screen.queryByRole('button', { name: /guest/i })).not.toBeInTheDocument()
-    act(() => tracks.end.anthem())
+    expect(tracks.end.anthem).toBeUndefined()
+    act(() => tracks.end.kalinka())
     expect(await screen.findByRole('button', { name: /guest/i })).toBeInTheDocument()
   })
 

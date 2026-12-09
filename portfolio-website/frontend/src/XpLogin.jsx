@@ -152,11 +152,10 @@ export default function XpLogin({ onLogin, onPrefetch, onClassic, loggingOff = f
   useEffect(() => {
     onPrefetch?.()
     const unsubscribe = sound.subscribe?.((nextMuted) => setMuted(Boolean(nextMuted)))
-    // Logging off: the next boot song plays over "Logging off…", then the Guest log-on screen returns.
+    // Logging off: the State Anthem plays over "Logging off…", then the Guest log-on screen returns.
     if (phaseRef.current === 'logoff') {
-      const logoffTune = nextBootTrack()
-      setTrack(logoffTune)
-      stopMusic.current = playPlaylistTrack(logoffTune, () => updatePhase((current) => (current === 'logoff' ? 'login' : current)))
+      setTrack(LOGIN_TRACK)
+      stopMusic.current = playPlaylistTrack(LOGIN_TRACK, () => updatePhase((current) => (current === 'logoff' ? 'login' : current)))
     }
     const list = timers.current
     return () => {

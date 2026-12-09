@@ -19,16 +19,22 @@ describe('audio assets', () => {
 
   it('credits every outdoor bed', () => {
     const credits = readFileSync(join(audioDir, 'CREDITS.md'), 'utf8')
-    onDisk.filter((name) => name.startsWith('ambience-') || name.startsWith('song-')).forEach((name) => expect(credits).toContain(name))
+    onDisk.filter((name) => /^(ambience|song|moscow)-/.test(name)).forEach((name) => expect(credits).toContain(name))
   })
 
   it('keeps the ambient and cue loops small, since they download on every visit that turns sound on', () => {
     const MB = 1024 * 1024
     // Boot songs and the anthem stream on demand during boot/log-on, not with the ambient loops.
-    const heavy = (name) => ['kalinka.mp3', 'anthem.mp3'].includes(name) || name.startsWith('song-')
+    // Moscow loops replace the New York ones only after switching city, so they get their own budget.
+    const heavy = (name) => ['kalinka.mp3', 'anthem.mp3'].includes(name) || name.startsWith('song-') || name.startsWith('moscow-')
+    const size = (name) => statSync(join(audioDir, name)).size
     const loops = onDisk.filter((name) => !heavy(name))
-    const total = loops.reduce((sum, name) => sum + statSync(join(audioDir, name)).size, 0)
+    const total = loops.reduce((sum, name) => sum + size(name), 0)
     expect(total).toBeLessThan(6 * MB)
-    loops.forEach((name) => expect(statSync(join(audioDir, name)).size, name).toBeLessThan(1.5 * MB))
+    loops.forEach((name) => expect(size(name), name).toBeLessThan(1.5 * MB))
+    const moscow = onDisk.filter((name) => name.startsWith('moscow-'))
+    expect(moscow.length).toBeGreaterThan(5)
+    expect(moscow.reduce((sum, name) => sum + size(name), 0)).toBeLessThan(2.5 * MB)
+    moscow.forEach((name) => expect(size(name), name).toBeLessThan(1 * MB))
   })
 })

@@ -18,6 +18,26 @@ const SCREEN_WIDTH = 0.33
 const BEIGE = '#d9cfb6'
 const now = () => performance.now() / 1000
 
+// In the Moscow office the Mac becomes a period Soviet "Электроника МС 0511" (УКНЦ) workstation.
+const CASES = {
+  nyc: { body: BEIGE, base: '#c9bfa5', bezel: '#cfc4a8', idle: '#0b6f6f', cursor: '#9ff5ee', badge: '#008080', vents: '#bfb398', trim: '#c4b99d' },
+  moscow: { body: '#8a9096', base: '#5d6369', bezel: '#4a4f55', idle: '#0b3d12', cursor: '#7dff8a', badge: '#b3121f', vents: '#5d6369', trim: '#6c737a' },
+}
+
+function drawSovietBadge(ctx, w, h) {
+  ctx.fillStyle = '#20242a'
+  ctx.fillRect(0, 0, w, h)
+  ctx.strokeStyle = '#c9a24a'
+  ctx.lineWidth = 3
+  ctx.strokeRect(3, 3, w - 6, h - 6)
+  ctx.fillStyle = '#e8c766'
+  ctx.textAlign = 'center'
+  ctx.font = `700 26px ${PIXEL_FONT}`
+  ctx.fillText('ЭЛЕКТРОНИКА', w / 2, 34)
+  ctx.font = `600 18px ${MONO_FONT}`
+  ctx.fillText('МС 0511 · УКНЦ', w / 2, 60)
+}
+
 export function Macintosh() {
   const desk = useDesk()
   const ready = useCanvasReady()
@@ -33,6 +53,9 @@ export function Macintosh() {
   const diskPulseUntil = useRef(-10)
   const ejectPulseUntil = useRef(-10)
   const prevSlug = useRef(desk.browserSlug)
+  const soviet = desk.city === 'moscow'
+  const look = soviet ? CASES.moscow : CASES.nyc
+  const badge = useCanvasTexture(256, 72, drawSovietBadge)
 
   useEffect(() => {
     if (desk.browserSlug) {
@@ -88,24 +111,24 @@ export function Macintosh() {
   })
 
   return (
-    <Prop id="mac" name="My Macintosh" enabled={!focused} onSelect={() => desk.focus('mac')} position={MAC_POSITION.toArray()} hit={[0.48, 0.62, 0.5]} hitAt={[0, 0.31, 0]} bubbleAt={[0, 0.68, 0]}>
+    <Prop id="mac" name={soviet ? 'Электроника МС 0511 · my Soviet PC' : 'My Macintosh'} enabled={!focused} onSelect={() => desk.focus('mac')} position={MAC_POSITION.toArray()} hit={[0.48, 0.62, 0.5]} hitAt={[0, 0.31, 0]} bubbleAt={[0, 0.68, 0]}>
       <group
         ref={chassisRef}
         onClick={focused ? (event) => event.stopPropagation() : undefined}
         onPointerOver={focused ? (event) => event.stopPropagation() : undefined}
       >
-        <RoundPart args={[0.46, 0.58, 0.48]} radius={0.028} position={[0, 0.3, 0]} color={BEIGE} roughness={0.55} />
-        <Part position={[0, 0.006, 0.02]} geometry={<boxGeometry args={[0.4, 0.012, 0.42]} />} color="#c9bfa5" />
+        <RoundPart args={[0.46, 0.58, 0.48]} radius={soviet ? 0.012 : 0.028} position={[0, 0.3, 0]} color={look.body} roughness={soviet ? 0.42 : 0.55} />
+        <Part position={[0, 0.006, 0.02]} geometry={<boxGeometry args={[0.4, 0.012, 0.42]} />} color={look.base} />
         {/* Pushed forward so the ~6° backwards lean keeps the top edge in front of the case face. */}
         <group position={[0, 0.385, 0.258]} rotation-x={-0.1}>
-          <Part position={[0, 0, -0.002]} geometry={<boxGeometry args={[0.39, 0.31, 0.012]} />} color="#cfc4a8" />
+          <Part position={[0, 0, -0.002]} geometry={<boxGeometry args={[0.39, 0.31, 0.012]} />} color={look.bezel} />
           <mesh position={[0, 0, 0.004]}>
             <boxGeometry args={[0.355, 0.272, 0.004]} />
             <meshStandardMaterial color="#121212" roughness={0.9} />
           </mesh>
           <mesh position={[0, 0, 0.0065]}>
             <planeGeometry args={[SCREEN_WIDTH, SCREEN_WIDTH * 0.75]} />
-            <meshBasicMaterial color="#0b6f6f" toneMapped={false} />
+            <meshBasicMaterial color={look.idle} toneMapped={false} />
           </mesh>
           <mesh position={[0, 0, 0.0068]} raycast={() => null}>
             <planeGeometry args={[SCREEN_WIDTH, SCREEN_WIDTH * 0.75]} />
@@ -114,7 +137,7 @@ export function Macintosh() {
           {!showScreen && (
             <mesh ref={cursorRef} position={[-0.1, 0.07, 0.0072]} raycast={() => null}>
               <planeGeometry args={[0.018, 0.03]} />
-              <meshBasicMaterial color="#9ff5ee" toneMapped={false} />
+              <meshBasicMaterial color={look.cursor} toneMapped={false} />
             </mesh>
           )}
           {ready && <DeskHtml
@@ -141,6 +164,7 @@ export function Macintosh() {
               onOpenProject={desk.insertDisk}
               onEject={desk.eject}
               onShutDown={desk.shutDown ?? desk.back}
+              city={desk.city}
             />
           </DeskHtml>}
         </group>
@@ -155,16 +179,23 @@ export function Macintosh() {
         {/* Mechanical disk eject plunger button */}
         <mesh ref={plungerRef} position={[SLOT_OFFSET.x - 0.056, SLOT_OFFSET.y - 0.016, 0.242]}>
           <boxGeometry args={[0.014, 0.008, 0.006]} />
-          <meshStandardMaterial color="#c4b99d" roughness={0.5} />
+          <meshStandardMaterial color={look.trim} roughness={0.5} />
         </mesh>
         {/* Floppy drive access LED */}
         <mesh position={[SLOT_OFFSET.x + 0.052, SLOT_OFFSET.y - 0.016, 0.242]}>
           <boxGeometry args={[0.018, 0.006, 0.004]} />
-          <meshStandardMaterial ref={driveLedRef} color="#46b84e" emissive="#5ef568" emissiveIntensity={0.15} roughness={0.35} />
+          <meshStandardMaterial ref={driveLedRef} color={soviet ? '#b3261e' : '#46b84e'} emissive={soviet ? '#ff3b2a' : '#5ef568'} emissiveIntensity={0.15} roughness={0.35} />
         </mesh>
-        <Part position={[-0.16, 0.14, 0.241]} geometry={<boxGeometry args={[0.03, 0.03, 0.004]} />} color="#008080" />
+        {soviet ? (
+          <mesh position={[-0.12, 0.14, 0.2425]}>
+            <planeGeometry args={[0.15, 0.042]} />
+            <meshStandardMaterial map={badge} metalness={0.4} roughness={0.4} />
+          </mesh>
+        ) : (
+          <Part position={[-0.16, 0.14, 0.241]} geometry={<boxGeometry args={[0.03, 0.03, 0.004]} />} color={look.badge} />
+        )}
         {[-0.1, -0.06, -0.02, 0.02, 0.06, 0.1].map((x) => (
-          <mesh key={x} position={[x, 0.598, -0.05]}><boxGeometry args={[0.012, 0.004, 0.18]} /><meshStandardMaterial color="#bfb398" /></mesh>
+          <mesh key={x} position={[x, 0.598, -0.05]}><boxGeometry args={[0.012, 0.004, 0.18]} /><meshStandardMaterial color={look.vents} /></mesh>
         ))}
       </group>
     </Prop>
@@ -172,6 +203,8 @@ export function Macintosh() {
 }
 
 const HOME_ROW_INDICES = [17, 19, 21, 24, 32, 35, 38]
+// Keycaps stand proud of the 0.04-high keyboard deck so they read from the desk camera.
+const KEY_Y = 0.044
 
 export function Keyboard() {
   const desk = useDesk()
@@ -246,7 +279,7 @@ export function Keyboard() {
       }
       if (dirty) {
         const [x, z] = keys[i]
-        dummy.position.set(x, 0.03 + keyOffsets[i], z)
+        dummy.position.set(x, KEY_Y + keyOffsets[i], z)
         dummy.updateMatrix()
         keysRef.current.setMatrixAt(i, dummy.matrix)
       }
@@ -256,18 +289,19 @@ export function Keyboard() {
       keysRef.current.userData.ready = true
     }
     if (spaceRef.current) {
-      const spaceGoal = typingAudio && Math.floor(t * 4.75) % 4 === 0 ? 0.025 : 0.03
+      const spaceGoal = typingAudio && Math.floor(t * 4.75) % 4 === 0 ? KEY_Y - 0.005 : KEY_Y
       spaceRef.current.position.y = THREE.MathUtils.damp(spaceRef.current.position.y, spaceGoal, 24, delta)
     }
   })
+  const soviet = desk.city === 'moscow'
   return (
     <Prop id="keyboard" name="Keyboard · opens the Mac" position={[0, 0.005, 0.2]} rotation-x={0.04} onSelect={() => desk.focus('mac')} hit={[0.62, 0.06, 0.22]} hitAt={[0, 0.025, 0]} bubbleAt={[0, 0.1, 0]}>
-      <RoundPart args={[0.62, 0.04, 0.22]} radius={0.012} position={[0, 0.02, 0]} color={BEIGE} />
+      <RoundPart args={[0.62, 0.04, 0.22]} radius={0.012} position={[0, 0.02, 0]} color={soviet ? CASES.moscow.body : BEIGE} />
       <instancedMesh ref={keysRef} args={[null, null, keys.length]} castShadow>
         <boxGeometry args={[0.031, 0.016, 0.031]} />
-        <meshStandardMaterial color="#bdb196" roughness={0.6} />
+        <meshStandardMaterial color={soviet ? '#2c3035' : '#bdb196'} roughness={0.6} />
       </instancedMesh>
-      <mesh ref={spaceRef} position={[0, 0.03, 0.093]} castShadow><boxGeometry args={[0.22, 0.016, 0.03]} /><meshStandardMaterial color="#bdb196" /></mesh>
+      <mesh ref={spaceRef} position={[0, KEY_Y, 0.093]} castShadow><boxGeometry args={[0.22, 0.016, 0.03]} /><meshStandardMaterial color={soviet ? '#2c3035' : '#bdb196'} /></mesh>
     </Prop>
   )
 }
@@ -312,8 +346,8 @@ export function Mouse() {
       </mesh>
       <Prop id="mouse" name="Mouse · opens the Mac" position={[0, 0.009, 0]} onSelect={() => desk.focus('mac')} hit={[0.09, 0.045, 0.13]} hitAt={[0, 0.02, 0]} bubbleAt={[0, 0.08, 0]}>
         <group ref={bodyRef}>
-          <RoundPart args={[0.07, 0.032, 0.11]} radius={0.012} position={[0, 0.016, 0]} color={BEIGE} />
-          <mesh ref={clickBtnRef} position={[0, 0.033, -0.03]}><boxGeometry args={[0.055, 0.002, 0.035]} /><meshStandardMaterial color="#b3a88c" /></mesh>
+          <RoundPart args={[0.07, 0.032, 0.11]} radius={0.012} position={[0, 0.016, 0]} color={desk.city === 'moscow' ? CASES.moscow.body : BEIGE} />
+          <mesh ref={clickBtnRef} position={[0, 0.033, -0.03]}><boxGeometry args={[0.055, 0.002, 0.035]} /><meshStandardMaterial color={desk.city === 'moscow' ? '#2c3035' : '#b3a88c'} /></mesh>
           {/* ADB mouse cord tail extending toward rear bus */}
           <mesh position={[-0.015, 0.012, -0.085]} rotation={[Math.PI / 2, 0, 0.22]}>
             <cylinderGeometry args={[0.0025, 0.0025, 0.09, 8]} />

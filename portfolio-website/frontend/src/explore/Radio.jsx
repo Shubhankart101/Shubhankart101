@@ -14,8 +14,8 @@ const LCD_PX = [512, 256]
 function drawLcd(ctx, radio, t) {
   const [w, h] = LCD_PX
   const gradient = ctx.createLinearGradient(0, 0, 0, h)
-  gradient.addColorStop(0, '#b4d27c')
-  gradient.addColorStop(1, '#8db158')
+  gradient.addColorStop(0, radio.soviet ? '#f2c06a' : '#b4d27c')
+  gradient.addColorStop(1, radio.soviet ? '#c98a2e' : '#8db158')
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, w, h)
   ctx.fillStyle = 'rgba(29, 42, 18, .05)'
@@ -35,13 +35,13 @@ function drawLcd(ctx, radio, t) {
   }
 
   const count = tracks.length
-  const frequency = (88.1 + (index * 19.7) / Math.max(1, count - 1)).toFixed(1)
+  const frequency = radio.soviet ? (66.4 + (index * 6.6) / Math.max(1, count - 1)).toFixed(2) : (88.1 + (index * 19.7) / Math.max(1, count - 1)).toFixed(1)
   const blinkOn = paused || Math.floor(t * 1.6) % 2 === 0
   ctx.lineWidth = 3
   ctx.strokeRect(14, 12, 190, 44)
   if (blinkOn) {
     ctx.font = `700 32px ${PIXEL_FONT}`
-    ctx.fillText(`ST-FM ${frequency}`, 24, 45)
+    ctx.fillText(radio.soviet ? `УКВ ${frequency}` : `ST-FM ${frequency}`, 24, 45)
   }
   ctx.font = `600 18px ${MONO_FONT}`
   ctx.textAlign = 'right'
@@ -87,7 +87,7 @@ function drawLcd(ctx, radio, t) {
   ctx.fillText(`${formatClock(position)}/${formatClock(duration)}`, w - 14, 213)
   ctx.textAlign = 'left'
   ctx.font = `700 20px ${PIXEL_FONT}`
-  ctx.fillText(radio.preview ? 'PREVIEW · LOG IN FOR FULL SONGS' : paused ? '❚❚ PAUSED · PRESS ▶' : '▶ ON AIR · FULL TRACK', 14, 244)
+  ctx.fillText(radio.soviet ? (paused ? '❚❚ ПАУЗА · PRESS ▶' : `▶ В ЭФИРЕ · VOL ${Math.round(radio.volume * 100)}%`) : radio.preview ? 'PREVIEW · LOG IN FOR FULL SONGS' : paused ? '❚❚ PAUSED · PRESS ▶' : '▶ ON AIR · FULL TRACK', 14, 244)
   if (!paused) {
     // A little VU meter on the right.
     for (let bar = 0; bar < 8; bar += 1) {
@@ -162,10 +162,14 @@ function Key({ id, name, symbol, x, latched, onPress, enabled }) {
 
 const clockNow = () => performance.now() / 1000
 
-// A boombox sitting on top of the CRT, tuned to the Spotify rotation.
+// A boombox sitting on top of the CRT, tuned to the Spotify rotation (or, in Moscow, a VEF-style
+// wood-cased Soviet receiver tuned to Radio Mayak).
 export function Radio() {
   const desk = useDesk()
   const { radio } = desk
+  const soviet = Boolean(radio.soviet)
+  const casing = soviet ? '#5a3320' : CREAM
+  const label = soviet ? 'Радио «Маяк»' : 'Radio · Spotify on repeat'
   const focused = desk.mode === 'explore' && desk.top === 'radio'
   const cones = useRef([])
   const spoolLeft = useRef()
@@ -210,9 +214,10 @@ export function Radio() {
 
   return (
     <group position={[-0.98, 0.372, -0.44]}>
-      <Prop id="radio" name={radio.paused ? 'Radio · Spotify on repeat' : `Radio · ${radio.track?.name ?? 'on air'}`} enabled={!focused} onSelect={() => desk.focus('radio')} hit={[0.42, 0.24, 0.12]} hitAt={[0, 0.1, 0]} bubbleAt={[0, 0.3, 0]}>
-        <RoundPart args={[0.4, 0.17, 0.1]} radius={0.016} position={[0, 0.085, 0]} color={CREAM} roughness={0.5} />
-        <Part position={[0, 0.085, 0.051]} geometry={<boxGeometry args={[0.388, 0.156, 0.002]} />} color="#2a2522" roughness={0.6} />
+      <Prop id="radio" name={radio.paused ? label : `${soviet ? 'Маяк' : 'Radio'} · ${radio.track?.name ?? 'on air'}`} enabled={!focused} onSelect={() => desk.focus('radio')} hit={[0.42, 0.24, 0.12]} hitAt={[0, 0.1, 0]} bubbleAt={[0, 0.3, 0]}>
+        <RoundPart args={[0.4, 0.17, 0.1]} radius={0.016} position={[0, 0.085, 0]} color={casing} roughness={soviet ? 0.38 : 0.5} />
+        <Part position={[0, 0.085, 0.051]} geometry={<boxGeometry args={[0.388, 0.156, 0.002]} />} color={soviet ? '#3b2a1c' : '#2a2522'} roughness={0.6} />
+        {soviet && <Part position={[0, 0.006, 0.052]} geometry={<boxGeometry args={[0.06, 0.008, 0.002]} />} color="#c9a24a" metalness={0.8} roughness={0.3} />}
         {[-0.135, 0.135].map((x, side) => (
           <group key={x} position={[x, 0.085, 0.053]}>
             <Part rotation-x={Math.PI / 2} geometry={<cylinderGeometry args={[0.058, 0.058, 0.004, 40]} />} color="#b9b1a0" metalness={0.5} roughness={0.35} />

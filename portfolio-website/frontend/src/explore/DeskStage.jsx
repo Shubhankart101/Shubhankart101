@@ -9,12 +9,13 @@ import { FloppyRack, Keyboard, Macintosh, Mouse, RACK_SIZE } from './Macintosh.j
 import { Rolodex } from './Rolodex.jsx'
 import { Radio } from './Radio.jsx'
 import { useSpotifyRadio } from './useSpotifyRadio.js'
+import { useSovietRadio } from './useSovietRadio.js'
 import { Cube, DeskCalendarAndClock, Headphones, Lamp, Lights, Mainframe, Mug, Phone, PHONE_RING_EVENT, Room, Shelf } from './Room.jsx'
 import { getIncidentScenario, getNextIncidentScenarioId, INCIDENT_SCENARIOS } from './incidents.js'
 import { GOLDEN_DISK_PROJECT, hasAllSecrets, readUnlockedSecrets, resolveTimePeriod, TIME_MODES, unlockSecret, WEATHER_MODES } from './secrets.js'
 import { sound } from './sound.js'
 import { getSaverDelay } from './screensaverModes.js'
-import { copySceneLink, detectQualityTier, getSkylineFxEnabled, setSkylineFxEnabled, setSkylineLowFx, useReducedMotion, useSkylineFx } from './scenePrefs.js'
+import { copySceneLink, detectQualityTier, getSkylineFxEnabled, setSkylineFxEnabled, setSkylineLowFx, useCity, useReducedMotion, useSkylineFx } from './scenePrefs.js'
 import { about } from './content.js'
 import { isFeatured } from './featured.js'
 import './explore.css'
@@ -62,6 +63,7 @@ const CAPTIONS = {
   rolodex: 'Flip through the Rolodex',
   shelf: 'Desk toys: poke them',
   radio: 'Tuned in to my Spotify rotation',
+  'radio-moscow': 'Радио «Маяк» · Soviet songs only, western music is banned',
   mainframe: 'ES-1840 Mainframe · simulate live-site outages',
   calendar: 'Today in IST (Asia/Kolkata) · auto-flips at 00:00 IST',
   wallclock: 'Station dial watch, digital IST readout & wall calendar',
@@ -76,6 +78,7 @@ const HINTS = {
   rolodex: 'Click the tabs to flip cards',
   shelf: 'The rocket wiggles, the planet jumps, the robot is a doorway',
   radio: 'Press ▶ on the radio to listen · ◀◀ ▶▶ change station · it keeps playing while you explore',
+  'radio-moscow': 'Press ▶ to listen · ◀◀ ▶▶ change song · set the volume below · it keeps playing while you explore',
   mainframe: 'Click the front CRT screen to open the 10-scenario simulator or inject an outage below',
   calendar: 'Live Indian Standard Time (+05:30) desk flip calendar, brass analog watch, and digital strip',
   wallclock: 'Live IST ticking station watch, digital readout, and wall calendar (press Esc to step back)',
@@ -409,7 +412,18 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   const [macRequest, setMacRequest] = useState(() => (initialApp ? { id: initialApp, n: 1 } : null))
   const [incident, setIncident] = useState({ active: false, scenarioId: 'aks-oom', resolvedCount: 0 })
   const [indexOpen, setIndexOpen] = useState(false)
-  const { hostRef: radioHostRef, ...radioState } = useSpotifyRadio()
+  const { hostRef: radioHostRef, ...spotifyRadio } = useSpotifyRadio()
+  const city = useCity()
+  const moscow = city === 'moscow'
+  const sovietRadio = useSovietRadio(moscow)
+  const radioState = moscow ? sovietRadio : spotifyRadio
+  // Moving to Moscow silences the Spotify station: only Soviet songs play there.
+  const pauseSpotify = moscow && !spotifyRadio.paused ? spotifyRadio.togglePlay : null
+  useEffect(() => { pauseSpotify?.() }, [pauseSpotify])
+  const switchCity = useCallback(() => {
+    sound.click()
+    sound.setCity(moscow ? 'nyc' : 'moscow')
+  }, [moscow])
   const [intro, setIntro] = useState(() => mode === 'explore')
   const hoveredRef = useRef(null)
   const clearToken = useRef(0)
@@ -752,6 +766,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     macRequest,
     openApp,
     radio: radioState,
+    city,
     setEscapeHandler,
     setCrtControl,
     unlockedSecrets,
@@ -764,7 +779,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     lampOn, toggleLamp, env.timeMode, env.timePeriod, env.weather, changeTimeMode, changeWeather,
     muted, toggleMute, projects, allProjects, profile, resumeUrl,
     browserSlug, flying, insertDisk, cart, insertCart, macRequest, openApp,
-    radioState, setEscapeHandler, setCrtControl, unlockedSecrets, handleUnlockSecret,
+    radioState, city, setEscapeHandler, setCrtControl, unlockedSecrets, handleUnlockSecret,
     incident, triggerIncident, resolveIncident,
   ])
 
@@ -807,7 +822,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
             <div className="hud-top">
               {onExitExplore && <button type="button" className="hud-btn" onClick={exitExplore}>← Back to site</button>}
               <ol className="hud-crumbs" aria-label="Where you are">
-                {stack.map((id) => <li key={id}>{SPOTS[id].label}</li>)}
+                {stack.map((id) => <li key={id}>{moscow && id === 'mac' ? 'Электроника МС 0511' : SPOTS[id].label}</li>)}
               </ol>
               <div className="hud-right">
                 <button type="button" className="hud-btn" onClick={back} disabled={stack.length < 2}>Back<span className="hud-btn-kbd"> · Esc</span></button>
@@ -820,9 +835,12 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                     ← Legacy view
                   </button>
                 )}
+                <button type="button" className="hud-btn hud-city" onClick={switchCity} aria-label={moscow ? 'City: Moscow. Switch to New York' : 'City: New York. Switch to Moscow'}>
+                  {moscow ? '☭ Москва' : '🗽 New York'}
+                </button>
                 <button type="button" className="hud-btn" aria-pressed={!muted} onClick={toggleMute}>{muted ? 'Sound off' : 'Sound on'}</button>
                 <button type="button" className="hud-btn" aria-pressed={ambienceOn} onClick={() => { setSoundHint(false); toggleAmbience() }}>
-                  {ambienceOn ? (ambienceMode === 'rain' ? 'Rain on' : '80s Office on') : '80s Office off'}
+                  {ambienceOn ? (ambienceMode === 'rain' ? 'Rain on' : moscow ? 'Ministry office on' : '80s Office on') : moscow ? 'Ministry office off' : '80s Office off'}
                 </button>
                 <button type="button" className="hud-btn" onClick={() => openApp('audio')} aria-label="Open 80s office audio mixer">Mix</button>
                 <button type="button" className="hud-btn" onClick={copyLink} aria-label="Copy link to this scene">Copy link<span className="hud-btn-kbd"> · C</span></button>
@@ -919,8 +937,22 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
             )}
           </nav>
           {intro && <p className="hud-intro">Hover anything, click to fly in, Esc to step back.</p>}
-          {top === 'radio' && radioState.preview && (
+          {top === 'radio' && !moscow && radioState.preview && (
             <button type="button" className="hud-btn hud-spotify" onClick={radioState.signIn}>Playing 30-second previews · Log in to Spotify for full songs ↗</button>
+          )}
+          {top === 'radio' && moscow && (
+            <label className="hud-btn hud-radio-volume">
+              <span>Громкость · Volume</span>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={radioState.volume}
+                onChange={(event) => radioState.setVolume(event.target.value)}
+                aria-label="Radio volume"
+              />
+            </label>
           )}
           {top === 'mainframe' && (
             <div className="hud-touch-bar" role="group" aria-label="Mainframe quick scenarios">
@@ -954,8 +986,8 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
             onOpenApp={openApp}
             crtControlRef={crtControlRef}
           />
-          <p className={`hud-caption${top !== 'desk' ? ' is-touch-hidden' : ''}`}><span aria-hidden="true" />{activeHovered ? `Hover: ${activeHovered.name}` : CAPTIONS[top]}</p>
-          <p className="hud-hint">{HINTS[top]}</p>
+          <p className={`hud-caption${top !== 'desk' ? ' is-touch-hidden' : ''}`}><span aria-hidden="true" />{activeHovered ? `Hover: ${activeHovered.name}` : CAPTIONS[moscow && top === 'radio' ? 'radio-moscow' : top]}</p>
+          <p className="hud-hint">{HINTS[moscow && top === 'radio' ? 'radio-moscow' : top]}</p>
         </div>
       )}
       {mode === 'explore' && idleSaver && <Suspense fallback={null}><SovietScreensaver fullScreen onWake={() => setIdleSaver(false)} /></Suspense>}

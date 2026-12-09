@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { crowdGain, getOfficeActivity, hourForEnvironment } from './officeActivity.js'
 import { SAVER_DELAYS, SAVER_MODES, SCREENSAVERS, getSaverDelay, resolveScreensaver, setSaverDelay } from './screensaverModes.js'
-import { BOOT_PLAYLIST, LOGIN_TRACK, nextBootTrack } from './sound.js'
+import { BOOT_PLAYLIST, LOGIN_TRACK, ambientSource, cueSource, getSceneLayerWeight, nextBootTrack, playSaverPlaylist, sovietRadio } from './sound.js'
 
 function fakeContext() {
   const gradient = { addColorStop() {} }
@@ -81,5 +81,56 @@ describe('boot playlist', () => {
     expect(BOOT_PLAYLIST.map((t) => t.src)).not.toContain(LOGIN_TRACK.src)
     const stored = Number(window.localStorage.getItem('boot-playlist-cursor'))
     expect(nextBootTrack()).toBe(BOOT_PLAYLIST[stored])
+  })
+})
+
+describe('moscow office', () => {
+  it('swaps the New York loops for Soviet ministry recordings only in Moscow', () => {
+    expect(ambientSource('keyboards', 'nyc')).not.toMatch(/moscow-/)
+    expect(ambientSource('keyboards', 'moscow')).toBe('/audio/moscow-typewriters.mp3')
+    expect(ambientSource('printer', 'moscow')).toBe('/audio/moscow-teletype.mp3')
+    expect(ambientSource('elevator', 'moscow')).toBe('/audio/moscow-chimes.mp3')
+    expect(cueSource('bell', 'moscow')).toBe('/audio/moscow-phone.mp3')
+    expect(cueSource('bell', 'nyc')).not.toMatch(/moscow-/)
+  })
+
+  it('keeps the Kremlin chimes audible and the tram quiet at night', () => {
+    expect(getSceneLayerWeight('elevator', 'night', 'clear', 'moscow')).toBeGreaterThan(getSceneLayerWeight('elevator', 'night', 'clear', 'nyc'))
+    expect(getSceneLayerWeight('siren', 'night', 'clear', 'moscow')).toBeLessThan(getSceneLayerWeight('siren', 'day', 'clear', 'moscow'))
+  })
+
+  it('radio plays only the uploaded songs, wraps when tuning and remembers a clamped volume', () => {
+    const created = []
+    const original = window.Audio
+    window.Audio = class {
+      constructor(src) { this.src = src; this.volume = 1; created.push(this) }
+      addEventListener() {}
+      removeAttribute() {}
+      load() {}
+      play() { return Promise.resolve() }
+      pause() {}
+    }
+    try {
+      sovietRadio.stop()
+      const start = sovietRadio.getState().index
+      sovietRadio.tune(-1)
+      expect(sovietRadio.getState().index).toBe((start - 1 + BOOT_PLAYLIST.length) % BOOT_PLAYLIST.length)
+      for (let i = 0; i < BOOT_PLAYLIST.length; i += 1) sovietRadio.tune(1)
+      expect(created.map((el) => el.src)).not.toContain(LOGIN_TRACK.src)
+      sovietRadio.setVolume(1.7)
+      expect(sovietRadio.getState().volume).toBe(1)
+      sovietRadio.setVolume(0.25)
+      expect(created.at(-1).volume).toBe(0.25)
+      expect(window.localStorage.getItem('desk-radio-volume')).toBe('0.25')
+
+      sovietRadio.play()
+      expect(sovietRadio.getState().playing).toBe(true)
+      const before = created.length
+      playSaverPlaylist()()
+      expect(created.length).toBe(before)
+    } finally {
+      sovietRadio.stop()
+      window.Audio = original
+    }
   })
 })

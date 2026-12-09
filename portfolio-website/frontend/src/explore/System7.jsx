@@ -127,12 +127,19 @@ export default function System7({
   onOpenProject,
   onEject,
   onShutDown,
+  city = 'nyc',
 }) {
   const rootRef = useRef(null)
   const [windows, setWindows] = useState([])
   const [selected, setSelected] = useState(null)
   const [menu, setMenu] = useState(null)
-  const [theme, setTheme] = useState('teal')
+  // The Soviet PC in the Moscow office boots to green phosphor; New York keeps classic teal.
+  const [theme, setTheme] = useState(city === 'moscow' ? 'green' : 'teal')
+  const [themeCity, setThemeCity] = useState(city)
+  if (themeCity !== city) {
+    setThemeCity(city)
+    setTheme(city === 'moscow' ? 'green' : 'teal')
+  }
   const [saver, setSaver] = useState(false)
   const [trashEmptied, setTrashEmptied] = useState(false)
   const [handledSlug, setHandledSlug] = useState(null)
@@ -374,7 +381,7 @@ export default function System7({
         </div>
       )
     }
-    if (kind === 'aboutmac') return <div className="s7-doc"><strong>System 7.5.3 · DevOps edition</strong><p className="s7-muted">Built-in memory: {Number(profile?.years_experience) || 8} years · {Number(profile?.public_repositories) || 55} repos · Secrets: {secrets.length}/5</p><p>Largest unused block: coffee.</p></div>
+    if (kind === 'aboutmac') return <div className="s7-doc"><strong>{city === 'moscow' ? 'Электроника МС 0511 · ДЕМОС 2.0' : 'System 7.5.3 · DevOps edition'}</strong><p className="s7-muted">Built-in memory: {Number(profile?.years_experience) || 8} years · {Number(profile?.public_repositories) || 55} repos · Secrets: {secrets.length}/5</p><p>Largest unused block: coffee.</p></div>
     if (kind === 'browser') {
       const project = projects.find((item) => item.slug === win.slug)
       if (!project) return null

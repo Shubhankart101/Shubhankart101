@@ -18,6 +18,7 @@ import { detectQualityTier, prefersReducedMotion, useSkylineFx } from './scenePr
 import { lampFlicker } from './motion.js'
 import { getPhoneLcdContent } from './phoneLcd.js'
 import { generateSkylineLayout } from './skyline.js'
+import { drawMinistryNameplate, drawMoscowLayer, drawPlanPoster, drawRedCarpet, drawSputnikPoster, drawWoodPanel, drawWorkPoster } from './moscowScene.js'
 
 const WOOD = '#a8763f'
 // The animated office crowd is decoration, so it streams in after the desk is already interactive.
@@ -406,9 +407,9 @@ function Pin({ position, color = '#c8402f' }) {
   )
 }
 
-function Poster({ id, name, x, draw, app, tilt = 0 }) {
+function Poster({ id, name, x, draw, app, tilt = 0, variant = '' }) {
   const desk = useDesk()
-  const texture = useCanvasTexture(380, 520, draw)
+  const texture = useCanvasTexture(380, 520, draw, [variant])
   return (
     <Prop id={id} name={name} position={[x, 1.02, -0.812]} rotation-z={tilt} hit={[0.38, 0.5, 0.04]} bubbleAt={[0, 0.32, 0.05]} onSelect={() => desk.openApp(app)}>
       <Part geometry={<boxGeometry args={[0.36, 0.49, 0.003]} />} material={<meshStandardMaterial map={texture} roughness={0.9} />} />
@@ -484,9 +485,50 @@ function StickyNote({ id = 'sticky', position, notes, text, color, rotation = 0 
   )
 }
 
+function drawPennant(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h)
+  ctx.fillStyle = '#b3121f'
+  ctx.beginPath()
+  ctx.moveTo(10, 10)
+  ctx.lineTo(w - 10, 10)
+  ctx.lineTo(w - 10, h * 0.7)
+  ctx.lineTo(w / 2, h - 10)
+  ctx.lineTo(10, h * 0.7)
+  ctx.closePath()
+  ctx.fill()
+  ctx.strokeStyle = '#e8c766'
+  ctx.lineWidth = 6
+  ctx.stroke()
+  ctx.fillStyle = '#e8c766'
+  ctx.textAlign = 'center'
+  ctx.font = `700 64px ${PIXEL_FONT}`
+  ctx.fillText('☭', w / 2, 96)
+  ctx.font = `700 22px ${PIXEL_FONT}`
+  ctx.fillText('ПЕРЕДОВИК', w / 2, 150)
+  ctx.fillText('ПРОИЗВОДСТВА', w / 2, 178)
+  ctx.font = `600 14px ${MONO_FONT}`
+  ctx.fillText('DevOps · 2018–2026', w / 2, 214)
+}
+
+// In Moscow a felt "best worker" pennant hangs under the nameplate; it opens the credentials.
+function SovietCrest() {
+  const desk = useDesk()
+  const texture = useCanvasTexture(256, 320, drawPennant)
+  return (
+    <Prop id="pennant" name="Вымпел · shock-worker pennant · credentials" position={[-1.32, 0.95, -0.81]} hit={[0.2, 0.26, 0.03]} bubbleAt={[0, 0.16, 0.03]} onSelect={() => desk.openApp('credentials')}>
+      <Part position={[0, 0.125, 0.002]} rotation-z={Math.PI / 2} geometry={<cylinderGeometry args={[0.004, 0.004, 0.22, 8]} />} color="#c9a24a" metalness={0.7} roughness={0.3} />
+      <mesh position={[0, 0, 0.004]}>
+        <planeGeometry args={[0.2, 0.25]} />
+        <meshStandardMaterial map={texture} transparent roughness={0.95} side={THREE.DoubleSide} />
+      </mesh>
+    </Prop>
+  )
+}
+
 function Nameplate() {
   const desk = useDesk()
-  const texture = useCanvasTexture(512, 128, drawNameplate)
+  const moscow = desk?.city === 'moscow'
+  const texture = useCanvasTexture(512, 128, moscow ? drawMinistryNameplate : drawNameplate, [moscow])
   return (
     <Prop id="nameplate" name="Nameplate · about me" position={[-1.32, 1.26, -0.812]} hit={[0.34, 0.09, 0.03]} bubbleAt={[0, 0.1, 0.03]} onSelect={() => desk.openApp('about')}>
       <Part geometry={<boxGeometry args={[0.32, 0.08, 0.006]} />} material={<meshStandardMaterial map={texture} metalness={0.6} roughness={0.35} />} />
@@ -494,21 +536,21 @@ function Nameplate() {
   )
 }
 
-function drawCommitChart(ctx, w, h, data) {
-  ctx.fillStyle = '#0d1117'
+function drawCommitChart(ctx, w, h, data, moscow = false) {
+  ctx.fillStyle = moscow ? '#1a0d0b' : '#0d1117'
   ctx.fillRect(0, 0, w, h)
-  ctx.strokeStyle = '#30363d'
+  ctx.strokeStyle = moscow ? '#5a1912' : '#30363d'
   ctx.lineWidth = 6
   ctx.strokeRect(4, 4, w - 8, h - 8)
-  ctx.fillStyle = '#58d1c5'
+  ctx.fillStyle = moscow ? '#f2c84b' : '#58d1c5'
   ctx.font = `700 22px ${PIXEL_FONT}`
-  ctx.fillText('GITHUB CADENCE · 2026', 24, 38)
+  ctx.fillText(moscow ? 'ПЯТИЛЕТКА · ПЛАН ВЫПОЛНЕН' : 'GITHUB CADENCE · 2026', 24, 38)
   ctx.fillStyle = '#9da7b3'
   ctx.font = `600 13px ${MONO_FONT}`
-  ctx.fillText(`${data?.totalContributions || 460} contributions · click for stats`, 24, 60)
+  ctx.fillText(`${data?.totalContributions || 460} ${moscow ? 'коммитов · 5-year plan · click for stats' : 'contributions · click for stats'}`, 24, 60)
 
   const weeks = data?.weeks || []
-  const palette = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353']
+  const palette = moscow ? ['#2a1512', '#5a1912', '#8e2a1f', '#c8402f', '#ff6a4a'] : ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353']
   const cols = Math.min(26, weeks.length || 26)
   const cell = 14
   const gap = 4
@@ -551,8 +593,8 @@ function CommitChartPoster() {
   const texture = useCanvasTexture(
     512,
     240,
-    (ctx, w, h) => drawCommitChart(ctx, w, h, contribData),
-    [contribData],
+    (ctx, w, h) => drawCommitChart(ctx, w, h, contribData, desk?.city === 'moscow'),
+    [contribData, desk?.city],
   )
 
   return (
@@ -616,6 +658,7 @@ export function Room() {
   const timePeriod = resolveTimePeriod(desk?.timePeriod ?? 'auto')
   const weather = desk?.weather ?? 'clear'
   const lampOn = desk?.lampOn ?? true
+  const moscow = desk?.city === 'moscow'
   const env = useMemo(() => getEnvironmentProfile(timePeriod, weather), [timePeriod, weather])
   const [blotterIst, setBlotterIst] = useState(() => getIstClockParts(new Date()))
   useEffect(() => {
@@ -627,9 +670,9 @@ export function Room() {
     return () => window.clearInterval(timer)
   }, [])
 
-  const fabric = useWrapped(useCanvasTexture(512, 512, drawFabric), 4, 3)
-  const sideFabric = useWrapped(useCanvasTexture(512, 512, drawFabric), 2, 3)
-  const carpet = useWrapped(useCanvasTexture(512, 512, drawCarpet), 8, 6)
+  const fabric = useWrapped(useCanvasTexture(512, 512, moscow ? drawWoodPanel : drawFabric, [moscow]), 4, 3)
+  const sideFabric = useWrapped(useCanvasTexture(512, 512, moscow ? drawWoodPanel : drawFabric, [moscow]), 2, 3)
+  const carpet = useWrapped(useCanvasTexture(512, 512, moscow ? drawRedCarpet : drawCarpet, [moscow]), moscow ? 2 : 8, moscow ? 2 : 6)
   const ceiling = useWrapped(useCanvasTexture(1024, 512, drawCeiling), 2, 3)
   const lowFx = detectQualityTier() === 'low'
   const skylineLayout = useMemo(() => generateSkylineLayout(), [])
@@ -641,24 +684,12 @@ export function Room() {
     (ctx, w, h) => drawSkylineSky(ctx, w, h, timePeriod, weather),
     [timePeriod, weather, lowFx],
   )
-  const skylineFar = useCanvasTexture(
-    skylineWidth,
-    skylineHeight,
-    (ctx, w, h) => drawSkylineLayer(ctx, w, h, timePeriod, weather, skylineLayout, 0, lowFx),
-    [timePeriod, weather, skylineLayout, lowFx],
-  )
-  const skylineMiddle = useCanvasTexture(
-    skylineWidth,
-    skylineHeight,
-    (ctx, w, h) => drawSkylineLayer(ctx, w, h, timePeriod, weather, skylineLayout, 1, lowFx),
-    [timePeriod, weather, skylineLayout, lowFx],
-  )
-  const skylineNear = useCanvasTexture(
-    skylineWidth,
-    skylineHeight,
-    (ctx, w, h) => drawSkylineLayer(ctx, w, h, timePeriod, weather, skylineLayout, 2, lowFx),
-    [timePeriod, weather, skylineLayout, lowFx],
-  )
+  const drawLayer = (index) => (ctx, w, h) => (moscow
+    ? drawMoscowLayer(ctx, w, h, timePeriod, weather, index, lowFx)
+    : drawSkylineLayer(ctx, w, h, timePeriod, weather, skylineLayout, index, lowFx))
+  const skylineFar = useCanvasTexture(skylineWidth, skylineHeight, drawLayer(0), [timePeriod, weather, skylineLayout, lowFx, moscow])
+  const skylineMiddle = useCanvasTexture(skylineWidth, skylineHeight, drawLayer(1), [timePeriod, weather, skylineLayout, lowFx, moscow])
+  const skylineNear = useCanvasTexture(skylineWidth, skylineHeight, drawLayer(2), [timePeriod, weather, skylineLayout, lowFx, moscow])
   const skylineLayers = [skylineFar, skylineMiddle, skylineNear]
   const blotter = useCanvasTexture(
     1024,
@@ -722,14 +753,25 @@ export function Room() {
         <OfficeLife timePeriod={timePeriod} weather={weather} lampOn={lampOn} />
       </Suspense>
 
-      <Poster id="poster-loop" name="The DevOps loop · my approach" x={-0.78} draw={drawLoopPoster} app="approach" tilt={0.015} />
+      <Poster id="poster-loop" name={moscow ? 'ДЕВОПС · the DevOps loop · my approach' : 'The DevOps loop · my approach'} x={-0.78} draw={moscow ? drawPlanPoster : drawLoopPoster} variant={moscow ? 'moscow' : 'nyc'} app="approach" tilt={0.015} />
       <WallIstClockAndCalendar />
-      <Poster id="poster-beck" name="First, make it work. · about me" x={0.02} draw={drawBeckPoster} app="about" tilt={-0.01} />
-      <Poster id="poster-ship" name="Ship it. · everything I've shipped" x={0.72} draw={drawShipPoster} app="projects" tilt={0.02} />
+      <Poster id="poster-beck" name={moscow ? 'Сначала — чтобы работало · about me' : 'First, make it work. · about me'} x={0.02} draw={moscow ? drawWorkPoster : drawBeckPoster} variant={moscow ? 'moscow' : 'nyc'} app="about" tilt={-0.01} />
+      <Poster id="poster-ship" name={moscow ? 'ПУСК! · everything I\'ve shipped' : 'Ship it. · everything I\'ve shipped'} x={0.72} draw={moscow ? drawSputnikPoster : drawShipPoster} variant={moscow ? 'moscow' : 'nyc'} app="projects" tilt={0.02} />
       <Nameplate />
-      <StickyNote id="sticky-ops" position={[-0.36, 0.72, -0.814]} notes={['call ops\nre: pager', 'check aks\nnodes!', 'zero\ndowntime']} color="#f7e463" rotation={0.06} />
-      <StickyNote id="sticky-rollback" position={[0.33, 0.66, -0.814]} notes={['rollback\nplan!!', 'tf plan\nbefore!', '5 secrets\non desk?']} color="#ff9fc0" rotation={-0.05} />
-      <StickyNote id="sticky-ext" position={[1.06, 0.74, -0.814]} notes={['ext. 4207', 'ask cmd\nin mac', 'guestbook\nin OS']} color="#a8e6a1" rotation={0.03} />
+      {moscow ? (
+        <>
+          <StickyNote key="m-ops" id="sticky-ops" position={[-0.36, 0.72, -0.814]} notes={['позвонить\nв ГОСПЛАН', 'проверить\nЭВМ!', 'без\nпростоя']} color="#f7e463" rotation={0.06} />
+          <StickyNote key="m-rollback" id="sticky-rollback" position={[0.33, 0.66, -0.814]} notes={['план\nотката!!', 'отчёт\nв райком', '5 секретов\nна столе?']} color="#ff9fc0" rotation={-0.05} />
+          <StickyNote key="m-ext" id="sticky-ext" position={[1.06, 0.74, -0.814]} notes={['доб. 42', 'спроси\nв ЭВМ', 'гостевая\nкнига']} color="#a8e6a1" rotation={0.03} />
+        </>
+      ) : (
+        <>
+          <StickyNote key="n-ops" id="sticky-ops" position={[-0.36, 0.72, -0.814]} notes={['call ops\nre: pager', 'check aks\nnodes!', 'zero\ndowntime']} color="#f7e463" rotation={0.06} />
+          <StickyNote key="n-rollback" id="sticky-rollback" position={[0.33, 0.66, -0.814]} notes={['rollback\nplan!!', 'tf plan\nbefore!', '5 secrets\non desk?']} color="#ff9fc0" rotation={-0.05} />
+          <StickyNote key="n-ext" id="sticky-ext" position={[1.06, 0.74, -0.814]} notes={['ext. 4207', 'ask cmd\nin mac', 'guestbook\nin OS']} color="#a8e6a1" rotation={0.03} />
+        </>
+      )}
+      {moscow && <SovietCrest />}
       <CommitChartPoster />
     </group>
   )
@@ -1160,10 +1202,19 @@ function Binders({ active, ...props }) {
   )
 }
 
-function drawMugLabel(ctx, w, h) {
+function drawMugLabel(ctx, w, h, moscow) {
   ctx.clearRect(0, 0, w, h)
-  ctx.fillStyle = '#111'
   ctx.textAlign = 'center'
+  if (moscow) {
+    // Soviet "Олимпиада-80" souvenir mug for the Moscow office.
+    ctx.fillStyle = '#b3121f'
+    ctx.font = `900 30px Georgia, serif`
+    ctx.fillText('★ МОСКВА ★', w / 2, 40)
+    ctx.font = `700 30px Georgia, serif`
+    ctx.fillText('ОЛИМПИАДА-80', w / 2, 80)
+    return
+  }
+  ctx.fillStyle = '#111'
   ctx.font = `900 58px Georgia, serif`
   ctx.fillText('I', w * 0.22, 74)
   ctx.fillText('NY', w * 0.72, 74)
@@ -1174,7 +1225,8 @@ function drawMugLabel(ctx, w, h) {
 
 export function Mug() {
   const desk = useDesk()
-  const label = useCanvasTexture(256, 96, drawMugLabel)
+  const moscow = desk.city === 'moscow'
+  const label = useCanvasTexture(256, 96, (ctx, w, h) => drawMugLabel(ctx, w, h, moscow), [moscow])
   const [sips, setSips] = useState(0)
   const cupRef = useRef()
   const liquidRef = useRef()

@@ -62,13 +62,13 @@ describe('Keyboard shortcuts dialog', () => {
 })
 
 describe('Soviet Windows log-on screen', () => {
-  it('plays a boot song (never the anthem) over the log-off screen, then returns to the Guest log-on', async () => {
+  it('plays only the State Anthem over the log-off screen, then returns to the Guest log-on', async () => {
     tracks.end = {}
     render(<XpLogin onLogin={vi.fn()} loggingOff />)
     expect(screen.getByRole('status', { name: 'Logging off' })).toHaveTextContent('до свидания')
     expect(screen.queryByRole('button', { name: /guest/i })).not.toBeInTheDocument()
-    expect(tracks.end.anthem).toBeUndefined()
-    act(() => tracks.end.kalinka())
+    expect(Object.keys(tracks.end)).toEqual(['anthem'])
+    act(() => tracks.end.anthem())
     expect(await screen.findByRole('button', { name: /guest/i })).toBeInTheDocument()
   })
 

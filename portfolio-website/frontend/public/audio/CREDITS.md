@@ -19,7 +19,7 @@ The earlier `office-*` and `rain-ambience.mp3` loops are also CC0. `kalinka.mp3`
 
 ## Boot songs
 
-The boot and log-off screens rotate through these recordings, re-encoded to 96 kbps stereo MP3. They are included with the permission of the site owner, who holds the rights to redistribute them. They are not covered by the repository's code licence. The anthem plays only at log-in.
+The boot screen, the screensavers and the Moscow desk radio rotate through these recordings, re-encoded to 96 kbps stereo MP3. They are included with the permission of the site owner, who holds the rights to redistribute them. They are not covered by the repository's code licence. The anthem plays only at log-in and log-off.
 
 | File | Original track | License |
 | :--- | :--- | :--- |
@@ -29,3 +29,17 @@ The boot and log-off screens rotate through these recordings, re-encoded to 96 k
 | `song-red-army-strongest.mp3` | The Red Army Is the Strongest | Used with rights holder's permission |
 | `song-partisan.mp3` | Partisan's Song | Used with rights holder's permission |
 | `song-bella-ciao.mp3` | Bella Ciao | Used with rights holder's permission |
+
+## Moscow office (`?city=moscow`)
+
+These recordings play in the Soviet ministry office. They are re-encoded to mono 64 kbps MP3 and trimmed into loops. The Soviet radio there only plays the boot songs listed above, never the anthem.
+
+| File | Source | Author | License |
+| :--- | :--- | :--- | :--- |
+| `moscow-chimes.mp3` | https://commons.wikimedia.org/wiki/File:Kremlin_Clock_chimes_in_2012.ogv | Presidential Press and Information Office (kremlin.ru) | CC BY 4.0 |
+| `moscow-typewriters.mp3` | https://commons.wikimedia.org/wiki/File:WWS_Typewriter.ogg | Work With Sounds / Konrad Gutkowski | CC BY 4.0 |
+| `moscow-teletype.mp3` | https://commons.wikimedia.org/wiki/File:WWS_Teleprinterautomaticprinting.ogg | Work With Sounds / Konrad Gutkowski | CC BY 4.0 |
+| `moscow-clock.mp3` | https://freesound.org/s/194711/ ("Old 60s soviet clock ticking") | doxent | CC BY 4.0 |
+| `moscow-murmur.mp3` | https://freesound.org/s/348109/ | gladkiy | CC0 |
+| `moscow-tram.mp3` | https://freesound.org/s/726341/ | Sacha.Julien | CC0 |
+| `moscow-phone.mp3` | https://freesound.org/s/245445/ | blukotek | CC0 |

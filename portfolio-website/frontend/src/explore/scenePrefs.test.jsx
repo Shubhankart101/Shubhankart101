@@ -51,6 +51,20 @@ describe('scene preferences', () => {
     expect(link.searchParams.get('weather')).toBe('snow')
     expect(link.searchParams.get('app')).toBe('monitor')
     expect(new URL(buildSceneUrl()).searchParams.has('classic')).toBe(false)
+    expect(link.searchParams.has('city')).toBe(false)
+  })
+
+  it('opens the Moscow office from ?city=moscow and keeps it in shared links', () => {
+    window.history.replaceState({}, '', '/?city=moscow')
+    restoreScenePrefs()
+    try {
+      expect(sound.getCity()).toBe('moscow')
+      expect(window.localStorage.getItem('desk-city')).toBe('moscow')
+      expect(new URL(buildSceneUrl()).searchParams.get('city')).toBe('moscow')
+    } finally {
+      sound.setCity('nyc')
+    }
+    expect(new URL(buildSceneUrl()).searchParams.has('city')).toBe(false)
   })
 
   it('lets ?quality override and remember the graphics tier', () => {

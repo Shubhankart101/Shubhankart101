@@ -46,6 +46,15 @@ export function restoreScenePrefs() {
   try {
     if (prefs.audioOff) window.sessionStorage?.setItem('desk-ambience-off', '1')
   } catch { /* ignore */ }
+  try {
+    const city = new URLSearchParams(window.location.search).get('city')?.toLowerCase()
+    if (city === 'moscow' || city === 'nyc') sound.setCity?.(city)
+  } catch { /* ignore */ }
+}
+
+// The office city (New York or Moscow) lives in sound.js, which swaps the ambience with it.
+export function useCity() {
+  return useSyncExternalStore(sound.subscribeEnvironment, sound.getCity, () => 'nyc')
 }
 
 export function persistScenePrefs() {
@@ -75,6 +84,8 @@ export function buildSceneUrl({ classic = false, app } = {}) {
   else url.searchParams.delete('classic')
   url.searchParams.set('time', env.timeMode)
   url.searchParams.set('weather', env.weatherMode)
+  if (env.city === 'moscow') url.searchParams.set('city', 'moscow')
+  else url.searchParams.delete('city')
   if (app) url.searchParams.set('app', app)
   return url.toString()
 }

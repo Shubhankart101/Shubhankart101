@@ -292,4 +292,47 @@ test.describe('portfolio browser smoke tests', () => {
     if (process.env.SAVER_SHOT) await page.locator('.s7').screenshot({ path: process.env.SAVER_SHOT })
     expect(errors).toEqual([])
   })
+
+  test('Moscow office swaps the city, the Soviet PC and the radio, and survives a reload', async ({ page }) => {
+    test.setTimeout(240_000)
+    const errors = []
+    page.on('pageerror', (err) => errors.push(err.message))
+    await page.setViewportSize({ width: 1366, height: 768 })
+    await page.addInitScript(() => window.localStorage.setItem('desk-screensaver-delay', '0'))
+    await page.goto('/?classic=1')
+    await page.getByRole('button', { name: /switch to new 3d desk view/i }).click()
+    await page.waitForSelector('main.desk-3d.is-exploring canvas')
+    await page.waitForTimeout(1500)
+    if (process.env.CITY_SHOT) await page.screenshot({ path: `${process.env.CITY_SHOT}-nyc.png` })
+
+    await page.locator('.hud-more-toggle').click()
+    await page.getByRole('button', { name: 'City: New York. Switch to Moscow' }).click()
+    await expect(page.getByRole('button', { name: 'City: Moscow. Switch to New York' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /ministry office (on|off)/i })).toBeVisible()
+    expect(await page.evaluate(() => window.localStorage.getItem('desk-city'))).toBe('moscow')
+    await page.locator('.hud-more-toggle').click()
+    await page.waitForTimeout(1500)
+    if (process.env.CITY_SHOT) await page.screenshot({ path: `${process.env.CITY_SHOT}-moscow.png` })
+
+    await page.keyboard.press('1')
+    await expect(page.locator('.hud-crumbs')).toContainText('Электроника')
+    await page.getByRole('button', { name: /^Back/ }).click()
+
+    // No Spotify in the Soviet office: the radio only offers a volume control for the uploaded songs.
+    await page.keyboard.press('6')
+    await expect(page.locator('.hud-caption')).toContainText('western music is banned')
+    const volume = page.getByRole('slider', { name: 'Radio volume' })
+    await expect(volume).toBeVisible()
+    await volume.fill('0.3')
+    expect(await page.evaluate(() => window.localStorage.getItem('desk-radio-volume'))).toBe('0.3')
+    await expect(page.getByRole('button', { name: /spotify/i })).toHaveCount(0)
+    await page.waitForTimeout(1200)
+    if (process.env.CITY_SHOT) await page.screenshot({ path: `${process.env.CITY_SHOT}-radio.png` })
+
+    await page.goto('/?classic=1')
+    await page.getByRole('button', { name: /switch to new 3d desk view/i }).click()
+    await page.locator('.hud-more-toggle').click()
+    await expect(page.getByRole('button', { name: 'City: Moscow. Switch to New York' })).toBeVisible()
+    expect(errors).toEqual([])
+  })
 })

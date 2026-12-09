@@ -107,8 +107,13 @@ const AMBIENT_TRACKS = {
 }
 
 // Which outdoor bed plays for a given time of day and weather (office mode only).
-export function getSceneLayerWeight(key, timePeriod, weather) {
+export function getSceneLayerWeight(key, timePeriod, weather, city = 'nyc') {
   const wet = weather === 'rain' || weather === 'storm'
+  if (city === 'moscow') {
+    // Trams rattle past until the late evening; the Kremlin chimes ring through the window at any hour.
+    if (key === 'siren') return timePeriod === 'night' ? 0.05 : wet ? 0.1 : 0.15
+    if (key === 'elevator') return timePeriod === 'night' ? 0.3 : 0.22
+  }
   switch (key) {
     case 'traffic': return timePeriod === 'night' ? 0.08 : wet ? 0.1 : timePeriod === 'dusk' ? 0.2 : 0.16
     case 'birds': return timePeriod === 'morning' && !wet && weather !== 'snow' ? 0.3 : 0
@@ -133,6 +138,40 @@ const CUE_TRACKS = {
   bell: { src: '/audio/office-phone.mp3', weight: 0.8, maxMs: 2200 },
 }
 
+// The office can sit in New York or in a Soviet ministry in Moscow, across the river from the Kremlin.
+export const CITIES = ['nyc', 'moscow']
+const CITY_KEY = 'desk-city'
+const MOSCOW_COORDS = { latitude: 55.7522, longitude: 37.6156, label: 'Moscow, RU' }
+let envCity = (() => {
+  try { return window.localStorage.getItem(CITY_KEY) === 'moscow' ? 'moscow' : 'nyc' } catch { return 'nyc' }
+})()
+if (envCity === 'moscow') envWeatherCoords = { ...MOSCOW_COORDS }
+
+// In Moscow the floor swaps to real recordings of a Soviet-era office (see public/audio/CREDITS.md):
+// typewriters instead of keyboards, a teleprinter instead of the laser printer, trams instead of sirens,
+// a Russian-speaking corridor, an old Soviet wall clock, an Eastern Bloc phone bell and the Kremlin chimes.
+const MOSCOW_AMBIENT = {
+  keyboards: '/audio/moscow-typewriters.mp3',
+  printer: '/audio/moscow-teletype.mp3',
+  siren: '/audio/moscow-tram.mp3',
+  murmur: '/audio/moscow-murmur.mp3',
+  elevator: '/audio/moscow-chimes.mp3',
+  clock: '/audio/moscow-clock.mp3',
+}
+const MOSCOW_CUES = {
+  typing: '/audio/moscow-typewriters.mp3',
+  printer: '/audio/moscow-teletype.mp3',
+  bell: '/audio/moscow-phone.mp3',
+}
+
+export function ambientSource(key, city = envCity) {
+  return (city === 'moscow' && MOSCOW_AMBIENT[key]) || AMBIENT_TRACKS[key]?.src
+}
+
+export function cueSource(kind, city = envCity) {
+  return (city === 'moscow' && MOSCOW_CUES[kind]) || (CUE_TRACKS[kind] || CUE_TRACKS.typing).src
+}
+
 let ambientElements = null // Map<key, HTMLAudioElement>
 let crossfadeTimer = 0
 const targetVolumes = new Map()
@@ -148,6 +187,7 @@ function notifyAmbience() {
 
 function getEnvironmentSnapshot() {
   return {
+    city: envCity,
     timeMode: envTimeMode,
     timePeriod: envTimePeriod,
     weatherMode: envWeatherMode,
@@ -291,8 +331,8 @@ function computeLayerVolume(key, spec) {
   }
   if (spec.mode === 'scene') {
     if (ambientMode !== 'office' || !ambientLayers[key]) return 0
-    const crowd = crowdGain(key, getCurrentOfficeActivity())
-    return Math.max(0, Math.min(1, getSceneLayerWeight(key, envTimePeriod, envWeather) * crowd * ambientVolume))
+    const crowd = envCity === 'moscow' && key === 'elevator' ? 1 : crowdGain(key, getCurrentOfficeActivity())
+    return Math.max(0, Math.min(1, getSceneLayerWeight(key, envTimePeriod, envWeather, envCity) * crowd * ambientVolume))
   }
   if (!ambientLayers[key]) return 0
   const periodWeights = TIME_LAYER_WEIGHTS[envTimePeriod] || TIME_LAYER_WEIGHTS.day
@@ -367,7 +407,7 @@ function syncAmbientAudio({ smooth = false } = {}) {
   if (!ambientElements) {
     ambientElements = new Map()
     Object.entries(AMBIENT_TRACKS).forEach(([key, spec]) => {
-      const el = new window.Audio(spec.src)
+      const el = new window.Audio(ambientSource(key))
       el.loop = true
       el.preload = spec.mode === 'scene' ? 'none' : 'auto'
       el.volume = computeLayerVolume(key, spec)
@@ -390,9 +430,9 @@ function playRecordedCue(kind) {
   if (muted || typeof window === 'undefined' || typeof window.Audio !== 'function') return
   const spec = CUE_TRACKS[kind] || CUE_TRACKS.typing
   stopActiveCue()
-  const el = new window.Audio(spec.src)
+  const el = new window.Audio(cueSource(kind))
   el.volume = Math.max(0.25, Math.min(1, spec.weight * Math.max(0.55, ambientVolume)))
-  const timer = window.setTimeout(() => stopActiveCue(), spec.maxMs)
+  const timer = window.setTimeout(() => stopActiveCue(), envCity === 'moscow' && kind === 'bell' ? 3600 : spec.maxMs)
   el.addEventListener?.('ended', () => {
     if (activeCue?.el === el) stopActiveCue()
   })
@@ -512,6 +552,100 @@ export function nextBootTrack() {
   return item
 }
 
+// The Moscow desk radio: western music is banned, so it only broadcasts the boot songs (never the
+// anthem) on its own audio element with a persisted volume, pausing while the site is muted.
+const RADIO_VOLUME_KEY = 'desk-radio-volume'
+let radioEl = null
+let radioUnsubscribeMute = null
+let radioTicker = 0
+let radioState = {
+  index: 0,
+  playing: false,
+  position: 0,
+  duration: 0,
+  volume: (() => {
+    try {
+      const saved = Number.parseFloat(window.localStorage.getItem(RADIO_VOLUME_KEY))
+      return Number.isFinite(saved) ? Math.max(0, Math.min(1, saved)) : 0.6
+    } catch { return 0.6 }
+  })(),
+}
+const radioListeners = new Set()
+function setRadioState(patch) {
+  radioState = { ...radioState, ...patch }
+  radioListeners.forEach((listener) => listener(radioState))
+}
+function radioLoad(index) {
+  if (typeof window === 'undefined' || typeof window.Audio !== 'function') return null
+  const item = BOOT_PLAYLIST[(index + BOOT_PLAYLIST.length) % BOOT_PLAYLIST.length]
+  radioEl?.pause()
+  const el = new window.Audio(item.src)
+  el.volume = radioState.volume
+  el.addEventListener('loadedmetadata', () => { if (el === radioEl) setRadioState({ duration: el.duration * 1000 || 0 }) })
+  el.addEventListener('ended', () => { if (el === radioEl) sovietRadio.tune(1) })
+  radioEl = el
+  return el
+}
+function radioStartPlayback() {
+  if (!radioEl || muted) return
+  try {
+    const promise = radioEl.play()
+    if (promise?.catch) promise.catch(() => {})
+  } catch { /* autoplay blocked */ }
+}
+export const sovietRadio = {
+  tracks: BOOT_PLAYLIST,
+  getState: () => radioState,
+  subscribe(listener) {
+    radioListeners.add(listener)
+    return () => radioListeners.delete(listener)
+  },
+  play() {
+    if (!radioEl) radioLoad(radioState.index)
+    radioUnsubscribeMute ??= sound.subscribe((isMuted) => {
+      if (isMuted) radioEl?.pause()
+      else if (radioState.playing) radioStartPlayback()
+    })
+    if (typeof window !== 'undefined' && !radioTicker) {
+      radioTicker = window.setInterval(() => {
+        if (radioEl && radioState.playing) setRadioState({ position: (radioEl.currentTime || 0) * 1000 })
+      }, 500)
+    }
+    setRadioState({ playing: true })
+    radioStartPlayback()
+  },
+  pause() {
+    radioEl?.pause()
+    setRadioState({ playing: false })
+  },
+  toggle() {
+    if (radioState.playing) sovietRadio.pause()
+    else sovietRadio.play()
+  },
+  tune(delta = 1) {
+    const index = (radioState.index + delta + BOOT_PLAYLIST.length) % BOOT_PLAYLIST.length
+    setRadioState({ index, position: 0, duration: 0 })
+    radioLoad(index)
+    if (radioState.playing) radioStartPlayback()
+  },
+  setVolume(value) {
+    const volume = Math.max(0, Math.min(1, Number(value) || 0))
+    if (radioEl) radioEl.volume = volume
+    setRadioState({ volume })
+    try { window.localStorage.setItem(RADIO_VOLUME_KEY, String(volume)) } catch { /* private mode */ }
+  },
+  stop() {
+    radioEl?.pause()
+    if (radioEl) { radioEl.removeAttribute('src'); radioEl.load?.() }
+    radioEl = null
+    radioUnsubscribeMute?.()
+    radioUnsubscribeMute = null
+    if (radioTicker) window.clearInterval(radioTicker)
+    radioTicker = 0
+    setRadioState({ playing: false, position: 0 })
+  },
+}
+
 // Plays the given playlist entry; the caller advances when it ends.
 export const playPlaylistTrack = (item, onEnd) => playTrack(item.src, { volume: item.volume, onEnd })
 export const playKalinka = (onEnd) => playPlaylistTrack(BOOT_PLAYLIST[0], onEnd)
@@ -520,6 +654,8 @@ export const playAnthem = (onEnd) => playPlaylistTrack(LOGIN_TRACK, onEnd)
 // Screensaver radio: plays the boot songs back to back (never the anthem) until the returned stop() runs.
 // While muted it waits for unmute instead of skipping ahead, and it gives up if every song fails to load.
 export function playSaverPlaylist() {
+  // The Moscow desk radio already plays the same songs; let it carry on rather than talking over it.
+  if (radioState.playing) return () => {}
   let stopped = false
   let stopCurrent = () => {}
   let waitForUnmute = null
@@ -654,6 +790,22 @@ export const sound = {
   },
   getEnvironment() {
     return getEnvironmentSnapshot()
+  },
+  getCity: () => envCity,
+  setCity(value) {
+    const next = value === 'moscow' ? 'moscow' : 'nyc'
+    if (next === envCity) return
+    envCity = next
+    try { window.localStorage.setItem(CITY_KEY, next) } catch { /* private mode */ }
+    if (next !== 'moscow') sovietRadio.stop()
+    // Rebuild the ambience with the other city's recordings and fetch that city's weather.
+    stopActiveCue()
+    stopAmbientNode()
+    syncAmbientAudio({ smooth: true })
+    envWeatherCoords = next === 'moscow' ? { ...MOSCOW_COORDS } : { ...DEFAULT_WEATHER_COORDS }
+    if (weatherStarted) performWeatherFetch(envWeatherCoords)
+    notifyEnvironment()
+    notifyAmbience()
   },
   startLiveWeatherSync() {
     if (typeof window === 'undefined') return undefined

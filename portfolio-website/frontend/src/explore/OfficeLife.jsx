@@ -8,7 +8,7 @@ import { detectQualityTier, useSkylineFx } from './scenePrefs.js'
 import { OfficeDetails } from './OfficeDetails.jsx'
 import { crowdLook } from './crowdLooks.js'
 import { paperFeed, screenPage } from './motion.js'
-import { generateSkylineLayout, selectSkylineFlickerWindows } from './skyline.js'
+import { generateSkylineLayout, selectSkylineFlickerWindows, skylineBeacons } from './skyline.js'
 
 // Background coworkers & exterior sky effects never steal raycasts from desk props.
 const noRaycast = () => null
@@ -30,12 +30,8 @@ const CLOUD_CLUSTERS = [
   { x: -4.4, y: 1.62, z: -3.594, scale: 0.82, speedMult: 1.24, puffs: [[0, 0, 0.34, 0.13], [-0.2, -0.03, 0.22, 0.09], [0.22, -0.02, 0.23, 0.1]] },
 ]
 
-// Red aviation beacons sit on the three Delhi-inspired high-rise crowns.
-const BEACONS = [
-  [-3.06, 2.59, -3.592, 0],
-  [-1.44, 2.27, -3.592, 1.3],
-  [3.42, 2.42, -3.592, 2.4],
-]
+// Red aviation beacons on the WTC, Empire State and Chrysler antennas (New York only).
+const BEACONS = skylineBeacons(generateSkylineLayout())
 
 const MAX_RAIN = 420
 const MAX_SNOW = 260
@@ -123,7 +119,7 @@ function createSkySimData() {
   return { cloudX, trafficData, rainData, snowData, motesData, dummy: new THREE.Object3D() }
 }
 
-function AnimatedSkyWindow({ env, weather, lowFx: tierLow }) {
+function AnimatedSkyWindow({ env, weather, lowFx: tierLow, moscow = false }) {
   const skylineFx = useSkylineFx()
   const lowFx = tierLow || !skylineFx
   const cloudRefs = useRef([])
@@ -185,7 +181,7 @@ function AnimatedSkyWindow({ env, weather, lowFx: tierLow }) {
 
     // A few occupied windows softly flicker after dark; their positions share the seeded facade layout.
     if (flickerRef.current) {
-      const flickerOn = !lowFx && env.skyline.windowGlowRatio > 0.5
+      const flickerOn = !lowFx && !moscow && env.skyline.windowGlowRatio > 0.5
       flickerRef.current.visible = flickerOn
       flickerRef.current.count = flickerWindows.length
       if (!flickerRef.current.userData.positioned) {
@@ -381,7 +377,7 @@ function AnimatedSkyWindow({ env, weather, lowFx: tierLow }) {
       ))}
 
       {/* Skyscraper aircraft warning beacons */}
-      {BEACONS.map(([bx, by, bz], idx) => (
+      {!moscow && BEACONS.map(([bx, by, bz], idx) => (
         <mesh key={idx} position={[bx, by, bz]} raycast={noRaycast}>
           <circleGeometry args={[0.022, 10]} />
           <meshBasicMaterial
@@ -1242,7 +1238,7 @@ export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, l
 
   return (
     <group>
-      <AnimatedSkyWindow env={env} weather={weather} lowFx={lowFx} />
+      <AnimatedSkyWindow env={env} weather={weather} lowFx={lowFx} moscow={city === 'moscow'} />
       <NeighborWorkstation active={showNeighbor || !lampOn} />
       <PrinterStation />
       <OfficePlant />

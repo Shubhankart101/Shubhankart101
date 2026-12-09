@@ -63,6 +63,7 @@ const CAPTIONS = {
   rolodex: 'Flip through the Rolodex',
   shelf: 'Desk toys: poke them',
   radio: 'Tuned in to my Spotify rotation',
+  'mainframe-moscow': 'ЕС ЭВМ ЕС-1045 · Soviet Ryad-series mainframe · simulate live-site outages',
   'radio-moscow': 'Радио «Маяк» · Soviet songs only, western music is banned',
   mainframe: 'ES-1840 Mainframe · simulate live-site outages',
   calendar: 'Today in IST (Asia/Kolkata) · auto-flips at 00:00 IST',
@@ -999,7 +1000,7 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
             onOpenApp={openApp}
             crtControlRef={crtControlRef}
           />
-          <p className={`hud-caption${top !== 'desk' ? ' is-touch-hidden' : ''}`}><span aria-hidden="true" />{activeHovered ? `Hover: ${activeHovered.name}` : CAPTIONS[moscow && top === 'radio' ? 'radio-moscow' : top]}</p>
+          <p className={`hud-caption${top !== 'desk' ? ' is-touch-hidden' : ''}`}><span aria-hidden="true" />{activeHovered ? `Hover: ${activeHovered.name}` : CAPTIONS[moscow && (top === 'radio' || top === 'mainframe') ? `${top}-moscow` : top]}</p>
           <p className="hud-hint">{HINTS[moscow && top === 'radio' ? 'radio-moscow' : top]}</p>
         </div>
       )}

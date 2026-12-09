@@ -18,6 +18,7 @@ import { detectQualityTier, prefersReducedMotion, useSkylineFx } from './scenePr
 import { lampFlicker } from './motion.js'
 import { getPhoneLcdContent } from './phoneLcd.js'
 import { generateSkylineLayout } from './skyline.js'
+import { drawNycLayer } from './nycScene.js'
 import { drawHonorBoard, drawLabourBanner, drawMinistryNameplate, drawMoscowLayer, drawPlanPoster, drawRedCarpet, drawSputnikPoster, drawWoodPanel, drawWorkPoster, MOSCOW_POSTERS } from './moscowScene.js'
 
 const WOOD = '#a8763f'
@@ -154,162 +155,6 @@ function drawSkylineSky(ctx, w, h, timePeriod = 'auto', weather = 'clear') {
   ctx.fillRect(0, 0, w, h)
 }
 
-function drawSkylineLayer(ctx, w, h, timePeriod, weather, layout, layerIndex, lowFx) {
-  const env = getEnvironmentProfile(timePeriod, weather)
-  const layer = layout.layers[layerIndex]
-  const baseColor = layerIndex === 0 ? env.skyline.farColor : layerIndex === 1 ? env.skyline.spireColor : env.skyline.nearColor
-  const palettes = ['#496078', '#627b8e', '#71818a', '#39536c']
-  const opacity = [0.52, 0.78, 1][layerIndex]
-  const daytime = timePeriod === 'day' || timePeriod === 'morning'
-  const glow = env.skyline.windowGlowRatio
-
-  ctx.save()
-  ctx.globalAlpha = opacity
-  for (const building of layer.buildings) {
-    const x = building.x * w
-    const width = building.width * w
-    const height = building.height * h
-    const top = h - height
-    const shade = palettes[building.facade]
-    const facade = ctx.createLinearGradient(x, top, x + width, top)
-    facade.addColorStop(0, daytime ? '#7898aa' : shade)
-    facade.addColorStop(0.22, baseColor)
-    facade.addColorStop(0.78, shade)
-    facade.addColorStop(1, '#17232f')
-    ctx.fillStyle = facade
-    ctx.fillRect(x, top, width, height)
-
-    if (!lowFx) {
-      const ribWidth = Math.max(1, width * 0.035)
-      ctx.fillStyle = 'rgba(205,228,240,0.13)'
-      ctx.fillRect(x + width * 0.14, top, ribWidth, height)
-      ctx.fillStyle = 'rgba(5,15,24,0.22)'
-      ctx.fillRect(x + width * 0.9, top, width * 0.1, height)
-      if (building.style === 'stepped') {
-        ctx.fillStyle = baseColor
-        ctx.fillRect(x + width * 0.14, top - height * 0.08, width * 0.72, height * 0.08)
-        ctx.fillRect(x + width * 0.27, top - height * 0.15, width * 0.46, height * 0.07)
-      }
-
-      for (const window of building.windows) {
-        const lit = window.chance < glow * (daytime ? 0.14 : 0.92)
-        const wx = window.x * w
-        const wy = window.y * h
-        const ww = Math.max(1.3, width * 0.035)
-        const wh = Math.max(1.8, height * 0.014)
-        if (daytime) {
-          ctx.fillStyle = window.chance > 0.23 ? 'rgba(191,225,242,0.46)' : 'rgba(17,35,51,0.3)'
-        } else if (lit) {
-          ctx.fillStyle = window.cool ? 'rgba(190,222,255,0.88)' : 'rgba(255,215,151,0.9)'
-        } else {
-          ctx.fillStyle = 'rgba(9,18,29,0.54)'
-        }
-        ctx.fillRect(wx - ww / 2, wy - wh / 2, ww, wh)
-      }
-
-      if (building.waterTank) {
-        const tx = x + width * 0.5
-        const tankW = Math.max(5, width * 0.24)
-        ctx.fillStyle = '#283b4c'
-        ctx.fillRect(tx - tankW * 0.42, top - 8, 2, 9)
-        ctx.fillRect(tx + tankW * 0.38, top - 8, 2, 9)
-        ctx.fillStyle = '#536b79'
-        ctx.fillRect(tx - tankW / 2, top - 12, tankW, 6)
-        ctx.beginPath()
-        ctx.ellipse(tx, top - 12, tankW / 2, 2.5, 0, Math.PI, Math.PI * 2)
-        ctx.fill()
-      }
-      if (building.mast) {
-        ctx.strokeStyle = '#263d4f'
-        ctx.lineWidth = Math.max(1, w * 0.0007)
-        ctx.beginPath()
-        ctx.moveTo(x + width / 2, top)
-        ctx.lineTo(x + width / 2, top - height * 0.12)
-        ctx.stroke()
-      }
-
-      const reflection = ctx.createLinearGradient(x + width * 0.22, top, x + width * 0.52, h)
-      reflection.addColorStop(0, 'rgba(225,243,255,0.19)')
-      reflection.addColorStop(0.38, 'rgba(162,211,238,0.025)')
-      reflection.addColorStop(1, 'rgba(7,22,35,0.12)')
-      ctx.fillStyle = reflection
-      ctx.fillRect(x + width * 0.18, top, width * 0.34, height)
-    }
-  }
-
-  const drawTower = (landmark) => {
-    const cx = landmark.x * w
-    const towerW = landmark.width * w
-    const towerH = landmark.height * h
-    const top = h - towerH
-    ctx.fillStyle = baseColor
-    ctx.fillRect(cx - towerW / 2, top + towerH * 0.16, towerW, towerH * 0.84)
-    ctx.fillRect(cx - towerW * 0.68, top + towerH * 0.32, towerW * 1.36, towerH * 0.08)
-    ctx.fillRect(cx - towerW * 0.84, top + towerH * 0.49, towerW * 1.68, towerH * 0.06)
-    ctx.fillRect(cx - towerW * 0.65, top + towerH * 0.67, towerW * 1.3, towerH * 0.06)
-    ctx.beginPath()
-    ctx.moveTo(cx - towerW / 2, top + towerH * 0.16)
-    ctx.lineTo(cx, top)
-    ctx.lineTo(cx + towerW / 2, top + towerH * 0.16)
-    ctx.closePath()
-    ctx.fill()
-    ctx.strokeStyle = '#263b4d'
-    ctx.lineWidth = Math.max(1, w * 0.0008)
-    ctx.beginPath()
-    ctx.moveTo(cx, top)
-    ctx.lineTo(cx, top - h * 0.07)
-    ctx.stroke()
-  }
-
-  for (const landmark of layout.landmarks.filter((item) => item.layer === layerIndex)) {
-    const cx = landmark.x * w
-    const featureW = landmark.width * w
-    const featureH = landmark.height * h
-    const top = h - featureH
-    ctx.fillStyle = baseColor
-    if (landmark.type === 'tower') {
-      drawTower(landmark)
-    } else if (landmark.type === 'dome') {
-      ctx.fillRect(cx - featureW * 0.44, h - featureH * 0.46, featureW * 0.88, featureH * 0.46)
-      ctx.beginPath()
-      ctx.ellipse(cx, h - featureH * 0.46, featureW * 0.44, featureH * 0.46, 0, Math.PI, Math.PI * 2)
-      ctx.fill()
-      ctx.fillRect(cx - 1.5, top - 8, 3, 8)
-    } else if (landmark.type === 'minaret') {
-      ctx.beginPath()
-      ctx.moveTo(cx - featureW * 0.45, h)
-      ctx.lineTo(cx + featureW * 0.45, h)
-      ctx.lineTo(cx + featureW * 0.17, top + featureH * 0.12)
-      ctx.lineTo(cx, top)
-      ctx.lineTo(cx - featureW * 0.17, top + featureH * 0.12)
-      ctx.closePath()
-      ctx.fill()
-      for (let band = 1; band < 4; band += 1) {
-        const y = top + featureH * band * 0.24
-        ctx.fillRect(cx - featureW * (0.32 - band * 0.035), y, featureW * (0.64 - band * 0.07), 2)
-      }
-    } else if (landmark.type === 'india-gate') {
-      ctx.fillRect(cx - featureW / 2, h - featureH, featureW, featureH)
-      ctx.fillStyle = 'rgba(10,24,36,0.8)'
-      ctx.beginPath()
-      ctx.moveTo(cx - featureW * 0.18, h)
-      ctx.lineTo(cx - featureW * 0.18, h - featureH * 0.38)
-      ctx.quadraticCurveTo(cx, h - featureH * 0.74, cx + featureW * 0.18, h - featureH * 0.38)
-      ctx.lineTo(cx + featureW * 0.18, h)
-      ctx.closePath()
-      ctx.fill()
-    }
-  }
-
-  const weatherHaze = weather === 'storm' ? 0.34 : weather === 'snow' ? 0.28 : weather === 'rain' ? 0.18 : 0.035
-  const depthHaze = [0.18, 0.08, 0.015][layerIndex] + weatherHaze * [1, 0.72, 0.4][layerIndex]
-  const haze = ctx.createLinearGradient(0, h * 0.42, 0, h)
-  haze.addColorStop(0, 'rgba(196,210,222,0)')
-  haze.addColorStop(1, `rgba(196,210,222,${depthHaze})`)
-  ctx.fillStyle = haze
-  ctx.fillRect(0, 0, w, h)
-  ctx.restore()
-}
 function drawBlotter(ctx, w, h, ist) {
   ctx.fillStyle = '#244a35'
   ctx.fillRect(0, 0, w, h)
@@ -844,7 +689,7 @@ export function Room() {
   )
   const drawLayer = (index) => (ctx, w, h) => (moscow
     ? drawMoscowLayer(ctx, w, h, timePeriod, weather, index, lowFx)
-    : drawSkylineLayer(ctx, w, h, timePeriod, weather, skylineLayout, index, lowFx))
+    : drawNycLayer(ctx, w, h, timePeriod, weather, skylineLayout, index, lowFx))
   const skylineFar = useCanvasTexture(skylineWidth, skylineHeight, drawLayer(0), [timePeriod, weather, skylineLayout, lowFx, moscow])
   const skylineMiddle = useCanvasTexture(skylineWidth, skylineHeight, drawLayer(1), [timePeriod, weather, skylineLayout, lowFx, moscow])
   const skylineNear = useCanvasTexture(skylineWidth, skylineHeight, drawLayer(2), [timePeriod, weather, skylineLayout, lowFx, moscow])
@@ -2266,20 +2111,70 @@ export function Headphones() {
   )
 }
 
-function drawMainframeCrt(ctx, w, h, incident) {
-  ctx.fillStyle = '#090b08'
+function drawMainframeCrt(ctx, w, h, incident, moscow = false) {
+  ctx.fillStyle = moscow ? '#061008' : '#090b08'
   ctx.fillRect(0, 0, w, h)
-  ctx.strokeStyle = incident?.active ? '#ff4d40' : '#ffb84d'
+  ctx.strokeStyle = incident?.active ? '#ff4d40' : moscow ? '#4fdc6a' : '#ffb84d'
   ctx.lineWidth = 3
   ctx.strokeRect(4, 4, w - 8, h - 8)
-  ctx.fillStyle = incident?.active ? '#ff6b5f' : '#ffb84d'
-  ctx.font = `700 18px ${PIXEL_FONT}`
-  ctx.fillText('IBM ES-1840 MAINFRAME', 14, 30)
+  ctx.fillStyle = incident?.active ? '#ff6b5f' : moscow ? '#7dff8e' : '#ffb84d'
+  ctx.font = `700 ${moscow ? 15 : 18}px ${moscow ? MONO_FONT : PIXEL_FONT}`
+  ctx.fillText(moscow ? 'ЕС ЭВМ ЕС-1045 · ОС ЕС 6.1' : 'IBM ES-1840 MAINFRAME', 14, 30)
   ctx.fillStyle = incident?.active ? '#ffd6d2' : '#6fe65f'
   ctx.font = `600 12px ${MONO_FONT}`
+  if (moscow) {
+    ctx.fillText(incident?.active ? `АВАРИЯ: ${incident.scenarioId.toUpperCase()}` : 'СИСТЕМА: НОРМА · 10 СЦЕНАРИЕВ', 14, 58)
+    ctx.fillText(`УСТРАНЕНО СБОЕВ: ${incident?.resolvedCount || 0}`, 14, 80)
+    ctx.fillText(incident?.active ? 'НАЖМИТЕ: ДИАГНОСТИКА' : 'НАЖМИТЕ: УЧЕБНАЯ АВАРИЯ', 14, 112)
+    return
+  }
   ctx.fillText(incident?.active ? `ALARM: ${incident.scenarioId.toUpperCase()}` : 'SYS: NOMINAL · 10 SCENARIOS', 14, 58)
   ctx.fillText(`FIXED COUNT: ${incident?.resolvedCount || 0}`, 14, 80)
   ctx.fillText(incident?.active ? 'CLICK TO INSPECT & MITIGATE' : 'CLICK TO SIMULATE OUTAGES', 14, 112)
+}
+
+// Nameplate across the top of the Soviet Ryad-series (ЕС ЭВМ) cabinet.
+function drawEsNameplate(ctx, w, h) {
+  const metal = ctx.createLinearGradient(0, 0, 0, h)
+  metal.addColorStop(0, '#d9d6cc')
+  metal.addColorStop(1, '#a8a59c')
+  ctx.fillStyle = metal
+  ctx.fillRect(0, 0, w, h)
+  ctx.fillStyle = '#1f3550'
+  ctx.fillRect(8, 8, 150, h - 16)
+  ctx.fillStyle = '#f2efe6'
+  ctx.font = `800 34px ${MONO_FONT}`
+  ctx.textBaseline = 'middle'
+  ctx.textAlign = 'center'
+  ctx.fillText('ЕС ЭВМ', 83, h / 2 + 2)
+  ctx.fillStyle = '#1b1b1b'
+  ctx.textAlign = 'left'
+  ctx.font = `700 26px ${MONO_FONT}`
+  ctx.fillText('ЕС-1045', 176, h / 2 - 12)
+  ctx.font = `600 15px ${MONO_FONT}`
+  ctx.fillText('НМЛ ЕС-5017 · ПРОЦЕССОР', 176, h / 2 + 16)
+  // Знак качества, the state quality mark.
+  ctx.fillStyle = '#b8242a'
+  ctx.beginPath()
+  for (let i = 0; i < 5; i += 1) {
+    const a = -Math.PI / 2 + (i * Math.PI * 2) / 5
+    ctx.lineTo(w - 40 + Math.cos(a) * 26, h / 2 + Math.sin(a) * 26)
+  }
+  ctx.closePath()
+  ctx.fill()
+  ctx.fillStyle = '#f4ead8'
+  ctx.textAlign = 'center'
+  ctx.font = `700 15px ${MONO_FONT}`
+  ctx.fillText('ЗК', w - 40, h / 2 + 2)
+}
+
+function drawEsLampCaptions(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h)
+  ctx.fillStyle = '#e8e4d8'
+  ctx.font = `700 17px ${MONO_FONT}`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ;['АВАРИЯ', 'СБОЙ', 'ВНИМ.', 'ВВОД', 'РАБОТА'].forEach((label, i) => ctx.fillText(label, (w * (i + 0.5)) / 5, h / 2))
 }
 
 export function Mainframe() {
@@ -2292,6 +2187,7 @@ export function Mainframe() {
   const leverRef = useRef()
   const ledRefs = useRef([])
   const focused = desk.mode === 'explore' && desk.top === 'mainframe'
+  const moscow = desk?.city === 'moscow'
   const active = Boolean(desk.incident?.active)
   const scenarioId = desk.incident?.scenarioId || 'aks-oom'
   const resolvedCount = desk.incident?.resolvedCount || 0
@@ -2299,9 +2195,12 @@ export function Mainframe() {
   const crtTexture = useCanvasTexture(
     256,
     132,
-    (ctx, w, h) => drawMainframeCrt(ctx, w, h, { active, scenarioId, resolvedCount }),
-    [active, scenarioId, resolvedCount],
+    (ctx, w, h) => drawMainframeCrt(ctx, w, h, { active, scenarioId, resolvedCount }, moscow),
+    [active, scenarioId, resolvedCount, moscow],
   )
+  const nameplate = useCanvasTexture(512, 80, drawEsNameplate, [])
+  const lampCaptions = useCanvasTexture(512, 32, drawEsLampCaptions, [])
+  const mfName = moscow ? 'ЕС ЭВМ ЕС-1045' : 'Mainframe ES-1840'
 
   useFrame(({ clock }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05)
@@ -2339,15 +2238,32 @@ export function Mainframe() {
     <group position={[-1.66, 0, -0.34]} rotation-y={0.28}>
       <Prop
         id="mainframe"
-        name={active ? 'Mainframe ES-1840 · SEV-1 OUTAGE ACTIVE' : 'Mainframe ES-1840 · livesite outage simulator'}
+        name={active ? `${mfName} · SEV-1 OUTAGE ACTIVE` : `${mfName} · livesite outage simulator`}
         enabled={!focused}
         onSelect={() => desk.focus('mainframe')}
         hit={[0.38, 0.62, 0.38]}
         hitAt={[0, 0.31, 0]}
         bubbleAt={[0, 0.68, 0]}
       >
-        <Part position={[0, 0.29, 0]} geometry={<boxGeometry args={[0.34, 0.58, 0.32]} />} color="#cfc7b2" roughness={0.6} />
-        <Part position={[0, 0.29, 0.161]} geometry={<boxGeometry args={[0.31, 0.54, 0.012]} />} color="#26282b" roughness={0.5} />
+        <Part position={[0, 0.29, 0]} geometry={<boxGeometry args={[0.34, 0.58, 0.32]} />} color={moscow ? '#c4c6bd' : '#cfc7b2'} roughness={0.6} />
+        <Part position={[0, 0.29, 0.161]} geometry={<boxGeometry args={[0.31, 0.54, 0.012]} />} color={moscow ? '#4d6478' : '#26282b'} roughness={0.5} />
+        {moscow && (
+          <>
+            <mesh position={[0, 0.535, 0.1685]} raycast={() => null}>
+              <planeGeometry args={[0.29, 0.045]} />
+              <meshStandardMaterial map={nameplate} metalness={0.3} roughness={0.4} />
+            </mesh>
+            <mesh position={[-0.02, 0.334, 0.1685]} raycast={() => null}>
+              <planeGeometry args={[0.2, 0.0125]} />
+              <meshBasicMaterial map={lampCaptions} transparent toneMapped={false} />
+            </mesh>
+            {/* Chrome door handles and a hopper of punched cards (перфокарты) on top. */}
+            {[-0.148, 0.148].map((x) => <Part key={x} position={[x, 0.29, 0.172]} geometry={<boxGeometry args={[0.008, 0.12, 0.01]} />} color="#d6d8da" metalness={0.85} roughness={0.25} />)}
+            <Part position={[0.06, 0.6, 0.02]} geometry={<boxGeometry args={[0.2, 0.04, 0.1]} />} color="#5f6f7c" roughness={0.5} />
+            <Part position={[0.06, 0.628, 0.02]} geometry={<boxGeometry args={[0.188, 0.018, 0.084]} />} color="#e9dfc3" roughness={0.85} />
+            {[-0.03, 0, 0.03].map((dx) => <Part key={dx} position={[0.06 + dx, 0.638, 0.02]} rotation-z={dx * 2} geometry={<boxGeometry args={[0.188, 0.002, 0.084]} />} color="#f1e7cc" roughness={0.9} />)}
+          </>
+        )}
 
         {/* Dual magnetic 9-track tape reels */}
         {[-0.072, 0.072].map((x, idx) => (

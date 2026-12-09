@@ -261,6 +261,8 @@ test.describe('portfolio browser smoke tests', () => {
     const errors = []
     page.on('pageerror', (err) => errors.push(err.message))
     await page.setViewportSize({ width: 1666, height: 766 })
+    // Software WebGL is slow here; keep the idle screensaver from covering the desk mid-test.
+    await page.addInitScript(() => window.localStorage.setItem('desk-screensaver-delay', '0'))
     await page.goto('/?classic=1')
     await page.waitForSelector('aside.desk-3d canvas')
     await page.waitForTimeout(1500)
@@ -279,6 +281,15 @@ test.describe('portfolio browser smoke tests', () => {
     await page.keyboard.press('1')
     await expect(page.locator('.hud-crumbs')).toContainText('My Macintosh')
     await expect.poll(screenVisible, { timeout: 10_000 }).toBe(true)
+
+    // The Screen Saver control panel opens from the Mac's desktop and remembers the chosen saver.
+    await page.locator('.s7').getByRole('button', { name: 'Screen Saver', exact: true }).dblclick()
+    const panel = page.getByRole('region', { name: 'Screen Saver' })
+    await expect(panel).toBeVisible()
+    await panel.getByRole('radio', { name: 'Sputnik-1' }).check()
+    await expect(panel.getByRole('button', { name: /sputnik-1 screensaver/i })).toBeVisible()
+    expect(await page.evaluate(() => window.localStorage.getItem('desk-screensaver'))).toBe('sputnik')
+    if (process.env.SAVER_SHOT) await page.locator('.s7').screenshot({ path: process.env.SAVER_SHOT })
     expect(errors).toEqual([])
   })
 })

@@ -6,7 +6,7 @@ import { about, buildCaseStudy, career } from './content.js'
 import MacTerminal from './MacTerminal.jsx'
 import { IconButton } from './s7kit.jsx'
 import { sound } from './sound.js'
-import { SCREENSAVERS, setScreensaverPref } from './screensaverModes.js'
+import { getSaverDelay, getScreensaverPref, SAVER_DELAYS, SCREENSAVERS, setSaverDelay, setScreensaverPref } from './screensaverModes.js'
 
 // Heavier desk accessories load on first open so the initial desk render stays light.
 const lazyNamed = (name) => lazy(() => import('./s7Extras.jsx').then((m) => ({ default: m[name] })))
@@ -36,6 +36,7 @@ const desktopIcons = [
   { id: 'guestbook', label: 'Guestbook', icon: 'doc' },
   { id: 'resume', label: 'Resume', icon: 'doc' },
   { id: 'terminal', label: 'MacTerminal', icon: 'terminal' },
+  { id: 'saver', label: 'Screen Saver', icon: 'saver' },
 ]
 
 const windowDefaults = {
@@ -60,6 +61,47 @@ const windowDefaults = {
   trash: { title: 'Trash', w: 290, h: 190 },
   aboutmac: { title: 'About This Macintosh', w: 330, h: 165 },
   browser: { title: 'Project', w: 560, h: 380 },
+  saver: { title: 'Screen Saver', w: 430, h: 330 },
+}
+
+// Control panel for the five Soviet screensavers: pick one (or shuffle), set the idle delay, and test it.
+function ScreenSaverApp({ onTest }) {
+  const [pref, setPref] = useState(getScreensaverPref)
+  const [delay, setDelay] = useState(getSaverDelay)
+  const choose = (id) => {
+    sound.click()
+    setScreensaverPref(id)
+    setPref(id)
+  }
+  const options = [...SCREENSAVERS, { id: 'shuffle', name: 'Shuffle all five', blurb: 'A different screensaver each time' }]
+  return (
+    <div className="s7-saverpanel">
+      <div className="s7-saver-preview">
+        {pref === 'shuffle'
+          ? <p className="s7-saver-shuffle">★ SHUFFLE ★<br /><small>a different saver each time</small></p>
+          : <Suspense fallback={null}><SovietScreensaver key={pref} variant={pref} music={false} onWake={onTest} /></Suspense>}
+      </div>
+      <fieldset className="s7-saver-list">
+        <legend>Screen saver</legend>
+        {options.map((item) => (
+          <label key={item.id} title={item.blurb}>
+            <input type="radio" name="s7-saver-choice" value={item.id} checked={pref === item.id} onChange={() => choose(item.id)} />
+            {item.name}
+          </label>
+        ))}
+      </fieldset>
+      <div className="s7-saver-row">
+        <label>
+          Start after{' '}
+          <select value={delay} onChange={(event) => { const ms = Number(event.target.value); setSaverDelay(ms); setDelay(ms) }}>
+            {SAVER_DELAYS.map((item) => <option key={item.ms} value={item.ms}>{item.label}</option>)}
+          </select>
+        </label>
+        <button type="button" className="s7-button" onClick={onTest}>Test ▶</button>
+      </div>
+      <p className="s7-muted">♪ The boot songs play while it runs (never the anthem). Click or press a key to wake.</p>
+    </div>
+  )
 }
 
 function useClock() {
@@ -104,7 +146,8 @@ export default function System7({
   useEffect(() => {
     const arm = () => {
       window.clearTimeout(idleTimerRef.current)
-      idleTimerRef.current = window.setTimeout(() => setSaver(true), 90000)
+      const delay = getSaverDelay()
+      if (delay) idleTimerRef.current = window.setTimeout(() => setSaver(true), delay)
     }
     arm()
     window.addEventListener('pointerdown', arm, { passive: true })
@@ -119,7 +162,8 @@ export default function System7({
   const resetIdle = () => {
     if (saver) setSaver(false)
     window.clearTimeout(idleTimerRef.current)
-    idleTimerRef.current = window.setTimeout(() => setSaver(true), 90000)
+    const delay = getSaverDelay()
+    if (delay) idleTimerRef.current = window.setTimeout(() => setSaver(true), delay)
   }
 
   function openWindow(id, extra = {}, { quiet = false } = {}) {
@@ -276,6 +320,7 @@ export default function System7({
     if (kind === 'calc') return <CalculatorApp />
     if (kind === 'telemetry') return <TelemetryApp />
     if (kind === 'audio') return <AudioMixerApp />
+    if (kind === 'saver') return <ScreenSaverApp onTest={() => { setMenu(null); setSaver(true) }} />
     if (kind === 'mainframe') {
       return (
         <MainframeApp
@@ -380,6 +425,7 @@ export default function System7({
           {menu === 'apple' && (
             <div className="s7-dropdown">
               <button type="button" onClick={() => openWindow('aboutmac')}>About This Macintosh…</button>
+              <button type="button" onClick={() => openWindow('saver')}>Control Panels ▸ Screen Saver…</button>
               <button type="button" onClick={() => openWindow('monitor')}>Activity Monitor…</button>
             </div>
           )}
@@ -417,12 +463,7 @@ export default function System7({
               <button type="button" onClick={() => { setTheme('green'); setMenu(null) }}>Theme: Green UNIX</button>
               <button type="button" onClick={() => { setTheme('amber'); setMenu(null) }}>Theme: Amber CRT</button>
               <button type="button" onClick={() => { setMenu(null); setSaver(true) }}>Soviet CRT Screensaver</button>
-              {SCREENSAVERS.map((item) => (
-                <button key={item.id} type="button" title={item.blurb} onClick={() => { setScreensaverPref(item.id); setMenu(null); setSaver(true) }}>
-                  {`Saver: ${item.name}`}
-                </button>
-              ))}
-              <button type="button" title="A different screensaver each time" onClick={() => { setScreensaverPref('shuffle'); setMenu(null); setSaver(true) }}>Saver: Shuffle all five</button>
+              <button type="button" onClick={() => openWindow('saver')}>Choose Screen Saver…</button>
             </div>
           )}
         </div>

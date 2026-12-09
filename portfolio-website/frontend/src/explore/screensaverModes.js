@@ -28,6 +28,29 @@ export function resolveScreensaver(pref, random = Math.random) {
   return IDS.includes(pref) ? pref : 'cosmos'
 }
 
+// How long the desk and the Mac wait before starting the screensaver (0 = never).
+export const SAVER_DELAYS = [
+  { ms: 60000, label: '1 min' },
+  { ms: 120000, label: '2 min' },
+  { ms: 300000, label: '5 min' },
+  { ms: 0, label: 'Never' },
+]
+const DELAY_KEY = 'desk-screensaver-delay'
+
+export function getSaverDelay() {
+  try {
+    const raw = window.localStorage.getItem(DELAY_KEY)
+    const saved = Number(raw)
+    return raw !== null && SAVER_DELAYS.some((item) => item.ms === saved) ? saved : 60000
+  } catch {
+    return 60000
+  }
+}
+
+export function setSaverDelay(ms) {
+  try { window.localStorage.setItem(DELAY_KEY, String(ms)) } catch { /* storage unavailable */ }
+}
+
 const FONT = "'Courier New', monospace"
 
 function caption(ctx, w, h, title, sub) {

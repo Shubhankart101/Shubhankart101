@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import XpLogin from '../XpLogin.jsx'
 import { getGithubRepos } from '../api.js'
@@ -28,6 +28,7 @@ vi.mock('./sound.js', async (importOriginal) => {
   return {
     ...actual,
     nextBootTrack: () => actual.BOOT_PLAYLIST[0],
+    playSaverPlaylist: () => { tracks.saverPlays = (tracks.saverPlays || 0) + 1; return () => { tracks.saverStops = (tracks.saverStops || 0) + 1 } },
     playPlaylistTrack: (item, onEnd) => { tracks.end[item.title.split('.')[0].toLowerCase()] = onEnd; return () => {} },
   }
 })
@@ -490,11 +491,32 @@ describe('System 7 desktop', () => {
     expect(document.querySelector('.s7')).toHaveClass('s7-theme-green')
 
     await user.click(screen.getByRole('button', { name: 'View' }))
+    tracks.saverPlays = 0
+    tracks.saverStops = 0
     await user.click(screen.getByRole('button', { name: 'Soviet CRT Screensaver' }))
     const saverBtn = await screen.findByRole('button', { name: /soviet crt starfield screensaver/i })
     expect(saverBtn).toBeInTheDocument()
+    expect(tracks.saverPlays).toBe(1)
     await user.click(saverBtn)
     expect(screen.queryByRole('button', { name: /soviet crt starfield screensaver/i })).not.toBeInTheDocument()
+    expect(tracks.saverStops).toBe(1)
+
+    // The Screen Saver control panel picks the saver (with a silent preview) and tests it full-screen.
+    await user.click(screen.getByRole('button', { name: 'View' }))
+    await user.click(screen.getByRole('button', { name: 'Choose Screen Saver…' }))
+    const panel = screen.getByRole('region', { name: 'Screen Saver' })
+    await user.click(within(panel).getByRole('radio', { name: 'Air Defence Radar' }))
+    expect(window.localStorage.getItem('desk-screensaver')).toBe('radar')
+    expect(await within(panel).findByRole('button', { name: /air defence radar screensaver/i })).toBeInTheDocument()
+    expect(tracks.saverPlays).toBe(1)
+    await user.selectOptions(within(panel).getByRole('combobox'), '300000')
+    expect(window.localStorage.getItem('desk-screensaver-delay')).toBe('300000')
+    await user.click(within(panel).getByRole('button', { name: /test/i }))
+    const radar = await screen.findAllByRole('button', { name: /air defence radar screensaver/i })
+    expect(radar.length).toBe(2)
+    expect(tracks.saverPlays).toBe(2)
+    window.localStorage.removeItem('desk-screensaver')
+    window.localStorage.removeItem('desk-screensaver-delay')
   })
 
   it('runs 3AM outage drill commands in MacTerminal and renders Platform Telemetry & TraceStepper in System 7', async () => {

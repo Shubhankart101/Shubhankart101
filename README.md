@@ -28,6 +28,44 @@
 A:\> LOAD PROFILE.EXE
 ```
 
+<details open>
+<summary><strong>[ ПЛАКАТЫ ] Propaganda wall: six posters from the Ministry of Portfolios (click one to enter that department)</strong></summary>
+
+<table align="center">
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/"><img src="assets/posters/poster-sputnik-october.jpg" width="200" alt="Soviet poster: Sputnik over the cruiser Aurora, 'The land of October is the birthplace of cosmonautics'" /></a><br />
+      <sub><b>СТРАНА ОКТЯБРЯ — РОДИНА КОСМОНАВТИКИ</b><br /><i>The land of October, birthplace of cosmonautics</i><br />▶ Launch the 3D desk</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="#triage"><img src="assets/posters/poster-defend-motherland.jpg" width="200" alt="Soviet poster: soldiers and anti-aircraft guns, 'In defence of the Motherland'" /></a><br />
+      <sub><b>НА ЗАЩИТУ РОДИНЫ</b><br /><i>In defence of the Motherland (and of production)</i><br />▶ Incident triage drills</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="#architecture"><img src="assets/posters/poster-peace-progress.jpg" width="200" alt="Soviet poster: USSR flag on the Moon above the Kremlin, 'In the name of peace and progress'" /></a><br />
+      <sub><b>ВО ИМЯ МИРА И ПРОГРЕССА!</b><br /><i>In the name of peace and progress!</i><br />▶ Architecture map</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="#repos"><img src="assets/posters/poster-lenin-banner.jpg" width="200" alt="Soviet poster: red banner over the Kremlin with a Mayakovsky quotation" /></a><br />
+      <sub><b>…МЫ НЕСЛИ, НЕСЕМ И БУДЕМ НЕСТИ</b><br /><i>We carried it, carry it, and will carry it on (Mayakovsky)</i><br />▶ Shipped, shipping, will ship: repos</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="#credentials"><img src="assets/posters/poster-may-day.jpg" width="200" alt="Soviet poster: Red Army soldier beneath a hammer-and-sickle banner, 'Long live the 1st of May'" /></a><br />
+      <sub><b>ДА ЗДРАВСТВУЕТ 1 МАЯ</b><br /><i>Long live the 1st of May, Workers' Day</i><br />▶ Certifications earned on shift</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="#guestbook"><img src="assets/posters/poster-name-of-peace.jpg" width="200" alt="Soviet poster: a woman in red reaching towards a rocket and the Moon, 'In the name of peace'" /></a><br />
+      <sub><b>ВО ИМЯ МИРА</b><br /><i>In the name of peace</i><br />▶ Sign the guestbook, comrade</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center"><sub>Original Soviet-era posters, reproduced with permission. They are not covered by the repository's MIT licence.</sub></p>
+
+</details>
+
 <p align="center">
   <a href="#desk"><img src="https://img.shields.io/badge/F1-3D_Desk-b3201b?style=flat-square&labelColor=0a0c08" alt="Jump to the 3D Desk guide" /></a>
   <a href="#snapshot"><img src="https://img.shields.io/badge/F2-Snapshot-1f9c41?style=flat-square&labelColor=0a0c08" alt="Jump to the GitHub Snapshot" /></a>
@@ -49,7 +87,7 @@ A:\> LOAD PROFILE.EXE
 | **Just curious** | [🌧️ Rainy dusk](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=dusk&weather=rain) · [❄️ Snow night](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=snow) | Change the weather outside the office window |
 | **Want to talk** | [📞 Pick up the desk phone](https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=mail) | Opens the mail window; in the desk HUD use **📞 Ring Phone** to hear it ring |
 
-> **Keyboard cheat-sheet inside the desk:** `Esc` back · `C` copy link · `I` Soviet screensaver · `1`-`9` jump to a prop. Hit **📞 Ring Phone** in the top bar to make the phone shake and ring. Pick one of five Soviet screensavers (Cosmos Vector, Sputnik-1, Air Defence Radar, Cyrillic Terminal Rain, Constructivist Posters, or Shuffle) from the System 7 **View** menu. Office sound follows a working day: busiest 9-5, thinning to a few sirens and a humming mainframe overnight. The boot screen rotates through seven Soviet-era songs, and the State Anthem plays only when you log in.
+> **Keyboard cheat-sheet inside the desk:** `Esc` back · `C` copy link · `I` Soviet screensaver · `1`-`9` jump to a prop. Hit **📞 Ring Phone** in the top bar to make the phone shake and ring. Pick one of five Soviet screensavers (Cosmos Vector, Sputnik-1, Air Defence Radar, Cyrillic Terminal Rain, Constructivist Posters, or Shuffle) in the Mac's **Screen Saver** control panel (desktop icon, **Apple menu ▸ Control Panels**, or **View ▸ Choose Screen Saver…**), with a live preview, a Test button and an idle delay of 1, 2 or 5 minutes or Never. While a screensaver runs, the boot songs play back to back (never the anthem; mute is respected). Office sound follows a working day: busiest 9-5, thinning to a few sirens and a humming mainframe overnight. The boot screen rotates through seven Soviet-era songs, and the State Anthem plays only when you log in.
 
 </details>
 
@@ -713,6 +751,8 @@ flowchart LR
 </details>
 
 ---
+
+<a id="credentials"></a>
 
 ## `[ OK ]` Certifications, Tutorials & Delivery Loop
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { crowdGain, getOfficeActivity, hourForEnvironment } from './officeActivity.js'
-import { SAVER_MODES, SCREENSAVERS, resolveScreensaver } from './screensaverModes.js'
+import { SAVER_DELAYS, SAVER_MODES, SCREENSAVERS, getSaverDelay, resolveScreensaver, setSaverDelay } from './screensaverModes.js'
 import { BOOT_PLAYLIST, LOGIN_TRACK, nextBootTrack } from './sound.js'
 
 function fakeContext() {
@@ -59,6 +59,17 @@ describe('soviet screensavers', () => {
     expect(resolveScreensaver('shuffle', () => 0)).toBe(ids[0])
     expect(resolveScreensaver('nope')).toBe('cosmos')
     expect(resolveScreensaver('radar')).toBe('radar')
+  })
+
+  it('remembers the idle delay chosen on the Mac and rejects unknown values', () => {
+    window.localStorage.removeItem('desk-screensaver-delay')
+    expect(getSaverDelay()).toBe(60000)
+    setSaverDelay(0)
+    expect(getSaverDelay()).toBe(0)
+    window.localStorage.setItem('desk-screensaver-delay', '1234')
+    expect(getSaverDelay()).toBe(60000)
+    expect(SAVER_DELAYS.map((item) => item.ms)).toContain(300000)
+    window.localStorage.removeItem('desk-screensaver-delay')
   })
 })
 

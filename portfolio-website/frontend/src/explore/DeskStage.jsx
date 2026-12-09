@@ -13,6 +13,7 @@ import { Cube, DeskCalendarAndClock, Headphones, Lamp, Lights, Mainframe, Mug, P
 import { getIncidentScenario, getNextIncidentScenarioId, INCIDENT_SCENARIOS } from './incidents.js'
 import { GOLDEN_DISK_PROJECT, hasAllSecrets, readUnlockedSecrets, resolveTimePeriod, TIME_MODES, unlockSecret, WEATHER_MODES } from './secrets.js'
 import { sound } from './sound.js'
+import { getSaverDelay } from './screensaverModes.js'
 import { copySceneLink, detectQualityTier, getSkylineFxEnabled, setSkylineFxEnabled, setSkylineLowFx, useReducedMotion, useSkylineFx } from './scenePrefs.js'
 import { about } from './content.js'
 import { isFeatured } from './featured.js'
@@ -470,7 +471,8 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
     let timer = 0
     const arm = () => {
       window.clearTimeout(timer)
-      timer = window.setTimeout(() => setIdleSaver(true), 60000)
+      const delay = getSaverDelay()
+      if (delay) timer = window.setTimeout(() => setIdleSaver(true), delay)
     }
     const activity = () => {
       setIdleSaver(false)

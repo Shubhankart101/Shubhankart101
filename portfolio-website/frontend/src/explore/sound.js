@@ -517,6 +517,38 @@ export const playPlaylistTrack = (item, onEnd) => playTrack(item.src, { volume: 
 export const playKalinka = (onEnd) => playPlaylistTrack(BOOT_PLAYLIST[0], onEnd)
 export const playAnthem = (onEnd) => playPlaylistTrack(LOGIN_TRACK, onEnd)
 
+// Screensaver radio: plays the boot songs back to back (never the anthem) until the returned stop() runs.
+// While muted it waits for unmute instead of skipping ahead, and it gives up if every song fails to load.
+export function playSaverPlaylist() {
+  let stopped = false
+  let stopCurrent = () => {}
+  let waitForUnmute = null
+  let quickEnds = 0
+  const playNext = () => {
+    if (stopped) return
+    if (muted) {
+      waitForUnmute = sound.subscribe((isMuted) => {
+        if (isMuted) return
+        waitForUnmute?.()
+        waitForUnmute = null
+        playNext()
+      })
+      return
+    }
+    const startedAt = Date.now()
+    stopCurrent = playPlaylistTrack(nextBootTrack(), () => {
+      quickEnds = Date.now() - startedAt < 5000 ? quickEnds + 1 : 0
+      if (quickEnds < BOOT_PLAYLIST.length) playNext()
+    })
+  }
+  playNext()
+  return (fade = 0.8) => {
+    stopped = true
+    waitForUnmute?.()
+    stopCurrent(fade)
+  }
+}
+
 export const sound = {
   isMuted: () => muted,
   unlock() {

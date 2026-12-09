@@ -366,11 +366,11 @@ function Corkboard() {
   )
 }
 
-export function OfficeDetails() {
+export function OfficeDetails({ moscow = false }) {
   const low = detectQualityTier() === 'low'
   return (
     <group>
-      <Whiteboard />
+      {!moscow && <Whiteboard />}
       <ExitSign />
       <FireExtinguisher />
       <Bins />
@@ -381,7 +381,7 @@ export function OfficeDetails() {
       <ArchiveBoxes />
       <MiniPlant />
       <Thermostat />
-      <BadgeHook />
+      {!moscow && <BadgeHook />}
       <Corkboard />
       {!low && <CeilingFixtures />}
     </group>

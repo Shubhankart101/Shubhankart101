@@ -19,7 +19,7 @@ The earlier `office-*` and `rain-ambience.mp3` loops are also CC0. `kalinka.mp3`
 
 ## Boot songs
 
-The boot screen, the screensavers and the Moscow desk radio rotate through these recordings, re-encoded to 96 kbps stereo MP3. They are included with the permission of the site owner, who holds the rights to redistribute them. They are not covered by the repository's code licence. The anthem plays only at log-in and log-off.
+The boot screen and the Moscow desk radio rotate through these recordings, re-encoded to 96 kbps stereo MP3. They are included with the permission of the site owner, who holds the rights to redistribute them. They are not covered by the repository's code licence. The anthem plays only at log-in and log-off.
 
 | File | Original track | License |
 | :--- | :--- | :--- |

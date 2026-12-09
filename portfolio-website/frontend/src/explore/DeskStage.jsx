@@ -420,9 +420,11 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
   // Moving to Moscow silences the Spotify station: only Soviet songs play there.
   const pauseSpotify = moscow && !spotifyRadio.paused ? spotifyRadio.togglePlay : null
   useEffect(() => { pauseSpotify?.() }, [pauseSpotify])
-  const switchCity = useCallback(() => {
+  const switchCity = useCallback((next) => {
+    if (next === (moscow ? 'moscow' : 'nyc')) return
     sound.click()
-    sound.setCity(moscow ? 'nyc' : 'moscow')
+    sound.setCity(next)
+    setAnnouncement(next === 'moscow' ? 'Moved to the Moscow ministry office' : 'Moved to the New York office')
   }, [moscow])
   const [intro, setIntro] = useState(() => mode === 'explore')
   const hoveredRef = useRef(null)
@@ -835,9 +837,6 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
                     ← Legacy view
                   </button>
                 )}
-                <button type="button" className="hud-btn hud-city" onClick={switchCity} aria-label={moscow ? 'City: Moscow. Switch to New York' : 'City: New York. Switch to Moscow'}>
-                  {moscow ? '☭ Москва' : '🗽 New York'}
-                </button>
                 <button type="button" className="hud-btn" aria-pressed={!muted} onClick={toggleMute}>{muted ? 'Sound off' : 'Sound on'}</button>
                 <button type="button" className="hud-btn" aria-pressed={ambienceOn} onClick={() => { setSoundHint(false); toggleAmbience() }}>
                   {ambienceOn ? (ambienceMode === 'rain' ? 'Rain on' : moscow ? 'Ministry office on' : '80s Office on') : moscow ? 'Ministry office off' : '80s Office off'}
@@ -877,6 +876,20 @@ export default function DeskStage({ mode, beat, projects: allProjects, profile, 
             )}
             {helpOpen && <ShortcutsDialog onClose={() => setHelpOpen(false)} />}
             <div className="hud-env" role="region" aria-label="Office time and weather">
+              <div className="hud-env-group hud-city-group" role="group" aria-label="City">
+                <span className="hud-env-label">City</span>
+                {[['nyc', 'New York'], ['moscow', 'Moscow']].map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`hud-env-pill${(moscow ? 'moscow' : 'nyc') === id ? ' is-active' : ''}${id === 'moscow' ? ' is-moscow' : ''}`}
+                    aria-pressed={(moscow ? 'moscow' : 'nyc') === id}
+                    onClick={() => switchCity(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
               <div className="hud-env-group" role="group" aria-label="Time of day">
                 <span className="hud-env-label">Time</span>
                 {TIME_MODES.map((id) => (

@@ -79,7 +79,7 @@ function ScreenSaverApp({ onTest }) {
       <div className="s7-saver-preview">
         {pref === 'shuffle'
           ? <p className="s7-saver-shuffle">★ SHUFFLE ★<br /><small>a different saver each time</small></p>
-          : <Suspense fallback={null}><SovietScreensaver key={pref} variant={pref} music={false} onWake={onTest} /></Suspense>}
+          : <Suspense fallback={null}><SovietScreensaver key={pref} variant={pref} onWake={onTest} /></Suspense>}
       </div>
       <fieldset className="s7-saver-list">
         <legend>Screen saver</legend>
@@ -99,7 +99,7 @@ function ScreenSaverApp({ onTest }) {
         </label>
         <button type="button" className="s7-button" onClick={onTest}>Test ▶</button>
       </div>
-      <p className="s7-muted">♪ The boot songs play while it runs (never the anthem). Click or press a key to wake.</p>
+      <p className="s7-muted">Click or press a key to wake.</p>
     </div>
   )
 }

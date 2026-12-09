@@ -305,9 +305,11 @@ test.describe('portfolio browser smoke tests', () => {
     await page.waitForTimeout(1500)
     if (process.env.CITY_SHOT) await page.screenshot({ path: `${process.env.CITY_SHOT}-nyc.png` })
 
+    const city = page.getByRole('group', { name: 'City' })
+    await expect(city.getByRole('button', { name: 'New York' })).toHaveAttribute('aria-pressed', 'true')
+    await city.getByRole('button', { name: 'Moscow' }).click()
+    await expect(city.getByRole('button', { name: 'Moscow' })).toHaveAttribute('aria-pressed', 'true')
     await page.locator('.hud-more-toggle').click()
-    await page.getByRole('button', { name: 'City: New York. Switch to Moscow' }).click()
-    await expect(page.getByRole('button', { name: 'City: Moscow. Switch to New York' })).toBeVisible()
     await expect(page.getByRole('button', { name: /ministry office (on|off)/i })).toBeVisible()
     expect(await page.evaluate(() => window.localStorage.getItem('desk-city'))).toBe('moscow')
     await page.locator('.hud-more-toggle').click()
@@ -331,8 +333,7 @@ test.describe('portfolio browser smoke tests', () => {
 
     await page.goto('/?classic=1')
     await page.getByRole('button', { name: /switch to new 3d desk view/i }).click()
-    await page.locator('.hud-more-toggle').click()
-    await expect(page.getByRole('button', { name: 'City: Moscow. Switch to New York' })).toBeVisible()
+    await expect(page.getByRole('group', { name: 'City' }).getByRole('button', { name: 'Moscow' })).toHaveAttribute('aria-pressed', 'true')
     expect(errors).toEqual([])
   })
 })

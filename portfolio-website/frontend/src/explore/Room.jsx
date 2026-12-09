@@ -18,7 +18,7 @@ import { detectQualityTier, prefersReducedMotion, useSkylineFx } from './scenePr
 import { lampFlicker } from './motion.js'
 import { getPhoneLcdContent } from './phoneLcd.js'
 import { generateSkylineLayout } from './skyline.js'
-import { drawMinistryNameplate, drawMoscowLayer, drawPlanPoster, drawRedCarpet, drawSputnikPoster, drawWoodPanel, drawWorkPoster } from './moscowScene.js'
+import { drawHonorBoard, drawLabourBanner, drawMinistryNameplate, drawMoscowLayer, drawPlanPoster, drawRedCarpet, drawSputnikPoster, drawWoodPanel, drawWorkPoster, MOSCOW_POSTERS } from './moscowScene.js'
 
 const WOOD = '#a8763f'
 // The animated office crowd is decoration, so it streams in after the desk is already interactive.
@@ -407,14 +407,45 @@ function Pin({ position, color = '#c8402f' }) {
   )
 }
 
-function Poster({ id, name, x, draw, app, tilt = 0, variant = '' }) {
+// Loads a photo from /public as a texture; null until it arrives so callers can show a fallback.
+function useImageTexture(file) {
+  const [texture, setTexture] = useState(null)
+  useEffect(() => {
+    if (!file) return undefined
+    let live = true
+    let loaded = null
+    new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}${file}`, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace
+      tex.anisotropy = 4
+      loaded = tex
+      if (live) setTexture(tex)
+      else tex.dispose()
+    }, undefined, () => {})
+    return () => {
+      live = false
+      loaded?.dispose()
+      setTexture(null)
+    }
+  }, [file])
+  return texture
+}
+
+const blankPoster = (ctx, w, h) => {
+  ctx.fillStyle = '#b3121f'
+  ctx.fillRect(0, 0, w, h)
+}
+
+function Poster({ id, name, x, y = 1.02, draw = blankPoster, app, tilt = 0, variant = '', photo = null }) {
   const desk = useDesk()
-  const texture = useCanvasTexture(380, 520, draw, [variant])
+  const drawn = useCanvasTexture(380, 520, draw, [variant])
+  const image = useImageTexture(photo?.file)
+  const width = photo ? 0.34 : 0.36
+  const height = photo ? width * photo.aspect : 0.49
   return (
-    <Prop id={id} name={name} position={[x, 1.02, -0.812]} rotation-z={tilt} hit={[0.38, 0.5, 0.04]} bubbleAt={[0, 0.32, 0.05]} onSelect={() => desk.openApp(app)}>
-      <Part geometry={<boxGeometry args={[0.36, 0.49, 0.003]} />} material={<meshStandardMaterial map={texture} roughness={0.9} />} />
-      <Pin position={[-0.15, 0.22, 0.004]} />
-      <Pin position={[0.15, 0.22, 0.004]} color="#3a6ea5" />
+    <Prop id={id} name={name} position={[x, y, -0.812]} rotation-z={tilt} hit={[width + 0.02, height + 0.01, 0.04]} bubbleAt={[0, height / 2 + 0.08, 0.05]} onSelect={() => desk.openApp(app)}>
+      <Part geometry={<boxGeometry args={[width, height, 0.003]} />} material={<meshStandardMaterial key={image ? 'photo' : 'drawn'} map={image || drawn} roughness={0.9} />} />
+      <Pin position={[-width / 2 + 0.03, height / 2 - 0.03, 0.004]} />
+      <Pin position={[width / 2 - 0.03, height / 2 - 0.03, 0.004]} color="#3a6ea5" />
     </Prop>
   )
 }
@@ -522,6 +553,133 @@ function SovietCrest() {
         <meshStandardMaterial map={texture} transparent roughness={0.95} side={THREE.DoubleSide} />
       </mesh>
     </Prop>
+  )
+}
+
+// A framed May Day print propped on the back of the Moscow desk.
+function DeskPosterFrame() {
+  const desk = useDesk()
+  const photo = useImageTexture(MOSCOW_POSTERS.mayDay.file)
+  const w = 0.2
+  const h = w * MOSCOW_POSTERS.mayDay.aspect
+  return (
+    <Prop id="desk-poster" name="«Да здравствует 1 Мая!» · framed print · about me" position={[0.96, 0, -0.64]} rotation-y={-0.32} hit={[w + 0.04, h + 0.04, 0.06]} bubbleAt={[0, h + 0.1, 0]} onSelect={() => desk.openApp('about')}>
+      <group position={[0, h / 2 + 0.02, 0]} rotation-x={-0.12}>
+        <Part geometry={<boxGeometry args={[w + 0.03, h + 0.03, 0.014]} />} color="#5a3216" roughness={0.45} />
+        <mesh position={[0, 0, 0.008]}>
+          <planeGeometry args={[w, h]} />
+          <meshStandardMaterial key={photo ? 'photo' : 'blank'} map={photo} color={photo ? '#ffffff' : '#b3121f'} roughness={0.35} />
+        </mesh>
+      </group>
+      <Part position={[0, 0.12, -0.07]} rotation-x={0.42} geometry={<boxGeometry args={[0.03, 0.26, 0.008]} />} color="#3d2210" />
+    </Prop>
+  )
+}
+
+const noRaycast = () => null
+
+// Background set dressing behind the Moscow cubicle: a board of honour and a ceiling banner.
+function HonorBoard() {
+  const board = useCanvasTexture(768, 512, drawHonorBoard)
+  const photo = useImageTexture(MOSCOW_POSTERS.progress.file)
+  const posterH = 0.86
+  const posterW = posterH / MOSCOW_POSTERS.progress.aspect
+  return (
+    <group position={[1.15, -0.95, -2.25]} rotation-y={-0.12}>
+      {[-0.6, 0.6].map((x) => (
+        <mesh key={x} position={[x, 1.25, 0]} raycast={noRaycast}>
+          <boxGeometry args={[0.04, 2.5, 0.04]} />
+          <meshStandardMaterial color="#5a3216" roughness={0.5} />
+        </mesh>
+      ))}
+      <mesh position={[0, 2.42, 0.02]} raycast={noRaycast}>
+        <boxGeometry args={[1.3, 0.86, 0.03]} />
+        <meshStandardMaterial map={board} roughness={0.8} />
+      </mesh>
+      <mesh position={[-0.33, 2.37, 0.037]} raycast={noRaycast}>
+        <planeGeometry args={[posterW * 0.82, posterH * 0.82]} />
+        <meshStandardMaterial key={photo ? 'photo' : 'blank'} map={photo} color={photo ? '#ffffff' : '#c8402f'} roughness={0.85} />
+      </mesh>
+    </group>
+  )
+}
+
+function LabourBanner() {
+  const banner = useCanvasTexture(1024, 128, drawLabourBanner)
+  return (
+    <group position={[-1.0, 1.74, -2.7]}>
+      {[-1.05, 1.05].map((x) => (
+        <mesh key={x} position={[x, 0.55, 0]} raycast={noRaycast}>
+          <cylinderGeometry args={[0.004, 0.004, 0.8, 6]} />
+          <meshStandardMaterial color="#888" metalness={0.6} />
+        </mesh>
+      ))}
+      <mesh raycast={noRaycast}>
+        <planeGeometry args={[2.3, 0.3]} />
+        <meshStandardMaterial map={banner} roughness={0.95} side={THREE.DoubleSide} />
+      </mesh>
+    </group>
+  )
+}
+
+// Wooden счёты (Russian abacus): ten wires of ten beads, the two middle beads dark, as on the real thing.
+function Abacus() {
+  const rows = 8
+  const [shifted, setShifted] = useState(0)
+  return (
+    <Prop id="abacus" name={`Счёты · ${shifted} rows tallied · click to count`} position={[0.8, 0, 0.3]} rotation-y={-0.15} hit={[0.3, 0.06, 0.2]} hitAt={[0, 0.02, 0]} bubbleAt={[0, 0.12, 0]} onSelect={() => { setShifted((n) => (n + 1) % (rows + 1)); sound.click?.() }}>
+      {[-0.14, 0.14].map((x) => <Part key={x} position={[x, 0.012, 0]} geometry={<boxGeometry args={[0.018, 0.022, 0.2]} />} color="#6b3f1f" roughness={0.5} />)}
+      {[-0.095, 0.095].map((z) => <Part key={z} position={[0, 0.012, z]} geometry={<boxGeometry args={[0.3, 0.022, 0.016]} />} color="#6b3f1f" roughness={0.5} />)}
+      {Array.from({ length: rows }, (_, r) => {
+        const z = -0.075 + r * (0.15 / (rows - 1))
+        return (
+          <group key={r} position={[0, 0.014, z]}>
+            <mesh rotation-z={Math.PI / 2}>
+              <cylinderGeometry args={[0.0015, 0.0015, 0.27, 4]} />
+              <meshStandardMaterial color="#cfcfcf" metalness={0.8} roughness={0.3} />
+            </mesh>
+            {Array.from({ length: 10 }, (_, b) => {
+              const base = -0.115 + b * 0.016
+              const x = r < shifted ? base + 0.07 : base
+              return (
+                <mesh key={b} position={[x, 0, 0]} rotation-z={Math.PI / 2}>
+                  <cylinderGeometry args={[0.008, 0.008, 0.013, 10]} />
+                  <meshStandardMaterial color={b === 4 || b === 5 ? '#2a1a10' : '#e8dcc0'} roughness={0.45} />
+                </mesh>
+              )
+            })}
+          </group>
+        )
+      })}
+    </Prop>
+  )
+}
+
+function DeskFlag() {
+  const flag = useCanvasTexture(192, 96, (ctx, w, h) => {
+    ctx.fillStyle = '#c8102e'
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = '#f3d27a'
+    ctx.font = `700 30px ${PIXEL_FONT}`
+    ctx.fillText('☭', 14, 40)
+    ctx.font = `700 16px ${PIXEL_FONT}`
+    ctx.fillText('★', 24, 16)
+  })
+  return (
+    <group position={[-0.6, 0, -0.62]} rotation-y={0.35}>
+      <mesh position={[0, 0.008, 0]} raycast={noRaycast}>
+        <cylinderGeometry args={[0.035, 0.04, 0.016, 18]} />
+        <meshStandardMaterial color="#2a2622" metalness={0.5} roughness={0.35} />
+      </mesh>
+      <mesh position={[0, 0.16, 0]} raycast={noRaycast}>
+        <cylinderGeometry args={[0.003, 0.003, 0.3, 6]} />
+        <meshStandardMaterial color="#c9a24a" metalness={0.8} roughness={0.25} />
+      </mesh>
+      <mesh position={[0.07, 0.27, 0]} raycast={noRaycast}>
+        <planeGeometry args={[0.14, 0.07]} />
+        <meshStandardMaterial map={flag} side={THREE.DoubleSide} roughness={0.9} />
+      </mesh>
+    </group>
   )
 }
 
@@ -699,19 +857,19 @@ export function Room() {
   )
   return (
     <group>
-      {/* Laminate work surface with a dark T-moulding edge. */}
+      {/* Laminate work surface with a dark T-moulding edge (polished walnut in the Moscow ministry). */}
       <mesh position={[-0.1, -0.03, -0.02]} receiveShadow castShadow>
         <boxGeometry args={[3.9, 0.06, 1.62]} />
-        <meshStandardMaterial color="#cbbfa7" roughness={0.62} />
+        <meshStandardMaterial color={moscow ? '#5a3520' : '#cbbfa7'} roughness={moscow ? 0.32 : 0.62} />
       </mesh>
       <mesh position={[-0.1, -0.03, 0.795]}>
         <boxGeometry args={[3.9, 0.062, 0.012]} />
-        <meshStandardMaterial color="#5b4a3a" roughness={0.5} />
+        <meshStandardMaterial color={moscow ? '#2e1a0e' : '#5b4a3a'} roughness={0.5} />
       </mesh>
       {/* Raised 3D desk blotter slab (top y=0.004) with polygonOffset to avoid surface Z-fighting */}
       <mesh position={[0.02, 0.002, 0.2]} receiveShadow>
         <boxGeometry args={[1.72, 0.004, 0.94]} />
-        <meshStandardMaterial map={blotter} roughness={0.88} />
+        <meshStandardMaterial map={blotter} color={moscow ? '#7fae8a' : '#ffffff'} roughness={0.88} />
       </mesh>
 
       <Partition length={3.9} position={[-0.1, 0, -0.85]} fabric={fabric} tint={env.ambientTint} />
@@ -753,10 +911,10 @@ export function Room() {
         <OfficeLife timePeriod={timePeriod} weather={weather} lampOn={lampOn} />
       </Suspense>
 
-      <Poster id="poster-loop" name={moscow ? 'ДЕВОПС · the DevOps loop · my approach' : 'The DevOps loop · my approach'} x={-0.78} draw={moscow ? drawPlanPoster : drawLoopPoster} variant={moscow ? 'moscow' : 'nyc'} app="approach" tilt={0.015} />
+      <Poster id="poster-loop" name={moscow ? '«Ленин» · banner over the Kremlin · my approach' : 'The DevOps loop · my approach'} x={-0.78} y={moscow ? 1.0 : 1.02} draw={moscow ? drawPlanPoster : drawLoopPoster} photo={moscow ? MOSCOW_POSTERS.lenin : null} variant={moscow ? 'moscow' : 'nyc'} app="approach" tilt={0.015} />
       <WallIstClockAndCalendar />
-      <Poster id="poster-beck" name={moscow ? 'Сначала — чтобы работало · about me' : 'First, make it work. · about me'} x={0.02} draw={moscow ? drawWorkPoster : drawBeckPoster} variant={moscow ? 'moscow' : 'nyc'} app="about" tilt={-0.01} />
-      <Poster id="poster-ship" name={moscow ? 'ПУСК! · everything I\'ve shipped' : 'Ship it. · everything I\'ve shipped'} x={0.72} draw={moscow ? drawSputnikPoster : drawShipPoster} variant={moscow ? 'moscow' : 'nyc'} app="projects" tilt={0.02} />
+      <Poster id="poster-beck" name={moscow ? '«Во имя мира» · about me' : 'First, make it work. · about me'} x={0.02} draw={moscow ? drawWorkPoster : drawBeckPoster} photo={moscow ? MOSCOW_POSTERS.peace : null} variant={moscow ? 'moscow' : 'nyc'} app="about" tilt={-0.01} />
+      <Poster id="poster-ship" name={moscow ? '«Страна Октября — родина космонавтики» · everything I\'ve shipped' : 'Ship it. · everything I\'ve shipped'} x={0.72} draw={moscow ? drawSputnikPoster : drawShipPoster} photo={moscow ? MOSCOW_POSTERS.sputnik : null} variant={moscow ? 'moscow' : 'nyc'} app="projects" tilt={0.02} />
       <Nameplate />
       {moscow ? (
         <>
@@ -771,7 +929,17 @@ export function Room() {
           <StickyNote key="n-ext" id="sticky-ext" position={[1.06, 0.74, -0.814]} notes={['ext. 4207', 'ask cmd\nin mac', 'guestbook\nin OS']} color="#a8e6a1" rotation={0.03} />
         </>
       )}
-      {moscow && <SovietCrest />}
+      {moscow && (
+        <>
+          <SovietCrest />
+          <Poster id="poster-motherland" name="«На защиту Родины» · credentials" x={-1.7} y={0.93} photo={MOSCOW_POSTERS.motherland} app="credentials" tilt={-0.012} />
+          <DeskPosterFrame />
+          <Abacus />
+          <DeskFlag />
+          <HonorBoard />
+          <LabourBanner />
+        </>
+      )}
       <CommitChartPoster />
     </group>
   )
@@ -1127,6 +1295,22 @@ function Robot({ active, ...props }) {
     head.current.rotation.z = 0.14 + groove + (t < 1.2 ? Math.sin(t * 12) * 0.18 * (1.2 - t) : 0)
   })
   const orange = '#e2632b'
+  if (desk.city === 'moscow') {
+    // A bronze "best worker" bust on a marble plinth, the kind every ministry shelf had.
+    const bronze = '#8a6a3a'
+    return (
+      <group {...props}>
+        <Prop id="robot" child enabled={active} name="Бронзовый бюст · doorway to my previous portfolio ↗" hit={[0.2, 0.3, 0.2]} hitAt={[0, 0.14, 0]} bubbleAt={[0, 0.34, 0]} onSelect={() => { desk.unlockSecret?.('shelf'); window.open(staticPortfolioUrl, '_blank', 'noopener') }}>
+          <Part position={[0, 0.03, 0]} geometry={<boxGeometry args={[0.12, 0.06, 0.1]} />} color="#e4ddd0" roughness={0.25} />
+          <Part position={[0, 0.1, 0]} geometry={<cylinderGeometry args={[0.04, 0.075, 0.09, 16]} />} color={bronze} metalness={0.75} roughness={0.35} />
+          <Part position={[0, 0.155, 0]} geometry={<cylinderGeometry args={[0.02, 0.024, 0.03, 12]} />} color={bronze} metalness={0.75} roughness={0.35} />
+          <group ref={head} position={[0, 0.2, 0]}>
+            <Part geometry={<sphereGeometry args={[0.042, 16, 14]} />} color={bronze} metalness={0.75} roughness={0.35} />
+          </group>
+        </Prop>
+      </group>
+    )
+  }
   return (
     <group {...props}>
       <Prop
@@ -1180,20 +1364,24 @@ export function Shelf() {
 
 const BINDER_COLORS = ['#0b6f6f', '#c8402f', '#e8a33d', '#3a6ea5', '#4f9d5d', '#efe8d8', '#2a2a2a', '#8e6cc0', '#0b6f6f', '#c8402f']
 
-function drawBinderLabel(ctx, w, h) {
+const SOVIET_FOLDER_COLORS = ['#c8b48a', '#b89f72', '#8a7a5a', '#c8b48a', '#6e5a3e', '#d2c29c', '#9a8a68', '#b89f72', '#c8b48a', '#7a2a1e']
+
+function drawBinderLabel(ctx, w, h, moscow) {
   ctx.fillStyle = '#f4efe1'; ctx.fillRect(0, 0, w, h)
   ctx.fillStyle = '#111'; ctx.font = `700 22px ${PIXEL_FONT}`; ctx.textAlign = 'center'
-  ctx.fillText('CERTS', w / 2, 30)
+  ctx.fillText(moscow ? 'ДЕЛО №' : 'CERTS', w / 2, 30)
 }
 
 // One binder per certification, filed on the top shelf.
 function Binders({ active, ...props }) {
   const desk = useDesk()
-  const label = useCanvasTexture(128, 40, drawBinderLabel)
+  const moscow = desk.city === 'moscow'
+  const label = useCanvasTexture(128, 40, (ctx, w, h) => drawBinderLabel(ctx, w, h, moscow), [moscow])
+  const colors = moscow ? SOVIET_FOLDER_COLORS : BINDER_COLORS
   return (
     <group {...props}>
       <Prop id="binders" child enabled={active} name={`Certifications · ${BINDER_COLORS.length} on file`} onSelect={() => desk.openApp('credentials')} hit={[0.3, 0.2, 0.22]} hitAt={[0, 0.1, 0]} bubbleAt={[0, 0.25, 0]}>
-        {BINDER_COLORS.map((color, index) => (
+        {colors.map((color, index) => (
           <Part key={index} position={[-0.135 + index * 0.03, 0.09, 0]} rotation-z={index === 9 ? -0.2 : 0} geometry={<boxGeometry args={[0.026, 0.18, 0.2]} />} color={color} roughness={0.6} />
         ))}
         <mesh position={[0, 0.12, 0.101]}><planeGeometry args={[0.16, 0.05]} /><meshStandardMaterial map={label} /></mesh>
@@ -1281,7 +1469,7 @@ export function Mug() {
   return (
     <Prop
       id="mug"
-      name={sips ? `/dev/coffee · ${sips} sip${sips === 1 ? '' : 's'} taken` : '/dev/coffee · click for a sip'}
+      name={moscow ? (sips ? `Стакан чая · ${sips} sip${sips === 1 ? '' : 's'} of tea` : 'Стакан чая в подстаканнике · click for a sip') : sips ? `/dev/coffee · ${sips} sip${sips === 1 ? '' : 's'} taken` : '/dev/coffee · click for a sip'}
       position={[-0.38, 0.004, 0.44]}
       hit={[0.12, 0.12, 0.1]}
       hitAt={[0.01, 0.05, 0]}
@@ -1299,15 +1487,34 @@ export function Mug() {
         <meshStandardMaterial color="#7d5a34" roughness={0.92} />
       </mesh>
       <group ref={cupRef} position={[0, 0.004, 0]}>
+        {moscow ? (
+          <>
+            <mesh position={[0, 0.062, 0]}>
+              <cylinderGeometry args={[0.036, 0.033, 0.112, 24, 1, true]} />
+              <meshStandardMaterial color="#dfe8ea" transparent opacity={0.35} roughness={0.05} side={THREE.DoubleSide} />
+            </mesh>
+            <mesh position={[0, 0.05, 0]}>
+              <cylinderGeometry args={[0.034, 0.031, 0.085, 24]} />
+              <meshStandardMaterial color="#8a3a0c" transparent opacity={0.85} roughness={0.1} />
+            </mesh>
+            <Part position={[0, 0.032, 0]} geometry={<cylinderGeometry args={[0.041, 0.036, 0.064, 24, 1, true]} />} color="#b9a46a" metalness={0.85} roughness={0.28} />
+            <Part position={[0, 0.004, 0]} geometry={<cylinderGeometry args={[0.044, 0.046, 0.008, 24]} />} color="#a8935a" metalness={0.85} roughness={0.3} />
+            <Part position={[0.05, 0.036, 0]} geometry={<torusGeometry args={[0.022, 0.0045, 8, 18]} />} color="#b9a46a" metalness={0.85} roughness={0.28} />
+            <Part position={[-0.012, 0.1, 0.01]} rotation-z={0.25} geometry={<cylinderGeometry args={[0.0025, 0.0025, 0.13, 6]} />} color="#d0d0cc" metalness={0.9} roughness={0.2} />
+          </>
+        ) : (
+          <>
         <Part position={[0, 0.05, 0]} geometry={<cylinderGeometry args={[0.042, 0.038, 0.1, 28]} />} color="#efe8d8" roughness={0.35} />
         <mesh position={[0, 0.052, 0]}>
           <cylinderGeometry args={[0.0425, 0.0395, 0.05, 28, 1, true, -0.75, 1.5]} />
           <meshStandardMaterial map={label} transparent roughness={0.35} />
         </mesh>
         <Part position={[0.046, 0.052, 0]} geometry={<torusGeometry args={[0.025, 0.007, 10, 20]} />} color="#efe8d8" roughness={0.35} />
-        <mesh ref={liquidRef} position={[0, 0.094, 0]} rotation-x={-Math.PI / 2}>
-          <circleGeometry args={[0.037, 24]} />
-          <meshStandardMaterial color="#3b2416" roughness={0.18} metalness={0.08} />
+          </>
+        )}
+        <mesh ref={liquidRef} position={[0, moscow ? 0.093 : 0.094, 0]} rotation-x={-Math.PI / 2}>
+          <circleGeometry args={[moscow ? 0.033 : 0.037, 24]} />
+          <meshStandardMaterial color={moscow ? '#7a300a' : '#3b2416'} roughness={0.18} metalness={0.08} />
         </mesh>
       </group>
       <group ref={steamRef}>
@@ -1929,12 +2136,13 @@ export function Phone() {
     }
   })
 
-  const matteBlack = '#16181d'
+  const moscow = desk.city === 'moscow'
+  const matteBlack = moscow ? '#e9dfc6' : '#16181d'
   const charcoalTrim = '#22262e'
   return (
     <Prop
       id="phone"
-      name={desk.incident?.active ? 'Black IP Phone · ACTIVE PAGER ALERT (answer -> MacTerminal)' : 'Executive IP Phone · Line 1 / Mail'}
+      name={desk.incident?.active ? 'Black IP Phone · ACTIVE PAGER ALERT (answer -> MacTerminal)' : moscow ? 'Телефон ТА-68 · rotary line to the ministry / Mail' : 'Executive IP Phone · Line 1 / Mail'}
       position={[1.34, 0, 0.34]}
       rotation-y={-0.42}
       hit={[0.25, 0.14, 0.22]}
@@ -1951,8 +2159,31 @@ export function Phone() {
       <group ref={body}>
       {/* Low-profile matte-black VoIP chassis */}
       <Part position={[0, 0.026, 0.01]} rotation-x={-0.2} geometry={<boxGeometry args={[0.23, 0.044, 0.19]} />} color={matteBlack} roughness={0.42} metalness={0.22} />
-      <Part position={[0, 0.012, 0.01]} geometry={<boxGeometry args={[0.236, 0.02, 0.196]} />} color="#101216" roughness={0.55} />
+      <Part position={[0, 0.012, 0.01]} geometry={<boxGeometry args={[0.236, 0.02, 0.196]} />} color={moscow ? '#cfc3a6' : '#101216'} roughness={0.55} />
 
+      {moscow ? (
+        // TA-68 style rotary dial: a cream finger wheel over a numbered card.
+        <group position={[0.04, 0.052, 0.025]} rotation-x={-0.2}>
+          <mesh>
+            <cylinderGeometry args={[0.05, 0.05, 0.006, 28]} />
+            <meshStandardMaterial color="#f4efe2" roughness={0.3} />
+          </mesh>
+          {Array.from({ length: 10 }, (_, hole) => {
+            const a = -0.6 + hole * 0.5
+            return (
+              <mesh key={hole} position={[Math.cos(a) * 0.035, 0.004, Math.sin(a) * 0.035]}>
+                <cylinderGeometry args={[0.008, 0.008, 0.004, 10]} />
+                <meshStandardMaterial color="#2a2622" roughness={0.6} />
+              </mesh>
+            )
+          })}
+          <mesh position={[0, 0.005, 0]}>
+            <cylinderGeometry args={[0.016, 0.016, 0.004, 16]} />
+            <meshStandardMaterial color="#b3121f" roughness={0.5} />
+          </mesh>
+        </group>
+      ) : (
+        <>
       {/* Hinged backlit executive LCD caller-ID display */}
       <group position={[0.028, 0.09, -0.05]} rotation-x={-0.42}>
         <Part position={[0, 0, -0.006]} geometry={<boxGeometry args={[0.132, 0.066, 0.014]} />} color={charcoalTrim} roughness={0.38} metalness={0.28} />
@@ -1988,20 +2219,22 @@ export function Phone() {
           />
         </mesh>
       ))}
+        </>
+      )}
 
       {/* Matte-black sculpted handset on left cradle + coiled black cord */}
       <group position={[-0.078, 0.05, -0.004]} rotation-x={-0.18}>
-        <Part geometry={<boxGeometry args={[0.056, 0.016, 0.165]} />} color="#101215" roughness={0.55} />
+        <Part geometry={<boxGeometry args={[0.056, 0.016, 0.165]} />} color={moscow ? '#cfc3a6' : '#101215'} roughness={0.55} />
       </group>
       <group ref={handset} position={[-0.078, 0.088, -0.004]} rotation-x={-0.18}>
-        <Part geometry={<boxGeometry args={[0.038, 0.024, 0.182]} />} color={matteBlack} roughness={0.36} metalness={0.2} />
+        <Part geometry={<boxGeometry args={[0.038, 0.024, 0.182]} />} color={matteBlack} roughness={0.36} metalness={moscow ? 0 : 0.2} />
         {[-0.076, 0.076].map((zOff) => (
-          <Part key={zOff} position={[0, -0.012, zOff]} geometry={<cylinderGeometry args={[0.024, 0.024, 0.022, 18]} />} color="#121418" roughness={0.42} />
+          <Part key={zOff} position={[0, -0.012, zOff]} geometry={<cylinderGeometry args={[0.024, 0.024, 0.022, 18]} />} color={moscow ? '#e9dfc6' : '#121418'} roughness={0.42} />
         ))}
       </group>
       <mesh ref={cord} position={[-0.125, 0.024, -0.028]} rotation-x={Math.PI / 2}>
         <torusKnotGeometry args={[0.013, 0.0032, 48, 6, 2, 9]} />
-        <meshStandardMaterial color="#111317" roughness={0.55} />
+        <meshStandardMaterial color={moscow ? '#d8ccae' : '#111317'} roughness={0.55} />
       </mesh>
       </group>
     </Prop>

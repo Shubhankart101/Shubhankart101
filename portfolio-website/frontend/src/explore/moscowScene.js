@@ -5,6 +5,16 @@ import { MONO_FONT, PIXEL_FONT } from './deskHooks.js'
 
 const LIGHT = { morning: 0.85, day: 1, dusk: 0.62, night: 0.32 }
 
+// The user's Soviet posters (public/posters, 256px wide), hung around the Moscow office.
+export const MOSCOW_POSTERS = {
+  lenin: { file: 'posters/poster-lenin-banner.jpg', aspect: 388 / 256 },
+  peace: { file: 'posters/poster-name-of-peace.jpg', aspect: 363 / 256 },
+  sputnik: { file: 'posters/poster-sputnik-october.jpg', aspect: 364 / 256 },
+  motherland: { file: 'posters/poster-defend-motherland.jpg', aspect: 360 / 256 },
+  mayDay: { file: 'posters/poster-may-day.jpg', aspect: 368 / 256 },
+  progress: { file: 'posters/poster-peace-progress.jpg', aspect: 502 / 256 },
+}
+
 function shade(hex, k) {
   const n = Number.parseInt(hex.slice(1), 16)
   const channel = (shift) => Math.round(((n >> shift) & 255) * k)
@@ -396,6 +406,53 @@ export function drawMinistryNameplate(ctx, w, h) {
   ctx.fillText('С. ТАПЛИЯЛ', w / 2, 56)
   ctx.font = `600 18px ${MONO_FONT}`
   ctx.fillText('ГОСПЛАН · ОТДЕЛ ЭВМ · КАБ. 42', w / 2, 92)
+}
+
+// The ministry's "board of honour": a red header and framed portraits of the month's best workers.
+// The left half is left blank because a real poster is mounted there in 3D.
+export function drawHonorBoard(ctx, w, h) {
+  ctx.fillStyle = '#8e1b17'
+  ctx.fillRect(0, 0, w, h)
+  ctx.strokeStyle = '#d6aa4a'
+  ctx.lineWidth = 8
+  ctx.strokeRect(8, 8, w - 16, h - 16)
+  ctx.fillStyle = '#f3d27a'
+  ctx.textAlign = 'center'
+  ctx.font = `700 46px ${PIXEL_FONT}`
+  ctx.fillText('ДОСКА ПОЧЁТА', w / 2, 66)
+  ctx.font = `600 18px ${MONO_FONT}`
+  ctx.fillText('ЛУЧШИЕ РАБОТНИКИ ОТДЕЛА ЭВМ · 1984', w / 2, 96)
+  const names = ['Иванова Н.П.', 'Петров А.С.', 'Таплиял С.', 'Сидоров В.И.']
+  const cellW = (w * 0.5 - 60) / 2
+  const cellH = (h - 150) / 2
+  names.forEach((name, i) => {
+    const x = w * 0.5 + 20 + (i % 2) * (cellW + 20)
+    const y = 120 + Math.floor(i / 2) * (cellH + 10)
+    ctx.fillStyle = '#efe6cf'
+    ctx.fillRect(x, y, cellW, cellH - 30)
+    ctx.fillStyle = '#7d7468'
+    ctx.beginPath()
+    ctx.arc(x + cellW / 2, y + cellH * 0.3, cellW * 0.17, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.beginPath()
+    ctx.ellipse(x + cellW / 2, y + cellH - 30, cellW * 0.34, cellH * 0.3, 0, Math.PI, 0)
+    ctx.fill()
+    ctx.fillStyle = '#f3d27a'
+    ctx.font = `600 16px ${MONO_FONT}`
+    ctx.fillText(name, x + cellW / 2, y + cellH - 8)
+  })
+}
+
+export function drawLabourBanner(ctx, w, h) {
+  ctx.fillStyle = '#b3121f'
+  ctx.fillRect(0, 0, w, h)
+  ctx.fillStyle = 'rgba(0,0,0,.18)'
+  for (let x = 0; x < w; x += 64) ctx.fillRect(x, 0, 18, h)
+  ctx.fillStyle = '#f3d27a'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = `700 ${Math.round(h * 0.52)}px ${PIXEL_FONT}`
+  ctx.fillText('★ СЛАВА ТРУДУ! ★', w / 2, h * 0.54)
 }
 
 export function drawWoodPanel(ctx, w, h) {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { crowdGain, getOfficeActivity, hourForEnvironment } from './officeActivity.js'
 import { SAVER_DELAYS, SAVER_MODES, SCREENSAVERS, getSaverDelay, resolveScreensaver, setSaverDelay } from './screensaverModes.js'
-import { BOOT_PLAYLIST, LOGIN_TRACK, ambientSource, cueSource, getSceneLayerWeight, nextBootTrack, playSaverPlaylist, sovietRadio } from './sound.js'
+import { BOOT_PLAYLIST, LOGIN_TRACK, ambientSource, cueSource, getSceneLayerWeight, nextBootTrack, sovietRadio } from './sound.js'
 
 function fakeContext() {
   const gradient = { addColorStop() {} }
@@ -122,12 +122,6 @@ describe('moscow office', () => {
       sovietRadio.setVolume(0.25)
       expect(created.at(-1).volume).toBe(0.25)
       expect(window.localStorage.getItem('desk-radio-volume')).toBe('0.25')
-
-      sovietRadio.play()
-      expect(sovietRadio.getState().playing).toBe(true)
-      const before = created.length
-      playSaverPlaylist()()
-      expect(created.length).toBe(before)
     } finally {
       sovietRadio.stop()
       window.Audio = original

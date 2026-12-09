@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { MOSCOW_POSTERS } from './moscowScene.js'
 
 const audioDir = join(process.cwd(), 'public', 'audio')
 const source = readFileSync(join(process.cwd(), 'src', 'explore', 'sound.js'), 'utf8')
@@ -36,5 +37,23 @@ describe('audio assets', () => {
     expect(moscow.length).toBeGreaterThan(5)
     expect(moscow.reduce((sum, name) => sum + size(name), 0)).toBeLessThan(2.5 * MB)
     moscow.forEach((name) => expect(size(name), name).toBeLessThan(1 * MB))
+  })
+})
+
+describe('Moscow poster assets', () => {
+  const posterDir = join(process.cwd(), 'public')
+  const files = Object.values(MOSCOW_POSTERS).map((poster) => poster.file)
+
+  it('ships every poster the Moscow office hangs, small enough to stream in after the switch', () => {
+    expect(files.length).toBe(6)
+    files.forEach((file) => {
+      expect(existsSync(join(posterDir, file)), file).toBe(true)
+      expect(statSync(join(posterDir, file)).size, file).toBeLessThan(60 * 1024)
+    })
+  })
+
+  it('has no orphaned poster images', () => {
+    const onDiskPosters = readdirSync(join(posterDir, 'posters')).map((name) => `posters/${name}`)
+    expect(onDiskPosters.filter((file) => !files.includes(file))).toEqual([])
   })
 })

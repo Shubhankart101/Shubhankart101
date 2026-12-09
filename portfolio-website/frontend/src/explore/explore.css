@@ -23,6 +23,7 @@
 .hud-env-pill { padding: 3px 7px; border: 1px solid transparent; border-radius: 4px; color: var(--on-room-2); background: transparent; font: 700 11px var(--display); cursor: var(--hand); }
 .hud-env-pill:hover { color: var(--on-room); border-color: var(--room-line); }
 .hud-env-pill.is-active { border-color: #000; color: var(--win-ink); background: var(--win-paper); box-shadow: 1px 1px 0 #000; }
+.hud-env-pill.is-moscow.is-active { color: #ffe08a; background: #b3121f; }
 .hud-btn { padding: 4px 9px; border: 1px solid #000; color: var(--win-ink); background: var(--win-paper); box-shadow: 1px 1px 0 #000; font: 700 11.5px/1.2 var(--display); white-space: nowrap; cursor: var(--hand); pointer-events: auto; }
 a.hud-btn { display: inline-block; text-decoration: none; }
 .hud-btn:hover:not(:disabled) { color: var(--win-paper); background: var(--accent-fill); }

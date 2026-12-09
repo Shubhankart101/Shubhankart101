@@ -6,6 +6,7 @@ import { arrivalFactor, blinkScale, breathe, gaitPose, keystroke } from './locom
 import { getEnvironmentProfile, resolveTimePeriod } from './secrets.js'
 import { detectQualityTier, useSkylineFx } from './scenePrefs.js'
 import { OfficeDetails } from './OfficeDetails.jsx'
+import { crowdLook } from './crowdLooks.js'
 import { paperFeed, screenPage } from './motion.js'
 import { generateSkylineLayout, selectSkylineFlickerWindows } from './skyline.js'
 
@@ -597,13 +598,23 @@ function ArticulatedPerson({
   skirt = false,
   glasses = false,
   headset = false,
-  propType = null, // 'mug' | 'clipboard' | 'phone'
+  propType = null, // 'mug' | 'coffee' | 'tea' | 'clipboard' | 'folder' | 'newspaper' | 'phone'
+  jacketColor = null,
+  tieColor = null,
+  hood = false,
+  hat = null, // 'cap' | 'beanie' | 'ushanka' | 'fedora'
+  hatColor = '#333',
+  facialHair = null, // 'mustache' | 'beard'
+  shoeColor = '#1f1e1c',
+  badgeColor = null,
   initialPosition = [0, FLOOR_Y, -2],
   seated = false,
 }) {
   const isFem = silhouette === 'feminine'
   const torsoWidth = isFem ? 0.39 : 0.46
+  const torsoDepth = isFem ? 0.22 : 0.25
   const shoulderX = isFem ? 0.275 : 0.31
+  const outer = jacketColor || shirtColor
   return (
     <group ref={rootRef} position={initialPosition}>
       {/* Legs: seated pose keeps one folded segment; standing legs have hip + knee joints */}
@@ -630,7 +641,7 @@ function ArticulatedPerson({
                 </mesh>
                 <mesh position={[0, -0.58, 0.04]} castShadow raycast={noRaycast}>
                   <boxGeometry args={[0.15, 0.11, 0.23]} />
-                  <meshStandardMaterial color="#1f1e1c" roughness={0.7} />
+                  <meshStandardMaterial color={shoeColor} roughness={0.7} />
                 </mesh>
               </group>
             </>
@@ -640,9 +651,27 @@ function ArticulatedPerson({
       {/* Upper body */}
       <group ref={torsoRef} position={[0, 1.18, 0]}>
         <mesh position={[0, 0.46, 0]} castShadow raycast={noRaycast}>
-          <boxGeometry args={[torsoWidth, 0.92, isFem ? 0.22 : 0.25]} />
-          <meshStandardMaterial color={shirtColor} roughness={0.72} />
+          <boxGeometry args={[torsoWidth, 0.92, torsoDepth]} />
+          <meshStandardMaterial color={outer} roughness={jacketColor ? 0.85 : 0.72} />
         </mesh>
+        {jacketColor && (
+          <mesh position={[0, 0.62, torsoDepth / 2 + 0.002]} raycast={noRaycast}>
+            <planeGeometry args={[0.12, 0.5]} />
+            <meshStandardMaterial color={shirtColor} roughness={0.6} />
+          </mesh>
+        )}
+        {tieColor && (
+          <mesh position={[0, 0.6, torsoDepth / 2 + 0.008]} raycast={noRaycast}>
+            <boxGeometry args={[0.05, 0.42, 0.01]} />
+            <meshStandardMaterial color={tieColor} roughness={0.5} />
+          </mesh>
+        )}
+        {hood && (
+          <mesh position={[0, 0.9, -torsoDepth / 2 - 0.03]} raycast={noRaycast}>
+            <boxGeometry args={[0.3, 0.16, 0.1]} />
+            <meshStandardMaterial color={shirtColor} roughness={0.85} />
+          </mesh>
+        )}
         {skirt && !seated && (
           <mesh position={[0, -0.18, 0]} castShadow raycast={noRaycast}>
             <cylinderGeometry args={[0.205, 0.255, 0.56, 14]} />
@@ -650,22 +679,22 @@ function ArticulatedPerson({
           </mesh>
         )}
         {/* Collar / Blazer lapel or Scarf + ID badge accent */}
-        {isFem && (
+        {isFem && !jacketColor && (
           <mesh position={[0, 0.78, 0.118]} raycast={noRaycast}>
             <boxGeometry args={[0.14, 0.18, 0.015]} />
             <meshStandardMaterial color="#f5efe6" roughness={0.6} />
           </mesh>
         )}
-        <mesh position={[0.095, 0.56, isFem ? 0.118 : 0.13]} raycast={noRaycast}>
-          <boxGeometry args={[0.07, 0.1, 0.01]} />
-          <meshStandardMaterial color="#f2ede0" roughness={0.5} />
+        <mesh position={[0.095, 0.62, torsoDepth / 2 + 0.006]} raycast={noRaycast}>
+          <boxGeometry args={badgeColor ? [0.035, 0.035, 0.01] : [0.07, 0.1, 0.01]} />
+          <meshStandardMaterial color={badgeColor || '#f2ede0'} roughness={0.5} metalness={badgeColor ? 0.4 : 0} />
         </mesh>
 
         {/* Left Arm */}
         <group ref={leftArmRef} position={[-shoulderX, 0.84, 0]}>
           <mesh position={[0, -0.22, 0]} castShadow raycast={noRaycast}>
             <boxGeometry args={[isFem ? 0.11 : 0.13, 0.44, isFem ? 0.11 : 0.13]} />
-            <meshStandardMaterial color={shirtColor} roughness={0.72} />
+            <meshStandardMaterial color={outer} roughness={0.72} />
           </mesh>
           <group ref={leftForearmRef} position={[0, -0.44, 0]}>
             <mesh position={[0, -0.2, 0]} castShadow raycast={noRaycast}>
@@ -679,23 +708,45 @@ function ArticulatedPerson({
         <group ref={rightArmRef} position={[shoulderX, 0.84, 0]}>
           <mesh position={[0, -0.22, 0]} castShadow raycast={noRaycast}>
             <boxGeometry args={[isFem ? 0.11 : 0.13, 0.44, isFem ? 0.11 : 0.13]} />
-            <meshStandardMaterial color={shirtColor} roughness={0.72} />
+            <meshStandardMaterial color={outer} roughness={0.72} />
           </mesh>
           <group ref={rightForearmRef} position={[0, -0.44, 0]}>
             <mesh position={[0, -0.2, 0]} castShadow raycast={noRaycast}>
               <boxGeometry args={[0.11, 0.38, 0.11]} />
               <meshStandardMaterial color={skinColor} roughness={0.65} />
             </mesh>
-            {propType === 'mug' && (
-              <mesh position={[0, -0.4, 0.07]} raycast={noRaycast}>
-                <cylinderGeometry args={[0.048, 0.044, 0.1, 12]} />
-                <meshStandardMaterial color="#f5efe2" roughness={0.4} />
-              </mesh>
+            {(propType === 'mug' || propType === 'coffee' || propType === 'tea') && (
+              <group position={[0, -0.4, 0.07]}>
+                <mesh raycast={noRaycast}>
+                  <cylinderGeometry args={propType === 'coffee' ? [0.05, 0.038, 0.13, 12] : propType === 'tea' ? [0.036, 0.036, 0.11, 12] : [0.048, 0.044, 0.1, 12]} />
+                  {propType === 'tea'
+                    ? <meshStandardMaterial color="#9a4a12" transparent opacity={0.75} roughness={0.1} />
+                    : <meshStandardMaterial color={propType === 'coffee' ? '#f4f1ea' : '#f5efe2'} roughness={0.4} />}
+                </mesh>
+                {propType === 'coffee' && (
+                  <>
+                    <mesh raycast={noRaycast}>
+                      <cylinderGeometry args={[0.047, 0.043, 0.05, 12]} />
+                      <meshStandardMaterial color="#8a5a32" roughness={0.9} />
+                    </mesh>
+                    <mesh position={[0, 0.07, 0]} raycast={noRaycast}>
+                      <cylinderGeometry args={[0.052, 0.052, 0.014, 12]} />
+                      <meshStandardMaterial color="#222" roughness={0.5} />
+                    </mesh>
+                  </>
+                )}
+                {propType === 'tea' && (
+                  <mesh position={[0, -0.03, 0]} raycast={noRaycast}>
+                    <cylinderGeometry args={[0.042, 0.036, 0.06, 12]} />
+                    <meshStandardMaterial color="#b9a46a" metalness={0.8} roughness={0.3} />
+                  </mesh>
+                )}
+              </group>
             )}
-            {propType === 'clipboard' && (
+            {(propType === 'clipboard' || propType === 'folder' || propType === 'newspaper') && (
               <mesh position={[-0.04, -0.38, 0.14]} rotation-x={-0.6} raycast={noRaycast}>
-                <boxGeometry args={[0.2, 0.26, 0.02]} />
-                <meshStandardMaterial color="#8f6338" roughness={0.6} />
+                <boxGeometry args={propType === 'newspaper' ? [0.26, 0.34, 0.015] : [0.2, 0.26, propType === 'folder' ? 0.035 : 0.02]} />
+                <meshStandardMaterial color={propType === 'newspaper' ? '#d8d4c6' : propType === 'folder' ? '#b48a52' : '#8f6338'} roughness={0.8} />
               </mesh>
             )}
             {propType === 'phone' && (
@@ -789,6 +840,66 @@ function ArticulatedPerson({
               </mesh>
             ))}
           </group>
+          {facialHair && (
+            <mesh position={[0, -0.06, 0.15]} raycast={noRaycast}>
+              <boxGeometry args={[0.13, 0.03, 0.012]} />
+              <meshStandardMaterial color={hairColor} roughness={0.9} />
+            </mesh>
+          )}
+          {facialHair === 'beard' && (
+            <mesh position={[0, -0.12, 0.125]} raycast={noRaycast}>
+              <boxGeometry args={[0.28, 0.12, 0.06]} />
+              <meshStandardMaterial color={hairColor} roughness={0.9} />
+            </mesh>
+          )}
+          {hat === 'cap' && (
+            <group>
+              <mesh position={[0, 0.2, 0]} raycast={noRaycast}>
+                <boxGeometry args={[0.32, 0.09, 0.32]} />
+                <meshStandardMaterial color={hatColor} roughness={0.8} />
+              </mesh>
+              <mesh position={[0, 0.16, 0.21]} raycast={noRaycast}>
+                <boxGeometry args={[0.28, 0.02, 0.14]} />
+                <meshStandardMaterial color={hatColor} roughness={0.8} />
+              </mesh>
+            </group>
+          )}
+          {hat === 'beanie' && (
+            <mesh position={[0, 0.2, 0]} raycast={noRaycast}>
+              <boxGeometry args={[0.33, 0.15, 0.33]} />
+              <meshStandardMaterial color={hatColor} roughness={0.95} />
+            </mesh>
+          )}
+          {hat === 'ushanka' && (
+            <group>
+              <mesh position={[0, 0.22, 0]} castShadow raycast={noRaycast}>
+                <boxGeometry args={[0.37, 0.17, 0.37]} />
+                <meshStandardMaterial color={hatColor} roughness={1} />
+              </mesh>
+              {[-0.18, 0.18].map((hx) => (
+                <mesh key={hx} position={[hx, 0.05, 0]} raycast={noRaycast}>
+                  <boxGeometry args={[0.05, 0.2, 0.24]} />
+                  <meshStandardMaterial color={hatColor} roughness={1} />
+                </mesh>
+              ))}
+              <mesh position={[0, 0.24, 0.19]} raycast={noRaycast}>
+                <boxGeometry args={[0.04, 0.04, 0.01]} />
+                <meshStandardMaterial color="#c8102e" metalness={0.4} />
+              </mesh>
+            </group>
+          )}
+          {hat === 'fedora' && (
+            <group>
+              <mesh position={[0, 0.18, 0]} raycast={noRaycast}>
+                <cylinderGeometry args={[0.25, 0.25, 0.02, 16]} />
+                <meshStandardMaterial color={hatColor} roughness={0.8} />
+              </mesh>
+              <mesh position={[0, 0.26, 0]} raycast={noRaycast}>
+                <cylinderGeometry args={[0.14, 0.16, 0.14, 14]} />
+                <meshStandardMaterial color={hatColor} roughness={0.8} />
+              </mesh>
+            </group>
+          )}
           {glasses && (
             <mesh position={[0, 0.02, 0.153]} raycast={noRaycast}>
               <boxGeometry args={[0.23, 0.055, 0.012]} />
@@ -819,17 +930,10 @@ function CorridorWalker({
   waypoints,
   speed = 0.85,
   startOffset = 0,
-  shirtColor,
-  pantsColor,
-  skinColor,
-  hairColor,
-  hairStyle = 'short',
-  silhouette = 'standard',
-  skirt = false,
-  glasses = false,
-  propType = null,
+  look,
   incidentActive = false,
 }) {
+  const propType = { coffee: 'mug', tea: 'mug', folder: 'clipboard', newspaper: 'clipboard' }[look.propType] ?? look.propType ?? null
   const rootRef = useRef()
   const torsoRef = useRef()
   const headRef = useRef()
@@ -967,21 +1071,13 @@ function CorridorWalker({
       rightShinRef={rightShinRef}
       eyesRef={eyesRef}
       rightLegRef={rightLegRef}
-      shirtColor={shirtColor}
-      pantsColor={pantsColor}
-      skinColor={skinColor}
-      hairColor={hairColor}
-      hairStyle={hairStyle}
-      silhouette={silhouette}
-      skirt={skirt}
-      glasses={glasses}
-      propType={propType}
+      {...look}
       initialPosition={[waypoints[startOffset % waypoints.length].x, FLOOR_Y, waypoints[startOffset % waypoints.length].z]}
     />
   )
 }
 
-function DeskNeighbor() {
+function DeskNeighbor({ look }) {
   const rootRef = useRef()
   const torsoRef = useRef()
   const headRef = useRef()
@@ -1047,12 +1143,7 @@ function DeskNeighbor() {
       rightShinRef={rightShinRef}
       eyesRef={eyesRef}
       rightLegRef={rightLegRef}
-      shirtColor="#5c7659"
-      pantsColor="#2d333d"
-      skinColor="#e2b494"
-      hairColor="#3d2b1f"
-      headset
-      propType="mug"
+      {...look}
       seated
       initialPosition={[-0.95, -0.81, -2.42]}
     />
@@ -1097,22 +1188,57 @@ const LATE_ELENA_PATH = [
   { x: -1.45, z: -1.95, pauseSec: 2.0, lookYaw: -Math.PI / 2, action: 'coffee' },
 ]
 
+// Near side of the low partition (z > -2.4 west of x 0.5), so nobody walks through it.
+const WALKER_MARCUS_PATH = [
+  { x: 1.95, z: -1.95, pauseSec: 1.8, lookYaw: 0.3, action: 'clipboard' },
+  { x: 0.3, z: -1.8, pauseSec: 1.2, lookYaw: -Math.PI / 2, action: 'clipboard' },
+  { x: -1.4, z: -2.05, pauseSec: 2.4, lookYaw: Math.PI, action: 'coffee' },
+  { x: 0.9, z: -2.1, pauseSec: 1.6, lookYaw: Math.PI / 2, action: 'clipboard' },
+]
+
+// Far side, behind the low partition by the windows.
+const WALKER_JEN_PATH = [
+  { x: -2.3, z: -3.1, pauseSec: 2.0, lookYaw: Math.PI, action: 'window' },
+  { x: 0.9, z: -3.0, pauseSec: 1.6, lookYaw: Math.PI, action: 'window' },
+  { x: 1.7, z: -2.75, pauseSec: 2.2, lookYaw: Math.PI / 2, action: 'printer' },
+  { x: -0.6, z: -2.85, pauseSec: 1.4, lookYaw: -Math.PI / 2, action: 'clipboard' },
+]
+
+// Two colleagues chatting in the aisle, shifting their weight between nearby spots.
+const CHAT_A_PATH = [
+  { x: -2.55, z: -1.95, pauseSec: 7.5, lookYaw: Math.PI / 2 },
+  { x: -2.5, z: -1.88, pauseSec: 6.0, lookYaw: Math.PI / 2 + 0.2 },
+]
+const CHAT_B_PATH = [
+  { x: -1.92, z: -1.98, pauseSec: 6.8, lookYaw: -Math.PI / 2 },
+  { x: -1.97, z: -1.9, pauseSec: 8.2, lookYaw: -Math.PI / 2 - 0.2 },
+]
+
 export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, lampOn: propLampOn }) {
   const desk = useDesk()
   const timePeriod = resolveTimePeriod(propTimePeriod ?? desk?.timePeriod ?? 'auto')
   const weather = propWeather ?? desk?.weather ?? 'clear'
   const lampOn = propLampOn ?? desk?.lampOn ?? true
   const incidentActive = Boolean(desk?.incident?.active)
+  const city = desk?.city === 'moscow' ? 'moscow' : 'nyc'
+  const look = (id) => crowdLook(city, id)
 
   const env = useMemo(() => getEnvironmentProfile(timePeriod, weather), [timePeriod, weather])
   const lowFx = detectQualityTier() === 'low'
   const occupancy = env.crowd.occupancy
 
-  const showWalkerAlex = occupancy >= 3
-  const showWalkerMaya = occupancy >= 3
-  const showWalkerPriya = occupancy >= 4
   const showNeighbor = occupancy >= 2
   const showLateEngineer = timePeriod === 'dusk' || timePeriod === 'night'
+  // Day shift, busiest first. Low-end devices keep the original three walkers.
+  const walkers = [
+    { id: 'alex', path: WALKER_ALEX_PATH, speed: 0.86, min: 3 },
+    { id: 'maya', path: WALKER_MAYA_PATH, speed: 0.78, min: 3 },
+    { id: 'priya', path: WALKER_PRIYA_PATH, speed: 0.82, min: 4 },
+    { id: 'marcus', path: WALKER_MARCUS_PATH, speed: 0.9, min: 3, extra: true },
+    { id: 'jen', path: WALKER_JEN_PATH, speed: 0.76, min: 4, extra: true },
+    { id: 'diego', path: CHAT_A_PATH, speed: 0.3, min: 3, extra: true },
+    { id: 'kenji', path: CHAT_B_PATH, speed: 0.3, min: 3, extra: true },
+  ].filter((w) => occupancy >= w.min && !(lowFx && w.extra))
 
   return (
     <group>
@@ -1120,88 +1246,36 @@ export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, l
       <NeighborWorkstation active={showNeighbor || !lampOn} />
       <PrinterStation />
       <OfficePlant />
-      <OfficeDetails />
-      {showNeighbor && <DeskNeighbor />}
+      <OfficeDetails moscow={city === 'moscow'} />
+      {showNeighbor && <DeskNeighbor key={`neighbor-${city}`} look={look('neighbor')} />}
 
-      {showWalkerAlex && (
+      {walkers.map((w, index) => (
         <CorridorWalker
-          waypoints={WALKER_ALEX_PATH}
-          speed={0.86}
-          startOffset={0}
-          shirtColor="#2c7a7b"
-          pantsColor="#2d323a"
-          skinColor="#d49e78"
-          hairColor="#231c18"
-          hairStyle="short"
-          silhouette="standard"
-          glasses
-          propType="clipboard"
+          key={`${w.id}-${city}`}
+          waypoints={w.path}
+          speed={w.speed}
+          startOffset={index % w.path.length}
+          look={look(w.id)}
           incidentActive={incidentActive}
         />
-      )}
-
-      {showWalkerMaya && (
-        <CorridorWalker
-          waypoints={WALKER_MAYA_PATH}
-          speed={0.78}
-          startOffset={1}
-          shirtColor="#d49538"
-          pantsColor="#243046"
-          skinColor="#c6865c"
-          hairColor="#1b1715"
-          hairStyle="ponytail"
-          silhouette="feminine"
-          skirt
-          propType="mug"
-          incidentActive={incidentActive}
-        />
-      )}
-
-      {showWalkerPriya && (
-        <CorridorWalker
-          waypoints={WALKER_PRIYA_PATH}
-          speed={0.82}
-          startOffset={2}
-          shirtColor="#c25943"
-          pantsColor="#2d333d"
-          skinColor="#b87852"
-          hairColor="#191618"
-          hairStyle="bob"
-          silhouette="feminine"
-          glasses
-          propType="clipboard"
-          incidentActive={incidentActive}
-        />
-      )}
+      ))}
 
       {showLateEngineer && (
         <>
           <CorridorWalker
+            key={`late-engineer-${city}`}
             waypoints={LATE_ENGINEER_PATH}
             speed={timePeriod === 'night' ? 0.54 : 0.68}
             startOffset={0}
-            shirtColor="#2b3a55"
-            pantsColor="#1f232a"
-            skinColor="#dcb08e"
-            hairColor="#30241c"
-            hairStyle="short"
-            silhouette="standard"
-            glasses
-            propType="phone"
+            look={look('lateEngineer')}
             incidentActive={incidentActive}
           />
           <CorridorWalker
+            key={`late-elena-${city}`}
             waypoints={LATE_ELENA_PATH}
             speed={timePeriod === 'night' ? 0.52 : 0.64}
             startOffset={1}
-            shirtColor="#7b3e6b"
-            pantsColor="#1f232a"
-            skinColor="#e2b494"
-            hairColor="#2c1d18"
-            hairStyle="bun"
-            silhouette="feminine"
-            skirt
-            propType="mug"
+            look={look('lateElena')}
             incidentActive={incidentActive}
           />
         </>

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { SOVIET_TELEMETRY_NODES as TELEMETRY_NODES } from './secrets.js'
 import { SAVER_MODES, SCREENSAVERS, getScreensaverPref, resolveScreensaver } from './screensaverModes.js'
-import { playSaverPlaylist } from './sound.js'
 import './SovietScreensaver.css'
 
 function formatIstClock(date) {
@@ -681,9 +680,7 @@ function ModeSaver({ variant, fullScreen = false, onWake }) {
 }
 
 // Uses the screensaver chosen in the Mac's Screen Saver control panel (or a random one when set to shuffle).
-// While it runs, the boot songs play back to back; previews pass music={false}.
-export function SovietScreensaver({ variant, music = true, ...props }) {
+export function SovietScreensaver({ variant, ...props }) {
   const [resolved] = useState(() => variant || resolveScreensaver(getScreensaverPref()))
-  useEffect(() => (music ? playSaverPlaylist() : undefined), [music])
   return resolved === 'cosmos' ? <CosmosSaver {...props} /> : <ModeSaver variant={resolved} {...props} />
 }

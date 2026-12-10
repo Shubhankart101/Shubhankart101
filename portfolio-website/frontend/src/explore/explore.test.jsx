@@ -6,7 +6,7 @@ import XpLogin from '../XpLogin.jsx'
 import { getGithubRepos } from '../api.js'
 import { GitHubApp } from './apps.jsx'
 import { ShortcutsDialog, TouchHud } from './DeskStage.jsx'
-import { computeCameraFraming, focusReducer, htmlScreenEventHandlers, isMacScreenVisible, isPropInteractive, LAMP_HITBOX, PROP_HIT_SCALE, SPOTS } from './focus.js'
+import { computeCameraFraming, focusReducer, htmlScreenEventHandlers, isMacScreenVisible, isPropInteractive, LAMP_HITBOX, PROP_HIT_SCALE, shouldShowHands, SPOTS } from './focus.js'
 import { buildFileSystem, completeShellInput, runShell } from './shell.js'
 import { CARTS, createOps, createSnake, stepOps, stepSnake, turnSnake } from './games.js'
 import { getIncidentActionOutput, INCIDENT_SCENARIOS } from './incidents.js'
@@ -722,5 +722,13 @@ describe('System 7 desktop', () => {
     const eduDetail = screen.getByRole('region', { name: /2017 · IGNOU/i })
     expect(eduDetail).toHaveTextContent(/GSM and Communication Internship/i)
     expect(eduDetail).toHaveTextContent(/UPES Dehradun/i)
+  })
+})
+
+describe('first-person desk hands', () => {
+  it('rest on the keyboard and mouse whenever you are at the 3D desk', () => {
+    expect(shouldShowHands('explore')).toBe(true)
+    expect(shouldShowHands('classic')).toBe(false)
+    expect(shouldShowHands(undefined)).toBe(false)
   })
 })

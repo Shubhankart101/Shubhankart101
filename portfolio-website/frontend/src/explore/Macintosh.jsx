@@ -484,7 +484,7 @@ export function Mouse() {
         <meshStandardMaterial color="#1f3b47" roughness={0.88} />
       </mesh>
       <Prop id="mouse" name="Mouse · opens the Mac" position={[0, 0.009, 0]} onSelect={() => desk.focus('mac')} hit={[0.09, 0.045, 0.13]} hitAt={[0, 0.02, 0]} bubbleAt={[0, 0.08, 0]}>
-        <group ref={bodyRef}>
+        <group ref={bodyRef} name="desk-mouse-body">
           <RoundPart args={[0.07, 0.032, 0.11]} radius={0.012} position={[0, 0.016, 0]} color={desk.city === 'moscow' ? CASES.moscow.body : BEIGE} />
           <mesh ref={clickBtnRef} position={[0, 0.033, -0.03]}><boxGeometry args={[0.055, 0.002, 0.035]} /><meshStandardMaterial color={desk.city === 'moscow' ? '#2c3035' : '#b3a88c'} /></mesh>
           {/* ADB mouse cord tail extending toward rear bus */}

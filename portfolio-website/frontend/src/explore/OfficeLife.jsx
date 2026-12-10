@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useId, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useDesk } from './deskHooks.js'
@@ -10,10 +10,34 @@ import { crowdLook } from './crowdLooks.js'
 import { ArticulatedPerson } from './Person.jsx'
 import { paperFeed, screenPage } from './motion.js'
 import { generateSkylineLayout, selectSkylineFlickerWindows, skylineBeacons } from './skyline.js'
+import {
+  BODY_RADIUS,
+  CHAT_A_PATH,
+  CHAT_B_PATH,
+  CHAT_C_PATH,
+  CHAT_D_PATH,
+  CHAT_E_PATH,
+  CHAT_F_PATH,
+  LATE_ELENA_PATH,
+  LATE_ENGINEER_PATH,
+  NEIGHBOR_DESKS,
+  PRINTER_POSITION,
+  WALKER_ALEX_PATH,
+  WALKER_JEN_PATH,
+  WALKER_MARCUS_PATH,
+  WALKER_MAYA_PATH,
+  WALKER_NINA_PATH,
+  WALKER_PRIYA_PATH,
+  isBlocked,
+} from './officePaths.js'
 
 // Background coworkers & exterior sky effects never steal raycasts from desk props.
 const noRaycast = () => null
 const FLOOR_Y = -0.95
+
+// Where everyone in the aisle is right now, so walkers can step around each other.
+const crowdPositions = new Map()
+const PERSONAL_SPACE = BODY_RADIUS * 2.6
 
 function wrapAngle(angle) {
   let a = angle
@@ -448,10 +472,12 @@ function NeighborWorkstation({ active, x = -0.95, mirror = false, pageShift = 0 
         <boxGeometry args={[1.65, 0.42, 1.32]} />
         <meshStandardMaterial color="#373c47" roughness={0.92} />
       </mesh>
-      <mesh position={[mirror ? -0.92 : 0.92, 0.105, 0.25]} receiveShadow raycast={noRaycast}>
-        <boxGeometry args={[0.24, 0.21, 0.72]} />
-        <meshStandardMaterial color="#454c59" roughness={0.88} />
-      </mesh>
+      {!mirror && (
+        <mesh position={[0.92, 0.105, 0.25]} receiveShadow raycast={noRaycast}>
+          <boxGeometry args={[0.24, 0.21, 0.72]} />
+          <meshStandardMaterial color="#454c59" roughness={0.88} />
+        </mesh>
+      )}
       <group position={[0, 0.42, 0]}>
         {/* Desk tabletop & frame */}
         <mesh position={[0, 1.1, 0]} castShadow receiveShadow raycast={noRaycast}>
@@ -509,7 +535,7 @@ function PrinterStation() {
     ledRef.current.emissiveIntensity = Math.sin(clock.elapsedTime * 3.4) > 0.2 ? 2.4 : 0.3
   })
   return (
-    <group position={[2.18, FLOOR_Y, -2.5]}>
+    <group position={[PRINTER_POSITION[0], FLOOR_Y, PRINTER_POSITION[1]]}>
       {/* Printer cabinet & laser copier */}
       <mesh position={[0, 0.52, 0]} castShadow receiveShadow raycast={noRaycast}>
         <boxGeometry args={[0.74, 1.04, 0.58]} />
@@ -597,6 +623,7 @@ function CorridorWalker({
   const leftShinRef = useRef()
   const rightShinRef = useRef()
   const eyesRef = useRef()
+  const crowdId = useId()
 
   const nav = useRef({
     index: startOffset % waypoints.length,
@@ -609,6 +636,11 @@ function CorridorWalker({
     blend: 0,
     yawRate: 0,
   })
+
+  useEffect(() => {
+    crowdPositions.set(crowdId, nav.current)
+    return () => crowdPositions.delete(crowdId)
+  }, [crowdId])
 
   useFrame(({ clock }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05)
@@ -647,9 +679,40 @@ function CorridorWalker({
         s.speedNow = 0
       } else {
         walking = true
-        s.x += (dx / dist) * step
-        s.z += (dz / dist) * step
-        s.yaw += wrapAngle(targetYaw - s.yaw) * Math.min(1, delta * 5)
+        const hx = dx / dist
+        const hz = dz / dist
+        let mx = hx * step
+        let mz = hz * step
+        // Step around anyone standing or walking in the way instead of passing through them.
+        let sideX = 0
+        let sideZ = 0
+        let brake = 1
+        crowdPositions.forEach((other, key) => {
+          if (key === crowdId) return
+          const rx = other.x - s.x
+          const rz = other.z - s.z
+          const d = Math.hypot(rx, rz)
+          if (d >= PERSONAL_SPACE || d < 1e-4) return
+          const ahead = (rx * hx + rz * hz) / d
+          if (ahead < -0.2) return
+          const push = (PERSONAL_SPACE - d) / PERSONAL_SPACE
+          const lateral = rx * hz - rz * hx
+          const away = lateral > 0 ? -1 : 1
+          sideX += hz * away * push - (rx / d) * push * 0.5
+          sideZ += -hx * away * push - (rz / d) * push * 0.5
+          if (ahead > 0.75 && d < BODY_RADIUS * 2.2) brake = Math.min(brake, 0.35)
+        })
+        if (sideX || sideZ) {
+          const sx = s.x + mx * brake + sideX * step * 1.8
+          const sz = s.z + mz * brake + sideZ * step * 1.8
+          if (!isBlocked(sx, sz, BODY_RADIUS * 0.85)) {
+            mx = sx - s.x
+            mz = sz - s.z
+          }
+        }
+        s.x += mx
+        s.z += mz
+        s.yaw += wrapAngle(Math.atan2(mx, mz) - s.yaw) * Math.min(1, delta * 5)
         s.stridePhase += delta * (Math.max(0.2, s.speedNow) * 6.4)
       }
     }
@@ -819,95 +882,6 @@ function DeskNeighbor({ look, x = -0.95, phase = 0 }) {
   )
 }
 
-const WALKER_ALEX_PATH = [
-  { x: -2.45, z: -1.85, pauseSec: 1.6, lookYaw: Math.PI / 2, action: 'clipboard' },
-  { x: 0.65, z: -1.85, pauseSec: 2.2, lookYaw: 0.2, action: 'clipboard' },
-  { x: -2.0, z: -3.0, pauseSec: 2.6, lookYaw: Math.PI, action: 'window' },
-  { x: 1.98, z: -2.45, pauseSec: 2.4, lookYaw: Math.PI / 2, action: 'printer' },
-  { x: -0.4, z: -1.9, pauseSec: 1.4, lookYaw: -Math.PI / 2, action: 'clipboard' },
-]
-
-const WALKER_MAYA_PATH = [
-  { x: 2.05, z: -2.15, pauseSec: 2.6, lookYaw: 0.6, action: 'coffee' },
-  { x: 0.78, z: -2.15, pauseSec: 1.2, lookYaw: -Math.PI / 2, action: 'coffee' },
-  { x: -2.05, z: -1.85, pauseSec: 2.4, lookYaw: Math.PI, action: 'coffee' },
-  { x: -2.25, z: -2.95, pauseSec: 2.0, lookYaw: Math.PI * 0.9, action: 'window' },
-  { x: -1.95, z: -1.88, pauseSec: 1.0, lookYaw: Math.PI / 2, action: 'coffee' },
-  { x: 0.85, z: -1.95, pauseSec: 1.4, lookYaw: Math.PI / 2, action: 'coffee' },
-]
-
-const WALKER_PRIYA_PATH = [
-  { x: -2.55, z: -2.8, pauseSec: 2.1, lookYaw: Math.PI / 2, action: 'clipboard' },
-  { x: -0.25, z: -1.72, pauseSec: 1.8, lookYaw: 0, action: 'clipboard' },
-  { x: 1.98, z: -2.3, pauseSec: 2.5, lookYaw: Math.PI / 2, action: 'printer' },
-  { x: -2.0, z: -2.75, pauseSec: 1.5, lookYaw: Math.PI, action: 'window' },
-]
-
-const LATE_ENGINEER_PATH = [
-  { x: -2.15, z: -2.85, pauseSec: 3.0, lookYaw: Math.PI, action: 'window' },
-  { x: -1.95, z: -1.85, pauseSec: 1.6, lookYaw: Math.PI / 2, action: 'phone' },
-  { x: 0.76, z: -1.85, pauseSec: 2.4, lookYaw: -0.3, action: 'phone' },
-  { x: -2.1, z: -3.05, pauseSec: 3.2, lookYaw: Math.PI * 0.88, action: 'window' },
-]
-
-const LATE_ELENA_PATH = [
-  { x: 0.72, z: -2.05, pauseSec: 2.2, lookYaw: 0.2, action: 'clipboard' },
-  { x: 1.98, z: -2.55, pauseSec: 2.6, lookYaw: Math.PI / 2, action: 'printer' },
-  { x: -2.15, z: -2.9, pauseSec: 2.4, lookYaw: Math.PI, action: 'window' },
-  { x: -1.45, z: -1.95, pauseSec: 2.0, lookYaw: -Math.PI / 2, action: 'coffee' },
-]
-
-// Near side of the low partition (z > -2.4 west of x 0.5), so nobody walks through it.
-const WALKER_MARCUS_PATH = [
-  { x: 1.95, z: -1.95, pauseSec: 1.8, lookYaw: 0.3, action: 'clipboard' },
-  { x: 0.3, z: -1.8, pauseSec: 1.2, lookYaw: -Math.PI / 2, action: 'clipboard' },
-  { x: -1.4, z: -2.05, pauseSec: 2.4, lookYaw: Math.PI, action: 'coffee' },
-  { x: 0.9, z: -2.1, pauseSec: 1.6, lookYaw: Math.PI / 2, action: 'clipboard' },
-]
-
-// Far side, behind the low partition by the windows.
-const WALKER_JEN_PATH = [
-  { x: -2.3, z: -3.1, pauseSec: 2.0, lookYaw: Math.PI, action: 'window' },
-  { x: 2.0, z: -2.8, pauseSec: 2.2, lookYaw: Math.PI / 2, action: 'printer' },
-  { x: 2.0, z: -3.15, pauseSec: 1.6, lookYaw: Math.PI, action: 'window' },
-]
-
-// Two colleagues chatting in the aisle, shifting their weight between nearby spots.
-const CHAT_A_PATH = [
-  { x: -2.55, z: -1.95, pauseSec: 7.5, lookYaw: Math.PI / 2, action: 'chat' },
-  { x: -2.5, z: -1.88, pauseSec: 6.0, lookYaw: Math.PI / 2 + 0.2, action: 'chat' },
-]
-const CHAT_B_PATH = [
-  { x: -1.92, z: -1.98, pauseSec: 6.8, lookYaw: -Math.PI / 2, action: 'chat' },
-  { x: -1.97, z: -1.9, pauseSec: 8.2, lookYaw: -Math.PI / 2 - 0.2, action: 'chat' },
-]
-
-// More aisle conversations: one by the right-hand partition and one in front of the neighbours' desks.
-const CHAT_C_PATH = [
-  { x: 1.25, z: -1.5, pauseSec: 8.0, lookYaw: Math.PI / 2, action: 'chat' },
-  { x: 1.2, z: -1.44, pauseSec: 6.5, lookYaw: Math.PI / 2 - 0.2, action: 'chat' },
-]
-const CHAT_D_PATH = [
-  { x: 1.85, z: -1.52, pauseSec: 7.2, lookYaw: -Math.PI / 2, action: 'chat' },
-  { x: 1.9, z: -1.46, pauseSec: 7.6, lookYaw: -Math.PI / 2 + 0.2, action: 'chat' },
-]
-const CHAT_E_PATH = [
-  { x: -1.3, z: -1.45, pauseSec: 6.4, lookYaw: Math.PI / 2, action: 'chat' },
-  { x: -1.35, z: -1.4, pauseSec: 7.8, lookYaw: Math.PI / 2 + 0.15, action: 'chat' },
-]
-const CHAT_F_PATH = [
-  { x: -0.7, z: -1.47, pauseSec: 7.0, lookYaw: -Math.PI / 2, action: 'chat' },
-  { x: -0.65, z: -1.42, pauseSec: 6.0, lookYaw: -Math.PI / 2 - 0.15, action: 'chat' },
-]
-
-// Someone doing the rounds of the aisle with papers.
-const WALKER_NINA_PATH = [
-  { x: 2.0, z: -1.3, pauseSec: 1.6, lookYaw: Math.PI, action: 'clipboard' },
-  { x: 0.2, z: -1.35, pauseSec: 2.0, lookYaw: 0, action: 'clipboard' },
-  { x: -2.2, z: -1.4, pauseSec: 1.8, lookYaw: Math.PI, action: 'clipboard' },
-  { x: 0.4, z: -1.3, pauseSec: 1.4, lookYaw: 0, action: 'clipboard' },
-]
-
 export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, lampOn: propLampOn }) {
   const desk = useDesk()
   const timePeriod = resolveTimePeriod(propTimePeriod ?? desk?.timePeriod ?? 'auto')
@@ -942,13 +916,13 @@ export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, l
   return (
     <group>
       <AnimatedSkyWindow env={env} weather={weather} lowFx={lowFx} moscow={city === 'moscow'} />
-      <NeighborWorkstation active={showNeighbor || !lampOn} />
-      {!lowFx && <NeighborWorkstation active={occupancy >= 3 || !lampOn} x={1.0} mirror pageShift={1.7} />}
+      <NeighborWorkstation active={showNeighbor || !lampOn} x={NEIGHBOR_DESKS[0]} />
+      {!lowFx && <NeighborWorkstation active={occupancy >= 3 || !lampOn} x={NEIGHBOR_DESKS[1]} mirror pageShift={1.7} />}
       <PrinterStation />
       <OfficePlant />
       <OfficeDetails moscow={city === 'moscow'} />
-      {showNeighbor && <DeskNeighbor key={`neighbor-${city}`} look={look('neighbor')} />}
-      {occupancy >= 3 && !lowFx && <DeskNeighbor key={`neighbor2-${city}`} look={look('neighbor2')} x={1.0} phase={4.2} />}
+      {showNeighbor && <DeskNeighbor key={`neighbor-${city}`} look={look('neighbor')} x={NEIGHBOR_DESKS[0]} />}
+      {occupancy >= 3 && !lowFx && <DeskNeighbor key={`neighbor2-${city}`} look={look('neighbor2')} x={NEIGHBOR_DESKS[1]} phase={4.2} />}
 
       {walkers.map((w, index) => (
         <CorridorWalker

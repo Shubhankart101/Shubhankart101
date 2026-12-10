@@ -85,3 +85,8 @@ export function focusReducer(stack, action) {
       return stack
   }
 }
+
+// Your hands rest on the keyboard and mouse whenever you're sitting at the 3D desk.
+export function shouldShowHands(mode) {
+  return mode === 'explore'
+}

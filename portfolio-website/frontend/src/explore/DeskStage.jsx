@@ -8,6 +8,7 @@ import { GameCorner } from './GameCorner.jsx'
 import { FloppyRack, Keyboard, Macintosh, Mouse, RACK_SIZE } from './Macintosh.jsx'
 import { Rolodex } from './Rolodex.jsx'
 import { Radio } from './Radio.jsx'
+import { DeskHands } from './DeskHands.jsx'
 import { useSpotifyRadio } from './useSpotifyRadio.js'
 import { useSovietRadio } from './useSovietRadio.js'
 import { Cube, DeskCalendarAndClock, Headphones, Lamp, Lights, Mainframe, Mug, Phone, PHONE_RING_EVENT, Room, Shelf } from './Room.jsx'
@@ -177,6 +178,7 @@ function Scene({ spotId, mode, calm, lowFx, onSlow }) {
       <Rolodex />
       <Radio />
       <Mainframe />
+      <DeskHands />
     </>
   )
 }

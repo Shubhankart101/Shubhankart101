@@ -28,6 +28,8 @@ import {
   WALKER_MAYA_PATH,
   WALKER_NINA_PATH,
   WALKER_PRIYA_PATH,
+  armReachScale,
+  armRoom,
   isBlocked,
 } from './officePaths.js'
 
@@ -771,10 +773,25 @@ function CorridorWalker({
       rArmGoal = -0.92
       rForearmGoal = -1.42
     }
-    set(leftArmRef, 'x', lArmGoal, 12)
-    set(leftForearmRef, 'x', lForearmGoal, 10)
-    set(rightArmRef, 'x', rArmGoal, 8)
-    set(rightForearmRef, 'x', rForearmGoal, 8)
+    // Never let a raised hand, gesture or prop reach through a cubicle board in front of this person.
+    const bodyYaw = root.rotation.y
+    const roomL = armRoom(s.x, s.z, bodyYaw, -1)
+    const roomR = armRoom(s.x, s.z, bodyYaw, 1)
+    const kL = armReachScale(roomL, lArmGoal, lForearmGoal)
+    const kR = armReachScale(roomR, rArmGoal, rForearmGoal)
+    set(leftArmRef, 'x', lArmGoal * kL, 12)
+    set(leftForearmRef, 'x', lForearmGoal * kL, 10)
+    set(rightArmRef, 'x', rArmGoal * kR, 8)
+    set(rightForearmRef, 'x', rForearmGoal * kR, 8)
+    // Damping lags behind turns, so clamp the pose actually on screen too.
+    ;[[leftArmRef, leftForearmRef, roomL], [rightArmRef, rightForearmRef, roomR]].forEach(([armRef, foreRef, room]) => {
+      if (!armRef.current || !foreRef.current) return
+      const k = armReachScale(room, armRef.current.rotation.x, foreRef.current.rotation.x)
+      if (k < 1) {
+        armRef.current.rotation.x *= k
+        foreRef.current.rotation.x *= k
+      }
+    })
 
     if (headRef.current) {
       // Look where you are going while walking; glance around when standing.

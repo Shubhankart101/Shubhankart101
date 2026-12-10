@@ -819,10 +819,11 @@ flowchart LR
 
 <p align="center">
   <a href="https://shubhankart101.github.io/Shubhankart101/player.html?autoplay=1"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+Play+%2F+Pause&amp;message=Interactive+Deck&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Open interactive Spotify player with play, pause, and seek controls" /></a>
-  <a href="https://shubhankart101.github.io/Shubhankart101/player.html?track=1XKxiWemK2bQZuSvT6DU6B&amp;autoplay=1"><img src="https://img.shields.io/static/v1?label=Next+%E2%8F%AD&amp;message=Over+There&amp;color=263744&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Cue next track Over There in the interactive player" /></a>
+  <a href="https://shubhankart101.github.io/Shubhankart101/player.html?track=7pptwdzVuFDNJlqAqVgf1T&amp;autoplay=1"><img src="https://img.shields.io/static/v1?label=Next+%E2%8F%AD&amp;message=Adhoora.&amp;color=263744&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Cue next track Adhoora. in the interactive player" /></a>
 </p>
 
 <p align="center">
+  <a href="https://open.spotify.com/track/55ePB3CmrchPFWCZKWZvhW"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+Last&amp;message=Putaapu+Gang&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Putaapu Gang by Anirudh Ravichander, Thamizh Aadhavan on Spotify" /></a>
   <a href="https://open.spotify.com/track/7pptwdzVuFDNJlqAqVgf1T"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%231&amp;message=Adhoora.&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Adhoora. by Mayavi Rox, Arjoo Das, Pishach on Spotify" /></a>
   <a href="https://open.spotify.com/track/1XKxiWemK2bQZuSvT6DU6B"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%232&amp;message=Over+There&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Over There by chris gerolmo &amp; g.o.d. on Spotify" /></a>
   <a href="https://open.spotify.com/track/0rlLBWFFTQiOWi963SH9bb"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%233&amp;message=Choo+Lo&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Choo Lo by The Local Train on Spotify" /></a>

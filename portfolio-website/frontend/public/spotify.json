@@ -5,7 +5,16 @@
     "isPlaying": false,
     "track": null
   },
-  "lastPlayed": null,
+  "lastPlayed": {
+    "id": "55ePB3CmrchPFWCZKWZvhW",
+    "uri": "spotify:track:55ePB3CmrchPFWCZKWZvhW",
+    "name": "Putaapu Gang",
+    "artists": "Anirudh Ravichander, Thamizh Aadhavan",
+    "album": "Jailer 2 (Original Motion Picture Soundtrack)",
+    "durationMs": 160645,
+    "imageUrl": "https://i.scdn.co/image/ab67616d000048516a07d4231adb84ee13a34afc",
+    "url": "https://open.spotify.com/track/55ePB3CmrchPFWCZKWZvhW"
+  },
   "topTracks": [
     {
       "id": "7pptwdzVuFDNJlqAqVgf1T",

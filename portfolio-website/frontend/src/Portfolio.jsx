@@ -133,6 +133,12 @@ function ProjectDialog({ slug, onClose, onCopyClone }) {
           <p className="dialog-summary">{project.summary}</p>
           <p className="dialog-description">{project.description}</p>
           <ul className="stack-list" aria-label="Technologies">{project.stack.map((item) => <li key={item}>{item}</li>)}</ul>
+          {project.highlights?.length > 0 && (
+            <section className="project-highlights" aria-labelledby="dialog-highlights">
+              <h3 id="dialog-highlights">From the README</h3>
+              <ul>{project.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
+            </section>
+          )}
           {study && (
             <dl className="case-study" aria-label="Case study highlights">
               <div><dt>Problem</dt><dd>{study.problem}</dd></div>

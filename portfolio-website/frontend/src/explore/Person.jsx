@@ -321,17 +321,25 @@ export function ArticulatedPerson({
   const frontZ = (y) => ((botR + (topR - botR) * (y / 0.92)) * depthScale) + 0.003
 
   return (
-    <group ref={rootRef} position={initialPosition}>
+    <group ref={rootRef} name="person" position={initialPosition}>
       {[
         ['left', -0.115, leftLegRef, leftShinRef],
         ['right', 0.115, rightLegRef, rightShinRef],
       ].map(([side, x, legRef, shinRef]) => (
         <group key={side} ref={legRef} position={[x, 1.18, 0]}>
           {seated ? (
-            <mesh position={[0, -0.48, 0]} rotation-x={-1.35} castShadow raycast={noRaycast}>
-              <capsuleGeometry args={[isFem ? 0.07 : 0.08, 0.9, 4, 10]} />
-              <meshStandardMaterial color={legColor} roughness={0.85} />
-            </mesh>
+            <>
+              {/* Thigh along the seat from the hip, shin down from the knee: nothing behind the chair. */}
+              <mesh position={[0, -0.02, 0.21]} rotation-x={Math.PI / 2} castShadow raycast={noRaycast}>
+                <capsuleGeometry args={[isFem ? 0.07 : 0.08, 0.3, 4, 10]} />
+                <meshStandardMaterial color={legColor} roughness={0.85} />
+              </mesh>
+              <mesh position={[0, -0.3, 0.44]} rotation-x={0.12} castShadow raycast={noRaycast}>
+                <capsuleGeometry args={[isFem ? 0.055 : 0.064, 0.42, 4, 10]} />
+                <meshStandardMaterial color={legColor} roughness={0.85} />
+              </mesh>
+              <RBox size={[0.135, 0.085, 0.25]} radius={0.04} position={[0, -0.56, 0.5]} color={shoeColor} roughness={0.55} />
+            </>
           ) : (
             <>
               <mesh position={[0, -0.26, 0]} castShadow raycast={noRaycast}>

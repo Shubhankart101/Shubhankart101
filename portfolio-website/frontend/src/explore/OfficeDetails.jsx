@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { COAT_RACK_POSITION } from './officePaths.js'
 import { detectQualityTier } from './scenePrefs.js'
 
 // Static set dressing that makes the floor read as a real office. Nothing here is interactive.
@@ -167,7 +168,7 @@ function FilingCabinet() {
 
 function CoatRack() {
   return (
-    <group position={[-3.05, FLOOR_Y, -1.7]}>
+    <group position={[COAT_RACK_POSITION[0], FLOOR_Y, COAT_RACK_POSITION[1]]}>
       <mesh position={[0, 0.9, 0]} raycast={noRaycast}>
         <cylinderGeometry args={[0.025, 0.03, 1.8, 8]} />
         <Std color="#4a3523" />

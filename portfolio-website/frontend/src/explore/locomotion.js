@@ -5,11 +5,11 @@ export function gaitPose(phase, blend = 1) {
   const s = Math.sin(phase)
   const c = Math.cos(phase)
   // Knees flex only while that leg swings forward (cosine of its own phase is positive).
-  const kneeL = blend * (0.1 + 0.85 * Math.max(0, c))
-  const kneeR = blend * (0.1 + 0.85 * Math.max(0, -c))
+  const kneeL = blend * (0.08 + 0.62 * Math.max(0, c))
+  const kneeR = blend * (0.08 + 0.62 * Math.max(0, -c))
   return {
-    hipL: -s * 0.5 * blend,
-    hipR: s * 0.5 * blend,
+    hipL: -s * 0.42 * blend,
+    hipR: s * 0.42 * blend,
     kneeL,
     kneeR,
     armL: s * 0.42 * blend,

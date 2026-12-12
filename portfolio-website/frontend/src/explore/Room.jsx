@@ -720,8 +720,10 @@ export function Room() {
       <Partition length={3.9} position={[-0.1, 0, -0.85]} fabric={fabric} tint={env.ambientTint} />
       <Partition length={1.75} position={[1.86, 0, 0.0]} rotationY={Math.PI / 2} fabric={sideFabric} tint={env.ambientTint} />
       <Partition length={1.75} position={[-2.06, 0, 0.0]} rotationY={Math.PI / 2} fabric={sideFabric} tint={env.ambientTint} />
-      <Partition length={3.4} position={[-1.2, 0, -2.4]} fabric={fabric} top={0.78} tint={env.ambientTint} />
-      <Partition length={2.6} position={[2.4, 0, -2.0]} fabric={fabric} top={0.78} tint={env.ambientTint} />
+      {/* Low divider west of the neighbour decks (stops short of the first deck and its stool). */}
+      <Partition length={1.05} position={[-2.375, 0, -2.4]} fabric={fabric} top={0.78} tint={env.ambientTint} />
+      {/* Low divider by the window, leaving a walkway past the water cooler to the coffee machine. */}
+      <Partition length={0.84} position={[4.1, 0, -2.0]} fabric={fabric} top={0.78} tint={env.ambientTint} />
 
       <mesh position={[0, -0.95, 0.8]} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[14, 12]} />

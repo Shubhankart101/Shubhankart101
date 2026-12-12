@@ -2,12 +2,18 @@
   {
     "title": "AccountCare",
     "slug": "AccountCare",
-    "category": "API",
-    "summary": "Account-care workflows and service integration.",
-    "description": "An account-care workflow and service integration API.",
-    "stack": ["Python", "Django", "REST API"],
+    "category": "Automation",
+    "summary": "LangGraph support agent for subscriber billing and plan questions.",
+    "description": "A LangGraph-based support assistant that answers general billing questions directly and routes account-specific questions through validated tools, so the model never guesses account data.",
+    "stack": ["Python", "LangGraph", "Groq", "Tool Calling"],
     "repo_url": "https://github.com/Shubhankart101/AccountCare",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Agent → tools → agent loop: a router sends any turn with tool calls to the tools node and loops results back to the model.",
+      "Every tool call returns one ToolMessage that keeps its tool_call_id and name; unknown tools, bad arguments and exceptions are sanitized.",
+      "System prompt rules: ask for the user_id instead of guessing, escalate on frustration or disputed refunds, report account facts only as tools return them.",
+      "Deterministic stub-model tests cover routing, tool execution and full graph round trips with no API key."
+    ]
   },
   {
     "title": "AnsibleForDevOpsRepoForNotes",
@@ -23,11 +29,17 @@
     "title": "BoundedGraphRunner-TraceExtractor",
     "slug": "BoundedGraphRunner-TraceExtractor",
     "category": "Automation",
-    "summary": "Bounded graph execution and trace extraction.",
-    "description": "A focused runner for bounded graph workflows with trace inspection.",
-    "stack": ["Python", "Graph workflows", "Testing"],
+    "summary": "Runs a LangGraph under a recursion limit and returns a compact, ordered execution report.",
+    "description": "A Python utility that runs a LangGraph with a caller-provided recursion limit and returns a typed RunResult: status, final answer, an immutable ordered trace and a step count.",
+    "stack": ["Python", "LangGraph", "Groq", "Pytest"],
     "repo_url": "https://github.com/Shubhankart101/BoundedGraphRunner-TraceExtractor",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Each trace step records the node, message type, tool names, tool call IDs and a bounded output snippet.",
+      "Updates are kept in the order LangGraph emits them, including events before a graph failure.",
+      "Strict input validation: the recursion limit must be a positive integer (booleans rejected) and user text non-empty.",
+      "Raw graph exception text is never returned; tests use fake graph streams and need no API key."
+    ]
   },
   {
     "title": "BoundedParallelReviewRunner",
@@ -37,17 +49,29 @@
     "description": "Asynchronous release-review runner with bounded concurrency, timeout isolation, and deterministic input-order preservation.",
     "stack": ["Python", "AsyncIO", "LangGraph", "Concurrency"],
     "repo_url": "https://github.com/Shubhankart101/BoundedParallelReviewRunner",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Caps concurrent reviewers with an asyncio.Semaphore (max_concurrency) to avoid resource exhaustion and rate limits.",
+      "Each reviewer runs under its own timeout; a slow or failing reviewer never drops the others' results.",
+      "Results come back in the order reviewers were supplied, normalized to COMPLETED, TIMED_OUT or FAILED without leaking tracebacks.",
+      "Every reviewer gets its own copy of the payload, and invalid timeout or concurrency settings raise InvalidRunConfigError."
+    ]
   },
   {
     "title": "CollabDocs",
     "slug": "CollabDocs",
-    "category": "Product",
-    "summary": "A collaborative document platform.",
-    "description": "A shared workspace for creating, organizing, and collaborating on documents.",
-    "stack": ["Python", "Django", "Collaboration"],
+    "category": "API",
+    "summary": "Django REST API for collaborative workspaces, versioned documents and role-based access.",
+    "description": "A Django and Django REST Framework API for collaborative workspaces with document versioning, threaded comments, tags, automated audit logs and admin/editor/viewer permissions.",
+    "stack": ["Python", "Django", "DRF", "Terraform", "AWS", "Docker"],
     "repo_url": "https://github.com/Shubhankart101/CollabDocs",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "8 core models (User, Workspace, WorkspaceMember, Document, DocumentVersion, Comment, Tag, AuditLog) with UUID keys across 17 REST endpoints.",
+      "Role-based access on every endpoint: non-members get 404, insufficient roles get 403.",
+      "Atomic transactions, custom request-logging middleware and audit-log signals; 78 automated tests.",
+      "Reusable GitHub Actions templates (lint, test, build, release) and modular Terraform for AWS (VPC, RDS PostgreSQL, ECS) with dev and prod environments."
+    ]
   },
   {
     "title": "CompactLongConversationState",
@@ -57,7 +81,13 @@
     "description": "A robust, production-grade memory compaction module for conversational AI assistants that bounds conversation history growth by progressively summarizing older turns.",
     "stack": ["Python", "LangChain", "Conversational AI"],
     "repo_url": "https://github.com/Shubhankart101/CompactLongConversationState",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Compacts only when the message count exceeds a threshold, keeping the most recent keep_recent messages verbatim.",
+      "Maintains a single running SummaryRecord across rounds instead of nested or lost summaries.",
+      "Immutable (frozen) dataclasses; caller-owned state, learner preferences and pending tasks are never mutated.",
+      "Pluggable summarizer works with Groq, OpenAI, Anthropic or test doubles."
+    ]
   },
   {
     "title": "ConditionalResearchGraph",
@@ -67,7 +97,13 @@
     "description": "A local research assistant built with LangGraph that dynamically decides whether to answer directly or route to a local evidence-search tool.",
     "stack": ["Python", "LangGraph", "AI Workflows"],
     "repo_url": "https://github.com/Shubhankart101/ConditionalResearchGraph",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "The model either answers directly or calls a local search_evidence tool, then gives its final answer.",
+      "Unknown tools or invalid arguments return an error ToolMessage (unknown_tool / invalid_arguments) and control goes back to the agent.",
+      "search_evidence ranks built-in troubleshooting records (battery, heat, network) by token overlap and returns up to two matches.",
+      "Tests inject a mocked LLM client and cover routing, the full agent → tools → agent cycle and message order."
+    ]
   },
   {
     "title": "DatadagLogTraceAgent",
@@ -83,11 +119,17 @@
     "title": "DevTrack",
     "slug": "DevTrack",
     "category": "DevOps",
-    "summary": "Issue tracking with automated delivery and cloud infrastructure.",
-    "description": "A Django issue-tracking API with automated tests, GitHub Actions, and Terraform-managed Azure infrastructure.",
+    "summary": "Django issue-tracking API with a full GitHub Actions and Terraform delivery lifecycle.",
+    "description": "A minimal Django backend API for tracking engineering issues (reporters, issue filing, status filtering, JSON persistence), delivered through a five-stage pipeline lifecycle.",
     "stack": ["Python", "Django", "GitHub Actions", "Terraform"],
     "repo_url": "https://github.com/Shubhankart101/DevTrack",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Endpoints to create and list reporters and issues, with status filtering (open, in_progress, resolved, closed).",
+      "Local Swagger-style API console for building, validating and sending JSON requests.",
+      "Pipelines for pull-request checks, extended test runs, build/test/deploy, app infrastructure and GitHub runner infrastructure via a reusable Terraform template.",
+      "A pipeline run tracker dashboard published to GitHub Pages, with per-stage logs."
+    ]
   },
   {
     "title": "DiscoverAndUseLocalMCP",
@@ -97,7 +139,13 @@
     "description": "Local Model Context Protocol (MCP) host with stdio server configuration, capability discovery, and safe typed tool execution.",
     "stack": ["Python", "MCP", "Stdio", "Typed Tools"],
     "repo_url": "https://github.com/Shubhankart101/DiscoverAndUseLocalMCP",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Launches a local MCP server over stdio with sys.executable and only the supplied server path, no shell flags.",
+      "Discovers resources, tools and prompts in server order and raises MissingCapabilityError if a required one is missing.",
+      "A safety gate only dispatches requests that match the declared capabilities, with typed MCPRequest/MCPResult models.",
+      "Built on FastMCP and tested with pytest across Python 3.10 to 3.14."
+    ]
   },
   {
     "title": "DynamicClaimsTriageSupervisor",
@@ -107,17 +155,29 @@
     "description": "Dynamic claims-triage supervisor workflow routing incomplete insurance verification checks to eligible specialist agents.",
     "stack": ["Python", "LangGraph", "Multi-Agent", "Supervisor"],
     "repo_url": "https://github.com/Shubhankart101/DynamicClaimsTriageSupervisor",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Works out the unfinished claim checks while keeping their declared priority order.",
+      "Greedy capability coverage ranks specialists by how many remaining requirements they can fulfil, with deterministic tie-breaking by ID.",
+      "A delegation budget (max_delegations) prevents routing loops; malformed limits raise InvalidDelegationLimitError.",
+      "Disabled or irrelevant specialists are skipped; 37 pytest tests plus a Groq integration shell."
+    ]
   },
   {
     "title": "EventHub",
     "slug": "EventHub",
-    "category": "Product",
-    "summary": "Experiments in event-driven application design.",
-    "description": "A practical repository for exploring event-based application patterns and integrations.",
-    "stack": ["Python", "Events", "APIs"],
+    "category": "API",
+    "summary": "Django REST ticketing API with transaction-safe seat reservations and Azure delivery.",
+    "description": "A Django REST Framework ticketing API for browsing events, reserving seats and cancelling reservations, with Swagger docs, manual GitHub Actions pipelines, modular Azure infrastructure and a GitHub Pages pipeline tracker.",
+    "stack": ["Python", "Django", "DRF", "Terraform", "Azure", "GitHub Actions"],
     "repo_url": "https://github.com/Shubhankart101/EventHub",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Seat deductions and refunds run in database transactions with row locking to prevent overbooking and double refunds.",
+      "Threaded concurrency tests prove simultaneous bookings cannot spend the same seats and simultaneous cancellations refund only once.",
+      "Swagger UI at /api/docs/ plus a raw OpenAPI schema; events filter by status and venue.",
+      "Terraform provisions Azure App Service, a pipeline deploys to an Azure Linux Web App, and a status board publishes to GitHub Pages."
+    ]
   },
   {
     "title": "ExposeThreeMCPPrimitives",
@@ -127,17 +187,29 @@
     "description": "Local equipment workshop server built with FastMCP exposing Model Context Protocol Resource, Tool, and Prompt primitives.",
     "stack": ["Python", "FastMCP", "MCP", "API"],
     "repo_url": "https://github.com/Shubhankart101/ExposeThreeMCPPrimitives",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Exposes all three MCP primitives: the equipment_catalog resource, the check_availability tool and the maintenance_prompt prompt.",
+      "Strict typing, deterministic serialization and immutable catalogue data.",
+      "Discoverable by MCP hosts such as Claude Desktop, Cursor or custom orchestrators, and callable in-process.",
+      "30 pytest tests, built on standalone FastMCP."
+    ]
   },
   {
-    "title": "FlightPriceMonitorAlertSystem",
+    "title": "PulseNotify (Flight Price Monitor)",
     "slug": "FlightPriceMonitorAlertSystem",
-    "category": "Automation",
-    "summary": "Flight price monitoring with useful alerts.",
-    "description": "A small automation project for tracking flight prices and surfacing changes.",
-    "stack": ["Python", "Automation", "Alerts"],
+    "category": "API",
+    "summary": "Background flight-price monitor that alerts users when a target fare is reached.",
+    "description": "PulseNotify is a Django backend where users set route price alerts; Celery Beat checks prices every 60 seconds and fires notifications when a threshold is hit, similar to Google Flights or Skyscanner alerts.",
+    "stack": ["Python", "Django", "Celery", "Redis", "PostgreSQL", "JWT"],
     "repo_url": "https://github.com/Shubhankart101/FlightPriceMonitorAlertSystem",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Alert submission responds instantly; price checks run in the background.",
+      "A scheduled check_prices task compares current fares against active alerts and queues send_notification asynchronously.",
+      "Prices come from an internal mock price feed, and every notification is written to a NotificationLog.",
+      "JWT auth, user profiles with Admin/User roles auto-created by a post_save signal, and Docker Compose for Redis and PostgreSQL."
+    ]
   },
   {
     "title": "GitlabForDevOpsRepoForNotes",
@@ -153,11 +225,17 @@
     "title": "India-s-Journey",
     "slug": "India-s-Journey",
     "category": "Data",
-    "summary": "A public-data dashboard about India's progress.",
-    "description": "An independent dashboard with mixed-frequency indicators, official-source links, and automated refresh workflows.",
-    "stack": ["Python", "Data visualization", "GitHub Actions"],
+    "summary": "India, in perspective: a public-data atlas of India from 1947 to today.",
+    "description": "An independent dashboard for long-run public indicators, state comparisons, maps, elections, fiscal data and cultural journeys. Indicator cards keep their source links, units, frequency and caveats.",
+    "stack": ["Python", "Django", "React", "Azure", "Netlify", "GitHub Actions"],
     "repo_url": "https://github.com/Shubhankart101/India-s-Journey",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Over 3,000 indicators in 11 groups, with 10 display themes.",
+      "India in Maps state choropleths and Lok Sabha election results from 1952 to 2024.",
+      "A containerized Django and React web app on Azure, with a static Netlify dashboard and GitHub Pages mirror as fallbacks.",
+      "OpenAPI explorer, a health endpoint that reports loaded indicators, and a phased AI roadmap with a hard monthly spend cap."
+    ]
   },
   {
     "title": "IsolatedThreadMemory",
@@ -167,7 +245,13 @@
     "description": "A study-assistant scaffold demonstrating conversation persistence and checkpoint isolation by thread ID using LangGraph.",
     "stack": ["Python", "LangGraph", "State Management"],
     "repo_url": "https://github.com/Shubhankart101/IsolatedThreadMemory",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Each conversation is keyed by a thread ID: reusing an ID continues its history and different IDs stay isolated by the checkpointer.",
+      "build_thread_config validates and trims thread IDs into LangGraph configurable.thread_id settings.",
+      "send_message keeps the exact message text and extract_reply returns the newest non-blank assistant reply.",
+      "In-memory checkpointer by default; tests inject a mocked client with no key or network."
+    ]
   },
   {
     "title": "Kubernetes-DockerForDevOpsRepoForNotes",
@@ -182,12 +266,18 @@
   {
     "title": "LaunchCrew",
     "slug": "LaunchCrew",
-    "category": "Product",
-    "summary": "A launch-focused collaboration workspace.",
-    "description": "A project workspace for coordinating launch activity, team updates, and delivery tasks.",
-    "stack": ["Python", "Django", "Product"],
+    "category": "Automation",
+    "summary": "Coordinates product-launch specialists in parallel phases under a hard consultation limit.",
+    "description": "LaunchCrew coordinates a Pricing Analyst, a Market Copywriter and a Compliance Reviewer: it plans only the specialists a launch needs, runs independent work in parallel phases and reports one aggregated readiness verdict.",
+    "stack": ["Python", "Multi-Agent", "Groq", "unittest"],
     "repo_url": "https://github.com/Shubhankart101/LaunchCrew",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Pricing and copy share a phase when both are needed; compliance waits for the upstream findings it needs.",
+      "The consultation cap keeps only complete phases and drops everything after the first phase that does not fit.",
+      "The verdict tells apart a specialist that ran and was blocked from one skipped by the budget.",
+      "A failing specialist never crashes the run; tests use unittest with no LLM or API key."
+    ]
   },
   {
     "title": "LLM-PoweredFileSystemAssistant",
@@ -197,27 +287,45 @@
     "description": "Autonomous LLM-Powered File System Assistant supporting function calling, PDF/DOCX/TXT document parsing, contextual search, and structured reports.",
     "stack": ["Python", "LLM", "Function Calling", "Document Parsing"],
     "repo_url": "https://github.com/Shubhankart101/LLM-PoweredFileSystemAssistant",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Function calling with OpenAI/Anthropic-compatible tool specs and multi-step tool execution.",
+      "Works with OpenAI, Anthropic, Groq, or a deterministic mock engine for fully offline runs.",
+      "Parses PDF, DOCX and TXT, searches case-insensitively with surrounding line context, and writes structured summaries.",
+      "Multi-stage Docker image, GitHub Actions CI/CD with security scanning, modular Terraform under infra/, and 27 passing tests."
+    ]
   },
   {
     "title": "LocalTop-KRetriever",
     "slug": "LocalTop-KRetriever",
     "category": "Data",
-    "summary": "Local top-K RAG retrieval and reranking pipeline.",
-    "description": "A local semantic search and top-K retrieval-augmented generation (RAG) pipeline with scoring, reranking, and Groq API integration.",
+    "summary": "Deterministic, offline RAG chunker and top-k retriever for equipment manuals.",
+    "description": "A lightweight, deterministic, offline-capable RAG chunker and top-k retriever for maintenance assistants that query technical equipment manuals.",
     "stack": ["Python", "RAG", "Groq API", "Pytest"],
     "repo_url": "https://github.com/Shubhankart101/LocalTop-KRetriever",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Overlapping sliding windows of exact chunk_size characters, advancing by chunk_size - overlap without trimming or altering text.",
+      "Strict validation: chunk_size and k must be positive non-boolean integers, and overlap must be smaller than chunk_size.",
+      "No heavy embedding downloads, so tests and verification are reproducible offline.",
+      "Traceable chunks for exact specs such as pressure thresholds, error codes and shutdown sequences."
+    ]
   },
   {
     "title": "MeetGuard",
     "slug": "MeetGuard",
-    "category": "Platform",
-    "summary": "Meeting coordination and safeguards.",
-    "description": "A meeting-focused application for organizing sessions and keeping collaboration structured.",
-    "stack": ["Python", "Django", "Web application"],
+    "category": "Automation",
+    "summary": "Human-approval safety layer for an MCP-connected meeting assistant.",
+    "description": "A safety layer for an MCP-connected meeting assistant: reading meetings is free, but replying to invites or cancelling meetings never runs without explicit human approval.",
+    "stack": ["Python", "MCP", "Groq", "Prompt Safety"],
     "repo_url": "https://github.com/Shubhankart101/MeetGuard",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Every model tool call goes through dispatch_mcp_call, which gates side-effecting tools behind an approval prompt.",
+      "The human sees an exact description of the pending action, such as \"Cancel meeting MTG-1?\".",
+      "Tool-returned text is treated as untrusted data, so injected instructions cannot waive the approval check.",
+      "Results have a fixed {ok, error_code, output} shape with no raw exception text; tests use a scripted stub model."
+    ]
   },
   {
     "title": "msfde-uc004-healthcare-lab",
@@ -244,12 +352,18 @@
   {
     "title": "NovaNotebook",
     "slug": "NovaNotebook",
-    "category": "Product",
-    "summary": "A notebook workspace for capturing and organizing ideas.",
-    "description": "A notebook application for keeping structured notes and project context together.",
-    "stack": ["Python", "Django", "Product"],
+    "category": "Automation",
+    "summary": "Personal research assistant that plans, searches local notes, cites and self-checks.",
+    "description": "Nova Notebook plans each question, searches a notebook's local notes when needed, cites the evidence it retrieved, checks its draft and stores each notebook's conversation so it can be resumed.",
+    "stack": ["Python", "Groq", "RAG", "Session Memory"],
     "repo_url": "https://github.com/Shubhankart101/NovaNotebook",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "A planning prompt emits ordered steps; only \"Search notes\" steps trigger local retrieval.",
+      "Answers cite retrieved note IDs like [NOTE-1]; citations are de-duplicated and limited to notes actually retrieved.",
+      "A reflection step checks grounding and forces a rewrite when notes were retrieved but none are cited.",
+      "Per-notebook JSON session files with compaction of old messages; tests are local and deterministic."
+    ]
   },
   {
     "title": "PowershellScriptingForDevOpsRepoForNotes",
@@ -269,7 +383,13 @@
     "description": "Permission-aware production Retrieval-Augmented Generation Q&A platform over enterprise documents with Azure Terraform infrastructure, CI/CD, and evaluation gates.",
     "stack": ["Python", "RAG", "Terraform", "Azure", "CI/CD Evals"],
     "repo_url": "https://github.com/Shubhankart101/production-rag-qa",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Hybrid retrieval combines ChromaDB embeddings (all-MiniLM-L6-v2) and BM25 via Reciprocal Rank Fusion, with table-preserving chunking.",
+      "Role-based access is enforced inside retrieval before any text reaches the model, failing closed on missing metadata.",
+      "Cited answers that refuse rather than guess, with a full JSON trace per request, served by FastAPI in Docker.",
+      "Modular Terraform for Azure (Container Apps, ACR, Key Vault) and CI eval/zero-leak gates; 279 tests and a 55-question evaluation suite."
+    ]
   },
   {
     "title": "PythonScriptingForDevOpsRepoForNotes",
@@ -289,17 +409,29 @@
     "description": "A policy assistant enabling language models to search local handbooks via iterative, bounded retrieval-as-a-tool loops.",
     "stack": ["Python", "LangGraph", "RAG", "Tool Calling"],
     "repo_url": "https://github.com/Shubhankart101/RetrievalAsAToolLoop",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "The model can call search_handbook several times to refine its evidence before answering.",
+      "Invalid calls return invalid_search_call and never search; tool-call IDs are always preserved.",
+      "Every search is recorded in an evidence trace with query and chunk-ID order preserved.",
+      "Bounded by max_steps: runs end as completed or limit_reached, with a deterministic local retriever for tests."
+    ]
   },
   {
-    "title": "SafeLocalToolDispatcher",
+    "title": "SafeLocalToolDispatcher (Parcel Support)",
     "slug": "SafeLocalToolDispatcher",
     "category": "Automation",
-    "summary": "A controlled dispatcher for local tools.",
-    "description": "A local tool execution project focused on predictable routing and safe boundaries.",
-    "stack": ["Python", "Tooling", "Automation"],
+    "summary": "Validated local-tool dispatcher and agent loop for parcel support.",
+    "description": "A local-tool dispatcher and Groq-compatible agent loop for parcel support whose approved tools look up orders, estimate delivery times and prepare support-ticket drafts.",
+    "stack": ["Python", "Groq", "Tool Calling", "Validation"],
     "repo_url": "https://github.com/Shubhankart101/SafeLocalToolDispatcher",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "A registry defines approved tool names, argument contracts, handlers and transient error types.",
+      "Unknown tools and invalid arguments are rejected before any handler runs.",
+      "Only declared transient errors are retried, up to max_attempts; other errors stop immediately.",
+      "Failures return generic messages without exception details, and ticket drafts stay local and are never sent."
+    ]
   },
   {
     "title": "SharedStateReleaseCrew",
@@ -309,7 +441,13 @@
     "description": "Multi-agent software release review crew featuring role-safe state inputs, bounded public handoffs, and resilient sequential orchestration.",
     "stack": ["Python", "LangGraph", "Release Automation", "Agents"],
     "repo_url": "https://github.com/Shubhankart101/SharedStateReleaseCrew",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Security, reliability and accessibility specialists review a release candidate in a declared sequence.",
+      "Role-based allow-lists limit which state fields each specialist can see.",
+      "Only bounded public findings and handoffs enter shared state; private specialist data stays isolated.",
+      "A failing specialist does not erase earlier findings or stop later ones; 21 pytest tests."
+    ]
   },
   {
     "title": "ShellScriptingForDevOpsRepoForNotes",
@@ -329,27 +467,45 @@
     "description": "Specialist release-review workflow combining LangGraph execution, Pydantic v2 schema validation, and trusted identity enforcement.",
     "stack": ["Python", "LangGraph", "Pydantic v2", "Security"],
     "repo_url": "https://github.com/Shubhankart101/SpecialistReviewer",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Pydantic v2 contract: approve forbids corrections, and request_changes requires non-blank corrections.",
+      "Any model-provided specialist_id is overwritten with the trusted config.id for auditability.",
+      "Validation, type and value errors become a typed ReviewFailure(\"malformed_output\") instead of crashing.",
+      "Private context is deep-copied before agents run, and it works with Groq runners or LangGraph single-node shells."
+    ]
   },
   {
     "title": "SubLedger",
     "slug": "SubLedger",
     "category": "API",
-    "summary": "Subscription and billing system.",
-    "description": "A service-oriented billing application with API-first workflows.",
-    "stack": ["Python", "FastAPI", "Billing"],
+    "summary": "SaaS billing backend for plans, subscriptions, invoices, payments and ledger events.",
+    "description": "A SaaS billing backend for plans, customers, subscriptions, invoices, payment attempts and append-only ledger events, layered into routes, Pydantic schemas, services, repositories and SQLAlchemy models.",
+    "stack": ["Python", "FastAPI", "SQLAlchemy", "Terraform", "AWS"],
     "repo_url": "https://github.com/Shubhankart101/SubLedger",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Repository pattern with business rules in the service layer; an ERD and invoice/payment flows are documented.",
+      "Two-decimal currency amounts, monthly or yearly billing, and invoices for the next period or an explicit date range.",
+      "Docker image with a persisted SQLite volume and Swagger docs at /docs.",
+      "GitHub Actions run tests and Terraform checks; manual deploys push to ECR and apply App Runner Terraform via AWS OIDC."
+    ]
   },
   {
     "title": "TeamBoard",
     "slug": "TeamBoard",
-    "category": "Product",
-    "summary": "A B2B knowledge base API platform.",
-    "description": "A team knowledge platform built to organize internal documentation and shared knowledge.",
-    "stack": ["Python", "Django", "REST API"],
+    "category": "API",
+    "summary": "B2B knowledge-base API that serves curated Q&A to helpdesks and AI chat assistants.",
+    "description": "A B2B knowledge-base API platform that serves curated technical Q&A to customer helpdesks, onboarding widgets and AI chat assistants, tracks usage per client company atomically and gives admins platform analytics.",
+    "stack": ["Python", "Django", "DRF", "PostgreSQL", "Terraform", "Azure"],
     "repo_url": "https://github.com/Shubhankart101/TeamBoard",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "SimpleJWT auth, with company identity taken from the authenticated user rather than client-supplied IDs.",
+      "A custom IsAdminUser permission restricts admin analytics to admin companies (403 for clients).",
+      "OpenAPI 3 docs via drf-spectacular, Docker containers and 97% test coverage.",
+      "Modular Terraform for Azure App Service and PostgreSQL with templated CI/CD pipelines."
+    ]
   },
   {
     "title": "TerraformRepoForNotes",
@@ -369,7 +525,13 @@
     "description": "An enterprise-ready online auction RESTful Web API built on ASP.NET Core (.NET 8) following Clean Layered Architecture with JWT authentication, wallet balance locking, automated expiry settlement, and Swagger OpenAPI.",
     "stack": ["C#", ".NET 8", "ASP.NET Core", "REST API", "EF Core"],
     "repo_url": "https://github.com/Shubhankart101/WEB_API_L1",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Assets move Draft → Open → Active → Closed, with strict validation and editing only in Draft.",
+      "Wallet-backed bidding blocks the top bid and unblocks it immediately when someone outbids it.",
+      "Expired auctions transfer ownership and settle wallets; assets with no bids return to Open.",
+      "Clean layered, domain-driven .NET 8 solution with JWT auth and Swagger/OpenAPI."
+    ]
   },
   {
     "title": "WEB_API_L2",
@@ -379,7 +541,13 @@
     "description": "An online auction platform built on .NET 8 organized around domain entities, service contracts, EF Core in-memory data layer, and automated tests.",
     "stack": ["C#", ".NET 8", "EF Core", "REST API"],
     "repo_url": "https://github.com/Shubhankart101/WEB_API_L2",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Solution split into Common, Domain Entities, Data Contracts, Service Contracts, Services and an EF Core in-memory data layer.",
+      "User registration, wallet deposits and withdrawals, and asset creation and ownership transfer.",
+      "Auction posting, bidding and expiry handling with wallet balance checks.",
+      "A service-layer test project exercises the business rules."
+    ]
   },
   {
     "title": "WEB_API_L3",
@@ -389,6 +557,12 @@
     "description": "An online auction platform built with ASP.NET Web API (.NET 9) following clean layered architecture with 23 xUnit passing tests.",
     "stack": ["C#", ".NET 9", "ASP.NET Core", "REST API", "xUnit"],
     "repo_url": "https://github.com/Shubhankart101/WEB_API_L3",
-    "demo_url": ""
+    "demo_url": "",
+    "highlights": [
+      "Live-auction dashboard sorted by nearest expiry, with the user's highest bids first.",
+      "Bids block funds in the bidder's wallet and unblock them when outbid; winners pay sellers when auctions close.",
+      "CheckAuctionExpiriesAsync closes expired auctions, transfers assets and settles wallets.",
+      "JWT sign-up and login, password reset by email, and SHA-256 password hashes on .NET 9."
+    ]
   }
 ]

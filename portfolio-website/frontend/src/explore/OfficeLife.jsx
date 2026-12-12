@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useDesk } from './deskHooks.js'
-import { arrivalFactor, blinkScale, breathe, gaitPose, keystroke } from './locomotion.js'
+import { blinkScale, breathe, gaitPose, keystroke } from './locomotion.js'
 import { getEnvironmentProfile, resolveTimePeriod } from './secrets.js'
 import { detectQualityTier, useSkylineFx } from './scenePrefs.js'
 import { OfficeDetails } from './OfficeDetails.jsx'
@@ -11,26 +11,13 @@ import { ArticulatedPerson } from './Person.jsx'
 import { paperFeed, screenPage } from './motion.js'
 import { generateSkylineLayout, selectSkylineFlickerWindows, skylineBeacons } from './skyline.js'
 import {
-  BODY_RADIUS,
-  CHAT_A_PATH,
-  CHAT_B_PATH,
-  CHAT_C_PATH,
-  CHAT_D_PATH,
-  CHAT_E_PATH,
-  CHAT_F_PATH,
-  LATE_ELENA_PATH,
-  LATE_ENGINEER_PATH,
+  LATE_ROSTER,
   NEIGHBOR_DESKS,
+  OFFICE_ROSTER,
   PRINTER_POSITION,
-  WALKER_ALEX_PATH,
-  WALKER_JEN_PATH,
-  WALKER_MARCUS_PATH,
-  WALKER_MAYA_PATH,
-  WALKER_NINA_PATH,
-  WALKER_PRIYA_PATH,
   armReachScale,
   armRoom,
-  isBlocked,
+  stepWalker,
 } from './officePaths.js'
 
 // Background coworkers & exterior sky effects never steal raycasts from desk props.
@@ -39,7 +26,6 @@ const FLOOR_Y = -0.95
 
 // Where everyone in the aisle is right now, so walkers can step around each other.
 const crowdPositions = new Map()
-const PERSONAL_SPACE = BODY_RADIUS * 2.6
 
 function wrapAngle(angle) {
   let a = angle
@@ -633,6 +619,8 @@ function CorridorWalker({
     z: waypoints[startOffset % waypoints.length].z,
     yaw: waypoints[startOffset % waypoints.length].lookYaw ?? 0,
     pauseLeft: 0.8,
+    waited: 0,
+    walking: false,
     stridePhase: 0,
     speedNow: 0,
     blend: 0,
@@ -651,75 +639,15 @@ function CorridorWalker({
     const root = rootRef.current
     if (!root) return
 
-    const currentWp = waypoints[s.index]
-    const nextIdx = (s.index + 1) % waypoints.length
-    const targetWp = waypoints[nextIdx]
     const prevYaw = s.yaw
 
-    let walking = false
-    let targetSpeed = 0
-    if (s.pauseLeft > 0) {
-      s.pauseLeft -= delta
-      const lookYaw = currentWp.lookYaw ?? s.yaw
-      s.yaw += wrapAngle(lookYaw - s.yaw) * Math.min(1, delta * 3.5)
-    } else {
-      const dx = targetWp.x - s.x
-      const dz = targetWp.z - s.z
-      const dist = Math.hypot(dx, dz)
-      const cruise = speed * (incidentActive ? 1.28 : 1)
-      const targetYaw = Math.atan2(dx, dz)
-      // Walk slower while still turning toward the next waypoint, and brake on arrival.
-      const turnLeft = Math.abs(wrapAngle(targetYaw - s.yaw))
-      targetSpeed = cruise * arrivalFactor(dist) * (turnLeft > 0.9 ? 0.45 : 1)
-      s.speedNow = THREE.MathUtils.damp(s.speedNow, targetSpeed, 4.5, delta)
-      const step = Math.max(0.05, s.speedNow) * delta
-      if (dist <= step + 0.02) {
-        s.x = targetWp.x
-        s.z = targetWp.z
-        s.index = nextIdx
-        s.pauseLeft = targetWp.pauseSec ?? 2.2
-        s.speedNow = 0
-      } else {
-        walking = true
-        const hx = dx / dist
-        const hz = dz / dist
-        let mx = hx * step
-        let mz = hz * step
-        // Step around anyone standing or walking in the way instead of passing through them.
-        let sideX = 0
-        let sideZ = 0
-        let brake = 1
-        crowdPositions.forEach((other, key) => {
-          if (key === crowdId) return
-          const rx = other.x - s.x
-          const rz = other.z - s.z
-          const d = Math.hypot(rx, rz)
-          if (d >= PERSONAL_SPACE || d < 1e-4) return
-          const ahead = (rx * hx + rz * hz) / d
-          if (ahead < -0.2) return
-          const push = (PERSONAL_SPACE - d) / PERSONAL_SPACE
-          const lateral = rx * hz - rz * hx
-          const away = lateral > 0 ? -1 : 1
-          sideX += hz * away * push - (rx / d) * push * 0.5
-          sideZ += -hx * away * push - (rz / d) * push * 0.5
-          if (ahead > 0.75 && d < BODY_RADIUS * 2.2) brake = Math.min(brake, 0.35)
-        })
-        if (sideX || sideZ) {
-          const sx = s.x + mx * brake + sideX * step * 1.8
-          const sz = s.z + mz * brake + sideZ * step * 1.8
-          if (!isBlocked(sx, sz, BODY_RADIUS * 0.85)) {
-            mx = sx - s.x
-            mz = sz - s.z
-          }
-        }
-        s.x += mx
-        s.z += mz
-        s.yaw += wrapAngle(Math.atan2(mx, mz) - s.yaw) * Math.min(1, delta * 5)
-        s.stridePhase += delta * (Math.max(0.2, s.speedNow) * 6.4)
-      }
-    }
-    if (!walking) s.speedNow = 0
-    s.blend = THREE.MathUtils.damp(s.blend, walking ? 1 : 0, 7, delta)
+    const others = []
+    crowdPositions.forEach((other, key) => { if (key !== crowdId) others.push(other) })
+    stepWalker(s, waypoints, { speed: speed * (incidentActive ? 1.28 : 1), delta, others })
+    const walking = s.walking
+    const currentWp = waypoints[s.index]
+    if (walking) s.stridePhase += delta * (Math.max(0.2, s.speedNow) * 6.4)
+    s.blend = THREE.MathUtils.damp(s.blend, walking ? THREE.MathUtils.clamp(s.speedNow / 0.7, 0.35, 1) : 0, 7, delta)
     s.yawRate = THREE.MathUtils.damp(s.yawRate, wrapAngle(s.yaw - prevYaw) / Math.max(delta, 0.001), 6, delta)
 
     const gait = gaitPose(s.stridePhase, s.blend)
@@ -915,20 +843,7 @@ export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, l
   const showNeighbor = occupancy >= 2
   const showLateEngineer = timePeriod === 'dusk' || timePeriod === 'night'
   // Day shift, busiest first. Low-end devices keep the original three walkers.
-  const walkers = [
-    { id: 'alex', path: WALKER_ALEX_PATH, speed: 0.86, min: 3 },
-    { id: 'maya', path: WALKER_MAYA_PATH, speed: 0.78, min: 3 },
-    { id: 'priya', path: WALKER_PRIYA_PATH, speed: 0.82, min: 4 },
-    { id: 'marcus', path: WALKER_MARCUS_PATH, speed: 0.9, min: 3, extra: true },
-    { id: 'jen', path: WALKER_JEN_PATH, speed: 0.76, min: 4, extra: true },
-    { id: 'diego', path: CHAT_A_PATH, speed: 0.3, min: 3, extra: true, chat: true, phase: 0 },
-    { id: 'kenji', path: CHAT_B_PATH, speed: 0.3, min: 3, extra: true, chat: true, phase: Math.PI },
-    { id: 'sofia', path: CHAT_C_PATH, speed: 0.3, min: 3, extra: true, chat: true, phase: 1.1 },
-    { id: 'omar', path: CHAT_D_PATH, speed: 0.3, min: 3, extra: true, chat: true, phase: 1.1 + Math.PI },
-    { id: 'lena', path: CHAT_E_PATH, speed: 0.3, min: 4, extra: true, chat: true, phase: 2.3 },
-    { id: 'ravi', path: CHAT_F_PATH, speed: 0.3, min: 4, extra: true, chat: true, phase: 2.3 + Math.PI },
-    { id: 'nina', path: WALKER_NINA_PATH, speed: 0.8, min: 4, extra: true },
-  ].filter((w) => occupancy >= w.min && !(lowFx && w.extra))
+  const walkers = OFFICE_ROSTER.filter((w) => occupancy >= w.min && !(lowFx && w.extra))
 
   return (
     <group>
@@ -946,7 +861,7 @@ export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, l
           key={`${w.id}-${city}`}
           waypoints={w.path}
           speed={w.speed}
-          startOffset={index % w.path.length}
+          startOffset={w.start ?? index % w.path.length}
           look={look(w.id)}
           incidentActive={incidentActive}
           chat={w.chat}
@@ -954,26 +869,16 @@ export function OfficeLife({ timePeriod: propTimePeriod, weather: propWeather, l
         />
       ))}
 
-      {showLateEngineer && (
-        <>
-          <CorridorWalker
-            key={`late-engineer-${city}`}
-            waypoints={LATE_ENGINEER_PATH}
-            speed={timePeriod === 'night' ? 0.54 : 0.68}
-            startOffset={0}
-            look={look('lateEngineer')}
-            incidentActive={incidentActive}
-          />
-          <CorridorWalker
-            key={`late-elena-${city}`}
-            waypoints={LATE_ELENA_PATH}
-            speed={timePeriod === 'night' ? 0.52 : 0.64}
-            startOffset={1}
-            look={look('lateElena')}
-            incidentActive={incidentActive}
-          />
-        </>
-      )}
+      {showLateEngineer && LATE_ROSTER.map((w) => (
+        <CorridorWalker
+          key={`${w.id}-${city}`}
+          waypoints={w.path}
+          speed={timePeriod === 'night' ? w.nightSpeed : w.speed}
+          startOffset={w.start}
+          look={look(w.id)}
+          incidentActive={incidentActive}
+        />
+      ))}
     </group>
   )
 }

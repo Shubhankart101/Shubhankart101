@@ -249,6 +249,9 @@ p { margin: 0; }
 .dialog-description { margin: 18px 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
 .stack-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 23px; padding: 0; list-style: none; }
 .stack-list li { padding: 7px 9px; border: 1px solid var(--line); background: var(--surface); font-size: 10px; }
+.project-highlights { margin: 0 0 22px; }
+.project-highlights h3 { margin: 0 0 8px; color: var(--teal); font: 700 11px var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+.project-highlights ul { display: grid; gap: 7px; margin: 0; padding-left: 18px; color: var(--ink); font-size: 12.5px; line-height: 1.6; }
 .case-study { display: grid; gap: 10px; margin: 0 0 22px; padding: 14px 16px; border: 1px solid var(--line); background: var(--surface); }
 .case-study dt { color: var(--teal); font: 700 11px var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
 .case-study dd { margin: 3px 0 0; color: var(--ink); font-size: 12.5px; line-height: 1.6; }

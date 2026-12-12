@@ -394,6 +394,12 @@ export default function System7({
             <p>{project.summary}</p>
             <p className="s7-chips"><span>{project.category}</span>{project.stack.slice(0, 4).map((item) => <span key={item}>{item}</span>)}</p>
             <p className="s7-muted">{project.description}</p>
+            {project.highlights?.length > 0 && (
+              <section className="s7-highlights" aria-label="Key features">
+                <strong>{city === 'moscow' ? 'ОСНОВНОЕ (README)' : 'README.TXT'}</strong>
+                <ul>{project.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
+              </section>
+            )}
             {study && (
               <dl className="s7-case">
                 <div><dt>Problem</dt><dd>{study.problem}</dd></div>

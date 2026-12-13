@@ -3,26 +3,17 @@
   "rangeLabel": "LAST 4 WEEKS",
   "nowPlaying": {
     "isPlaying": false,
-    "track": {
-      "id": "3SVgtZSEqPNga5pKOJLCDZ",
-      "uri": "spotify:track:3SVgtZSEqPNga5pKOJLCDZ",
-      "name": "Move - Yeh Ishq Ishq",
-      "artists": "Shashwat Sachdev, Reble, Sonu Nigam",
-      "album": "Dhurandhar",
-      "durationMs": 204358,
-      "imageUrl": "https://i.scdn.co/image/ab67616d00004851ce21daa535d4c25bdbde68e7",
-      "url": "https://open.spotify.com/track/3SVgtZSEqPNga5pKOJLCDZ"
-    }
+    "track": null
   },
   "lastPlayed": {
-    "id": "3SVgtZSEqPNga5pKOJLCDZ",
-    "uri": "spotify:track:3SVgtZSEqPNga5pKOJLCDZ",
-    "name": "Move - Yeh Ishq Ishq",
-    "artists": "Shashwat Sachdev, Reble, Sonu Nigam",
-    "album": "Dhurandhar",
-    "durationMs": 204358,
-    "imageUrl": "https://i.scdn.co/image/ab67616d00004851ce21daa535d4c25bdbde68e7",
-    "url": "https://open.spotify.com/track/3SVgtZSEqPNga5pKOJLCDZ"
+    "id": "72lVn67bCaZLJmw5XsPOBn",
+    "uri": "spotify:track:72lVn67bCaZLJmw5XsPOBn",
+    "name": "Kal Chaudhvin Ki Raat Thi",
+    "artists": "Jagjit Singh",
+    "album": "Duniya Jise Kahte Hain",
+    "durationMs": 371893,
+    "imageUrl": "https://i.scdn.co/image/ab67616d000048510834391d500787443518c69c",
+    "url": "https://open.spotify.com/track/72lVn67bCaZLJmw5XsPOBn"
   },
   "topTracks": [
     {
@@ -56,6 +47,16 @@
       "url": "https://open.spotify.com/track/55ePB3CmrchPFWCZKWZvhW"
     },
     {
+      "id": "72lVn67bCaZLJmw5XsPOBn",
+      "uri": "spotify:track:72lVn67bCaZLJmw5XsPOBn",
+      "name": "Kal Chaudhvin Ki Raat Thi",
+      "artists": "Jagjit Singh",
+      "album": "Duniya Jise Kahte Hain",
+      "durationMs": 371893,
+      "imageUrl": "https://i.scdn.co/image/ab67616d000048510834391d500787443518c69c",
+      "url": "https://open.spotify.com/track/72lVn67bCaZLJmw5XsPOBn"
+    },
+    {
       "id": "3SVgtZSEqPNga5pKOJLCDZ",
       "uri": "spotify:track:3SVgtZSEqPNga5pKOJLCDZ",
       "name": "Move - Yeh Ishq Ishq",
@@ -64,16 +65,6 @@
       "durationMs": 204358,
       "imageUrl": "https://i.scdn.co/image/ab67616d00004851ce21daa535d4c25bdbde68e7",
       "url": "https://open.spotify.com/track/3SVgtZSEqPNga5pKOJLCDZ"
-    },
-    {
-      "id": "6otiaV2fagE3s8IvP6WkwG",
-      "uri": "spotify:track:6otiaV2fagE3s8IvP6WkwG",
-      "name": "I'm Just a Kid",
-      "artists": "Simple Plan",
-      "album": "No Pads, No Helmets...Just Balls (15th Anniversary Tour Edition)",
-      "durationMs": 198333,
-      "imageUrl": "https://i.scdn.co/image/ab67616d00004851fbee462a3aa4e7ea05e07aa5",
-      "url": "https://open.spotify.com/track/6otiaV2fagE3s8IvP6WkwG"
     }
   ]
 }

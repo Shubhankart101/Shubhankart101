@@ -51,11 +51,13 @@ class PortfolioApiTests(APITestCase):
         self.assertTrue(all(project["category"] == "API" for project in response.data))
 
     def test_project_list_combines_search_and_category_filters(self):
-        response = self.client.get(reverse("project-list"), {"q": "collab", "category": "Product"})
+        response = self.client.get(reverse("project-list"), {"q": "collab", "category": "API"})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual({project["slug"] for project in response.data}, {"CollabDocs", "LaunchCrew"})
+        self.assertEqual({project["slug"] for project in response.data}, {"CollabDocs"})
 
+        other = self.client.get(reverse("project-list"), {"q": "collab", "category": "Data"})
+        self.assertEqual(other.data, [])
     def test_openapi_schema_documents_api_paths_and_filters(self):
         response = self.client.get(reverse("schema"))
 

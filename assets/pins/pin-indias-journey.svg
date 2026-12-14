@@ -1,6 +1,6 @@
 <svg width="420" height="140" viewBox="0 0 420 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pin-title-India-s-Journey pin-desc-India-s-Journey">
   <title id="pin-title-India-s-Journey">India-s-Journey</title>
-  <desc id="pin-desc-India-s-Journey">An independent dashboard with mixed-frequency indicators, official-source links, and automated refr...</desc>
+  <desc id="pin-desc-India-s-Journey">An independent dashboard for long-run public indicators, state comparisons, maps, elections, fiscal data and...</desc>
   <style>
     .repo-title { font: 600 16px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #63b3ed; }
     .desc { font: 400 12.5px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; fill: #9da7b3; }
@@ -18,7 +18,7 @@
       <text x="24" y="13.5" text-anchor="middle" class="pill">Public</text>
     </g>
   </g>
-  <text x="24" y="60" class="desc"><tspan x="24" dy="0">An independent dashboard with mixed-frequency</tspan><tspan x="24" dy="1.35em">indicators, official-source links, and automated refr...</tspan></text>
+  <text x="24" y="60" class="desc"><tspan x="24" dy="0">An independent dashboard for long-run public indicators,</tspan><tspan x="24" dy="1.35em">state comparisons, maps, elections, fiscal data and...</tspan></text>
   <g transform="translate(24, 114)">
     <circle cx="5" cy="-4" r="5" fill="#3572A5"/>
     <text x="16" y="0" class="meta">Python</text>

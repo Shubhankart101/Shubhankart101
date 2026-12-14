@@ -137,11 +137,11 @@ Printable and paste-friendly resume: [1-page PDF](RESUME-1PAGE.pdf) · [2-page P
 <!-- RECENT_UPDATES_START -->
 **Recent updates**
 
-- `2026-12-08` Add Dependabot auto-merge, backend CI, README recent updates and 3D view accessibility fixes ([`982b9aa`](https://github.com/Shubhankart101/Shubhankart101/commit/982b9aa))
-- `2026-12-08` Serialize bot commits in one concurrency group; add availability line ([`d100e69`](https://github.com/Shubhankart101/Shubhankart101/commit/d100e69))
-- `2026-12-08` Fix sound tip overriding the desk hint bar; shrink two music tracks; test shortcuts dialog ([`75cc1e9`](https://github.com/Shubhankart101/Shubhankart101/commit/75cc1e9))
-- `2026-12-08` Add role-tailored quick view, print styles, shortcuts overlay, Dependabot, link-check and Lighthouse CI ([`553cb99`](https://github.com/Shubhankart101/Shubhankart101/commit/553cb99))
-- `2026-12-08` Add quick recruiter view, axe a11y + bundle budget CI, audio mixer/prefs, contact CTA, plain-text resume ([`f1c9088`](https://github.com/Shubhankart101/Shubhankart101/commit/f1c9088))
+- `2026-12-14` Keep resume page 1 under the fill limit on Linux fonts ([`63b25e1`](https://github.com/Shubhankart101/Shubhankart101/commit/63b25e1))
+- `2026-12-14` Add Microsoft Certified: Multi-Agent AI Solutions Expert (AI-500) and update credential count to 18 ([`b68de66`](https://github.com/Shubhankart101/Shubhankart101/commit/b68de66))
+- `2026-12-12` Fix office crowd gridlocks and board clipping; add README highlights to featured projects ([`16e198f`](https://github.com/Shubhankart101/Shubhankart101/commit/16e198f))
+- `2026-12-10` Keep colleagues' arms behind the cubicle wall ([`59340b9`](https://github.com/Shubhankart101/Shubhankart101/commit/59340b9))
+- `2026-12-10` Desk hands on the keyboard and mouse; colleagues stop walking through walls and each other ([`e57af88`](https://github.com/Shubhankart101/Shubhankart101/commit/e57af88))
 <!-- RECENT_UPDATES_END -->
 
 </details>
@@ -319,7 +319,7 @@ open DevTrack            # fly the floppy disk physically into drive A:
 C:\> STATUS /LIVE
 [ OK ] 55 public repos (42 original)
 [ OK ] 472+ contributions, last year
-[ OK ] synced 2026-12-08
+[ OK ] synced 2026-12-14
 ```
 
 <p align="center">
@@ -329,7 +329,7 @@ C:\> STATUS /LIVE
   <img src="https://img.shields.io/badge/CERTS-18%20verified-d4a017?style=flat-square&labelColor=0a0c08" alt="CERTS: 18 verified" />
   <img src="https://img.shields.io/badge/IaC%20Speed-35%25%20faster-b3201b?style=flat-square&labelColor=0a0c08" alt="IaC Speed: 35% faster" />
   <img src="https://img.shields.io/badge/L3%20MTTR-25%25%20faster-b3201b?style=flat-square&labelColor=0a0c08" alt="L3 MTTR: 25% faster" />
-  <img src="https://img.shields.io/badge/Synced-2026--12--08-30363D?style=flat-square&labelColor=0a0c08" alt="Synced: 2026-12-08" />
+  <img src="https://img.shields.io/badge/Synced-2026--12--14-30363D?style=flat-square&labelColor=0a0c08" alt="Synced: 2026-12-14" />
 </p>
 <!-- PROFILE_METRICS_END -->
 

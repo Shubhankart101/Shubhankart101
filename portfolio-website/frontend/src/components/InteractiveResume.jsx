@@ -78,7 +78,7 @@ export default function InteractiveResume({
     repos: Number(profile?.public_repositories) || 55,
     orig: Number(profile?.source_repositories) || 42,
     contribs: Number(profile?.contributions_last_year) || 460,
-    certs: Number(profile?.credentials_count) || 17,
+    certs: Number(profile?.credentials_count) || 18,
   }
   const tabs = [
     { id: 'overview', label: 'Impact & Summary' },

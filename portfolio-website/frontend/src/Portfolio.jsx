@@ -86,7 +86,7 @@ const fallbackProfile = {
   deployment_improvement: 35,
   incident_resolution_improvement: 25,
   genai_scripting_reduction: 60,
-  credentials_count: 17,
+  credentials_count: 18,
   public_repositories: 55,
   source_repositories: 42,
   contributions_last_year: 460,
@@ -756,7 +756,7 @@ export default function Portfolio() {
                   {profile.public_repositories ?? 55} repos · {profile.contributions_last_year ?? 461}+ contribs
                 </dd>
               </div>
-              <div><dt>Credentials</dt><dd>{profile.credentials_count ?? 17} verified (FDE + GH-300)</dd></div>
+              <div><dt>Credentials</dt><dd>{profile.credentials_count ?? 18} verified (FDE + GH-300)</dd></div>
             </dl>
             <section className="atmosphere-studio mac-window" id="studio" data-title="3d-atmosphere-studio.sys" aria-labelledby="studio-heading">
               <div className="studio-head">

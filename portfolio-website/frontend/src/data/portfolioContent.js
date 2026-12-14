@@ -7,7 +7,7 @@ export const about = {
   email: 'shubhankar.thapliyal@gmail.com',
   linkedin: 'https://www.linkedin.com/in/shubhankarthapliyal',
   github: 'https://github.com/Shubhankart101',
-  bio: 'DevOps Engineer & Technical Lead with 8+ years of experience designing, automating and operating cloud-agnostic platforms across Azure and AWS, and one of Wipro\'s first Microsoft Certified Forward Deployed Engineers. Builds CI/CD pipelines (Azure DevOps, GitHub, GitLab), infrastructure as code with Terraform and Ansible (35% faster deployments) and GenAI-assisted Ansible automation (60% less manual scripting). Runs workloads on Docker and Kubernetes with Azure Monitor, Application Insights and CloudWatch observability, automates with Bash, PowerShell and Python, and serves as an L3 escalation point (25% faster incident resolution). Holds 17 credentials across Azure, HashiCorp, GitHub Copilot and AI engineering, with delivery experience in banking, investment management and Microsoft\'s own engineering operations.',
+  bio: 'DevOps Engineer & Technical Lead with 8+ years of experience designing, automating and operating cloud-agnostic platforms across Azure and AWS, and one of Wipro\'s first Microsoft Certified Forward Deployed Engineers. Builds CI/CD pipelines (Azure DevOps, GitHub, GitLab), infrastructure as code with Terraform and Ansible (35% faster deployments) and GenAI-assisted Ansible automation (60% less manual scripting). Runs workloads on Docker and Kubernetes with Azure Monitor, Application Insights and CloudWatch observability, automates with Bash, PowerShell and Python, and serves as an L3 escalation point (25% faster incident resolution). Holds 18 credentials across Azure, HashiCorp, GitHub Copilot and AI engineering, with delivery experience in banking, investment management and Microsoft\'s own engineering operations.',
   languages: ['English', 'Hindi'],
   hobbies: ['Reading Technical Books', 'Horology', 'Motorcycle Restoration'],
   highlights: [
@@ -15,7 +15,7 @@ export const about = {
     { label: 'Deployments', value: '35% faster' },
     { label: 'Incidents', value: '25% faster' },
     { label: 'GenAI Scripting', value: '60% less scripting' },
-    { label: 'Credentials', value: '17 credentials' },
+    { label: 'Credentials', value: '18 credentials' },
   ],
 }
 
@@ -50,7 +50,7 @@ export const career = [
     org: 'IGNOU · UPES · Airtel',
     role: 'M.A Political Science (2025) · B.Tech Electronics (2017) · Airtel GSM Intern',
     detail: 'M.A | Political Science (IGNOU Delhi, 2025 · 61%); B.Tech / B.E. | Electronics (UPES Dehradun, 2017); CBSE XII & X (82%, 2013 & 2011); Airtel 3-month GSM and Communication Internship (Vikaspuri MSC New Delhi & UP East Lucknow — 3G UMTS FDD KPIs & IDS classifiers).',
-    metrics: ['M.A. 61% · B.Tech', 'Airtel 3G UMTS / IDS', '17 credentials'],
+    metrics: ['M.A. 61% · B.Tech', 'Airtel 3G UMTS / IDS', '18 credentials'],
   },
 ]
 
@@ -146,6 +146,7 @@ export const certifications = [
   { tier: 'Microsoft Expert · 2028', name: 'Microsoft Certified: DevOps Engineer Expert', valid: '2028', cat: 'expert' },
   { tier: 'Microsoft Expert · 2028', name: 'Microsoft Certified: Azure Solutions Architect Expert', valid: '2028', cat: 'expert' },
   { tier: 'Microsoft Architect · 2028', name: 'Microsoft Certified: Agentic AI Business Solutions Architect', valid: '2028', cat: 'expert' },
+  { tier: 'AI-500 · Valid Dec 2027', name: 'Microsoft Certified: Multi-Agent AI Solutions Expert (AI-500)', valid: 'Valid December 2027', cat: 'expert' },
   { tier: 'Microsoft Associate · 2028', name: 'Microsoft Certified: Azure Administrator Associate', valid: '2028', cat: 'expert' },
   { tier: 'Microsoft Associate · 2028', name: 'Microsoft Certified: Azure AI Apps and Agents Developer Associate', valid: '2028', cat: 'expert' },
   { tier: 'Microsoft Associate · 2028', name: 'Microsoft Certified: Machine Learning Operations Engineer Associate', valid: '2028', cat: 'expert' },

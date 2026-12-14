@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import InteractiveResume, { buildAtsPlainText } from './InteractiveResume.jsx'
 
-const metrics = { years: 8, repos: 55, orig: 42, contribs: 460, certs: 17 }
+const metrics = { years: 8, repos: 55, orig: 42, contribs: 460, certs: 18 }
 
 describe('InteractiveResume ATS output', () => {
   it('uses the same standard headings as the PDF resume', () => {
@@ -13,7 +13,7 @@ describe('InteractiveResume ATS output', () => {
       'TECHNICAL SKILLS',
       'PROFESSIONAL EXPERIENCE',
       'PROJECTS',
-      'CERTIFICATIONS (17 VERIFIED)',
+      'CERTIFICATIONS (18 VERIFIED)',
       'EDUCATION & INTERNSHIP',
       'ADDITIONAL INFORMATION',
     ]

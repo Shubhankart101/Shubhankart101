@@ -45,7 +45,7 @@ def load_resume_metrics() -> dict:
     """Load synced career/GitHub metrics from profile.json with safe defaults."""
     defaults = {
         "years_experience": 8,
-        "credentials_count": 17,
+        "credentials_count": 18,
         "public_repositories": 55,
         "source_repositories": 42,
         "contributions_last_year": 460,
@@ -412,7 +412,7 @@ def build_compact_story(styles: dict, metrics: dict) -> list:
         ],
         styles,
     ))
-    credentials = int(metrics.get("credentials_count") or 17)
+    credentials = int(metrics.get("credentials_count") or 18)
     story.extend(section_block(
         "CERTIFICATIONS & EDUCATION",
         [
@@ -435,7 +435,7 @@ def build_story(styles: dict, compact: bool = False) -> list:
     """Assemble the 2-page single-column ATS resume story."""
     metrics = load_resume_metrics()
     years = int(metrics.get("years_experience") or 8)
-    certs = int(metrics.get("credentials_count") or 17)
+    certs = int(metrics.get("credentials_count") or 18)
     repos = int(metrics.get("public_repositories") or 55)
     orig = int(metrics.get("source_repositories") or 42)
     if compact:
@@ -596,7 +596,7 @@ def build_story(styles: dict, compact: bool = False) -> list:
 
     cert_lines = [
         ("FDE &amp; Specialist", "<b>Microsoft Certified Forward Deployed Engineer</b> (Wipro First Cohort), <b>Microsoft Certified: GitHub Copilot (GH-300)</b>, <b>HashiCorp Certified: Terraform Associate (003)</b>"),
-        ("Expert &amp; Architect", "DevOps Engineer Expert, Azure Solutions Architect Expert, Agentic AI Business Solutions Architect"),
+        ("Expert &amp; Architect", "DevOps Engineer Expert, Azure Solutions Architect Expert, Agentic AI Business Solutions Architect, Multi-Agent AI Solutions Expert (AI-500)"),
         ("Role Associate", "Azure Administrator Associate, Azure AI Apps and Agents Developer Associate, Machine Learning Operations Engineer Associate"),
         (
             "Fundamentals &amp; Core",

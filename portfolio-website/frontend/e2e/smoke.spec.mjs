@@ -80,7 +80,7 @@ test.describe('portfolio browser smoke tests', () => {
     await cvDialog.getByRole('button', { name: /full profile/i }).click()
     await cvDialog.getByRole('tab', { name: /case studies \(7\)/i }).click()
     await expect(cvDialog.getByText(/Ansible Playbook Generator \| US Bank/i)).toBeVisible()
-    await cvDialog.getByRole('tab', { name: /credentials \(17\)/i }).click()
+    await cvDialog.getByRole('tab', { name: /credentials \(18\)/i }).click()
     await expect(cvDialog.getByText(/GitHub Copilot \(GH-300\)/i)).toBeVisible()
     await cvDialog.getByRole('tab', { name: 'ATS Preview' }).click()
     await expect(cvDialog.getByLabel('ATS plain text preview')).toContainText('PROFESSIONAL EXPERIENCE')

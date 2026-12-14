@@ -216,7 +216,7 @@ def build_profile_snapshot(
         "deployment_improvement": 35,
         "incident_resolution_improvement": 25,
         "genai_scripting_reduction": 60,
-        "credentials_count": 17,
+        "credentials_count": 18,
         "public_repositories": summary["repositories"],
         "source_repositories": summary["sourceRepositories"],
         "fork_repositories": summary["forkRepositories"],
@@ -245,7 +245,7 @@ def render_profile_metrics_strip(profile):
     orig = int(profile.get("source_repositories") or 0)
     contribs = int(profile.get("contributions_last_year") or 0)
     years = int(profile.get("years_experience") or 8)
-    certs = int(profile.get("credentials_count") or 17)
+    certs = int(profile.get("credentials_count") or 18)
     synced = urllib.parse.quote(str(profile.get("updated_at") or "Live")).replace("-", "--")
     badges = [
         ("REPOS", f"{repos}%20({orig}%20orig)", "1f9c41"),
@@ -276,7 +276,7 @@ def sync_resume_markdown(resume_text, profile):
     years = int(profile.get("years_experience") or 8)
     repos = int(profile.get("public_repositories") or 55)
     orig = int(profile.get("source_repositories") or 42)
-    certs = int(profile.get("credentials_count") or 17)
+    certs = int(profile.get("credentials_count") or 18)
     updated = re.sub(r"\b\d+\+\s+Years Experience\b", f"{years}+ Years Experience", resume_text)
     updated = re.sub(r"\*\*\d+\+\s+years of experience\*\*", f"**{years}+ years of experience**", updated)
     updated = re.sub(

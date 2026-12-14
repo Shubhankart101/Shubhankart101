@@ -278,7 +278,7 @@ export default function System7({
       const githubUrl = profile?.github || 'https://github.com/Shubhankart101'
       const years = Number(profile?.years_experience) || 8
       const repos = Number(profile?.public_repositories) || 55
-      const certs = Number(profile?.credentials_count) || 17
+      const certs = Number(profile?.credentials_count) || 18
       const contribs = Number(profile?.contributions_last_year) || 461
       return (
         <div className="s7-about">

@@ -63,7 +63,7 @@ EXPECTED_MD_HEADINGS = (
     "## CORE TECHNICAL COMPETENCIES",
     "## PROFESSIONAL EXPERIENCE",
     "## KEY ENTERPRISE & FORWARD DEPLOYED PROJECTS",
-    "## CERTIFICATIONS & CREDENTIALS (17 VERIFIED)",
+    "## CERTIFICATIONS & CREDENTIALS (18 VERIFIED)",
     "## INTERNSHIPS",
     "## EDUCATION",
     "## ADDITIONAL INFORMATION",
@@ -190,7 +190,7 @@ class GenerateResumeTests(unittest.TestCase):
 
             p2_positions = [
                 page2_text.index("PROJECTS"),
-                page2_text.index("CERTIFICATIONS (17 VERIFIED)"),
+                page2_text.index("CERTIFICATIONS (18 VERIFIED)"),
                 page2_text.index("EDUCATION & INTERNSHIP"),
                 page2_text.index("ADDITIONAL INFORMATION"),
             ]

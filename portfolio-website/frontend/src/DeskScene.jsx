@@ -83,7 +83,7 @@ function BeatContent({ beat, projects, profile }) {
     )
   }
   if (beat === 'credentials') {
-    const credsCount = profile?.credentials_count || 17
+    const credsCount = profile?.credentials_count || 18
     return (
       <ScreenWindow title="Certificates">
         <ul className="screen-list">
@@ -120,7 +120,7 @@ function BeatContent({ beat, projects, profile }) {
     <ScreenWindow title="About This Desk">
       <p><strong>Shubhankar Thapliyal</strong></p>
       <p>Microsoft Certified FDE · Technical Lead.</p>
-      <p>{profile?.years_experience ?? 8}+ yrs · {profile?.public_repositories ?? 55} repos · {profile?.credentials_count ?? 17} certs</p>
+      <p>{profile?.years_experience ?? 8}+ yrs · {profile?.public_repositories ?? 55} repos · {profile?.credentials_count ?? 18} certs</p>
       <p className="screen-hint">10 outage labs · 12-city CRT · IST live clock</p>
     </ScreenWindow>
   )

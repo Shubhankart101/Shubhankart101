@@ -195,7 +195,7 @@ class RepositoryStatsTests(unittest.TestCase):
         self.assertIn("9+ Years Experience", synced)
         self.assertIn("**9+ years of experience**", synced)
         self.assertIn("(3 public repos · 2 original · [github.com/Shubhankart101]", synced)
-        self.assertIn("## CERTIFICATIONS & CREDENTIALS (17 VERIFIED)", synced)
+        self.assertIn("## CERTIFICATIONS & CREDENTIALS (18 VERIFIED)", synced)
 
 
 class ProfileCardsTests(unittest.TestCase):

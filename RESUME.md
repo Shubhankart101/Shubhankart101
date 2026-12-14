@@ -23,7 +23,7 @@ DevOps Engineer and Technical Lead with **8+ years of experience** designing and
 - Accelerated infrastructure deployments by **35%** with modular **Terraform** IaC across Azure and AWS.
 - Cut manual playbook scripting by **60%** and raised deployment accuracy by **45%** with a GenAI Ansible Playbook Generator (US Bank).
 - Reduced Level 3 incident resolution time by **25%** through root cause analysis, automation, and proactive monitoring.
-- Earned **17 verified credentials** including Microsoft Certified FDE, GH-300 GitHub Copilot, and Terraform Associate (003).
+- Earned **18 verified credentials** including Microsoft Certified FDE, GH-300 GitHub Copilot, and Terraform Associate (003).
 
 ---
 
@@ -122,13 +122,14 @@ DevOps Engineer and Technical Lead with **8+ years of experience** designing and
 
 ---
 
-## CERTIFICATIONS & CREDENTIALS (17 VERIFIED)
+## CERTIFICATIONS & CREDENTIALS (18 VERIFIED)
 
 - **Microsoft Certified Forward Deployed Engineer** *(Completed the Microsoft Certified Forward Deployed Engineering Program — Wipro)*
 - **Microsoft Certified: GitHub Copilot (GH-300)** *(Valid August 2028)*
 - **Microsoft Certified: DevOps Engineer Expert** *(Valid 2028)*
 - **Microsoft Certified: Azure Solutions Architect Expert** *(Valid 2028)*
 - **Microsoft Certified: Agentic AI Business Solutions Architect** *(Valid 2028)*
+- **Microsoft Certified: Multi-Agent AI Solutions Expert (AI-500)** *(Valid December 2027)*
 - **Microsoft Certified: Azure Administrator Associate** *(Valid 2028)*
 - **Microsoft Certified: Azure AI Apps and Agents Developer Associate** *(Valid 2028)*
 - **Microsoft Certified: Machine Learning Operations Engineer Associate** *(Valid 2028)*

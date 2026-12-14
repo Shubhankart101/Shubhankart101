@@ -551,7 +551,7 @@ describe('portfolio website', () => {
     await user.click(within(cvDialog).getByRole('tab', { name: /case studies \(7\)/i }))
     expect(within(cvDialog).getByText(/Ansible Playbook Generator \| US Bank/i)).toBeInTheDocument()
     expect(within(cvDialog).getByText(/CI\/CD Automation for PHP Web Application Using Jenkins and Docker/i)).toBeInTheDocument()
-    await user.click(within(cvDialog).getByRole('tab', { name: /credentials \(17\)/i }))
+    await user.click(within(cvDialog).getByRole('tab', { name: /credentials \(18\)/i }))
     expect(within(cvDialog).getByText(/Microsoft Certified: GitHub Copilot \(GH-300\)/i)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Close resume preview' }))
 
@@ -610,7 +610,7 @@ describe('portfolio website', () => {
       const highlights = screen.getByLabelText('Career highlights')
       expect(highlights).toHaveTextContent('3 repos · 460+ contribs')
       expect(highlights).toHaveTextContent('60% less scripting')
-      expect(highlights).toHaveTextContent('17 verified (FDE + GH-300)')
+      expect(highlights).toHaveTextContent('18 verified (FDE + GH-300)')
       expect(highlights).toHaveTextContent('8+ yrs')
 
       // ProjectDialog renders interactive execution trace stepper.

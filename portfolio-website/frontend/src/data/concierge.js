@@ -47,7 +47,7 @@ export function answerPortfolioQuestion(question, projects = []) {
   if (/cert|azure|microsoft|copilot|gh-300|fde|forward deployed|terraform associate|mlops/.test(lower)) {
     const headlineCerts = certifications.slice(0, 3).map((c) => c.name).join('; ')
     return {
-      answer: `17 verified credentials including ${headlineCerts}, plus GH-300 GitHub Copilot and Terraform Associate (003).`,
+      answer: `18 verified credentials including ${headlineCerts}, plus GH-300 GitHub Copilot and Terraform Associate (003).`,
       matches: [],
     }
   }

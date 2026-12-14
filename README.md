@@ -175,7 +175,7 @@ Printable and paste-friendly resume: [1-page PDF](RESUME-1PAGE.pdf) · [2-page P
 - `[ROLE]` Technical Lead and **Microsoft Certified Forward Deployed Engineer** at **Wipro** *(previously **AAPC** and **Mindtree / Microsoft VSO Engineering Operations**)*
 - `[PERF]` **35%** faster infrastructure deployments, **25%** faster resolution of complex incidents, and **60%** less manual scripting through GenAI-powered Ansible tooling
 - `[BUILD]` Production **RAG**, **LangGraph**, **MCP**, **Django** and **.NET** cloud-native systems, with **Terraform** and **CI/CD** eval gates
-- `[CERT]` **Microsoft Certified Forward Deployed Engineer** *(Wipro first cohort)* · **GitHub Copilot (GH-300)** · DevOps Engineer Expert · Azure Solutions Architect Expert · Agentic AI Business Solutions Architect · Terraform Associate (003)
+- `[CERT]` **Microsoft Certified Forward Deployed Engineer** *(Wipro first cohort)* · **GitHub Copilot (GH-300)** · DevOps Engineer Expert · Azure Solutions Architect Expert · Agentic AI Business Solutions Architect · Multi-Agent AI Solutions Expert (AI-500) · Terraform Associate (003)
 - `[ASK]` Azure, Terraform, Ansible, Kubernetes, CI/CD or Agentic AI? Read the [**ATS Resume**](RESUME.md) (single-column, 2-page [**PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf) or [**1-page PDF**](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME-1PAGE.pdf))
 
 ### `[ OK ]` Load stack
@@ -258,7 +258,7 @@ A:\> DIR /DESK  -  5 secrets, 10 outage drills
 | **Winter Snow + Sputnik CRT** | `Night` · `Snow` | Sub-zero snowfall + press `I` for 12-capital Soviet **ЭВМ «СОЮЗ-1989»** wireframe screensaver | [![Launch Winter Snow + Screensaver](https://img.shields.io/badge/Winter_Snow-Sputnik_CRT-0b6f6f?style=flat-square)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?time=night&weather=snow) |
 | **☭ Moscow Ministry Office** | `Any` · `Moscow live weather` | A painted Kremlin panorama outside the window (crenellated red wall, Spasskaya Tower with its clock and ruby star, the Senate dome with the red flag, Ivan the Great bell tower and St Basil's onion domes), wood-panelled walls hung with the real Soviet posters from this README (На защиту Родины, Lenin over the Kremlin, Во имя мира, Sputnik and the Aurora), a framed 1 Мая print on the desk, a Доска почёта honour board and a «СЛАВА ТРУДУ!» banner behind the cubicle, a grey **Электроника МС 0511** PC on a green phosphor screen, a Soviet **ЕС ЭВМ ЕС-1045** Ryad-series mainframe (blue panel, Cyrillic lamp captions, green phosphor console, punch-card hopper) in place of the IBM, and a «Рассвет-89» receiver with a backlit Cyrillic band scale tuned to Radio «Маяк». It plays only the uploaded Soviet songs, with a volume slider and no Spotify. The audio is a 1980s government office: typewriters, a teletype, a rotary phone, a Soviet wall clock, trams and the Kremlin chimes | [![Launch Moscow Office](https://img.shields.io/badge/%E2%98%AD_Moscow-Ministry_Office-b3121f?style=flat-square)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?city=moscow) |
 | **Real-World CC0 Audio &amp; Live Weather** | `Any` · `Auto Live` | Real recorded CC0 office/mainframe/printer tracks plus outdoor beds that follow the scene (birds at morning, crickets at night, traffic by day, wind in snow, thunder in storms) + Open-Meteo real-time auto-weather sync | [![Launch Real Audio Mixer](https://img.shields.io/badge/Live_Weather_%26_Audio-Mixer-1DB954?style=flat-square)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?app=audio) |
-| **Forward Deployed Spotlight** | `Legacy` · `Studio` | Continuous real-time Legacy 3D desk, Interactive CV Dossier, README-synced Architecture &amp; 17 certs | [![Launch FDE Spotlight](https://img.shields.io/badge/FDE_Spotlight-Legacy_View-1f6feb?style=flat-square)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&role=fde) |
+| **Forward Deployed Spotlight** | `Legacy` · `Studio` | Continuous real-time Legacy 3D desk, Interactive CV Dossier, README-synced Architecture &amp; 18 certs | [![Launch FDE Spotlight](https://img.shields.io/badge/FDE_Spotlight-Legacy_View-1f6feb?style=flat-square)](https://mango-grass-0add8fa00.8.azurestaticapps.net/?classic=1&role=fde) |
 
 <p align="center">
   <a href="https://mango-grass-0add8fa00.8.azurestaticapps.net/">
@@ -326,7 +326,7 @@ C:\> STATUS /LIVE
   <img src="https://img.shields.io/badge/REPOS-55%20(42%20orig)-1f9c41?style=flat-square&labelColor=0a0c08" alt="REPOS: 55 (42 orig)" />
   <img src="https://img.shields.io/badge/CONTRIBS-472%2B%20yr-1f9c41?style=flat-square&labelColor=0a0c08" alt="CONTRIBS: 472+ yr" />
   <img src="https://img.shields.io/badge/UPTIME-8%2B%20yrs-c77700?style=flat-square&labelColor=0a0c08" alt="UPTIME: 8+ yrs" />
-  <img src="https://img.shields.io/badge/CERTS-17%20verified-d4a017?style=flat-square&labelColor=0a0c08" alt="CERTS: 17 verified" />
+  <img src="https://img.shields.io/badge/CERTS-18%20verified-d4a017?style=flat-square&labelColor=0a0c08" alt="CERTS: 18 verified" />
   <img src="https://img.shields.io/badge/IaC%20Speed-35%25%20faster-b3201b?style=flat-square&labelColor=0a0c08" alt="IaC Speed: 35% faster" />
   <img src="https://img.shields.io/badge/L3%20MTTR-25%25%20faster-b3201b?style=flat-square&labelColor=0a0c08" alt="L3 MTTR: 25% faster" />
   <img src="https://img.shields.io/badge/Synced-2026--12--08-30363D?style=flat-square&labelColor=0a0c08" alt="Synced: 2026-12-08" />
@@ -758,12 +758,13 @@ flowchart LR
 ## `[ OK ]` Certifications, Tutorials & Delivery Loop
 
 <details>
-<summary><strong>[ CERT ] 17 verified credentials: Forward Deployed, Cloud, GitHub Copilot (GH-300), Terraform &amp; Agentic AI</strong></summary>
+<summary><strong>[ CERT ] 18 verified credentials: Forward Deployed, Cloud, GitHub Copilot (GH-300), Terraform &amp; Agentic AI</strong></summary>
 
 - **Microsoft Certified Forward Deployed Engineer** *(Completed the Microsoft Certified Forward Deployed Engineering Program — one of the first cohort for Wipro)*
 - **Microsoft Certified: DevOps Engineer Expert** *(valid through 2028)*
 - **Microsoft Certified: Azure Solutions Architect Expert** *(valid through 2028)*
 - **Microsoft Certified: Agentic AI Business Solutions Architect** *(valid through 2028)*
+- **Microsoft Certified: Multi-Agent AI Solutions Expert (AI-500)** *(valid through December 2027)*
 - **Microsoft Certified: Azure Administrator Associate** *(valid through 2028)*
 - **Microsoft Certified: Azure AI Apps and Agents Developer Associate** *(valid through 2028)*
 - **Microsoft Certified: Machine Learning Operations Engineer Associate** *(valid through 2028)*

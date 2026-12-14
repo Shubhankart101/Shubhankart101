@@ -137,11 +137,11 @@ Printable and paste-friendly resume: [1-page PDF](RESUME-1PAGE.pdf) · [2-page P
 <!-- RECENT_UPDATES_START -->
 **Recent updates**
 
+- `2026-12-14` Give the phone-ring smoke assertion headroom on slow CI runners ([`53a21ab`](https://github.com/Shubhankart101/Shubhankart101/commit/53a21ab))
+- `2026-12-14` Fix backend project filter test for corrected project categories ([`317c57b`](https://github.com/Shubhankart101/Shubhankart101/commit/317c57b))
 - `2026-12-14` Keep resume page 1 under the fill limit on Linux fonts ([`63b25e1`](https://github.com/Shubhankart101/Shubhankart101/commit/63b25e1))
 - `2026-12-14` Add Microsoft Certified: Multi-Agent AI Solutions Expert (AI-500) and update credential count to 18 ([`b68de66`](https://github.com/Shubhankart101/Shubhankart101/commit/b68de66))
 - `2026-12-12` Fix office crowd gridlocks and board clipping; add README highlights to featured projects ([`16e198f`](https://github.com/Shubhankart101/Shubhankart101/commit/16e198f))
-- `2026-12-10` Keep colleagues' arms behind the cubicle wall ([`59340b9`](https://github.com/Shubhankart101/Shubhankart101/commit/59340b9))
-- `2026-12-10` Desk hands on the keyboard and mouse; colleagues stop walking through walls and each other ([`e57af88`](https://github.com/Shubhankart101/Shubhankart101/commit/e57af88))
 <!-- RECENT_UPDATES_END -->
 
 </details>
@@ -318,18 +318,18 @@ open DevTrack            # fly the floppy disk physically into drive A:
 ```text
 C:\> STATUS /LIVE
 [ OK ] 55 public repos (42 original)
-[ OK ] 472+ contributions, last year
-[ OK ] synced 2026-12-14
+[ OK ] 474+ contributions, last year
+[ OK ] synced 2026-12-15
 ```
 
 <p align="center">
   <img src="https://img.shields.io/badge/REPOS-55%20(42%20orig)-1f9c41?style=flat-square&labelColor=0a0c08" alt="REPOS: 55 (42 orig)" />
-  <img src="https://img.shields.io/badge/CONTRIBS-472%2B%20yr-1f9c41?style=flat-square&labelColor=0a0c08" alt="CONTRIBS: 472+ yr" />
+  <img src="https://img.shields.io/badge/CONTRIBS-474%2B%20yr-1f9c41?style=flat-square&labelColor=0a0c08" alt="CONTRIBS: 474+ yr" />
   <img src="https://img.shields.io/badge/UPTIME-8%2B%20yrs-c77700?style=flat-square&labelColor=0a0c08" alt="UPTIME: 8+ yrs" />
   <img src="https://img.shields.io/badge/CERTS-18%20verified-d4a017?style=flat-square&labelColor=0a0c08" alt="CERTS: 18 verified" />
   <img src="https://img.shields.io/badge/IaC%20Speed-35%25%20faster-b3201b?style=flat-square&labelColor=0a0c08" alt="IaC Speed: 35% faster" />
   <img src="https://img.shields.io/badge/L3%20MTTR-25%25%20faster-b3201b?style=flat-square&labelColor=0a0c08" alt="L3 MTTR: 25% faster" />
-  <img src="https://img.shields.io/badge/Synced-2026--12--14-30363D?style=flat-square&labelColor=0a0c08" alt="Synced: 2026-12-14" />
+  <img src="https://img.shields.io/badge/Synced-2026--12--15-30363D?style=flat-square&labelColor=0a0c08" alt="Synced: 2026-12-15" />
 </p>
 <!-- PROFILE_METRICS_END -->
 

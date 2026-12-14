@@ -5,16 +5,7 @@
     "isPlaying": false,
     "track": null
   },
-  "lastPlayed": {
-    "id": "72lVn67bCaZLJmw5XsPOBn",
-    "uri": "spotify:track:72lVn67bCaZLJmw5XsPOBn",
-    "name": "Kal Chaudhvin Ki Raat Thi",
-    "artists": "Jagjit Singh",
-    "album": "Duniya Jise Kahte Hain",
-    "durationMs": 371893,
-    "imageUrl": "https://i.scdn.co/image/ab67616d000048510834391d500787443518c69c",
-    "url": "https://open.spotify.com/track/72lVn67bCaZLJmw5XsPOBn"
-  },
+  "lastPlayed": null,
   "topTracks": [
     {
       "id": "2NhPxmtxBFZQ8Nr583Iqqt",
@@ -27,16 +18,6 @@
       "url": "https://open.spotify.com/track/2NhPxmtxBFZQ8Nr583Iqqt"
     },
     {
-      "id": "1ju7EsSGvRybSNEsRvc7qY",
-      "uri": "spotify:track:1ju7EsSGvRybSNEsRvc7qY",
-      "name": "Simple Man",
-      "artists": "Lynyrd Skynyrd",
-      "album": "Pronounced' Leh-'Nerd 'Skin-'Nerd",
-      "durationMs": 356626,
-      "imageUrl": "https://i.scdn.co/image/ab67616d00004851128450651c9f0442780d8eb8",
-      "url": "https://open.spotify.com/track/1ju7EsSGvRybSNEsRvc7qY"
-    },
-    {
       "id": "55ePB3CmrchPFWCZKWZvhW",
       "uri": "spotify:track:55ePB3CmrchPFWCZKWZvhW",
       "name": "Putaapu Gang",
@@ -45,6 +26,16 @@
       "durationMs": 160645,
       "imageUrl": "https://i.scdn.co/image/ab67616d000048516a07d4231adb84ee13a34afc",
       "url": "https://open.spotify.com/track/55ePB3CmrchPFWCZKWZvhW"
+    },
+    {
+      "id": "1ju7EsSGvRybSNEsRvc7qY",
+      "uri": "spotify:track:1ju7EsSGvRybSNEsRvc7qY",
+      "name": "Simple Man",
+      "artists": "Lynyrd Skynyrd",
+      "album": "Pronounced' Leh-'Nerd 'Skin-'Nerd",
+      "durationMs": 356626,
+      "imageUrl": "https://i.scdn.co/image/ab67616d00004851128450651c9f0442780d8eb8",
+      "url": "https://open.spotify.com/track/1ju7EsSGvRybSNEsRvc7qY"
     },
     {
       "id": "72lVn67bCaZLJmw5XsPOBn",

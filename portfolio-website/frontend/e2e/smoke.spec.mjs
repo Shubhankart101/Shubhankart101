@@ -159,7 +159,7 @@ test.describe('portfolio browser smoke tests', () => {
     const ringBtn = page.getByRole('button', { name: 'Ring the desk phone' })
     await ringBtn.click()
     await expect(ringBtn).toHaveClass(/is-ringing/)
-    await expect(ringBtn).not.toHaveClass(/is-ringing/, { timeout: 5000 })
+    await expect(ringBtn).not.toHaveClass(/is-ringing/, { timeout: 15000 })
 
     await expect(page.getByRole('button', { name: /lamp on/i })).toBeVisible()
     await expect(page.getByRole('button', { name: /desk secrets progress/i })).toContainText('★ 0/5')

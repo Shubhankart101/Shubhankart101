@@ -466,7 +466,7 @@ def build_story(styles: dict, compact: bool = False) -> list:
         ("Cloud &amp; Virtualization", "Microsoft Azure (App Services, Data Factory, AKS, Key Vault), AWS, Hybrid Cloud, Linux, Hyper-V, VMware"),
         ("CI/CD &amp; Source Control", "Azure DevOps (YAML &amp; Classic Pipelines, Repos, Deployment Slots, Agent Pools), GitHub, GitHub Actions, GitLab CI/CD, Jenkins, Cobertura"),
         ("Infrastructure as Code", "Terraform (Modular IaC, State &amp; Drift Governance), Ansible (Enterprise Shared Roles &amp; Playbooks), Infrastructure Automation"),
-        ("Containers &amp; Observability", "Docker, Kubernetes, Azure Monitor, App Insights, AWS CloudWatch, Grafana, Datadog, Load Balancing, ITIL"),
+        ("Containers &amp; Observability", "Docker, Kubernetes, Azure Monitor, App Insights, CloudWatch, Grafana, Datadog, Load Balancing, ITIL"),
         ("Programming, AI &amp; Data", "Bash, PowerShell, Python, Node.js, C# (.NET 8/9), LangGraph, MCP, GitHub Copilot (GH-300), MS SQL Server, MySQL, MongoDB, Apache Airflow"),
     ]
     story.extend(section_block("TECHNICAL SKILLS", [skill_line(cat, vals, styles) for cat, vals in skills], styles))

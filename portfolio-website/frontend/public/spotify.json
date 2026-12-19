@@ -5,7 +5,16 @@
     "isPlaying": false,
     "track": null
   },
-  "lastPlayed": null,
+  "lastPlayed": {
+    "id": "2w281x1RYTSgIPk37jPAkj",
+    "uri": "spotify:track:2w281x1RYTSgIPk37jPAkj",
+    "name": "Escobar Paisa",
+    "artists": "Escape Sequence, Kuhad",
+    "album": "Sapne Vs Everyone (A TVF Original Series Soundtrack)",
+    "durationMs": 160000,
+    "imageUrl": "https://i.scdn.co/image/ab67616d00004851de957cb7ce9565cd20137eb0",
+    "url": "https://open.spotify.com/track/2w281x1RYTSgIPk37jPAkj"
+  },
   "topTracks": [
     {
       "id": "2NhPxmtxBFZQ8Nr583Iqqt",
@@ -48,14 +57,14 @@
       "url": "https://open.spotify.com/track/72lVn67bCaZLJmw5XsPOBn"
     },
     {
-      "id": "3SVgtZSEqPNga5pKOJLCDZ",
-      "uri": "spotify:track:3SVgtZSEqPNga5pKOJLCDZ",
-      "name": "Move - Yeh Ishq Ishq",
-      "artists": "Shashwat Sachdev, Reble, Sonu Nigam",
-      "album": "Dhurandhar",
-      "durationMs": 204358,
-      "imageUrl": "https://i.scdn.co/image/ab67616d00004851ce21daa535d4c25bdbde68e7",
-      "url": "https://open.spotify.com/track/3SVgtZSEqPNga5pKOJLCDZ"
+      "id": "2w281x1RYTSgIPk37jPAkj",
+      "uri": "spotify:track:2w281x1RYTSgIPk37jPAkj",
+      "name": "Escobar Paisa",
+      "artists": "Escape Sequence, Kuhad",
+      "album": "Sapne Vs Everyone (A TVF Original Series Soundtrack)",
+      "durationMs": 160000,
+      "imageUrl": "https://i.scdn.co/image/ab67616d00004851de957cb7ce9565cd20137eb0",
+      "url": "https://open.spotify.com/track/2w281x1RYTSgIPk37jPAkj"
     }
   ]
 }

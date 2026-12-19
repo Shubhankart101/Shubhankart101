@@ -820,7 +820,7 @@ flowchart LR
 
 <p align="center">
   <a href="https://shubhankart101.github.io/Shubhankart101/player.html?autoplay=1"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+Play+%2F+Pause&amp;message=Interactive+Deck&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Open interactive Spotify player with play, pause, and seek controls" /></a>
-  <a href="https://shubhankart101.github.io/Shubhankart101/player.html?track=55ePB3CmrchPFWCZKWZvhW&amp;autoplay=1"><img src="https://img.shields.io/static/v1?label=Next+%E2%8F%AD&amp;message=Putaapu+Gang&amp;color=263744&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Cue next track Putaapu Gang in the interactive player" /></a>
+  <a href="https://shubhankart101.github.io/Shubhankart101/player.html?track=2NhPxmtxBFZQ8Nr583Iqqt&amp;autoplay=1"><img src="https://img.shields.io/static/v1?label=Next+%E2%8F%AD&amp;message=Phir+Se&amp;color=263744&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Cue next track Phir Se in the interactive player" /></a>
 </p>
 
 <p align="center">
@@ -828,7 +828,7 @@ flowchart LR
   <a href="https://open.spotify.com/track/55ePB3CmrchPFWCZKWZvhW"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%232&amp;message=Putaapu+Gang&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Putaapu Gang by Anirudh Ravichander, Thamizh Aadhavan on Spotify" /></a>
   <a href="https://open.spotify.com/track/1ju7EsSGvRybSNEsRvc7qY"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%233&amp;message=Simple+Man&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Simple Man by Lynyrd Skynyrd on Spotify" /></a>
   <a href="https://open.spotify.com/track/72lVn67bCaZLJmw5XsPOBn"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%234&amp;message=Kal+Chaudhvin+Ki+Raat+Thi&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Kal Chaudhvin Ki Raat Thi by Jagjit Singh on Spotify" /></a>
-  <a href="https://open.spotify.com/track/3SVgtZSEqPNga5pKOJLCDZ"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%235&amp;message=Move+-+Yeh+Ishq+Ishq&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Move - Yeh Ishq Ishq by Shashwat Sachdev, Reble, Sonu Nigam on Spotify" /></a>
+  <a href="https://open.spotify.com/track/2w281x1RYTSgIPk37jPAkj"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%235&amp;message=Escobar+Paisa&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Escobar Paisa by Escape Sequence, Kuhad on Spotify" /></a>
 </p>
 <!-- SPOTIFY_CARD_END -->
 

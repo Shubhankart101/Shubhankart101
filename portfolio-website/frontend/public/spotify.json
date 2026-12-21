@@ -2,17 +2,8 @@
   "configured": true,
   "rangeLabel": "LAST 4 WEEKS",
   "nowPlaying": {
-    "isPlaying": true,
-    "track": {
-      "id": "2w281x1RYTSgIPk37jPAkj",
-      "uri": "spotify:track:2w281x1RYTSgIPk37jPAkj",
-      "name": "Escobar Paisa",
-      "artists": "Escape Sequence, Kuhad",
-      "album": "Sapne Vs Everyone (A TVF Original Series Soundtrack)",
-      "durationMs": 160000,
-      "imageUrl": "https://i.scdn.co/image/ab67616d00004851de957cb7ce9565cd20137eb0",
-      "url": "https://open.spotify.com/track/2w281x1RYTSgIPk37jPAkj"
-    }
+    "isPlaying": false,
+    "track": null
   },
   "lastPlayed": {
     "id": "2w281x1RYTSgIPk37jPAkj",

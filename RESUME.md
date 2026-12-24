@@ -114,7 +114,7 @@ DevOps Engineer and Technical Lead with **8+ years of experience** designing and
 - Led coordination of bridge calls during critical incidents, managing incident lifecycle including **root cause analysis** and **problem management** to minimize recurrence.
 - Maintained clear and consistent stakeholder communications, conducted thorough **post-incident reviews**, and updated comprehensive service documentation to enhance operational transparency.
 
-### Selected Open-Source & Forward Deployed Blueprints (55 public repos · 42 original · [github.com/Shubhankart101](https://github.com/Shubhankart101))
+### Selected Open-Source & Forward Deployed Blueprints (56 public repos · 43 original · [github.com/Shubhankart101](https://github.com/Shubhankart101))
 - **[msfde-uc004-healthcare-lab](https://github.com/Shubhankart101/msfde-uc004-healthcare-lab) & [msfde-uc007-fs-lab](https://github.com/Shubhankart101/msfde-uc007-fs-lab):** Microsoft Forward Deployed Engineering customer reference architectures for Healthcare and Financial Services workloads.
 - **[production-rag-qa](https://github.com/Shubhankart101/production-rag-qa) & [DiscoverAndUseLocalMCP](https://github.com/Shubhankart101/DiscoverAndUseLocalMCP):** Permission-aware grounded RAG Q&A platform and local Model Context Protocol (MCP) host with stdio capability discovery.
 - **[DevTrack](https://github.com/Shubhankart101/DevTrack), [SubLedger](https://github.com/Shubhankart101/SubLedger) & [WEB_API_L1–L3](https://github.com/Shubhankart101/WEB_API_L3):** Python/Django issue-tracking API with GitHub Actions and Terraform Azure infra, FastAPI billing ledger, and ASP.NET Core Clean Architecture REST APIs.

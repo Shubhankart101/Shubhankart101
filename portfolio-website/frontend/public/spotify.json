@@ -6,14 +6,14 @@
     "track": null
   },
   "lastPlayed": {
-    "id": "2w281x1RYTSgIPk37jPAkj",
-    "uri": "spotify:track:2w281x1RYTSgIPk37jPAkj",
-    "name": "Escobar Paisa",
-    "artists": "Escape Sequence, Kuhad",
-    "album": "Sapne Vs Everyone (A TVF Original Series Soundtrack)",
-    "durationMs": 160000,
-    "imageUrl": "https://i.scdn.co/image/ab67616d00004851de957cb7ce9565cd20137eb0",
-    "url": "https://open.spotify.com/track/2w281x1RYTSgIPk37jPAkj"
+    "id": "1ju7EsSGvRybSNEsRvc7qY",
+    "uri": "spotify:track:1ju7EsSGvRybSNEsRvc7qY",
+    "name": "Simple Man",
+    "artists": "Lynyrd Skynyrd",
+    "album": "Pronounced' Leh-'Nerd 'Skin-'Nerd",
+    "durationMs": 356626,
+    "imageUrl": "https://i.scdn.co/image/ab67616d00004851128450651c9f0442780d8eb8",
+    "url": "https://open.spotify.com/track/1ju7EsSGvRybSNEsRvc7qY"
   },
   "topTracks": [
     {
@@ -37,16 +37,6 @@
       "url": "https://open.spotify.com/track/2NhPxmtxBFZQ8Nr583Iqqt"
     },
     {
-      "id": "55ePB3CmrchPFWCZKWZvhW",
-      "uri": "spotify:track:55ePB3CmrchPFWCZKWZvhW",
-      "name": "Putaapu Gang",
-      "artists": "Anirudh Ravichander, Thamizh Aadhavan",
-      "album": "Jailer 2 (Original Motion Picture Soundtrack)",
-      "durationMs": 160645,
-      "imageUrl": "https://i.scdn.co/image/ab67616d000048516a07d4231adb84ee13a34afc",
-      "url": "https://open.spotify.com/track/55ePB3CmrchPFWCZKWZvhW"
-    },
-    {
       "id": "1ju7EsSGvRybSNEsRvc7qY",
       "uri": "spotify:track:1ju7EsSGvRybSNEsRvc7qY",
       "name": "Simple Man",
@@ -55,6 +45,16 @@
       "durationMs": 356626,
       "imageUrl": "https://i.scdn.co/image/ab67616d00004851128450651c9f0442780d8eb8",
       "url": "https://open.spotify.com/track/1ju7EsSGvRybSNEsRvc7qY"
+    },
+    {
+      "id": "55ePB3CmrchPFWCZKWZvhW",
+      "uri": "spotify:track:55ePB3CmrchPFWCZKWZvhW",
+      "name": "Putaapu Gang",
+      "artists": "Anirudh Ravichander, Thamizh Aadhavan",
+      "album": "Jailer 2 (Original Motion Picture Soundtrack)",
+      "durationMs": 160645,
+      "imageUrl": "https://i.scdn.co/image/ab67616d000048516a07d4231adb84ee13a34afc",
+      "url": "https://open.spotify.com/track/55ePB3CmrchPFWCZKWZvhW"
     },
     {
       "id": "72lVn67bCaZLJmw5XsPOBn",

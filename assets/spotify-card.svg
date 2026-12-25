@@ -1,6 +1,6 @@
 <svg width="980" height="382" viewBox="0 0 980 382" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="spotify-title spotify-desc">
   <title id="spotify-title">Spotify Activity &amp; Featured Tracks</title>
-  <desc id="spotify-desc">Now listening to Escobar Paisa by Escape Sequence, Kuhad</desc>
+  <desc id="spotify-desc">Not listening right now</desc>
   <style>
     .section-label { font: 700 11px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; letter-spacing: 0.9px; }
     .pill { font: 700 10px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; letter-spacing: 0.6px; }
@@ -24,8 +24,8 @@
   <g>
     <rect x="14" y="14" width="538" height="354" rx="4" fill="#0e1a24" stroke="#263744" />
     <g transform="translate(34, 28)">
-      <rect width="184" height="22" rx="2" fill="#102c1f" stroke="#1DB954" />
-      <text x="92" y="14.5" text-anchor="middle" fill="#1DB954" class="pill">NOW LISTENING ON SPOTIFY</text>
+      <rect width="96" height="22" rx="2" fill="#0b151e" stroke="#2b3b47" />
+      <text x="48" y="14.5" text-anchor="middle" fill="#a4b2bd" class="pill">LAST PLAYED</text>
       <text x="498" y="14.5" text-anchor="end" class="meta">LAST 4 WEEKS</text>
     </g>
     <g transform="translate(34, 62)">
@@ -35,20 +35,7 @@
   </g>
     <text x="118" y="88" class="deck-title">Escobar Paisa</text>
     <text x="118" y="109" class="deck-sub">Escape Sequence, Kuhad · Sapne Vs Everyone (A...</text>
-    <g transform="translate(512, 72)" aria-hidden="true">
-    <rect x="0" y="6" width="3" height="12" rx="1.5" fill="#1DB954">
-      <animate attributeName="height" values="6;16;8;14;6" dur="1.1s" repeatCount="indefinite" />
-      <animate attributeName="y" values="12;2;10;4;12" dur="1.1s" repeatCount="indefinite" />
-    </rect>
-    <rect x="6" y="2" width="3" height="16" rx="1.5" fill="#1DB954">
-      <animate attributeName="height" values="16;7;15;5;16" dur="0.9s" repeatCount="indefinite" />
-      <animate attributeName="y" values="2;11;3;13;2" dur="0.9s" repeatCount="indefinite" />
-    </rect>
-    <rect x="12" y="8" width="3" height="10" rx="1.5" fill="#1DB954">
-      <animate attributeName="height" values="9;16;6;13;9" dur="1.2s" repeatCount="indefinite" />
-      <animate attributeName="y" values="9;2;12;5;9" dur="1.2s" repeatCount="indefinite" />
-    </rect>
-  </g>
+    
     <text x="34" y="147" fill="#1DB954" class="open-link">Open in Spotify &#x2197;</text>
     <g transform="translate(34, 159)">
     <rect width="72" height="32" rx="3" fill="#0b151e" stroke="#2b3b47" />
@@ -60,7 +47,7 @@
   </g>
     <g transform="translate(176, 159)">
     <rect width="78" height="32" rx="3" fill="#1DB954" stroke="#1DB954" />
-    <text x="39" y="20" text-anchor="middle" fill="#05140a" class="btn-label">⏸ Pause</text>
+    <text x="39" y="20" text-anchor="middle" fill="#05140a" class="btn-label">▶ Play</text>
   </g>
     <g transform="translate(262, 159)">
     <rect width="54" height="32" rx="3" fill="#0b151e" stroke="#2b3b47" />
@@ -71,10 +58,10 @@
     <text x="36" y="20" text-anchor="middle" fill="#e6edf3" class="btn-label">Next ⏭</text>
   </g>
     <g transform="translate(34, 206)">
-      <text x="0" y="4" class="duration">1:31</text>
+      <text x="0" y="4" class="duration">0:00</text>
       <rect x="38" y="-2" width="414" height="4" rx="2" fill="#3a4956" />
-      <rect x="38" y="-2" width="238" height="4" rx="2" fill="#1DB954" />
-      <circle cx="276" cy="0" r="6" fill="#1DB954" />
+      
+      <circle cx="38" cy="0" r="6" fill="#1DB954" />
       <text x="498" y="4" text-anchor="end" class="duration">2:40</text>
     </g>
     <g>
@@ -95,12 +82,12 @@
         <text x="22" y="12" fill="#e6edf3" class="embed-save">Save on Spotify</text>
       </g>
       <rect x="140" y="311" width="298" height="3" rx="1.5" fill="#4f565d" />
-      <rect x="140" y="311" width="171" height="3" rx="1.5" fill="#ffffff" />
+      
       <text x="476" y="315" text-anchor="end" class="duration">2:40</text>
       <circle cx="504" cy="306" r="13" fill="#ffffff" />
       <path d="M500.5 300.5L510 306L500.5 311.5V300.5Z" fill="#1d2226" />
     </g>
-    <text x="34" y="352" class="deck-hint">NOW LISTENING ON SPOTIFY · Click player or controls below to play, pause &amp; seek</text>
+    <text x="34" y="352" class="deck-hint">Not listening right now · Last played: Escobar Paisa — Escape Sequence, Kuhad</text>
   </g>
   <g>
     <rect x="568" y="14" width="398" height="354" rx="4" fill="#0e1a24" stroke="#263744" />
@@ -108,7 +95,7 @@
     <text x="948" y="39" text-anchor="end" fill="#63b3ed" class="pill">FEATURED TOP TRACKS</text>
     <g>
         <rect x="586" y="54" width="362" height="54" rx="2" fill="#11232b" stroke="#1DB954" />
-        <text x="606" y="85" text-anchor="middle" fill="#1DB954" class="rank">NOW</text>
+        <text x="606" y="85" text-anchor="middle" fill="#1DB954" class="rank">LAST</text>
         <g transform="translate(626, 62)">
     <defs><clipPath id="queue-art-0"><rect width="38" height="38" rx="7" /></clipPath></defs>
     <image href="data:image/jpeg;base64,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" width="38" height="38" clip-path="url(#queue-art-0)" preserveAspectRatio="xMidYMid slice" />

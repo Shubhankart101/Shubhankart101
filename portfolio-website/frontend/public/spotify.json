@@ -5,7 +5,16 @@
     "isPlaying": false,
     "track": null
   },
-  "lastPlayed": null,
+  "lastPlayed": {
+    "id": "1ju7EsSGvRybSNEsRvc7qY",
+    "uri": "spotify:track:1ju7EsSGvRybSNEsRvc7qY",
+    "name": "Simple Man",
+    "artists": "Lynyrd Skynyrd",
+    "album": "Pronounced' Leh-'Nerd 'Skin-'Nerd",
+    "durationMs": 356626,
+    "imageUrl": "https://i.scdn.co/image/ab67616d00004851128450651c9f0442780d8eb8",
+    "url": "https://open.spotify.com/track/1ju7EsSGvRybSNEsRvc7qY"
+  },
   "topTracks": [
     {
       "id": "2w281x1RYTSgIPk37jPAkj",

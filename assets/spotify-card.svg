@@ -1,6 +1,6 @@
 <svg width="980" height="382" viewBox="0 0 980 382" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="spotify-title spotify-desc">
   <title id="spotify-title">Spotify Activity &amp; Featured Tracks</title>
-  <desc id="spotify-desc">Now listening to Theme From New York, New York by Frank Sinatra</desc>
+  <desc id="spotify-desc">Not listening right now</desc>
   <style>
     .section-label { font: 700 11px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; letter-spacing: 0.9px; }
     .pill { font: 700 10px 'Segoe UI', -apple-system, BlinkMacSystemFont, Ubuntu, sans-serif; letter-spacing: 0.6px; }
@@ -24,8 +24,8 @@
   <g>
     <rect x="14" y="14" width="538" height="354" rx="4" fill="#0e1a24" stroke="#263744" />
     <g transform="translate(34, 28)">
-      <rect width="184" height="22" rx="2" fill="#102c1f" stroke="#1DB954" />
-      <text x="92" y="14.5" text-anchor="middle" fill="#1DB954" class="pill">NOW LISTENING ON SPOTIFY</text>
+      <rect width="96" height="22" rx="2" fill="#0b151e" stroke="#2b3b47" />
+      <text x="48" y="14.5" text-anchor="middle" fill="#a4b2bd" class="pill">LAST PLAYED</text>
       <text x="498" y="14.5" text-anchor="end" class="meta">LAST 4 WEEKS</text>
     </g>
     <g transform="translate(34, 62)">
@@ -35,20 +35,7 @@
   </g>
     <text x="118" y="88" class="deck-title">Theme From New York, New York</text>
     <text x="118" y="109" class="deck-sub">Frank Sinatra · Trilogy: Past, Present &amp; Future</text>
-    <g transform="translate(512, 72)" aria-hidden="true">
-    <rect x="0" y="6" width="3" height="12" rx="1.5" fill="#1DB954">
-      <animate attributeName="height" values="6;16;8;14;6" dur="1.1s" repeatCount="indefinite" />
-      <animate attributeName="y" values="12;2;10;4;12" dur="1.1s" repeatCount="indefinite" />
-    </rect>
-    <rect x="6" y="2" width="3" height="16" rx="1.5" fill="#1DB954">
-      <animate attributeName="height" values="16;7;15;5;16" dur="0.9s" repeatCount="indefinite" />
-      <animate attributeName="y" values="2;11;3;13;2" dur="0.9s" repeatCount="indefinite" />
-    </rect>
-    <rect x="12" y="8" width="3" height="10" rx="1.5" fill="#1DB954">
-      <animate attributeName="height" values="9;16;6;13;9" dur="1.2s" repeatCount="indefinite" />
-      <animate attributeName="y" values="9;2;12;5;9" dur="1.2s" repeatCount="indefinite" />
-    </rect>
-  </g>
+    
     <text x="34" y="147" fill="#1DB954" class="open-link">Open in Spotify &#x2197;</text>
     <g transform="translate(34, 159)">
     <rect width="72" height="32" rx="3" fill="#0b151e" stroke="#2b3b47" />
@@ -60,7 +47,7 @@
   </g>
     <g transform="translate(176, 159)">
     <rect width="78" height="32" rx="3" fill="#1DB954" stroke="#1DB954" />
-    <text x="39" y="20" text-anchor="middle" fill="#05140a" class="btn-label">⏸ Pause</text>
+    <text x="39" y="20" text-anchor="middle" fill="#05140a" class="btn-label">▶ Play</text>
   </g>
     <g transform="translate(262, 159)">
     <rect width="54" height="32" rx="3" fill="#0b151e" stroke="#2b3b47" />
@@ -71,10 +58,10 @@
     <text x="36" y="20" text-anchor="middle" fill="#e6edf3" class="btn-label">Next ⏭</text>
   </g>
     <g transform="translate(34, 206)">
-      <text x="0" y="4" class="duration">0:51</text>
+      <text x="0" y="4" class="duration">0:00</text>
       <rect x="38" y="-2" width="414" height="4" rx="2" fill="#3a4956" />
-      <rect x="38" y="-2" width="102" height="4" rx="2" fill="#1DB954" />
-      <circle cx="140" cy="0" r="6" fill="#1DB954" />
+      
+      <circle cx="38" cy="0" r="6" fill="#1DB954" />
       <text x="498" y="4" text-anchor="end" class="duration">3:26</text>
     </g>
     <g>
@@ -95,12 +82,12 @@
         <text x="22" y="12" fill="#e6edf3" class="embed-save">Save on Spotify</text>
       </g>
       <rect x="140" y="311" width="298" height="3" rx="1.5" fill="#4f565d" />
-      <rect x="140" y="311" width="74" height="3" rx="1.5" fill="#ffffff" />
+      
       <text x="476" y="315" text-anchor="end" class="duration">3:26</text>
       <circle cx="504" cy="306" r="13" fill="#ffffff" />
       <path d="M500.5 300.5L510 306L500.5 311.5V300.5Z" fill="#1d2226" />
     </g>
-    <text x="34" y="352" class="deck-hint">NOW LISTENING ON SPOTIFY · Click player or controls below to play, pause &amp; seek</text>
+    <text x="34" y="352" class="deck-hint">Not listening right now · Last played: Theme From New York, New York — Frank Sinatra</text>
   </g>
   <g>
     <rect x="568" y="14" width="398" height="354" rx="4" fill="#0e1a24" stroke="#263744" />
@@ -108,7 +95,7 @@
     <text x="948" y="39" text-anchor="end" fill="#63b3ed" class="pill">FEATURED TOP TRACKS</text>
     <g>
         <rect x="586" y="54" width="362" height="54" rx="2" fill="#11232b" stroke="#1DB954" />
-        <text x="606" y="85" text-anchor="middle" fill="#1DB954" class="rank">NOW</text>
+        <text x="606" y="85" text-anchor="middle" fill="#1DB954" class="rank">LAST</text>
         <g transform="translate(626, 62)">
     <defs><clipPath id="queue-art-0"><rect width="38" height="38" rx="7" /></clipPath></defs>
     <image href="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQIAdgB2AAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCABAAEADAREAAhEBAxEB/8QAHQABAAICAwEBAAAAAAAAAAAAAAMHBggBAgkFBP/EADMQAAEDAwMCBAQDCQAAAAAAAAECAwQABREGByESMQgTIkEyUWFxCSNCFBYXJFKBkaGi/8QAGQEBAAMBAQAAAAAAAAAAAAAAAAIDBAEF/8QAIREBAAICAgICAwAAAAAAAAAAAAECAxESIRMxMkEEImH/2gAMAwEAAhEDEQA/APNxUlxYGSOEpRwkdk9q9h4G0i7i+44pZUnrU8XyQhI9Z7nt2+naht1TNdShKAU9KW1NDKRwlRJPt35PPehtBRwoJVSXFBWVA9Sws8DuK5ERHonv26BxSe2OxT29jUtzCOocl1RBGRggJPHsK57WcpdKIlAoPt6O01+917btiZaIbzwPlLcTlJV8icjHvzXJnSURvpk272xmq9krhAY1HDSiPcGvNiTGF9bTwGOpOf0rTkZSeeQeQc1Gt4t6TvjtT2r6pqigUCgUCgzHaS9x9Oa8ttwlxnZUZtfQ4ljBcSF+nKUn4jzjH1NRmNwnWdS291tupF8WmgDtxaLIl7VsNt+Ut2e8iOth+Mn0FlJPrLg6kKCSSMnIx6hnivjnl9Nk38scNdtESCCQQUkdwe4rUwz0UcKBQKBQfR06wxJvkJqQEqaW6lPSs4So54BPsCeDR2F62PTls2m350XcYF0uUe1KbiXCRcUugPxXHG1FxpPoUHD6gjp6VKIVjHUaqndqzDTWIraJV74iNNo0lvjra2NNOMMIuTjzTbowtKHQHUhQ9jhwZHzqVJ3WFeWNXlXdTUlAoFAoP02+2TLvKTFgxJE6Sv4WYzSnVn7JSCab07ETM9Nl9E6A3klRLbq2/SpWhtP6ZtkhyPfrglLDrDXV+YlpKufPcyUpUpI5xyOKom1PUfbXSt+pn1Ck94tyHN29xbrqhcI25Ezym2oqnfNU2020ltAWvA6ldKAVKwMkmraxxjTPktytthdSVlAoFAoMu2n3Muu0G4Fo1ZZ8KlwHepTK1lKH2yMLbURzhScj/B9qjasWjUrKXmltwv6w7HXnfC7yYu22qpcXbDUSV3ObGnOrcbtMxCuv9jktJPLgWQULHxoPVz0mqZtFflHbVFJv8Z6lWniO8N918PF3s8eVPbvFvucYranstltJeQcON9JJIxlJGe4V9DVlL81OXF41PVYzlAoFAoFBbPhi3k/gpuvbbzMlTGbC/wDy10ZidKvNZPYqSR6ghWFcYVwcHnBryV5V0vw34W/j0e8QG01v8QW0Mq1xXmZEtTabhZZzaso88Iy2Qod0OJPSfosH2rFS3Cz0r1jJXTyNlRnoUl6PIaWxIZWptxpwYUhaThSSPmCCK9F48xqdIqOJ1txwwFJeWp3HKC3gZ++aCQMwiE5lOjjn8nt/1QRpbjlxwF5YQPgPl8q/tnig4kIYQU+S8p0Hv1I6cf7NBD2oPQP8P7ftF+0+dtLw+E3K2NqetDi1Y86NnK2e/KmySQB+gn+mseamv2h6WDJyjjKi/HltuxobfB+6Q0huHqRgXLywMBL2eh7HtgqAV91H6ZtxW3Vn/Irq22uFXsr/2Q==" width="38" height="38" clip-path="url(#queue-art-0)" preserveAspectRatio="xMidYMid slice" />

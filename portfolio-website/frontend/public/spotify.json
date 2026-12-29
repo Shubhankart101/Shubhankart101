@@ -5,16 +5,7 @@
     "isPlaying": false,
     "track": null
   },
-  "lastPlayed": {
-    "id": "3QksrtI9VFCBHWA4rgvcV8",
-    "uri": "spotify:track:3QksrtI9VFCBHWA4rgvcV8",
-    "name": "Theme From New York, New York",
-    "artists": "Frank Sinatra",
-    "album": "Trilogy: Past, Present & Future",
-    "durationMs": 206066,
-    "imageUrl": "https://i.scdn.co/image/ab67616d00004851525feb64b8c90fa8fff368ef",
-    "url": "https://open.spotify.com/track/3QksrtI9VFCBHWA4rgvcV8"
-  },
+  "lastPlayed": null,
   "topTracks": [
     {
       "id": "2w281x1RYTSgIPk37jPAkj",

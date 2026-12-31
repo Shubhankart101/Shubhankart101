@@ -2,18 +2,27 @@
   "configured": true,
   "rangeLabel": "LAST 4 WEEKS",
   "nowPlaying": {
-    "isPlaying": false,
-    "track": null
+    "isPlaying": true,
+    "track": {
+      "id": "1PYfwHh6gmZWh4Prf8q5IC",
+      "uri": "spotify:track:1PYfwHh6gmZWh4Prf8q5IC",
+      "name": "A Fistful of Dollars - Titles",
+      "artists": "Ennio Morricone",
+      "album": "A Fistful of Dollars (Original Motion Picture Soundtrack) [Remastered]",
+      "durationMs": 178173,
+      "imageUrl": "https://i.scdn.co/image/ab67616d00004851641411b561a8f29aee2e0add",
+      "url": "https://open.spotify.com/track/1PYfwHh6gmZWh4Prf8q5IC"
+    }
   },
   "lastPlayed": {
-    "id": "7wFEzF8FbofVlQS1OcbghM",
-    "uri": "spotify:track:7wFEzF8FbofVlQS1OcbghM",
-    "name": "The Winner Is",
-    "artists": "DeVotchKa, Mychael Danna",
-    "album": "Little Miss Sunshine (Original Motion Picture Soundtrack)",
-    "durationMs": 184813,
-    "imageUrl": "https://i.scdn.co/image/ab67616d0000485136f2b6337e5ba290f2f6134d",
-    "url": "https://open.spotify.com/track/7wFEzF8FbofVlQS1OcbghM"
+    "id": "1PYfwHh6gmZWh4Prf8q5IC",
+    "uri": "spotify:track:1PYfwHh6gmZWh4Prf8q5IC",
+    "name": "A Fistful of Dollars - Titles",
+    "artists": "Ennio Morricone",
+    "album": "A Fistful of Dollars (Original Motion Picture Soundtrack) [Remastered]",
+    "durationMs": 178173,
+    "imageUrl": "https://i.scdn.co/image/ab67616d00004851641411b561a8f29aee2e0add",
+    "url": "https://open.spotify.com/track/1PYfwHh6gmZWh4Prf8q5IC"
   },
   "topTracks": [
     {

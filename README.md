@@ -821,6 +821,7 @@ flowchart LR
 </p>
 
 <p align="center">
+  <a href="https://open.spotify.com/track/1PYfwHh6gmZWh4Prf8q5IC"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+Now&amp;message=A+Fistful+of+Dollars+-...&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play A Fistful of Dollars - Titles by Ennio Morricone on Spotify" /></a>
   <a href="https://open.spotify.com/track/2w281x1RYTSgIPk37jPAkj"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%231&amp;message=Escobar+Paisa&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Escobar Paisa by Escape Sequence, Kuhad on Spotify" /></a>
   <a href="https://open.spotify.com/track/7wFEzF8FbofVlQS1OcbghM"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%232&amp;message=The+Winner+Is&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play The Winner Is by DeVotchKa, Mychael Danna on Spotify" /></a>
   <a href="https://open.spotify.com/track/2NhPxmtxBFZQ8Nr583Iqqt"><img src="https://img.shields.io/static/v1?label=%E2%96%B6+%233&amp;message=Phir+Se&amp;color=1DB954&amp;labelColor=161b22&amp;logo=spotify&amp;logoColor=white&amp;style=flat-square" alt="Play Phir Se by Shashwat Sachdev, Arijit Singh, Irshad Kamil on Spotify" /></a>

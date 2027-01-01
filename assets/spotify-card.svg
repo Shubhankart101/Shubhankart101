@@ -71,10 +71,10 @@
     <text x="36" y="20" text-anchor="middle" fill="#e6edf3" class="btn-label">Next ⏭</text>
   </g>
     <g transform="translate(34, 206)">
-      <text x="0" y="4" class="duration">2:33</text>
+      <text x="0" y="4" class="duration">1:47</text>
       <rect x="38" y="-2" width="414" height="4" rx="2" fill="#3a4956" />
-      <rect x="38" y="-2" width="356" height="4" rx="2" fill="#1DB954" />
-      <circle cx="394" cy="0" r="6" fill="#1DB954" />
+      <rect x="38" y="-2" width="250" height="4" rx="2" fill="#1DB954" />
+      <circle cx="288" cy="0" r="6" fill="#1DB954" />
       <text x="498" y="4" text-anchor="end" class="duration">2:58</text>
     </g>
     <g>
@@ -95,7 +95,7 @@
         <text x="22" y="12" fill="#e6edf3" class="embed-save">Save on Spotify</text>
       </g>
       <rect x="140" y="311" width="298" height="3" rx="1.5" fill="#4f565d" />
-      <rect x="140" y="311" width="256" height="3" rx="1.5" fill="#ffffff" />
+      <rect x="140" y="311" width="180" height="3" rx="1.5" fill="#ffffff" />
       <text x="476" y="315" text-anchor="end" class="duration">2:58</text>
       <circle cx="504" cy="306" r="13" fill="#ffffff" />
       <path d="M500.5 300.5L510 306L500.5 311.5V300.5Z" fill="#1d2226" />

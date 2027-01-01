@@ -6,7 +6,7 @@
 
 *One of Wipro's First Microsoft Certified Forward Deployed Engineers (Microsoft Certified FDE Program) | Microsoft Certified: GitHub Copilot (GH-300)*
 
-New Delhi, India | +91 9760624933 | shubhankar.thapliyal@gmail.com | 8+ Years Experience
+New Delhi, India | +91 9760624933 | shubhankar.thapliyal@gmail.com | 9+ Years Experience
 
 [LinkedIn](https://www.linkedin.com/in/shubhankarthapliyal) | [GitHub](https://github.com/Shubhankart101) | [Portfolio](https://shubhankart101.github.io/Shubhankart101/) | [3D & Classic Portfolio](https://mango-grass-0add8fa00.8.azurestaticapps.net/) | [X](https://x.com/Shubhankar71721) | [Two-page ATS PDF — Shubhankar Thapliyal](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME.pdf) | [One-page resume](https://github.com/Shubhankart101/Shubhankart101/raw/main/RESUME-1PAGE.pdf)
 
@@ -14,7 +14,7 @@ New Delhi, India | +91 9760624933 | shubhankar.thapliyal@gmail.com | 8+ Years Ex
 
 ## PROFESSIONAL SUMMARY
 
-DevOps Engineer and Technical Lead with **8+ years of experience** designing and delivering cloud-agnostic solutions across **Microsoft Azure** and **AWS**, and graduate of the **Microsoft Certified Forward Deployed Engineering Program** (becoming one of **Wipro's first Microsoft Certified Forward Deployed Engineers**). Skilled in building **CI/CD pipelines (Azure DevOps, GitHub, GitLab)**, automating infrastructure provisioning with **Terraform and Ansible**, and implementing containerization using **Docker and Kubernetes**. Experienced in configuration management, monitoring (**Azure Monitor, App Insights, CloudWatch**), scripting with **Bash and PowerShell**, and improving deployment velocity (**35% faster deployments**) and production reliability (**25% faster L3 resolution**) through automation and best practices. Proven collaborator driving governance, security, and operational excellence.
+DevOps Engineer and Technical Lead with **9+ years of experience** designing and delivering cloud-agnostic solutions across **Microsoft Azure** and **AWS**, and graduate of the **Microsoft Certified Forward Deployed Engineering Program** (becoming one of **Wipro's first Microsoft Certified Forward Deployed Engineers**). Skilled in building **CI/CD pipelines (Azure DevOps, GitHub, GitLab)**, automating infrastructure provisioning with **Terraform and Ansible**, and implementing containerization using **Docker and Kubernetes**. Experienced in configuration management, monitoring (**Azure Monitor, App Insights, CloudWatch**), scripting with **Bash and PowerShell**, and improving deployment velocity (**35% faster deployments**) and production reliability (**25% faster L3 resolution**) through automation and best practices. Proven collaborator driving governance, security, and operational excellence.
 
 ---
 

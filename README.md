@@ -135,9 +135,7 @@ Each cell opens the live 3D desk already set to that atmosphere, with the matchi
 Printable and paste-friendly resume: [1-page PDF](RESUME-1PAGE.pdf) · [2-page PDF](RESUME.pdf) · [plain text](RESUME.md).
 
 <!-- RECENT_UPDATES_START -->
-**Recent updates**
-
-- `2026-12-14` Give the phone-ring smoke assertion headroom on slow CI runners ([`53a21ab`](https://github.com/Shubhankart101/Shubhankart101/commit/53a21ab))
+_No recent updates yet._
 <!-- RECENT_UPDATES_END -->
 
 </details>
@@ -315,17 +313,17 @@ open DevTrack            # fly the floppy disk physically into drive A:
 C:\> STATUS /LIVE
 [ OK ] 56 public repos (43 original)
 [ OK ] 478+ contributions, last year
-[ OK ] synced 2026-12-31
+[ OK ] synced 2027-01-01
 ```
 
 <p align="center">
   <img src="https://img.shields.io/badge/REPOS-56%20(43%20orig)-1f9c41?style=flat-square&labelColor=0a0c08" alt="REPOS: 56 (43 orig)" />
   <img src="https://img.shields.io/badge/CONTRIBS-478%2B%20yr-1f9c41?style=flat-square&labelColor=0a0c08" alt="CONTRIBS: 478+ yr" />
-  <img src="https://img.shields.io/badge/UPTIME-8%2B%20yrs-c77700?style=flat-square&labelColor=0a0c08" alt="UPTIME: 8+ yrs" />
+  <img src="https://img.shields.io/badge/UPTIME-9%2B%20yrs-c77700?style=flat-square&labelColor=0a0c08" alt="UPTIME: 9+ yrs" />
   <img src="https://img.shields.io/badge/CERTS-18%20verified-d4a017?style=flat-square&labelColor=0a0c08" alt="CERTS: 18 verified" />
   <img src="https://img.shields.io/badge/IaC%20Speed-35%25%20faster-b3201b?style=flat-square&labelColor=0a0c08" alt="IaC Speed: 35% faster" />
   <img src="https://img.shields.io/badge/L3%20MTTR-25%25%20faster-b3201b?style=flat-square&labelColor=0a0c08" alt="L3 MTTR: 25% faster" />
-  <img src="https://img.shields.io/badge/Synced-2026--12--31-30363D?style=flat-square&labelColor=0a0c08" alt="Synced: 2026-12-31" />
+  <img src="https://img.shields.io/badge/Synced-2027--01--01-30363D?style=flat-square&labelColor=0a0c08" alt="Synced: 2027-01-01" />
 </p>
 <!-- PROFILE_METRICS_END -->
 
